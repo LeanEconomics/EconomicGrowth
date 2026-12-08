@@ -41,6 +41,21 @@ its capacity stock. The source's right-derivative convention and the exact
 scope of this obstruction are documented. A repaired general Koopmans existence
 theorem and Ramsey's undiscounted bliss criterion are not claimed as completed.
 
+## Acemoglu, *Introduction to Modern Economic Growth*
+
+A chapter-by-chapter formalization of Acemoglu's textbook is under way in
+[`Acemoglu/`](PROPOSAL-Acemoglu.md): one independent Lake project per chapter
+(`Acemoglu/<Project>`, library `Acemoglu<Project>`, namespace `Acemoglu.<Project>`),
+built on the three projects above and on the other LeanEconomics repositories as
+Lake dependencies. Each project's `docs/source-map.md` maps every numbered result
+and exercise to its Lean statement, and `docs/corrections.md` records where the
+printed text is corrected. The plan, the scope decisions and the survey of the
+book are in [PROPOSAL-Acemoglu.md](PROPOSAL-Acemoglu.md).
+
+| Chapter | Project | Checked results |
+| --- | --- | --- |
+| 1 | (none: no formal content) | — |
+
 ## Build and verify
 
 Install [elan](https://github.com/leanprover/elan) and Python 3.12+. All three
