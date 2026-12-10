@@ -29,8 +29,8 @@ including about 30 results that are **false as stated** (each with a counterexam
 `SolowSwan/`, `Uzawa/` and `RamseyCassKoopmans/` projects, which already formalise much of
 Chapters 2 and 8 (and Propositions 6.1–6.4 in their discrete-time library).
 
-Status: decisions settled 2026-12-08 (§4, all as recommended); Phase 0 scaffold done 2026-12-08 on branch
-`acemoglu-scaffold`; next Appendix A.
+Status: decisions settled 2026-12-08 (§4, all as recommended); Phase 0 scaffold done 2026-12-08; Appendix A done 2026-12-11 (250 theorems, 28 corrections) on branch
+`acemoglu-chA-real-analysis`; next Appendix B.
 
 ---
 

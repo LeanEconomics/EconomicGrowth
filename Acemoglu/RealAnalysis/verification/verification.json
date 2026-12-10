@@ -1,0 +1,2946 @@
+{
+  "checked_at_utc": "2026-12-10T23:00:30.704879+00:00",
+  "theorems": 250,
+  "module_theorems": {
+    "AcemogluRealAnalysis/MetricSpaces.lean": 55,
+    "AcemogluRealAnalysis/Compactness.lean": 27,
+    "AcemogluRealAnalysis/ProductTopology.lean": 21,
+    "AcemogluRealAnalysis/Correspondences.lean": 18,
+    "AcemogluRealAnalysis/ConvexityFixedPoints.lean": 22,
+    "AcemogluRealAnalysis/OneVariableCalculus.lean": 22,
+    "AcemogluRealAnalysis/SeveralVariables.lean": 14,
+    "AcemogluRealAnalysis/NormedSeparation.lean": 39,
+    "AcemogluRealAnalysis/SaddlePoint.lean": 20,
+    "AcemogluRealAnalysis/KuhnTucker.lean": 12
+  },
+  "audited_declarations": 291,
+  "declarations": [
+    {
+      "name": "Acemoglu.RealAnalysis.metricSpaces_defA1_properties",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_1_minkowski",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_1_minkowski_tsum",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_2_dp_triangle",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_1_dinf_le_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_2_dinf_triangle",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.metricSpaces_supDist",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_3_supDist_triangle",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_1_supDist_infinite",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_2_nbhd_eq_ball",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_2",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_3_isOpen_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_3_isClosed_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_3_mem_closure_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_3_closure_interior",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.metricSpaces_unitIcc",
+      "kind": "abbrev",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.metricSpaces_exampleA3Set",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_3_printed_interior_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_3_interior_eq",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_1",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_1_iUnion",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_1_iInter_finite",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_1_iInter_closed",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_1_iUnion_closed_finite",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_4_iInter_eq",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_4_not_isOpen",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.IsOpenWrt",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.NbhdEquiv",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.PrintedNbhdEquiv",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_4_isOpenWrt_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_4_nbhdEquiv_of_sameOpen",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_4_printed_not_equiv",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_5_isOpen_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_5",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_5_isBounded_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_9_tendsto_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_10_net_tendsto_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_2_unique",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_3_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_7_not_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_4_monotone",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_4_antitone",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.metricSpaces_barMetric",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_4_barMetric_not_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_11_isLUB",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.metricSpaces_limsup_tail",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.metricSpaces_liminf_tail",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_5_chain",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_5_tendsto_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_5_mono",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_12_cauchySeq_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.lemma_A_1",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.metricSpaces_unitIoc",
+      "kind": "abbrev",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.metricSpaces_exampleA8Seq",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_8_cauchy_not_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_13_complete_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_14_continuousAt_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_6",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_7",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.metricSpaces_continuousAt_add_div",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_2",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_3_IVT",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_6_isClosed_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_10_isConnected_image",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/MetricSpaces.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_15_topology_properties",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_16_open_eq_sUnion",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_9_discrete",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_9_indiscrete",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.compactness_discreteMetric",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.compactness_discreteMetric_isOpen",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.PrintedMetrizable",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_17_printed_trivial",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_8_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_8",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_18_tendsto_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_19_continuousAt_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_4",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_9",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_21_isCompact_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_10",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.lemma_A_2_factA11",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_8",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_9_weierstrass",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.corollary_A_1",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_5_nets",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_6_heineBorel",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_6_subspace_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_10_not_compact",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_7_bolzanoWeierstrass",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_13_t2",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_9_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_9_empty_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.corollary_A_1_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Compactness.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_22_isTopologicalBasis",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_12",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.IsWeakerThan",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_23_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_10",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.productTopology_continuous_of_components",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_11_continuous_tsum",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_12_tychonoff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_12_tychonoff_pi",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.boxTopology",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_15_proj_continuous",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_15_finite",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_15_infinite",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_15_infinite_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_16_t2",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.productTopology_discountedIntegral",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.TheoremA11Part2Printed",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.productTopology_netPoint",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.productTopology_net_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.productTopology_net_integral",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_11_part2_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.productTopology_feasibleControls",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.ExA21Part2Printed",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.productTopology_gEx",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.productTopology_feasible_bounded",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.productTopology_tent",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.productTopology_spike",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.productTopology_tent_mem",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.productTopology_tent_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.productTopology_spike_not_continuous",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_21_part2_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ProductTopology.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.BookUHCAt",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.BookLHCAt",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.SeqUHCAt",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.SeqLHCAt",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.ClosedGraphAt",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_24_uhc_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_24_lhc_iff",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_25_uhc_iff_slp",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_25_lhc_iff_slp",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.correspondences_tendsto_of_dist_lt",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_13_uhc",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_13_lhc",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_17_uhc",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_17_lhc",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_14_seq",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_14",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_15",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.correspondences_exampleA12",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_12",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.correspondences_value",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.correspondences_argmax",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_13_berge",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_13_berge_seq",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_13_instance",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_18_1",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_18_2",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/Correspondences.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.StrictQuasiconcaveA28",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.StrictQuasiconvexA28",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.quasiconcaveOn_iff_A28",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_14_1_convex",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_14_1",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_14_2",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_14_3",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_14_needs_nonempty",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.argminA15",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.argminA15_eq_argmax_neg",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_15_1",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_15_2",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_15_3",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_16",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.convexFP_isClosed_graphOn",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_16",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_17",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_17_of_kakutani",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exerciseA22Corr",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exerciseA22Corr_subset",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_22",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_23_1",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_23_2_compact",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_23_2_convex",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_23_2_continuous",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_23_2_quasiconcave",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/ConvexityFixedPoints.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_17",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_17_at",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exampleA13Fn",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_13",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_18_1",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_18_2",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_19_zero",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_19_printed_infty_vacuous",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.oneVar_cauchy_step",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_19_infty_right",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_19_infty_left",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_19_infty",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.oneVar_taylor_sum_split",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.oneVar_taylorWithinEval_uIcc",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_20",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.oneVar_taylorWithinEval_univ",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.corollary_A_2_1",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.corollary_A_2_1_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.corollary_A_2_2_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.oneVar_iteratedDeriv_expNegInvGlue_zero",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.corollary_A_2_2_smooth_not_analytic",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.corollary_A_2_2",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.corollary_A_3",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/OneVariableCalculus.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.equation_A_3",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SeveralVariables.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.equation_A_3_unique",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SeveralVariables.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.jacobian_entry_partial",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SeveralVariables.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_14",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SeveralVariables.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.jacobianOfPartials",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/SeveralVariables.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_18_hasFDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SeveralVariables.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_18",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SeveralVariables.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_21_of_hasFDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SeveralVariables.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_21",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SeveralVariables.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.severalVar_not_isLittleO_pow",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SeveralVariables.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_21_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SeveralVariables.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_21_missing_half_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SeveralVariables.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_22",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SeveralVariables.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_23",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SeveralVariables.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_23_unique",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SeveralVariables.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_31",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_31_seminorm_misdefined",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_15_euclidean",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_15_continuous_sup",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_15_continuous_sup_unbounded",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_15_lp_norm",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_15_linfty_norm",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_15_lp_normed",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.finiteSequences",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_15_finiteSequences_norm",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_15_finiteSequences_ne_c0",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_15_discrete_not_norm",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_32",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_32_euclidean",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_24_part1",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_24_part2",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_24_opNorm",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.definition_A_33",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_19",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_16_part1",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_16_part1_coordinates",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_25",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_25_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_26",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_26_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_31",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_31_interior_empty",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.linftyOne",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_32",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_26_empty_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.separation_zero_finiteDimensional",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_26_disjoint",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.dual_l1_summable",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.dual_l1_tsum_le",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.dualPairingL1",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.dualPairingL1_single",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_20_part1_injective",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_20_part1_norm_le",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.fact_A_20_part1_not_surjective",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.dualPairingHolder",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_16_part2_norm_le",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_16_part2_injective",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.example_A_16_part2_instance",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/NormedSeparation.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.constrainedLagrangian",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.saddle_false_of_forall_pos",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.saddle_le_of_forall_pos",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.saddle_dual_decomp",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_27_part1",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_27_part2",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_27_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.saddle_concaveOn_le_add_fderiv",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.saddle_convexOn_add_fderiv_le",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.equation_A_10_of_saddle",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.equation_A_10_sufficient",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.equation_A_10_sufficiency_printed_false_quasiconcave",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.equation_A_10_sufficiency_printed_false_concave",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.constrained_feasible_convex",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_33",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.slater_interior_of_continuous",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.slater_iff_interior_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_34_unique_solution",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_34_not_slater",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_34_no_saddle_multiplier",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_34_no_A10_multiplier",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/SaddlePoint.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.kkt_pi_range_eq_top",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/KuhnTucker.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.kkt_deriv_nonpos_of_right_max",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/KuhnTucker.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.kuhnTucker_of_eventually",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/KuhnTucker.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_28",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/KuhnTucker.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_28_instance",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/KuhnTucker.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_35_unique_solution",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/KuhnTucker.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_35_hasStrictFDerivAt_g",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/KuhnTucker.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_35_no_multiplier",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/KuhnTucker.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.exercise_A_35_not_licq",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/KuhnTucker.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.kktKinkConstraint",
+      "kind": "def",
+      "module": "AcemogluRealAnalysis/KuhnTucker.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.kktKinkConstraint_eq_zero",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/KuhnTucker.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.kktKinkConstraint_hasFDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/KuhnTucker.lean"
+    },
+    {
+      "name": "Acemoglu.RealAnalysis.theorem_A_28_differentiable_false",
+      "kind": "theorem",
+      "module": "AcemogluRealAnalysis/KuhnTucker.lean"
+    }
+  ],
+  "full_build": "passed",
+  "fresh_source_compilation": "passed",
+  "fresh_source_lint_options": [
+    "-Dlinter.mathlibStandardSet=true",
+    "-Dlinter.style.header=false"
+  ],
+  "axioms": {
+    "Acemoglu.RealAnalysis.metricSpaces_defA1_properties": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_1_minkowski": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_1_minkowski_tsum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_2_dp_triangle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_1_dinf_le_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_2_dinf_triangle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.metricSpaces_supDist": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_3_supDist_triangle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_1_supDist_infinite": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_2_nbhd_eq_ball": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_3_isOpen_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_3_isClosed_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_3_mem_closure_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_3_closure_interior": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.metricSpaces_unitIcc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.metricSpaces_exampleA3Set": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_3_printed_interior_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_3_interior_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_1_iUnion": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_1_iInter_finite": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_1_iInter_closed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_1_iUnion_closed_finite": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_4_iInter_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_4_not_isOpen": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.IsOpenWrt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.NbhdEquiv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.PrintedNbhdEquiv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_4_isOpenWrt_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_4_nbhdEquiv_of_sameOpen": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_4_printed_not_equiv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_5_isOpen_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_5_isBounded_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_9_tendsto_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_10_net_tendsto_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_2_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_3_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_7_not_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_4_monotone": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_4_antitone": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.metricSpaces_barMetric": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_4_barMetric_not_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_11_isLUB": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.metricSpaces_limsup_tail": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.metricSpaces_liminf_tail": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_5_chain": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_5_tendsto_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_5_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_12_cauchySeq_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.lemma_A_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.metricSpaces_unitIoc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.metricSpaces_exampleA8Seq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_8_cauchy_not_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_13_complete_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_14_continuousAt_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.metricSpaces_continuousAt_add_div": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_3_IVT": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_6_isClosed_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_10_isConnected_image": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_15_topology_properties": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_16_open_eq_sUnion": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_9_discrete": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_9_indiscrete": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.compactness_discreteMetric": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.compactness_discreteMetric_isOpen": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.PrintedMetrizable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_17_printed_trivial": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_8_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_18_tendsto_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_19_continuousAt_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_21_isCompact_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_10": [],
+    "Acemoglu.RealAnalysis.lemma_A_2_factA11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_9_weierstrass": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.corollary_A_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_5_nets": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_6_heineBorel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_6_subspace_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_10_not_compact": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_7_bolzanoWeierstrass": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_13_t2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_9_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_9_empty_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.corollary_A_1_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_22_isTopologicalBasis": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.IsWeakerThan": [],
+    "Acemoglu.RealAnalysis.definition_A_23_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.productTopology_continuous_of_components": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_11_continuous_tsum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_12_tychonoff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_12_tychonoff_pi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.boxTopology": [],
+    "Acemoglu.RealAnalysis.exercise_A_15_proj_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_15_finite": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_15_infinite": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_15_infinite_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_16_t2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.productTopology_discountedIntegral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.TheoremA11Part2Printed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.productTopology_netPoint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.productTopology_net_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.productTopology_net_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_11_part2_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.productTopology_feasibleControls": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.ExA21Part2Printed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.productTopology_gEx": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.productTopology_feasible_bounded": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.productTopology_tent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.productTopology_spike": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.productTopology_tent_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.productTopology_tent_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.productTopology_spike_not_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_21_part2_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.BookUHCAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.BookLHCAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.SeqUHCAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.SeqLHCAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.ClosedGraphAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_24_uhc_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_24_lhc_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_25_uhc_iff_slp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_25_lhc_iff_slp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.correspondences_tendsto_of_dist_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_13_uhc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_13_lhc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_17_uhc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_17_lhc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_14_seq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.correspondences_exampleA12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.correspondences_value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.correspondences_argmax": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_13_berge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_13_berge_seq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_13_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_18_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_18_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.StrictQuasiconcaveA28": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.StrictQuasiconvexA28": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.quasiconcaveOn_iff_A28": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_14_1_convex": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_14_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_14_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_14_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_14_needs_nonempty": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.argminA15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.argminA15_eq_argmax_neg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_15_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_15_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_15_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.convexFP_isClosed_graphOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_17_of_kakutani": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exerciseA22Corr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exerciseA22Corr_subset": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_22": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_23_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_23_2_compact": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_23_2_convex": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_23_2_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_23_2_quasiconcave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_17_at": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exampleA13Fn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_18_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_18_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_19_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_19_printed_infty_vacuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.oneVar_cauchy_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_19_infty_right": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_19_infty_left": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_19_infty": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.oneVar_taylor_sum_split": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.oneVar_taylorWithinEval_uIcc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.oneVar_taylorWithinEval_univ": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.corollary_A_2_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.corollary_A_2_1_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.corollary_A_2_2_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.oneVar_iteratedDeriv_expNegInvGlue_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.corollary_A_2_2_smooth_not_analytic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.corollary_A_2_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.corollary_A_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.equation_A_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.equation_A_3_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.jacobian_entry_partial": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.jacobianOfPartials": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_18_hasFDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_21_of_hasFDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_21": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.severalVar_not_isLittleO_pow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_21_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_21_missing_half_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_22": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_23": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_23_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_31": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_31_seminorm_misdefined": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_15_euclidean": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_15_continuous_sup": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_15_continuous_sup_unbounded": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_15_lp_norm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_15_linfty_norm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_15_lp_normed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.finiteSequences": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_15_finiteSequences_norm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_15_finiteSequences_ne_c0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_15_discrete_not_norm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_32": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_32_euclidean": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_24_part1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_24_part2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_24_opNorm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.definition_A_33": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_19": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_16_part1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_16_part1_coordinates": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_25": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_25_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_26": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_26_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_31": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_31_interior_empty": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.linftyOne": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_32": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_26_empty_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.separation_zero_finiteDimensional": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_26_disjoint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.dual_l1_summable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.dual_l1_tsum_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.dualPairingL1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.dualPairingL1_single": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_20_part1_injective": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_20_part1_norm_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.fact_A_20_part1_not_surjective": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.dualPairingHolder": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_16_part2_norm_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_16_part2_injective": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.example_A_16_part2_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.constrainedLagrangian": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.saddle_false_of_forall_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.saddle_le_of_forall_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.saddle_dual_decomp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_27_part1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_27_part2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_27_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.saddle_concaveOn_le_add_fderiv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.saddle_convexOn_add_fderiv_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.equation_A_10_of_saddle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.equation_A_10_sufficient": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.equation_A_10_sufficiency_printed_false_quasiconcave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.equation_A_10_sufficiency_printed_false_concave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.constrained_feasible_convex": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_33": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.slater_interior_of_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.slater_iff_interior_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_34_unique_solution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_34_not_slater": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_34_no_saddle_multiplier": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_34_no_A10_multiplier": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.kkt_pi_range_eq_top": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.kkt_deriv_nonpos_of_right_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.kuhnTucker_of_eventually": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_28": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_28_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_35_unique_solution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_35_hasStrictFDerivAt_g": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_35_no_multiplier": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.exercise_A_35_not_licq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.kktKinkConstraint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.kktKinkConstraint_eq_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.kktKinkConstraint_hasFDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.RealAnalysis.theorem_A_28_differentiable_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "source_sha256": {
+    "AcemogluRealAnalysis/MetricSpaces.lean": "518a455bc98c6cdeadf7bab48529c9638ca6fb175b1588952b4c751d12946f76",
+    "AcemogluRealAnalysis/Compactness.lean": "1a4cf966f101238825b7c6eff76d2fc273c3dc690b44cbe99f76536bb5bf00be",
+    "AcemogluRealAnalysis/ProductTopology.lean": "8018056538782b023ca0da9cdd403e2c92e079863806f7aff4439b2bd9c79d75",
+    "AcemogluRealAnalysis/Correspondences.lean": "e8435a446f2e3ab735ee133bec609002951957f08b563855b34703e395030c92",
+    "AcemogluRealAnalysis/ConvexityFixedPoints.lean": "05b3869a876eb6faf6e3f45c283f0d82ca184a0ccb72b2ba71bac5b90ee8c8cf",
+    "AcemogluRealAnalysis/OneVariableCalculus.lean": "97d63e3eb2077c94ba4e067206ff2cd61d0179311aa747f0187454a003dfa64b",
+    "AcemogluRealAnalysis/SeveralVariables.lean": "189ed91e170618a7386a0087f2cdb727d0ee29595a778d9473938d07cdcbc971",
+    "AcemogluRealAnalysis/NormedSeparation.lean": "68ec69396736b0e31292ce7bed4a8bd78463ced2436ac4b835d6a048b7c9dce0",
+    "AcemogluRealAnalysis/SaddlePoint.lean": "931cb64f635176b2c0b0d5d67d059c82c459a950b3cbfb435a854eec8dab3d6f",
+    "AcemogluRealAnalysis/KuhnTucker.lean": "105397215930dd0d6dd264b7ca5f7e364c453a518bfcc8bc8468bcacd31f06d8",
+    "AcemogluRealAnalysis.lean": "fb383210dd919036ce168e6a4649c8279e3c7cf5d0c8a8f7c558420280e82d33",
+    "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
+    "lakefile.toml": "fbf18a58bb740277d49368ebffcfa72ac997333a6d17eb7ad222c7d647c35e9d",
+    "lake-manifest.json": "3f5de57cd3e06af383f27897d40ebfb4209fbcb635cd66026b2a077329539ff7",
+    "proof-manifest.json": "e88135578c22fe35f86f04feaf38e240b7d7ade1d5f0a184c475c8944e579af3",
+    "scripts/verify.py": "b04c46a7dbcbf2c3fc54dfc3861895ed182e737f3f8eb1a293c808f304075cb9",
+    "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
+  },
+  "fresh_audit_sha256": "409d5eea3a69e30404b6a615f52e7fc4a481c7d500141122128c3e8d8a9c4e6f",
+  "lean_toolchain": "leanprover/lean4:v4.34.0",
+  "scope": "Acemoglu Appendix A (MS pp. 1116-1159): odds and ends in real analysis and applications to optimization.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Appendix Chapter A"
+}

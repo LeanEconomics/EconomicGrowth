@@ -55,6 +55,7 @@ book are in [PROPOSAL-Acemoglu.md](PROPOSAL-Acemoglu.md).
 | Chapter | Project | Checked results |
 | --- | --- | --- |
 | 1 | (none: no formal content) | — |
+| A | [RealAnalysis](Acemoglu/RealAnalysis/README.md) | 250 theorems: metric and topological spaces, compactness, product topologies, hemicontinuity and Berge's theorem, Kakutani and Brouwer, one- and several-variable calculus, separating hyperplanes, the Slater saddle point and Kuhn–Tucker with nonnegative multipliers; 28 printed statements corrected |
 
 ## Build and verify
 
