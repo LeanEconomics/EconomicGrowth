@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [SolowSwan, Uzawa, RamseyCassKoopmans, Acemoglu/RealAnalysis]
+        project: [SolowSwan, Uzawa, RamseyCassKoopmans, Acemoglu/RealAnalysis, Acemoglu/DifferentialEquations]
     defaults:
       run:
         working-directory: ${{ matrix.project }}

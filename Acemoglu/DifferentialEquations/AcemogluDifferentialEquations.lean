@@ -1,0 +1,9 @@
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+import AcemogluDifferentialEquations.IntegralsEigen
+import AcemogluDifferentialEquations.LinearODE
+import AcemogluDifferentialEquations.NonlinearSeparable
+import AcemogluDifferentialEquations.ExistenceUniqueness
+import AcemogluDifferentialEquations.DifferenceEquationsB

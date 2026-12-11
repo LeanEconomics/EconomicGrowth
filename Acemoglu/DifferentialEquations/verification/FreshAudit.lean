@@ -1,0 +1,2761 @@
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+import Mathlib.LinearAlgebra.Eigenspace.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.ODE.ExistUnique
+import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.Normed.Ring.Units
+import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import Mathlib.Topology.Instances.Matrix
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.Arsinh
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Topology.Order.IntermediateValue
+import DifferenceEquations.Scalar
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Matrix.ToLin
+set_option autoImplicit false
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Appendix B.1–B.2: eigenvalues and integrals
+
+Acemoglu, *Introduction to Modern Economic Growth*, Appendix B, Sections B.1 and B.2
+(MS pp. 1161–1164), with Exercise B.1.
+
+* §B.1 (MS pp. 1161–1162): a matrix is invertible iff its determinant is nonzero
+  (`section_B_1_isUnit_iff_det_ne_zero`, `section_B_1_det_ne_zero_iff_ker`,
+  `section_B_1_inv_mul`); an invertible matrix has no zero (complex) eigenvalue
+  (`section_B_1_eigenvalue_ne_zero`); eigenvectors may be rescaled
+  (`section_B_1_eigenvector_smul`); `n` distinct real eigenvalues give `P⁻¹ A P = D`
+  (`section_B_1_diagonalize`, `section_B_1_diagonalize_of_det`).
+* Theorem B.1 (FTC I): `theorem_B_1` (continuity of the primitive and one-sided derivative at
+  every point of `[a,b]` where `f` is continuous), `theorem_B_1_interior` (two-sided derivative).
+  Riemann integrability is replaced by (Lebesgue) interval integrability, which is weaker.
+* Theorem B.2 (FTC II): `theorem_B_2` (existence of a primitive), `theorem_B_2_antiderivative`
+  (any antiderivative).
+* Theorem B.3 (integration by parts): `theorem_B_3`.
+* Theorem B.4 (Leibniz's rule): false as printed, `theorem_B_4_printed_false` (a moving bump
+  `leibnizBump` with `leibnizBump_integral`, `leibnizBump_eventually_zero`); corrected with jointly
+  continuous `f` and `∂f/∂y` and differentiable variable limits, `theorem_B_4` (built from the
+  constant-limit case `theorem_B_4_const` and the boundary estimate
+  `leibniz_boundary_hasDerivAt_zero`); Mathlib's dominated constant-limit form,
+  `theorem_B_4_dominated`.
+* Exercise B.1: `exercise_B_1` (via Theorem B.3) and `exercise_B_1_mathlib`.
+-/
+
+namespace Acemoglu.DifferentialEquations
+
+open Set Filter Topology MeasureTheory intervalIntegral
+open scoped Matrix Interval
+
+section EigenReview
+
+variable {n : ℕ}
+
+/-- Acemoglu, §B.1, MS p. 1161: a square real matrix is invertible iff `det A ≠ 0`. -/
+theorem section_B_1_isUnit_iff_det_ne_zero (A : Matrix (Fin n) (Fin n) ℝ) :
+    IsUnit A ↔ A.det ≠ 0 := by
+  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
+
+/-- Acemoglu, §B.1, MS p. 1161: `det A ≠ 0` iff the only solution of `A v = 0` is `v = 0`. -/
+theorem section_B_1_det_ne_zero_iff_ker (A : Matrix (Fin n) (Fin n) ℝ) :
+    A.det ≠ 0 ↔ ∀ v : Fin n → ℝ, A *ᵥ v = 0 → v = 0 := by
+  rw [Ne, ← Matrix.exists_mulVec_eq_zero_iff]
+  constructor
+  · intro h v hv
+    by_contra hne
+    exact h ⟨v, hne, hv⟩
+  · rintro h ⟨v, hne, hv⟩
+    exact hne (h v hv)
+
+/-- Acemoglu, §B.1, MS p. 1162: if `det A ≠ 0` then `A⁻¹ A = I`. -/
+theorem section_B_1_inv_mul (A : Matrix (Fin n) (Fin n) ℝ) (h : A.det ≠ 0) :
+    A⁻¹ * A = 1 :=
+  Matrix.nonsing_inv_mul A (isUnit_iff_ne_zero.mpr h)
+
+/-- Acemoglu, §B.1, MS p. 1162: an invertible real matrix has no zero eigenvalue (eigenvalues are
+the complex roots of `det (A - ξ I) = 0`). -/
+theorem section_B_1_eigenvalue_ne_zero (A : Matrix (Fin n) (Fin n) ℝ) (h : A.det ≠ 0) (ξ : ℂ)
+    (hξ : (A.map (algebraMap ℝ ℂ) - ξ • 1).det = 0) : ξ ≠ 0 := by
+  rintro rfl
+  rw [zero_smul, sub_zero, ← RingHom.mapMatrix_apply, ← RingHom.map_det] at hξ
+  exact h (by simpa using hξ)
+
+/-- Acemoglu, §B.1, MS p. 1162: a multiple of an eigenvector solves `(A - ξ I) v = 0`. -/
+theorem section_B_1_eigenvector_smul (A : Matrix (Fin n) (Fin n) ℝ) (ξ lam : ℝ)
+    (v : Fin n → ℝ) (hv : (A - ξ • 1) *ᵥ v = 0) : (A - ξ • 1) *ᵥ (lam • v) = 0 := by
+  rw [Matrix.mulVec_smul, hv, smul_zero]
+
+/-- Acemoglu, §B.1, MS p. 1162: if `A` has `n` distinct real eigenvalues `ξ j` with eigenvectors
+`v j`, then the matrix `P = (v_1, …, v_n)` of eigenvectors (as columns) is invertible and
+`P⁻¹ A P = D = diag(ξ_1, …, ξ_n)`. -/
+theorem section_B_1_diagonalize (A : Matrix (Fin n) (Fin n) ℝ) (ξ : Fin n → ℝ)
+    (hξ : Function.Injective ξ) (v : Fin n → Fin n → ℝ) (hv0 : ∀ j, v j ≠ 0)
+    (hv : ∀ j, A *ᵥ v j = ξ j • v j) :
+    IsUnit (Matrix.of fun i j => v j i).det ∧
+      (Matrix.of fun i j => v j i)⁻¹ * A * (Matrix.of fun i j => v j i) =
+        Matrix.diagonal ξ := by
+  set P : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i j => v j i with hP
+  have hli : LinearIndependent ℝ v :=
+    Module.End.eigenvectors_linearIndependent' (Matrix.toLin' A) ξ hξ v fun j =>
+      ⟨Module.End.mem_eigenspace_iff.mpr (by rw [Matrix.toLin'_apply]; exact hv j), hv0 j⟩
+  have hcol : P.col = v := by
+    funext j i
+    rfl
+  have hunit : IsUnit P := by
+    rw [← Matrix.linearIndependent_cols_iff_isUnit, hcol]
+    exact hli
+  have hdet : IsUnit P.det := (Matrix.isUnit_iff_isUnit_det P).mp hunit
+  refine ⟨hdet, ?_⟩
+  have hAP : A * P = P * Matrix.diagonal ξ := by
+    ext i j
+    rw [Matrix.mul_diagonal]
+    have := congrFun (hv j) i
+    simpa [Matrix.mulVec, dotProduct, Matrix.mul_apply, hP, mul_comm] using this
+  rw [Matrix.mul_assoc, hAP, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul P hdet, Matrix.one_mul]
+
+/-- Acemoglu, §B.1, MS p. 1162, with the eigenvectors produced from the defining equation
+`det (A - ξ_j I) = 0`: `n` distinct real eigenvalues give an invertible `P` whose columns are
+eigenvectors and `P⁻¹ A P = diag(ξ)`. -/
+theorem section_B_1_diagonalize_of_det (A : Matrix (Fin n) (Fin n) ℝ) (ξ : Fin n → ℝ)
+    (hξ : Function.Injective ξ) (hdet : ∀ j, (A - ξ j • 1).det = 0) :
+    ∃ P : Matrix (Fin n) (Fin n) ℝ, IsUnit P.det ∧ P⁻¹ * A * P = Matrix.diagonal ξ ∧
+      ∀ j, A *ᵥ (fun i => P i j) = ξ j • (fun i => P i j) := by
+  have hex : ∀ j, ∃ w : Fin n → ℝ, w ≠ 0 ∧ (A - ξ j • 1) *ᵥ w = 0 := fun j =>
+    Matrix.exists_mulVec_eq_zero_iff.mpr (hdet j)
+  choose v hv0 hv using hex
+  have hv' : ∀ j, A *ᵥ v j = ξ j • v j := by
+    intro j
+    have := hv j
+    rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, sub_eq_zero] at this
+    exact this
+  obtain ⟨h1, h2⟩ := section_B_1_diagonalize A ξ hξ v hv0 hv'
+  exact ⟨_, h1, h2, fun j => hv' j⟩
+
+end EigenReview
+
+section Integrals
+
+/-- Acemoglu, Theorem B.1 (Fundamental Theorem of Calculus I), MS p. 1163: for `f` integrable on
+`[a,b]`, `F x = ∫_a^x f` is continuous on `[a,b]`, and at every `x₀ ∈ [a,b]` where `f` is
+continuous (within `[a,b]`) `F` is differentiable (within `[a,b]`) with `F' x₀ = f x₀`.
+(Interval integrability, i.e. Lebesgue integrability, replaces Riemann integrability; every
+Riemann integrable function is Lebesgue integrable.) -/
+theorem theorem_B_1 (f : ℝ → ℝ) {a b : ℝ} (hab : a ≤ b) (hf : IntervalIntegrable f volume a b) :
+    ContinuousOn (fun x => ∫ t in a..x, f t) (Icc a b) ∧
+      ∀ x₀ ∈ Icc a b, ContinuousWithinAt f (Icc a b) x₀ →
+        HasDerivWithinAt (fun x => ∫ t in a..x, f t) (f x₀) (Icc a b) x₀ := by
+  have hIcc : IntegrableOn f (Icc a b) volume :=
+    (intervalIntegrable_iff_integrableOn_Icc_of_le hab).mp hf
+  refine ⟨?_, ?_⟩
+  · have := intervalIntegral.continuousOn_primitive_interval (μ := volume)
+      (a := a) (b := b) (f := f) (by rwa [uIcc_of_le hab])
+    rwa [uIcc_of_le hab] at this
+  · intro x₀ hx₀ hc
+    have : Fact (x₀ ∈ Icc a b) := ⟨hx₀⟩
+    have hint : IntervalIntegrable f volume a x₀ :=
+      hf.mono_set (by
+        rw [uIcc_of_le hab, uIcc_of_le hx₀.1]
+        exact Icc_subset_Icc le_rfl hx₀.2)
+    exact integral_hasDerivWithinAt_right hint
+      ⟨Icc a b, self_mem_nhdsWithin, hIcc.aestronglyMeasurable⟩ hc
+
+/-- Acemoglu, Theorem B.1, MS p. 1163, at an interior point: `F' x₀ = f x₀` (two-sided). -/
+theorem theorem_B_1_interior (f : ℝ → ℝ) {a b : ℝ} (hab : a ≤ b)
+    (hf : IntervalIntegrable f volume a b) {x₀ : ℝ} (hx₀ : x₀ ∈ Ioo a b)
+    (hc : ContinuousAt f x₀) : HasDerivAt (fun x => ∫ t in a..x, f t) (f x₀) x₀ := by
+  have hIcc : IntegrableOn f (Icc a b) volume :=
+    (intervalIntegrable_iff_integrableOn_Icc_of_le hab).mp hf
+  have hint : IntervalIntegrable f volume a x₀ :=
+    hf.mono_set (by
+      rw [uIcc_of_le hab, uIcc_of_le hx₀.1.le]
+      exact Icc_subset_Icc le_rfl hx₀.2.le)
+  exact integral_hasDerivAt_right hint
+    ⟨Icc a b, Icc_mem_nhds hx₀.1 hx₀.2, hIcc.aestronglyMeasurable⟩ hc
+
+/-- Acemoglu, Theorem B.2 (Fundamental Theorem of Calculus II), MS p. 1163: a continuous `f` on
+`[a,b]` has a primitive `F`, differentiable on `[a,b]` (one-sided at the endpoints) with `F' = f`,
+and `∫_a^b f = F b - F a`. -/
+theorem theorem_B_2 (f : ℝ → ℝ) {a b : ℝ} (hab : a ≤ b) (hf : ContinuousOn f (Icc a b)) :
+    ∃ F : ℝ → ℝ, (∀ x ∈ Icc a b, HasDerivWithinAt F (f x) (Icc a b) x) ∧
+      ∫ x in a..b, f x = F b - F a := by
+  have hint : IntervalIntegrable f volume a b :=
+    (hf.mono (by rw [uIcc_of_le hab])).intervalIntegrable
+  refine ⟨fun x => ∫ t in a..x, f t, fun x hx => (theorem_B_1 f hab hint).2 x hx (hf x hx), ?_⟩
+  simp
+
+/-- Acemoglu, Theorem B.2, MS p. 1163, for an arbitrary antiderivative: if `F` is continuous on
+`[a,b]` with `F' = f` on `(a,b)` and `f` is continuous, then `∫_a^b f = F b - F a`. -/
+theorem theorem_B_2_antiderivative (f F : ℝ → ℝ) {a b : ℝ} (hab : a ≤ b)
+    (hf : ContinuousOn f (Icc a b)) (hF : ContinuousOn F (Icc a b))
+    (hF' : ∀ x ∈ Ioo a b, HasDerivAt F (f x) x) : ∫ x in a..b, f x = F b - F a :=
+  integral_eq_sub_of_hasDerivAt_of_le hab hF hF'
+    ((hf.mono (by rw [uIcc_of_le hab])).intervalIntegrable)
+
+/-- Acemoglu, Theorem B.3 (integration by parts), MS p. 1164: for continuous `f, g` with
+antiderivatives `F, G` on `[a,b]`, `∫ F g = F(b)G(b) - F(a)G(a) - ∫ G f`. -/
+theorem theorem_B_3 (f g F G : ℝ → ℝ) {a b : ℝ} (hab : a ≤ b)
+    (hf : ContinuousOn f (Icc a b)) (hg : ContinuousOn g (Icc a b))
+    (hF : ∀ x ∈ Icc a b, HasDerivAt F (f x) x) (hG : ∀ x ∈ Icc a b, HasDerivAt G (g x) x) :
+    ∫ x in a..b, F x * g x = F b * G b - F a * G a - ∫ x in a..b, G x * f x := by
+  have h := integral_mul_deriv_eq_deriv_mul (a := a) (b := b) (u := F) (v := G) (u' := f)
+    (v' := g) (by rw [uIcc_of_le hab]; exact hF) (by rw [uIcc_of_le hab]; exact hG)
+    ((hf.mono (by rw [uIcc_of_le hab])).intervalIntegrable)
+    ((hg.mono (by rw [uIcc_of_le hab])).intervalIntegrable)
+  rw [h]
+  simp only [mul_comm (f _)]
+
+/-- Acemoglu, Exercise B.1, MS p. 1177: for `0 < a ≤ b`,
+`∫_a^b ln x dx = (b ln b - b) - (a ln a - a)`, by integration by parts (Theorem B.3) with
+`F = ln`, `g = 1`. -/
+theorem exercise_B_1 {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    ∫ x in a..b, Real.log x = (b * Real.log b - b) - (a * Real.log a - a) := by
+  have hpos : ∀ x ∈ Icc a b, 0 < x := fun x hx => ha.trans_le hx.1
+  have h := theorem_B_3 (fun x => x⁻¹) (fun _ => (1 : ℝ)) Real.log (fun x => x) hab
+    (continuousOn_inv₀.mono fun x hx => (hpos x hx).ne') continuousOn_const
+    (fun x hx => Real.hasDerivAt_log (hpos x hx).ne') (fun x _ => hasDerivAt_id x)
+  simp only [mul_one] at h
+  rw [h]
+  have h2 : ∫ x in a..b, x * x⁻¹ = ∫ _ in a..b, (1 : ℝ) := by
+    refine integral_congr fun x hx => ?_
+    rw [uIcc_of_le hab] at hx
+    exact mul_inv_cancel₀ (hpos x hx).ne'
+  rw [h2, intervalIntegral.integral_const, smul_eq_mul, mul_one]
+  ring
+
+/-- Acemoglu, Exercise B.1, MS p. 1177: the same value from Mathlib's `integral_log`, valid for
+all `a, b` with Mathlib's convention `log x = log |x|`, `log 0 = 0`. -/
+theorem exercise_B_1_mathlib (a b : ℝ) :
+    ∫ x in a..b, Real.log x = (b * Real.log b - b) - (a * Real.log a - a) := by
+  rw [integral_log]
+  ring
+
+/-! ### Theorem B.4 (Leibniz's rule) -/
+
+/-- A moving bump: for `y ≠ 0`, `x ↦ leibnizBump x y` is the parabola `6x(|y|-x)/|y|³` on
+`[0,|y|]` and zero elsewhere, with integral `1`; `leibnizBump x 0 = 0`. -/
+noncomputable def leibnizBump (x y : ℝ) : ℝ := 6 * max 0 (x * (|y| - x)) / |y| ^ 3
+
+/-- For `0 < y ≤ 1` the bump has integral `1` over `[0,1]`. -/
+theorem leibnizBump_integral {y : ℝ} (hy : 0 < y) (hy1 : y ≤ 1) :
+    ∫ x in (0 : ℝ)..1, leibnizBump x y = 1 := by
+  have hc : Continuous fun x => leibnizBump x y := by
+    unfold leibnizBump
+    fun_prop
+  rw [← integral_add_adjacent_intervals (b := y) (hc.intervalIntegrable _ _)
+    (hc.intervalIntegrable _ _)]
+  have h1 : ∫ x in (0 : ℝ)..y, leibnizBump x y = ∫ x in (0 : ℝ)..y, 6 * (x * (y - x)) / y ^ 3 := by
+    refine integral_congr fun x hx => ?_
+    rw [uIcc_of_le hy.le] at hx
+    simp only [leibnizBump, abs_of_pos hy]
+    rw [max_eq_right (mul_nonneg hx.1 (by linarith [hx.2]))]
+  have h2 : ∫ x in y..(1 : ℝ), leibnizBump x y = ∫ _ in y..(1 : ℝ), (0 : ℝ) := by
+    refine integral_congr fun x hx => ?_
+    rw [uIcc_of_le hy1] at hx
+    simp only [leibnizBump, abs_of_pos hy]
+    rw [max_eq_left (mul_nonpos_of_nonneg_of_nonpos (by linarith [hx.1]) (by linarith [hx.1]))]
+    simp
+  have hd : ∀ x, HasDerivAt (fun x => (3 * y * x ^ 2 - 2 * x ^ 3) / y ^ 3)
+      (6 * (x * (y - x)) / y ^ 3) x := by
+    intro x
+    have := (((hasDerivAt_pow 2 x).const_mul (3 * y)).sub
+      ((hasDerivAt_pow 3 x).const_mul 2)).div_const (y ^ 3)
+    convert this using 1
+    push_cast
+    ring
+  rw [h1, h2, integral_eq_sub_of_hasDerivAt (fun x _ => hd x)
+    ((by fun_prop : Continuous fun x : ℝ => 6 * (x * (y - x)) / y ^ 3).intervalIntegrable _ _)]
+  simp only [intervalIntegral.integral_zero, add_zero]
+  field_simp
+  ring
+
+/-- For each fixed `x`, `y ↦ leibnizBump x y` vanishes near `y = 0`. -/
+theorem leibnizBump_eventually_zero (x : ℝ) : ∀ᶠ y in 𝓝 (0 : ℝ), leibnizBump x y = 0 := by
+  have key : ∀ y, |y| ≤ |x| → leibnizBump x y = 0 := by
+    intro y hy
+    have hle : x * (|y| - x) ≤ 0 := by
+      have h1 : x * |y| ≤ |x| * |y| := mul_le_mul_of_nonneg_right (le_abs_self x) (abs_nonneg y)
+      have h2 : |x| * |y| ≤ |x| * |x| := mul_le_mul_of_nonneg_left hy (abs_nonneg x)
+      have h3 : |x| * |x| = x * x := by rw [← sq, sq_abs, sq]
+      nlinarith
+    simp only [leibnizBump, max_eq_left hle, mul_zero, zero_div]
+  rcases eq_or_ne x 0 with rfl | hx
+  · exact Eventually.of_forall fun y => by simp [leibnizBump]
+  · filter_upwards [Metric.ball_mem_nhds (0 : ℝ) (abs_pos.mpr hx)] with y hy
+    rw [Metric.mem_ball, Real.dist_eq, sub_zero] at hy
+    exact key y hy.le
+
+/-- Acemoglu, Theorem B.4 (Leibniz's rule), MS p. 1164, is false as printed: continuity of `f` in
+`x` and differentiability of `f` in `y` at `y₀` (for every `x`), with differentiable limits, do
+not give the formula. Here `f = leibnizBump`, `[a,b] = [0,1]`, `y₀ = 0`: every `f x ·` is
+differentiable at `0` with derivative `0` (it vanishes near `0`), but `∫_0^1 f(x,y) dx = 1` for
+`0 < y ≤ 1` while it is `0` at `y = 0`, so the integral is not even continuous at `0`. -/
+theorem theorem_B_4_printed_false :
+    ¬ ∀ (f : ℝ → ℝ → ℝ) (fy : ℝ → ℝ) (a b : ℝ → ℝ) (a' b' y₀ : ℝ),
+      (∀ y, Continuous fun x => f x y) → (∀ x, HasDerivAt (fun y => f x y) (fy x) y₀) →
+      HasDerivAt a a' y₀ → HasDerivAt b b' y₀ →
+      HasDerivAt (fun y => ∫ x in a y..b y, f x y)
+        ((∫ x in a y₀..b y₀, fy x) + b' * f (b y₀) y₀ - a' * f (a y₀) y₀) y₀ := by
+  intro h
+  have hd := h leibnizBump (fun _ => 0) (fun _ => 0) (fun _ => 1) 0 0 0
+    (fun y => by unfold leibnizBump; fun_prop)
+    (fun x => (hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq
+      (leibnizBump_eventually_zero x))
+    (hasDerivAt_const _ _) (hasDerivAt_const _ _)
+  have hcont := hd.continuousAt
+  have h0 : (∫ x in (0 : ℝ)..1, leibnizBump x 0) = 0 := by simp [leibnizBump]
+  have hlim : Tendsto (fun y => ∫ x in (0 : ℝ)..1, leibnizBump x y) (𝓝[>] 0) (𝓝 0) := by
+    have := hcont.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
+    simpa only [h0] using this
+  have hone : Tendsto (fun y => ∫ x in (0 : ℝ)..1, leibnizBump x y) (𝓝[>] 0) (𝓝 1) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with y hy
+    exact (leibnizBump_integral hy.1 hy.2.le).symm
+  exact one_ne_zero (tendsto_nhds_unique hone hlim)
+
+/-- Acemoglu, Theorem B.4, MS p. 1164, with constant limits (corrected hypotheses): if `f` and
+`∂f/∂y` are jointly continuous, then `d/dy ∫_α^β f(x,y) dx = ∫_α^β ∂f/∂y(x,y) dx`. -/
+theorem theorem_B_4_const (f fy : ℝ → ℝ → ℝ) (hf : Continuous (Function.uncurry f))
+    (hfy : Continuous (Function.uncurry fy))
+    (hderiv : ∀ x y, HasDerivAt (fun y => f x y) (fy x y) y) (α β y₀ : ℝ) :
+    HasDerivAt (fun y => ∫ x in α..β, f x y) (∫ x in α..β, fy x y₀) y₀ := by
+  obtain ⟨C, hC⟩ := (isCompact_uIcc.prod (isCompact_Icc (a := y₀ - 1) (b := y₀ + 1))
+    |>.exists_bound_of_continuousOn hfy.continuousOn)
+  have hfx : ∀ y, Continuous fun x => f x y := fun y =>
+    hf.comp (continuous_id.prodMk continuous_const)
+  have hfyx : ∀ y, Continuous fun x => fy x y := fun y =>
+    hfy.comp (continuous_id.prodMk continuous_const)
+  have := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume)
+    (a := α) (b := β) (F := fun y x => f x y) (F' := fun y x => fy x y) (x₀ := y₀)
+    (bound := fun _ => C) (s := Icc (y₀ - 1) (y₀ + 1))
+    (Icc_mem_nhds (by linarith) (by linarith))
+    (Eventually.of_forall fun y => (hfx y).aestronglyMeasurable)
+    ((hfx y₀).intervalIntegrable _ _) ((hfyx y₀).aestronglyMeasurable)
+    (ae_of_all _ fun x hx y hy => hC (x, y) ⟨uIoc_subset_uIcc hx, hy⟩)
+    intervalIntegrable_const (ae_of_all _ fun x _ y _ => hderiv x y)
+  exact this.2
+
+/-- Acemoglu, Theorem B.4, MS p. 1164, constant limits, Mathlib's dominated form: if `f(·,y)` is
+measurable near `y₀`, `f(·,y₀)` integrable, and `∂f/∂y` exists on a neighbourhood `s` of `y₀` and
+is bounded there by an integrable function, then
+`d/dy ∫_α^β f(x,y) dx = ∫_α^β ∂f/∂y(x,y₀) dx` at `y₀`. -/
+theorem theorem_B_4_dominated (f fy : ℝ → ℝ → ℝ) (bound : ℝ → ℝ) (α β y₀ : ℝ) {s : Set ℝ}
+    (hs : s ∈ 𝓝 y₀)
+    (hf_meas : ∀ᶠ y in 𝓝 y₀, AEStronglyMeasurable (fun x => f x y) (volume.restrict (Ι α β)))
+    (hf_int : IntervalIntegrable (fun x => f x y₀) volume α β)
+    (hfy_meas : AEStronglyMeasurable (fun x => fy x y₀) (volume.restrict (Ι α β)))
+    (h_bound : ∀ x ∈ Ι α β, ∀ y ∈ s, ‖fy x y‖ ≤ bound x)
+    (bound_integrable : IntervalIntegrable bound volume α β)
+    (h_diff : ∀ x ∈ Ι α β, ∀ y ∈ s, HasDerivAt (fun y => f x y) (fy x y) y) :
+    HasDerivAt (fun y => ∫ x in α..β, f x y) (∫ x in α..β, fy x y₀) y₀ :=
+  (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume)
+    (F := fun y x => f x y) (F' := fun y x => fy x y) hs hf_meas hf_int hfy_meas
+    (ae_of_all _ h_bound) bound_integrable (ae_of_all _ h_diff)).2
+
+/-- The moving-limit error term in Leibniz's rule: if `β` is differentiable at `y₀` and `f`,
+`∂f/∂y` is jointly continuous, then `y ↦ ∫_{β y₀}^{β y} (f(x,y) - f(x,y₀)) dx` has derivative
+`0` at `y₀`. -/
+theorem leibniz_boundary_hasDerivAt_zero (f fy : ℝ → ℝ → ℝ)
+    (hfy : Continuous (Function.uncurry fy))
+    (hderiv : ∀ x y, HasDerivAt (fun y => f x y) (fy x y) y) (β : ℝ → ℝ) (β' y₀ : ℝ)
+    (hβ : HasDerivAt β β' y₀) :
+    HasDerivAt (fun y => ∫ x in β y₀..β y, (f x y - f x y₀)) 0 y₀ := by
+  set c := β y₀ with hcdef
+  obtain ⟨C, hC⟩ := ((isCompact_Icc (a := c - 1) (b := c + 1)).prod
+    (isCompact_Icc (a := y₀ - 1) (b := y₀ + 1))).exists_bound_of_continuousOn hfy.continuousOn
+  set K := |C| + 1 with hK
+  have hKpos : 0 < K := by positivity
+  have hdiff : ∀ x ∈ Icc (c - 1) (c + 1), ∀ y ∈ Icc (y₀ - 1) (y₀ + 1),
+      ‖f x y - f x y₀‖ ≤ K * ‖y - y₀‖ := by
+    intro x hx y hy
+    refine Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (f := fun y => f x y)
+      (f' := fun y => fy x y) (fun s _ => (hderiv x s).hasDerivWithinAt) (fun s hs => ?_)
+      (convex_Icc _ _) ⟨by linarith, by linarith⟩ hy
+    exact (hC (x, s) ⟨hx, hs⟩).trans ((le_abs_self C).trans (by linarith))
+  rw [hasDerivAt_iff_isLittleO, Asymptotics.isLittleO_iff]
+  intro ε hε
+  have hδ : 0 < min 1 (ε / K) := lt_min one_pos (div_pos hε hKpos)
+  filter_upwards [Metric.tendsto_nhds.mp hβ.continuousAt.tendsto _ hδ,
+    Icc_mem_nhds (show y₀ - 1 < y₀ by linarith) (show y₀ < y₀ + 1 by linarith)] with y hy hyI
+  rw [Real.dist_eq] at hy
+  have hy1 : |β y - c| ≤ 1 := hy.le.trans (min_le_left _ _)
+  have hy2 : K * |β y - c| ≤ ε := by
+    have := hy.le.trans (min_le_right _ _)
+    rw [le_div_iff₀ hKpos] at this
+    linarith
+  rw [← hcdef]
+  simp only [integral_same, sub_zero, smul_zero]
+  have hbound : ∀ x ∈ Ι c (β y), ‖f x y - f x y₀‖ ≤ K * ‖y - y₀‖ := by
+    intro x hx
+    have hx' := uIoc_subset_uIcc hx
+    rw [mem_uIcc] at hx'
+    rw [abs_le] at hy1
+    apply hdiff x _ y hyI
+    constructor <;> rcases hx' with h | h <;> linarith [h.1, h.2]
+  calc ‖∫ x in c..β y, (f x y - f x y₀)‖ ≤ K * ‖y - y₀‖ * |β y - c| :=
+        norm_integral_le_of_norm_le_const hbound
+    _ = (K * |β y - c|) * ‖y - y₀‖ := by ring
+    _ ≤ ε * ‖y - y₀‖ := mul_le_mul_of_nonneg_right hy2 (norm_nonneg _)
+
+/-- Acemoglu, Theorem B.4 (Leibniz's rule), MS p. 1164, corrected: if `f` and `∂f/∂y` are jointly
+continuous and the limits `a(y), b(y)` are differentiable at `y₀`, then
+`d/dy ∫_{a(y)}^{b(y)} f(x,y) dx = ∫_{a(y₀)}^{b(y₀)} ∂f/∂y(x,y₀) dx + b'(y₀) f(b(y₀),y₀)
+- a'(y₀) f(a(y₀),y₀)` at `y₀`. -/
+theorem theorem_B_4 (f fy : ℝ → ℝ → ℝ) (hf : Continuous (Function.uncurry f))
+    (hfy : Continuous (Function.uncurry fy))
+    (hderiv : ∀ x y, HasDerivAt (fun y => f x y) (fy x y) y) (a b : ℝ → ℝ) (a' b' y₀ : ℝ)
+    (ha : HasDerivAt a a' y₀) (hb : HasDerivAt b b' y₀) :
+    HasDerivAt (fun y => ∫ x in a y..b y, f x y)
+      ((∫ x in a y₀..b y₀, fy x y₀) + b' * f (b y₀) y₀ - a' * f (a y₀) y₀) y₀ := by
+  have hfx : ∀ y, Continuous fun x => f x y := fun y =>
+    hf.comp (continuous_id.prodMk continuous_const)
+  have hii : ∀ y u v, IntervalIntegrable (fun x => f x y) volume u v := fun y _ _ =>
+    (hfx y).intervalIntegrable _ _
+  have hiid : ∀ y u v, IntervalIntegrable (fun x => f x y - f x y₀) volume u v := fun y _ _ =>
+    ((hfx y).sub (hfx y₀)).intervalIntegrable _ _
+  set P : ℝ → ℝ := fun u => ∫ x in (0 : ℝ)..u, f x y₀ with hP
+  have hPd : ∀ u, HasDerivAt P (f u y₀) u := fun u =>
+    integral_hasDerivAt_right (hii y₀ 0 u) ((hfx y₀).stronglyMeasurableAtFilter volume _)
+      (hfx y₀).continuousAt
+  set Q : ℝ → ℝ := fun y => ∫ x in a y₀..b y₀, f x y with hQ
+  have hQd : HasDerivAt Q (∫ x in a y₀..b y₀, fy x y₀) y₀ :=
+    theorem_B_4_const f fy hf hfy hderiv (a y₀) (b y₀) y₀
+  set Ea : ℝ → ℝ := fun y => ∫ x in a y₀..a y, (f x y - f x y₀) with hEa
+  set Eb : ℝ → ℝ := fun y => ∫ x in b y₀..b y, (f x y - f x y₀) with hEb
+  have hEad : HasDerivAt Ea 0 y₀ := leibniz_boundary_hasDerivAt_zero f fy hfy hderiv a a' y₀ ha
+  have hEbd : HasDerivAt Eb 0 y₀ := leibniz_boundary_hasDerivAt_zero f fy hfy hderiv b b' y₀ hb
+  have hsplit : (fun y => ∫ x in a y..b y, f x y) =
+      fun y => (P (b y) - P (a y)) + ((Q y - Q y₀) + Eb y - Ea y) := by
+    funext y
+    have e1 : ∫ x in a y..b y, f x y =
+        (∫ x in a y..b y, f x y₀) + ∫ x in a y..b y, (f x y - f x y₀) := by
+      rw [← integral_add (hii y₀ _ _) (hiid y _ _)]
+      congr 1
+      funext x
+      ring
+    have e2 : ∫ x in a y..b y, f x y₀ = P (b y) - P (a y) := by
+      simp only [hP]
+      rw [integral_interval_sub_left (hii y₀ _ _) (hii y₀ _ _)]
+    have e3 : ∫ x in a y..b y, (f x y - f x y₀) =
+        (∫ x in a y..a y₀, (f x y - f x y₀)) + (∫ x in a y₀..b y₀, (f x y - f x y₀)) +
+          ∫ x in b y₀..b y, (f x y - f x y₀) := by
+      rw [integral_add_adjacent_intervals (hiid y _ _) (hiid y _ _),
+        integral_add_adjacent_intervals (hiid y _ _) (hiid y _ _)]
+    have e4 : ∫ x in a y₀..b y₀, (f x y - f x y₀) = Q y - Q y₀ := by
+      simp only [hQ]
+      rw [integral_sub (hii y _ _) (hii y₀ _ _)]
+    rw [e1, e2, e3, e4, integral_symm (a y₀) (a y)]
+    simp only [hEa, hEb]
+    ring
+  rw [hsplit]
+  have hPb := (hPd (b y₀)).comp y₀ hb
+  have hPa := (hPd (a y₀)).comp y₀ ha
+  have htot := (hPb.sub hPa).add (((hQd.sub_const (Q y₀)).add hEbd).sub hEad)
+  refine htot.congr_deriv ?_
+  ring
+
+end Integrals
+
+end Acemoglu.DifferentialEquations
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Appendix B.3: linear differential equations
+
+Acemoglu, *Introduction to Modern Economic Growth*, Appendix B, Section B.3 (MS pp. 1164–1170),
+with Exercises B.2–B.7.
+
+Scalar equations (all on the whole real line):
+* (B.5)–(B.6) `x' = a x`: `equation_B_6` (solution), `equation_B_6_unique` (every solution is
+  `x 0 · e^{at}`), `equation_B_6_log_deriv` (the correct manipulation: divide by `x`, not `x'`).
+* (B.7)–(B.8) `x' = a(t) x`: `equation_B_8`, `equation_B_8_unique`.
+* (B.9)–(B.10) `x' = a x + b`, `a ≠ 0`: `exercise_B_3` (with `y = x + b/a`; the printed
+  `y = x - b/a` fails, `exercise_B_3_printed_false`), `equation_B_10` (solutions are exactly
+  (B.10)), `equation_B_10_needs_a_ne_zero`, the unique steady state `equation_B_10_steady_state`,
+  stability for `a < 0` `equation_B_10_stable`, divergence for `a > 0` `equation_B_10_unstable`.
+* (B.4), (B.11): `equation_B_11` (solution with `x 0 = c`), `exercise_B_4` (every solution).
+
+Systems, on a real Banach space `E` (for `n × n` matrices take `E = ℝⁿ` and `A` acting by
+`Matrix.mulVecLin`):
+* uniqueness for `x' = A(t) x` with continuous `A`: `linearODE_unique`.
+* (B.12): `equation_B_12` (`x(t) = exp(tA) x₀`, existence and uniqueness); Exercise B.5
+  (Lipschitz condition of Theorem B.10 for `x ↦ A x`): `exercise_B_5`.
+* Theorem B.5 (distinct real eigenvalues): `theorem_B_5`; stability consequences
+  `theorem_B_5_stable` and `theorem_B_5_tendsto_zero_iff` (the solution tends to `0` iff the
+  constants on the eigenvalues `ξ_j ≥ 0` vanish).
+* (B.15) state-transition matrix `IsStateTransition`, instances `equation_B_15_const`
+  (`Φ(t,s) = exp((t-s)A)`) and `equation_B_15_scalar` (`Φ(t,s) = exp(∫_s^t a) • 1`);
+  Exercise B.6 (B.17) `exercise_B_6`; the properties `equation_B_15_mul` (`Φ(t,s)Φ(s,r)=Φ(t,r)`),
+  `equation_B_15_mul_swap` (`Φ(t,s)Φ(s,t)=1`); Exercise B.7 (B.18) `exercise_B_7`,
+  `equation_B_18_isUnit` (a fundamental matrix invertible at one time is invertible at all times).
+* Theorem B.6 (variation of constants, (B.19)): `theorem_B_6` (solution and uniqueness);
+  `B(t)` is a vector in `E` (the book calls it an `n × n` matrix).
+* Exercise B.2 (an `(n+1)`-th order equation as a first-order system): `higherOrderSystem`,
+  `exercise_B_2`, `exercise_B_2_of_system`.
+-/
+
+namespace Acemoglu.DifferentialEquations
+
+open Set Filter Topology MeasureTheory intervalIntegral
+open scoped Matrix
+
+section ScalarLinear
+
+/-- A function with zero derivative everywhere is constant. -/
+theorem linearODE_eq_of_hasDerivAt_zero (g : ℝ → ℝ) (h : ∀ t, HasDerivAt g 0 t) (t : ℝ) :
+    g t = g 0 :=
+  is_const_of_deriv_eq_zero (fun s => (h s).differentiableAt) (fun s => (h s).deriv) t 0
+
+/-- The primitive `t ↦ ∫_0^t a` of a continuous `a` has derivative `a t`. -/
+theorem linearODE_primitive {a : ℝ → ℝ} (ha : Continuous a) (t : ℝ) :
+    HasDerivAt (fun t => ∫ s in (0 : ℝ)..t, a s) (a t) t :=
+  integral_hasDerivAt_right (ha.intervalIntegrable _ _) (ha.stronglyMeasurableAtFilter volume _)
+    ha.continuousAt
+
+/-- Acemoglu, (B.7)–(B.8), MS p. 1166: `x(t) = c exp(∫_0^t a)` solves `x' = a(t) x`. -/
+theorem equation_B_8 {a : ℝ → ℝ} (ha : Continuous a) (c t : ℝ) :
+    HasDerivAt (fun t => c * Real.exp (∫ s in (0 : ℝ)..t, a s))
+      (a t * (c * Real.exp (∫ s in (0 : ℝ)..t, a s))) t := by
+  refine ((linearODE_primitive ha t).exp.const_mul c).congr_deriv ?_
+  ring
+
+/-- Acemoglu, (B.8), MS p. 1166: every solution of `x' = a(t) x` (`a` continuous) is
+`x(t) = x(0) exp(∫_0^t a)`; the constant of integration is `c = x(0)`. -/
+theorem equation_B_8_unique {a : ℝ → ℝ} (ha : Continuous a) (x : ℝ → ℝ)
+    (hx : ∀ t, HasDerivAt x (a t * x t) t) (t : ℝ) :
+    x t = x 0 * Real.exp (∫ s in (0 : ℝ)..t, a s) := by
+  have hg : ∀ t, HasDerivAt (fun t => x t * Real.exp (-∫ s in (0 : ℝ)..t, a s)) 0 t := by
+    intro t
+    refine ((hx t).mul (linearODE_primitive ha t).neg.exp).congr_deriv ?_
+    ring
+  have h := linearODE_eq_of_hasDerivAt_zero _ hg t
+  simp only [integral_same, neg_zero, Real.exp_zero, mul_one] at h
+  rw [← h, mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
+
+/-- Acemoglu, (B.5)–(B.6), MS pp. 1165–1166: `x(t) = c e^{at}` solves `x' = a x`. -/
+theorem equation_B_6 (a c t : ℝ) :
+    HasDerivAt (fun t => c * Real.exp (a * t)) (a * (c * Real.exp (a * t))) t := by
+  refine (((hasDerivAt_id t).const_mul a).exp.const_mul c).congr_deriv ?_
+  simp only [id]
+  ring
+
+/-- Acemoglu, (B.6), MS p. 1166: every solution of `x' = a x` is `x(t) = x(0) e^{at}`. -/
+theorem equation_B_6_unique (a : ℝ) (x : ℝ → ℝ) (hx : ∀ t, HasDerivAt x (a * x t) t) (t : ℝ) :
+    x t = x 0 * Real.exp (a * t) := by
+  have := equation_B_8_unique (a := fun _ => a) continuous_const x hx t
+  rwa [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_comm t] at this
+
+/-- Acemoglu, text before (B.6), MS p. 1165, corrected: the derivation divides `x' = a x` by
+`x(t)` (printed: by `x'(t)`); along a positive solution `(ln x)' = a`. -/
+theorem equation_B_6_log_deriv (a : ℝ) (x : ℝ → ℝ) (t : ℝ) (hx : HasDerivAt x (a * x t) t)
+    (hpos : 0 < x t) : HasDerivAt (fun t => Real.log (x t)) a t := by
+  refine (hx.log hpos.ne').congr_deriv ?_
+  field_simp
+
+/-- Acemoglu, Exercise B.3, MS p. 1177, corrected: for `a ≠ 0`, `x` solves (B.9) `x' = a x + b` iff
+`y = x + b/a` solves the homogeneous equation `y' = a y`. -/
+theorem exercise_B_3 {a : ℝ} (b : ℝ) (ha : a ≠ 0) (x : ℝ → ℝ) :
+    (∀ t, HasDerivAt x (a * x t + b) t) ↔
+      ∀ t, HasDerivAt (fun t => x t + b / a) (a * (x t + b / a)) t := by
+  have he : ∀ t, a * (x t + b / a) = a * x t + b := fun t => by field_simp
+  simp only [hasDerivAt_add_const_iff, he]
+
+/-- Acemoglu, Exercise B.3, MS p. 1177, as printed: the substitution `y = x - b/a` does not turn
+(B.9) into `y' = a y` (here `a = b = 1` and the steady state `x ≡ -1`). -/
+theorem exercise_B_3_printed_false :
+    ¬ ∀ a b : ℝ, a ≠ 0 → ∀ x : ℝ → ℝ, (∀ t, HasDerivAt x (a * x t + b) t) →
+      ∀ t, HasDerivAt (fun t => x t - b / a) (a * (x t - b / a)) t := by
+  intro h
+  have h1 := h 1 1 one_ne_zero (fun _ => -1) (fun t => by
+    convert hasDerivAt_const t (-1 : ℝ) using 1
+    norm_num) 0
+  have h2 : HasDerivAt (fun _ : ℝ => (-1 : ℝ) - 1 / 1) 0 0 := hasDerivAt_const _ _
+  have := h1.unique h2
+  norm_num at this
+
+/-- Acemoglu, (B.9)–(B.10), MS p. 1166 (Exercise B.3): for `a ≠ 0`, `x` solves `x' = a x + b` iff
+`x(t) = -b/a + (x(0) + b/a) e^{at}`. -/
+theorem equation_B_10 {a : ℝ} (b : ℝ) (ha : a ≠ 0) (x : ℝ → ℝ) :
+    (∀ t, HasDerivAt x (a * x t + b) t) ↔
+      ∀ t, x t = -b / a + (x 0 + b / a) * Real.exp (a * t) := by
+  rw [exercise_B_3 b ha x]
+  constructor
+  · intro h t
+    have := equation_B_6_unique a _ h t
+    linarith [show -b / a = -(b / a) by ring]
+  · intro h t
+    have hy : (fun t => x t + b / a) = fun t => (x 0 + b / a) * Real.exp (a * t) :=
+      funext fun t => by rw [h t]; ring
+    rw [hy]
+    refine (equation_B_6 a (x 0 + b / a) t).congr_deriv ?_
+    rw [h t]
+    ring
+
+/-- Acemoglu, (B.10), MS p. 1166: the hypothesis `a ≠ 0` is needed; for `a = 0` (where Lean reads
+`b/0 = 0`) the formula (B.10) does not solve `x' = b` with `b = 1`. -/
+theorem equation_B_10_needs_a_ne_zero :
+    ¬ ∀ a b x₀ t : ℝ, HasDerivAt (fun t => -b / a + (x₀ + b / a) * Real.exp (a * t))
+      (a * (-b / a + (x₀ + b / a) * Real.exp (a * t)) + b) t := by
+  intro h
+  have h1 := h 0 1 0 0
+  simp only [div_zero, zero_add, zero_mul, add_zero] at h1
+  have := h1.unique (hasDerivAt_const 0 0)
+  norm_num at this
+
+/-- Acemoglu, (B.9), MS pp. 1166–1167: for `a ≠ 0` the unique steady state is `x* = -b/a`. -/
+theorem equation_B_10_steady_state {a : ℝ} (b : ℝ) (ha : a ≠ 0) (xs : ℝ) :
+    a * xs + b = 0 ↔ xs = -b / a := by
+  constructor
+  · intro h
+    field_simp
+    linarith
+  · rintro rfl
+    field_simp
+    ring
+
+/-- Acemoglu, (B.10), MS p. 1167: if `a < 0`, every solution of `x' = a x + b` converges to the
+steady state `-b/a`. -/
+theorem equation_B_10_stable {a : ℝ} (b : ℝ) (ha : a < 0) (x : ℝ → ℝ)
+    (hx : ∀ t, HasDerivAt x (a * x t + b) t) : Tendsto x atTop (𝓝 (-b / a)) := by
+  have hform := (equation_B_10 b ha.ne x).mp hx
+  have he : Tendsto (fun t => Real.exp (a * t)) atTop (𝓝 0) :=
+    Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg ha)
+  have := (he.const_mul (x 0 + b / a)).const_add (-b / a)
+  simp only [mul_zero, add_zero] at this
+  exact this.congr fun t => (hform t).symm
+
+/-- Acemoglu, (B.10), MS p. 1167: if `a > 0`, every solution not starting at the steady state
+moves away from it without bound. -/
+theorem equation_B_10_unstable {a : ℝ} (b : ℝ) (ha : 0 < a) (x : ℝ → ℝ)
+    (hx : ∀ t, HasDerivAt x (a * x t + b) t) (h0 : x 0 ≠ -b / a) :
+    Tendsto (fun t => |x t - (-b / a)|) atTop atTop := by
+  have hform := (equation_B_10 b ha.ne' x).mp hx
+  have hc : 0 < |x 0 + b / a| := by
+    rw [abs_pos]
+    intro h
+    apply h0
+    linarith [show -b / a = -(b / a) by ring]
+  have he : Tendsto (fun t => Real.exp (a * t)) atTop atTop :=
+    Real.tendsto_exp_atTop.comp (tendsto_id.const_mul_atTop ha)
+  refine (he.const_mul_atTop hc).congr fun t => ?_
+  rw [hform t, add_sub_cancel_left, abs_mul, abs_of_pos (Real.exp_pos _)]
+
+/-- The integrand of (B.11) is continuous. -/
+theorem linearODE_integrand_continuous {a b : ℝ → ℝ} (ha : Continuous a) (hb : Continuous b) :
+    Continuous fun s => b s * (Real.exp (∫ v in (0 : ℝ)..s, a v))⁻¹ := by
+  have hA : Continuous fun s => ∫ v in (0 : ℝ)..s, a v :=
+    continuous_iff_continuousAt.mpr fun t => (linearODE_primitive ha t).continuousAt
+  exact hb.mul ((Real.continuous_exp.comp hA).inv₀ fun s => (Real.exp_pos _).ne')
+
+/-- Acemoglu, (B.4) and (B.11), MS p. 1167: for continuous `a, b`,
+`x(t) = [c + ∫_0^t b(s) (exp ∫_0^s a)⁻¹ ds] exp(∫_0^t a)` solves `x' = a(t) x + b(t)` with
+`x(0) = c`. -/
+theorem equation_B_11 {a b : ℝ → ℝ} (ha : Continuous a) (hb : Continuous b) (c : ℝ) :
+    (∀ t, HasDerivAt (fun t => (c + ∫ s in (0 : ℝ)..t, b s * (Real.exp (∫ v in (0 : ℝ)..s, a v))⁻¹)
+        * Real.exp (∫ s in (0 : ℝ)..t, a s))
+      (a t * ((c + ∫ s in (0 : ℝ)..t, b s * (Real.exp (∫ v in (0 : ℝ)..s, a v))⁻¹)
+        * Real.exp (∫ s in (0 : ℝ)..t, a s)) + b t) t) ∧
+    (c + ∫ s in (0 : ℝ)..0, b s * (Real.exp (∫ v in (0 : ℝ)..s, a v))⁻¹)
+        * Real.exp (∫ s in (0 : ℝ)..0, a s) = c := by
+  refine ⟨fun t => ?_, by simp⟩
+  have hI := integral_hasDerivAt_right
+    ((linearODE_integrand_continuous ha hb).intervalIntegrable 0 t)
+    ((linearODE_integrand_continuous ha hb).stronglyMeasurableAtFilter volume _)
+    (linearODE_integrand_continuous ha hb).continuousAt
+  refine ((hI.const_add c).mul (linearODE_primitive ha t).exp).congr_deriv ?_
+  have hne : Real.exp (∫ v in (0 : ℝ)..t, a v) ≠ 0 := (Real.exp_pos _).ne'
+  field_simp
+  ring
+
+/-- Acemoglu, Exercise B.4, MS p. 1177: (B.11) is the general solution of (B.4): every solution
+`y` of `y' = a(t) y + b(t)` (continuous `a, b`) is (B.11) with `c = y(0)`. -/
+theorem exercise_B_4 {a b : ℝ → ℝ} (ha : Continuous a) (hb : Continuous b) (y : ℝ → ℝ)
+    (hy : ∀ t, HasDerivAt y (a t * y t + b t) t) (t : ℝ) :
+    y t = (y 0 + ∫ s in (0 : ℝ)..t, b s * (Real.exp (∫ v in (0 : ℝ)..s, a v))⁻¹)
+        * Real.exp (∫ s in (0 : ℝ)..t, a s) := by
+  obtain ⟨hsol, h0⟩ := equation_B_11 ha hb (y 0)
+  set x := fun t => (y 0 + ∫ s in (0 : ℝ)..t, b s * (Real.exp (∫ v in (0 : ℝ)..s, a v))⁻¹)
+        * Real.exp (∫ s in (0 : ℝ)..t, a s) with hxdef
+  have hd : ∀ t, HasDerivAt (fun t => y t - x t) (a t * (y t - x t)) t := fun t =>
+    ((hy t).sub (hsol t)).congr_deriv (by ring)
+  have := equation_B_8_unique ha _ hd t
+  have hx0 : x 0 = y 0 := h0
+  simp only [hx0, sub_self, zero_mul] at this
+  linarith
+
+end ScalarLinear
+
+section LinearSystems
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+
+omit [CompleteSpace E] in
+/-- Uniqueness for linear systems `x' = A(t) x` with `A` continuous: two solutions that agree at
+one time agree everywhere. -/
+theorem linearODE_unique (A : ℝ → E →L[ℝ] E) (hA : Continuous A) {x y : ℝ → E}
+    (hx : ∀ t, HasDerivAt x (A t (x t)) t) (hy : ∀ t, HasDerivAt y (A t (y t)) t) {t₀ : ℝ}
+    (h : x t₀ = y t₀) : x = y := by
+  funext t
+  obtain ⟨K, hK⟩ := (isCompact_Icc (a := min t t₀ - 1) (b := max t t₀ + 1))
+    |>.exists_bound_of_continuousOn hA.continuousOn
+  have hv : ∀ s ∈ Ioo (min t t₀ - 1) (max t t₀ + 1),
+      LipschitzOnWith K.toNNReal (fun z => A s z) univ := by
+    intro s hs
+    refine ((A s).lipschitzWith.weaken ?_).lipschitzOnWith
+    rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal']
+    exact (hK s (Ioo_subset_Icc_self hs)).trans (le_max_left _ _)
+  have hmem : ∀ r, r = t ∨ r = t₀ → r ∈ Ioo (min t t₀ - 1) (max t t₀ + 1) := by
+    intro r hr
+    have h1 := min_le_left t t₀
+    have h2 := min_le_right t t₀
+    have h3 := le_max_left t t₀
+    have h4 := le_max_right t t₀
+    rcases hr with h | h <;> subst h <;> exact ⟨by linarith, by linarith⟩
+  exact ODE_solution_unique_of_mem_Ioo (v := fun s z => A s z) (s := fun _ => univ) hv
+    (hmem t₀ (Or.inr rfl)) (fun s _ => ⟨hx s, trivial⟩) (fun s _ => ⟨hy s, trivial⟩) h
+    (hmem t (Or.inl rfl))
+
+/-- Acemoglu, (B.12), MS p. 1167: `x' = A x` with initial value `x(0) = x₀` has the solution
+`x(t) = exp(tA) x₀`, and it is the only one. -/
+theorem equation_B_12 (L : E →L[ℝ] E) (x₀ : E) :
+    (∀ t : ℝ, HasDerivAt (fun t : ℝ => NormedSpace.exp (t • L) x₀)
+        (L (NormedSpace.exp (t • L) x₀)) t) ∧
+      NormedSpace.exp ((0 : ℝ) • L) x₀ = x₀ ∧
+      ∀ y : ℝ → E, (∀ t, HasDerivAt y (L (y t)) t) → y 0 = x₀ →
+        y = fun t : ℝ => NormedSpace.exp (t • L) x₀ := by
+  have hd : ∀ t : ℝ, HasDerivAt (fun t : ℝ => NormedSpace.exp (t • L) x₀)
+      (L (NormedSpace.exp (t • L) x₀)) t := by
+    intro t
+    have := (hasDerivAt_exp_smul_const' (𝕂 := ℝ) L t).clm_apply (hasDerivAt_const t x₀)
+    simpa using this
+  have h0 : NormedSpace.exp ((0 : ℝ) • L) x₀ = x₀ := by simp
+  refine ⟨hd, h0, fun y hy hy0 => ?_⟩
+  exact linearODE_unique (fun _ => L) continuous_const hy hd (t₀ := 0) (by rw [hy0, h0])
+
+end LinearSystems
+
+section MatrixSystems
+
+variable {n : ℕ}
+
+/-- Acemoglu, Exercise B.5, MS p. 1177: the right-hand side `G(x,t) = A x` of (B.12) is continuous
+and satisfies the Lipschitz condition of Definition B.2 / Theorem B.10. -/
+theorem exercise_B_5 (A : Matrix (Fin n) (Fin n) ℝ) :
+    Continuous (fun p : (Fin n → ℝ) × ℝ => A *ᵥ p.1) ∧
+      ∃ L : ℝ, ∀ x x' : Fin n → ℝ, ‖A *ᵥ x - A *ᵥ x'‖ ≤ L * ‖x - x'‖ := by
+  refine ⟨continuous_const.matrix_mulVec continuous_fst, ?_⟩
+  set f : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) := LinearMap.toContinuousLinearMap (Matrix.mulVecLin A)
+  refine ⟨‖f‖, fun x x' => ?_⟩
+  have : A *ᵥ x - A *ᵥ x' = f (x - x') := by
+    simp [f, Matrix.mulVec_sub]
+  rw [this]
+  exact f.le_opNorm _
+
+/-- The matrix `A` acting on `ℝⁿ` as a continuous linear map. -/
+noncomputable def matrixCLM (A : Matrix (Fin n) (Fin n) ℝ) : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) :=
+  LinearMap.toContinuousLinearMap (Matrix.mulVecLin A)
+
+theorem matrixCLM_apply (A : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) :
+    matrixCLM A x = A *ᵥ x := rfl
+
+/-- The eigen-expansion `∑ c_j e^{ξ_j t} v_j` solves `x' = A x` when `A v_j = ξ_j v_j`. -/
+theorem linearODE_eigen_expansion_hasDerivAt (A : Matrix (Fin n) (Fin n) ℝ) (ξ : Fin n → ℝ)
+    (v : Fin n → Fin n → ℝ) (hv : ∀ j, A *ᵥ v j = ξ j • v j) (c : Fin n → ℝ) (t : ℝ) :
+    HasDerivAt (fun t => ∑ j, (c j * Real.exp (ξ j * t)) • v j)
+      (A *ᵥ ∑ j, (c j * Real.exp (ξ j * t)) • v j) t := by
+  have h := HasDerivAt.fun_sum (u := Finset.univ) (A := fun j t => (c j * Real.exp (ξ j * t)) • v j)
+    (A' := fun j => (ξ j * (c j * Real.exp (ξ j * t))) • v j) fun j _ =>
+      (equation_B_6 (ξ j) (c j) t).smul_const (v j)
+  refine h.congr_deriv ?_
+  rw [Matrix.mulVec_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Matrix.mulVec_smul, hv j, smul_smul]
+  ring_nf
+
+/-- Acemoglu, Theorem B.5, MS pp. 1167–1168: if `A` has `n` distinct real eigenvalues `ξ_j` with
+eigenvectors `v_j`, the unique solution of (B.12) with `x(0) = x₀` is
+`x(t) = ∑_j c_j e^{ξ_j t} v_j`, with constants `c = P⁻¹ x₀`. -/
+theorem theorem_B_5 (A : Matrix (Fin n) (Fin n) ℝ) (ξ : Fin n → ℝ) (hξ : Function.Injective ξ)
+    (v : Fin n → Fin n → ℝ) (hv0 : ∀ j, v j ≠ 0) (hv : ∀ j, A *ᵥ v j = ξ j • v j)
+    (x₀ : Fin n → ℝ) :
+    ∃ c : Fin n → ℝ, ∑ j, c j • v j = x₀ ∧
+      (∀ t, HasDerivAt (fun t => ∑ j, (c j * Real.exp (ξ j * t)) • v j)
+        (A *ᵥ ∑ j, (c j * Real.exp (ξ j * t)) • v j) t) ∧
+      ∀ y : ℝ → Fin n → ℝ, (∀ t, HasDerivAt y (A *ᵥ y t) t) → y 0 = x₀ →
+        ∀ t, y t = ∑ j, (c j * Real.exp (ξ j * t)) • v j := by
+  obtain ⟨hdet, _⟩ := section_B_1_diagonalize A ξ hξ v hv0 hv
+  set P : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i j => v j i
+  refine ⟨P⁻¹ *ᵥ x₀, ?_, linearODE_eigen_expansion_hasDerivAt A ξ v hv _, ?_⟩
+  · have hsum : ∀ w : Fin n → ℝ, ∑ j, w j • v j = P *ᵥ w := by
+      intro w
+      funext i
+      simp [P, Matrix.mulVec, dotProduct, Finset.sum_apply, mul_comm]
+    rw [hsum, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv P hdet, Matrix.one_mulVec]
+  · intro y hy hy0 t
+    have hsol := linearODE_eigen_expansion_hasDerivAt A ξ v hv (P⁻¹ *ᵥ x₀)
+    have h0 : ∑ j, ((P⁻¹ *ᵥ x₀) j * Real.exp (ξ j * 0)) • v j = x₀ := by
+      simp only [mul_zero, Real.exp_zero, mul_one]
+      have : ∀ w : Fin n → ℝ, ∑ j, w j • v j = P *ᵥ w := by
+        intro w
+        funext i
+        simp [P, Matrix.mulVec, dotProduct, Finset.sum_apply, mul_comm]
+      rw [this, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv P hdet, Matrix.one_mulVec]
+    have := linearODE_unique (fun _ => matrixCLM A) continuous_const (x := y)
+      (y := fun t => ∑ j, ((P⁻¹ *ᵥ x₀) j * Real.exp (ξ j * t)) • v j) hy hsol (t₀ := 0)
+      (by rw [hy0, h0])
+    exact congrFun this t
+
+/-- Acemoglu, §B.3 after Theorem B.5, MS p. 1168 (background to Theorems 2.4 and 7.18): if all
+eigenvalues are negative, every solution `∑ c_j e^{ξ_j t} v_j` converges to the steady state `0`. -/
+theorem theorem_B_5_stable (ξ : Fin n → ℝ) (hneg : ∀ j, ξ j < 0) (v : Fin n → Fin n → ℝ)
+    (c : Fin n → ℝ) :
+    Tendsto (fun t => ∑ j, (c j * Real.exp (ξ j * t)) • v j) atTop (𝓝 0) := by
+  have h : ∀ j ∈ (Finset.univ : Finset (Fin n)),
+      Tendsto (fun t => (c j * Real.exp (ξ j * t)) • v j) atTop (𝓝 0) := by
+    intro j _
+    have he : Tendsto (fun t => Real.exp (ξ j * t)) atTop (𝓝 0) :=
+      Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (hneg j))
+    simpa using (he.const_mul (c j)).smul_const (v j)
+  simpa using tendsto_finsetSum _ h
+
+/-- Acemoglu, §B.3 after Theorem B.5, MS p. 1168: with distinct real eigenvalues and independent
+eigenvectors, the solution `∑ c_j e^{ξ_j t} v_j` tends to `0` iff `c_j = 0` whenever `ξ_j ≥ 0`;
+so the initial values from which the solution converges are the span of the eigenvectors with
+negative eigenvalues. -/
+theorem theorem_B_5_tendsto_zero_iff (A : Matrix (Fin n) (Fin n) ℝ) (ξ : Fin n → ℝ)
+    (hξ : Function.Injective ξ) (v : Fin n → Fin n → ℝ) (hv0 : ∀ j, v j ≠ 0)
+    (hv : ∀ j, A *ᵥ v j = ξ j • v j) (c : Fin n → ℝ) :
+    Tendsto (fun t => ∑ j, (c j * Real.exp (ξ j * t)) • v j) atTop (𝓝 0) ↔
+      ∀ j, 0 ≤ ξ j → c j = 0 := by
+  obtain ⟨hdet, _⟩ := section_B_1_diagonalize A ξ hξ v hv0 hv
+  set P : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i j => v j i
+  have hsum : ∀ w : Fin n → ℝ, ∑ j, w j • v j = P *ᵥ w := by
+    intro w
+    funext i
+    simp [P, Matrix.mulVec, dotProduct, Finset.sum_apply, mul_comm]
+  constructor
+  · intro h j hj
+    have hc : Tendsto (fun t => P⁻¹ *ᵥ ∑ j, (c j * Real.exp (ξ j * t)) • v j) atTop
+        (𝓝 (P⁻¹ *ᵥ 0)) :=
+      ((continuous_const.matrix_mulVec continuous_id).tendsto _).comp h
+    have hcomp : ∀ t, P⁻¹ *ᵥ ∑ j, (c j * Real.exp (ξ j * t)) • v j =
+        fun j => c j * Real.exp (ξ j * t) := by
+      intro t
+      rw [hsum (fun j => c j * Real.exp (ξ j * t)), Matrix.mulVec_mulVec,
+        Matrix.nonsing_inv_mul P hdet, Matrix.one_mulVec]
+    simp only [hcomp, Matrix.mulVec_zero] at hc
+    have hj' := (continuous_apply j).tendsto _ |>.comp hc
+    simp only [Function.comp_def, Pi.zero_apply] at hj'
+    have habs := hj'.abs
+    rw [abs_zero] at habs
+    have hge : ∀ᶠ t in atTop, |c j| ≤ |c j * Real.exp (ξ j * t)| := by
+      filter_upwards [eventually_ge_atTop 0] with t ht
+      rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+      exact le_mul_of_one_le_right (abs_nonneg _) (Real.one_le_exp (mul_nonneg hj ht))
+    have := ge_of_tendsto habs hge
+    exact abs_nonpos_iff.mp this
+  · intro h
+    have hterm : ∀ j ∈ (Finset.univ : Finset (Fin n)),
+        Tendsto (fun t => (c j * Real.exp (ξ j * t)) • v j) atTop (𝓝 0) := by
+      intro j _
+      rcases lt_or_ge (ξ j) 0 with hneg | hnn
+      · have he : Tendsto (fun t => Real.exp (ξ j * t)) atTop (𝓝 0) :=
+          Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg hneg)
+        simpa using (he.const_mul (c j)).smul_const (v j)
+      · simp [h j hnn]
+    simpa using tendsto_finsetSum _ hterm
+
+end MatrixSystems
+
+section StateTransition
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- Acemoglu, (B.15), MS p. 1169: `Φ` is a state-transition matrix for `A(t)` if
+`∂Φ(t,s)/∂t = A(t) Φ(t,s)` and `Φ(t,t) = I` for all `t, s`. -/
+def IsStateTransition (A : ℝ → E →L[ℝ] E) (Φ : ℝ → ℝ → E →L[ℝ] E) : Prop :=
+  (∀ t s, HasDerivAt (fun τ => Φ τ s) (A t * Φ t s) t) ∧ ∀ t, Φ t t = 1
+
+/-- Acemoglu, (B.15), MS p. 1169, instance (constant coefficients): `Φ(t,s) = exp((t-s)A)`. -/
+theorem equation_B_15_const [CompleteSpace E] (L : E →L[ℝ] E) :
+    IsStateTransition (fun _ => L) (fun t s => NormedSpace.exp ((t - s) • L)) := by
+  refine ⟨fun t s => ?_, fun t => by simp⟩
+  have h := (hasDerivAt_exp_smul_const' (𝕂 := ℝ) L (t - s)).scomp t
+    ((hasDerivAt_id t).sub_const s)
+  simpa [Function.comp_def] using h
+
+/-- Acemoglu, (B.15), MS p. 1169, instance with time-varying coefficients: for continuous scalar
+`a`, `A(t) = a(t) I` has `Φ(t,s) = exp(∫_s^t a) I`. -/
+theorem equation_B_15_scalar {a : ℝ → ℝ} (ha : Continuous a) :
+    IsStateTransition (E := E) (fun t => a t • (1 : E →L[ℝ] E))
+      (fun t s => Real.exp (∫ v in s..t, a v) • (1 : E →L[ℝ] E)) := by
+  refine ⟨fun t s => ?_, fun t => by simp⟩
+  have hI : HasDerivAt (fun τ => ∫ v in s..τ, a v) (a t) t :=
+    integral_hasDerivAt_right (ha.intervalIntegrable _ _) (ha.stronglyMeasurableAtFilter volume _)
+      ha.continuousAt
+  refine (hI.exp.smul_const (1 : E →L[ℝ] E)).congr_deriv ?_
+  rw [smul_mul_smul_comm, one_mul, mul_comm]
+
+/-- Acemoglu, Exercise B.6, (B.17), MS p. 1169: every solution of the homogeneous system (B.16)
+satisfies `x̂(t) = Φ(t,s) x̂(s)` for all `t, s`. -/
+theorem exercise_B_6 (A : ℝ → E →L[ℝ] E) (hA : Continuous A) (Φ : ℝ → ℝ → E →L[ℝ] E)
+    (hΦ : IsStateTransition A Φ) (x : ℝ → E) (hx : ∀ t, HasDerivAt x (A t (x t)) t)
+    (t s : ℝ) : x t = Φ t s (x s) := by
+  have hy : ∀ τ, HasDerivAt (fun τ => Φ τ s (x s)) (A τ (Φ τ s (x s))) τ := by
+    intro τ
+    simpa using (hΦ.1 τ s).clm_apply (hasDerivAt_const τ (x s))
+  have := linearODE_unique A hA hx hy (t₀ := s) (by rw [hΦ.2 s]; rfl)
+  exact congrFun this t
+
+/-- Acemoglu, (B.15)–(B.17), MS p. 1169: `Φ(t,s) Φ(s,r) = Φ(t,r)`. -/
+theorem equation_B_15_mul (A : ℝ → E →L[ℝ] E) (hA : Continuous A) (Φ : ℝ → ℝ → E →L[ℝ] E)
+    (hΦ : IsStateTransition A Φ) (t s r : ℝ) : Φ t s * Φ s r = Φ t r := by
+  ext w
+  have hx : ∀ τ, HasDerivAt (fun τ => Φ τ r w) (A τ (Φ τ r w)) τ := by
+    intro τ
+    simpa using (hΦ.1 τ r).clm_apply (hasDerivAt_const τ w)
+  exact (exercise_B_6 A hA Φ hΦ (fun τ => Φ τ r w) hx t s).symm
+
+/-- Acemoglu, (B.15), MS p. 1169: `Φ(t,s)` is invertible with inverse `Φ(s,t)`. -/
+theorem equation_B_15_mul_swap (A : ℝ → E →L[ℝ] E) (hA : Continuous A)
+    (Φ : ℝ → ℝ → E →L[ℝ] E) (hΦ : IsStateTransition A Φ) (t s : ℝ) : Φ t s * Φ s t = 1 := by
+  rw [equation_B_15_mul A hA Φ hΦ, hΦ.2]
+
+/-- Acemoglu, Exercise B.7, (B.18), MS p. 1169: if `X` is a fundamental matrix (`X' = A X`) and
+`X(s)` is invertible, then `Φ(t,s) = X(t) X(s)⁻¹`. -/
+theorem exercise_B_7 (A : ℝ → E →L[ℝ] E) (hA : Continuous A) (Φ : ℝ → ℝ → E →L[ℝ] E)
+    (hΦ : IsStateTransition A Φ) (X : ℝ → E →L[ℝ] E) (hX : ∀ t, HasDerivAt X (A t * X t) t)
+    (s : ℝ) (hXs : IsUnit (X s)) (t : ℝ) : Φ t s = X t * Ring.inverse (X s) := by
+  have hXt : X t = Φ t s * X s := by
+    ext w
+    have hx : ∀ τ, HasDerivAt (fun τ => X τ w) (A τ (X τ w)) τ := by
+      intro τ
+      simpa using (hX τ).clm_apply (hasDerivAt_const τ w)
+    exact exercise_B_6 A hA Φ hΦ (fun τ => X τ w) hx t s
+  rw [hXt, mul_assoc, Ring.mul_inverse_cancel _ hXs, mul_one]
+
+/-- Acemoglu, (B.18), MS p. 1169: a fundamental matrix invertible at one time is invertible at
+every time (`X(t) = Φ(t,s) X(s)`). -/
+theorem equation_B_18_isUnit (A : ℝ → E →L[ℝ] E) (hA : Continuous A) (Φ : ℝ → ℝ → E →L[ℝ] E)
+    (hΦ : IsStateTransition A Φ) (X : ℝ → E →L[ℝ] E) (hX : ∀ t, HasDerivAt X (A t * X t) t)
+    (s : ℝ) (hXs : IsUnit (X s)) (t : ℝ) : IsUnit (X t) := by
+  have hXt : X t = Φ t s * X s := by
+    ext w
+    have hx : ∀ τ, HasDerivAt (fun τ => X τ w) (A τ (X τ w)) τ := by
+      intro τ
+      simpa using (hX τ).clm_apply (hasDerivAt_const τ w)
+    exact exercise_B_6 A hA Φ hΦ (fun τ => X τ w) hx t s
+  have hu : IsUnit (Φ t s) :=
+    ⟨⟨Φ t s, Φ s t, equation_B_15_mul_swap A hA Φ hΦ t s, equation_B_15_mul_swap A hA Φ hΦ s t⟩,
+      rfl⟩
+  rw [hXt]
+  exact hu.mul hXs
+
+/-- `s ↦ Φ(0,s)` is continuous (it is the inverse of the differentiable `s ↦ Φ(s,0)`). -/
+theorem linearODE_stateTransition_continuous_snd [CompleteSpace E] (A : ℝ → E →L[ℝ] E)
+    (hA : Continuous A)
+    (Φ : ℝ → ℝ → E →L[ℝ] E) (hΦ : IsStateTransition A Φ) :
+    Continuous fun s => Φ 0 s := by
+  have heq : (fun s => Φ 0 s) = fun s => Ring.inverse (Φ s 0) := by
+    funext s
+    let u : (E →L[ℝ] E)ˣ := ⟨Φ s 0, Φ 0 s, equation_B_15_mul_swap A hA Φ hΦ s 0,
+      equation_B_15_mul_swap A hA Φ hΦ 0 s⟩
+    change Φ 0 s = Ring.inverse (u : E →L[ℝ] E)
+    rw [Ring.inverse_unit]
+    rfl
+  rw [heq, continuous_iff_continuousAt]
+  intro s
+  let u : (E →L[ℝ] E)ˣ := ⟨Φ s 0, Φ 0 s, equation_B_15_mul_swap A hA Φ hΦ s 0,
+    equation_B_15_mul_swap A hA Φ hΦ 0 s⟩
+  exact (NormedRing.inverse_continuousAt u).comp (f := fun s => Φ s 0)
+    (hΦ.1 s 0).continuousAt
+
+/-- Acemoglu, Theorem B.6 (variation of constants, (B.19)), MS p. 1169: for continuous `A, B` and
+a state-transition matrix `Φ`, `x̂(t) = Φ(t,0) x₀ + ∫_0^t Φ(t,s) B(s) ds` solves
+`x' = A(t) x + B(t)`, `x(0) = x₀`, and it is the only solution. -/
+theorem theorem_B_6 [CompleteSpace E] (A : ℝ → E →L[ℝ] E) (B : ℝ → E) (hA : Continuous A)
+    (hB : Continuous B)
+    (Φ : ℝ → ℝ → E →L[ℝ] E) (hΦ : IsStateTransition A Φ) (x₀ : E) :
+    (∀ t, HasDerivAt (fun t => Φ t 0 x₀ + ∫ s in (0 : ℝ)..t, Φ t s (B s))
+        (A t (Φ t 0 x₀ + ∫ s in (0 : ℝ)..t, Φ t s (B s)) + B t) t) ∧
+      Φ 0 0 x₀ + ∫ s in (0 : ℝ)..0, Φ 0 s (B s) = x₀ ∧
+      ∀ y : ℝ → E, (∀ t, HasDerivAt y (A t (y t) + B t) t) → y 0 = x₀ →
+        y = fun t => Φ t 0 x₀ + ∫ s in (0 : ℝ)..t, Φ t s (B s) := by
+  have hcont : Continuous fun s => Φ 0 s (B s) :=
+    (linearODE_stateTransition_continuous_snd A hA Φ hΦ).clm_apply hB
+  have hrep : ∀ t, Φ t 0 x₀ + ∫ s in (0 : ℝ)..t, Φ t s (B s) =
+      Φ t 0 (x₀ + ∫ s in (0 : ℝ)..t, Φ 0 s (B s)) := by
+    intro t
+    have : ∫ s in (0 : ℝ)..t, Φ t s (B s) = ∫ s in (0 : ℝ)..t, Φ t 0 (Φ 0 s (B s)) := by
+      refine integral_congr fun s _ => ?_
+      rw [← mul_apply_eq_comp, equation_B_15_mul A hA Φ hΦ]
+    rw [this, (Φ t 0).intervalIntegral_comp_comm (hcont.intervalIntegrable 0 t), map_add]
+  have hsol : ∀ t, HasDerivAt (fun t => Φ t 0 x₀ + ∫ s in (0 : ℝ)..t, Φ t s (B s))
+      (A t (Φ t 0 x₀ + ∫ s in (0 : ℝ)..t, Φ t s (B s)) + B t) t := by
+    intro t
+    have hw : HasDerivAt (fun t => x₀ + ∫ s in (0 : ℝ)..t, Φ 0 s (B s)) (Φ 0 t (B t)) t :=
+      (integral_hasDerivAt_right (hcont.intervalIntegrable 0 t)
+        (hcont.stronglyMeasurableAtFilter volume _) hcont.continuousAt).const_add x₀
+    have h := (hΦ.1 t 0).clm_apply hw
+    rw [funext hrep, hrep t]
+    refine h.congr_deriv ?_
+    rw [← mul_apply_eq_comp (Φ t 0) (Φ 0 t), equation_B_15_mul_swap A hA Φ hΦ,
+      mul_apply_eq_comp]
+    rfl
+  have h0 : Φ 0 0 x₀ + ∫ s in (0 : ℝ)..0, Φ 0 s (B s) = x₀ := by
+    rw [hΦ.2 0, integral_same, add_zero]
+    rfl
+  refine ⟨hsol, h0, fun y hy hy0 => ?_⟩
+  have hd : ∀ t, HasDerivAt (fun t => y t - (Φ t 0 x₀ + ∫ s in (0 : ℝ)..t, Φ t s (B s)))
+      (A t (y t - (Φ t 0 x₀ + ∫ s in (0 : ℝ)..t, Φ t s (B s)))) t := by
+    intro t
+    refine ((hy t).sub (hsol t)).congr_deriv ?_
+    rw [map_sub]
+    abel
+  have hz : ∀ t, HasDerivAt (fun _ : ℝ => (0 : E)) (A t 0) t := fun t => by
+    simpa using hasDerivAt_const t (0 : E)
+  have := linearODE_unique A hA hd hz (t₀ := 0) (by rw [hy0, h0, sub_self])
+  funext t
+  exact sub_eq_zero.mp (congrFun this t)
+
+end StateTransition
+
+section HigherOrder
+
+variable {n : ℕ}
+
+/-- Acemoglu, Exercise B.2, MS p. 1177: the first-order system equivalent to the `(n+1)`-th order
+equation `x^{(n+1)} = g(x, x', …, x^{(n)}, t)`: `z_j' = z_{j+1}` for `j < n`, `z_n' = g(z, t)`. -/
+def higherOrderSystem (g : (Fin (n + 1) → ℝ) → ℝ → ℝ) (z : Fin (n + 1) → ℝ) (t : ℝ) :
+    Fin (n + 1) → ℝ :=
+  fun j => if h : (j : ℕ) + 1 < n + 1 then z ⟨j + 1, h⟩ else g z t
+
+/-- Acemoglu, Exercise B.2, MS p. 1177: an `n+1` times differentiable `x` solves the
+`(n+1)`-th order equation (B.3) iff `z = (x, x', …, x^{(n)})` solves the first-order system. -/
+theorem exercise_B_2 (g : (Fin (n + 1) → ℝ) → ℝ → ℝ) (x : ℝ → ℝ)
+    (hx : ∀ j ≤ n, Differentiable ℝ (iteratedDeriv j x)) :
+    (∀ t, iteratedDeriv (n + 1) x t = g (fun j => iteratedDeriv j x t) t) ↔
+      ∀ t, HasDerivAt (fun t => fun j : Fin (n + 1) => iteratedDeriv j x t)
+        (higherOrderSystem g (fun j => iteratedDeriv j x t) t) t := by
+  have hcomp : ∀ (j : Fin (n + 1)) t,
+      HasDerivAt (iteratedDeriv j x) (iteratedDeriv ((j : ℕ) + 1) x t) t := by
+    intro j t
+    rw [iteratedDeriv_succ]
+    exact ((hx j (Nat.lt_succ_iff.mp j.isLt)).differentiableAt).hasDerivAt
+  constructor
+  · intro h t
+    rw [hasDerivAt_pi]
+    intro j
+    by_cases hj : (j : ℕ) + 1 < n + 1
+    · simpa [higherOrderSystem, hj] using hcomp j t
+    · have hjn : (j : ℕ) = n := by omega
+      simp only [higherOrderSystem, hj, dite_false]
+      have := hcomp j t
+      rw [show (j : ℕ) + 1 = n + 1 by omega, h t] at this
+      exact this
+  · intro h t
+    have hn := (hasDerivAt_pi.mp (h t)) (Fin.last n)
+    simp only [higherOrderSystem, Fin.val_last, lt_irrefl, dite_false] at hn
+    exact (hcomp (Fin.last n) t).unique hn
+
+/-- Acemoglu, Exercise B.2, MS p. 1177, converse: if `z` solves the first-order system, then
+`x = z_0` has derivatives `x^{(j)} = z_j` (`j ≤ n`) and solves (B.3). -/
+theorem exercise_B_2_of_system (g : (Fin (n + 1) → ℝ) → ℝ → ℝ) (z : ℝ → Fin (n + 1) → ℝ)
+    (hz : ∀ t, HasDerivAt z (higherOrderSystem g (z t) t) t) :
+    (∀ j : Fin (n + 1), iteratedDeriv j (fun t => z t 0) = fun t => z t j) ∧
+      ∀ t, iteratedDeriv (n + 1) (fun t => z t 0) t = g (z t) t := by
+  have hcomp : ∀ (j : Fin (n + 1)) t,
+      HasDerivAt (fun t => z t j) (higherOrderSystem g (z t) t j) t := fun j t =>
+    (hasDerivAt_pi.mp (hz t)) j
+  have key : ∀ k (hk : k < n + 1), iteratedDeriv k (fun t => z t 0) = fun t => z t ⟨k, hk⟩ := by
+    intro k
+    induction k with
+    | zero => intro _; rw [iteratedDeriv_zero]; rfl
+    | succ k ih =>
+      intro hk
+      rw [iteratedDeriv_succ, ih (by omega)]
+      funext t
+      have := hcomp ⟨k, by omega⟩ t
+      simp only [higherOrderSystem, show k + 1 < n + 1 from hk, dite_true] at this
+      exact this.deriv
+  refine ⟨fun j => key j j.isLt, fun t => ?_⟩
+  rw [iteratedDeriv_succ, key n (Nat.lt_succ_self n)]
+  have := hcomp (Fin.last n) t
+  simp only [higherOrderSystem, Fin.val_last, lt_irrefl, dite_false] at this
+  exact this.deriv
+
+end HigherOrder
+
+end Acemoglu.DifferentialEquations
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Appendix B.4–B.5: nonlinear stability; separable and exact equations
+
+Acemoglu, *Introduction to Modern Economic Growth*, Appendix B, Sections B.4 and B.5
+(MS pp. 1170–1172), with Exercise B.8.
+
+* (B.20) and linearisation: `section_B_4_linearisation` (`G(x) = DG(x*)(x - x*) + o(‖x - x*‖)`).
+* Local asymptotic stability (the use the book makes of linearisation, Theorems 2.5 and 7.19):
+  `section_B_4_local_stability`. Proved for `G` differentiable at the steady state `x*` (in a real
+  inner product space) whose derivative `L = DG(x*)` satisfies `⟪L v, v⟫ ≤ -μ ‖v‖²` for some
+  `μ > 0` (e.g. `L` symmetric negative definite): every solution starting within `δ` of `x*`
+  satisfies `‖x(t) - x*‖² ≤ ‖x(0) - x*‖² e^{-μ t/2}` and converges to `x*`.
+* Theorem B.7 (Grobman–Hartman): stated precisely (`IsHyperbolic`, `GrobmanHartmanConclusion`,
+  `GrobmanHartmanStatement`), not proved in general (programme decision 6); proved instances:
+  linear `G` (`theorem_B_7_linear`) and the nonlinear `x' = -tanh x` with conjugacy `sinh`
+  (`theorem_B_7_tanh`, linearisation `theorem_B_7_tanh_deriv`); the same equation is an instance
+  of the stability theorem, `section_B_4_local_stability_tanh`.
+* (B.21) separable equations: `section_B_5_separable`.
+* Example B.1: `example_B_1` (solution), `example_B_1_unique` (only nonvanishing solution), and the
+  misprinted intermediate step `example_B_1_printed_false`.
+* (B.22)–(B.23) exact equations: `section_B_5_exact`.
+* Example B.2: `example_B_2_exact_form`, `example_B_2` (solution), `example_B_2_unique`.
+* Exercise B.8 (constant relative risk aversion): `exercise_B_8` (`r ≠ 1`), `exercise_B_8_log`
+  (`r = 1`), and the converses `exercise_B_8_converse`, `exercise_B_8_log_converse`.
+-/
+
+namespace Acemoglu.DifferentialEquations
+
+open Set Filter Topology
+
+section NonlinearStability
+
+variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+
+/-- Acemoglu, §B.4, MS p. 1170: near a steady state `x*` of (B.20) (`G x* = 0`),
+`G(x) = DG(x*)(x - x*) + R(x - x*)` with `R(x - x*)/‖x - x*‖ → 0`. -/
+theorem section_B_4_linearisation {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (G : E → E) (L : E →L[ℝ] E) (xs : E) (hG : HasFDerivAt G L xs) (h0 : G xs = 0) :
+    (fun x => G x - L (x - xs)) =o[𝓝 xs] fun x => x - xs := by
+  have := hG.isLittleO
+  simpa only [h0, sub_zero] using this
+
+/-- Acemoglu, §B.4, MS p. 1170 (the stability content of Theorems 2.5 and 7.19 used in the text):
+if `G` is differentiable at a steady state `x*` and its derivative `L` is uniformly dissipative,
+`⟪L v, v⟫ ≤ -μ ‖v‖²` with `μ > 0` (for instance a symmetric negative definite matrix), then `x*`
+is locally asymptotically stable: there is `δ > 0` such that every solution on `[0, ∞)` with
+`‖x(0) - x*‖ < δ` satisfies `‖x(t) - x*‖² ≤ ‖x(0) - x*‖² e^{-μt/2}` and converges to `x*`. -/
+theorem section_B_4_local_stability (G : F → F) (L : F →L[ℝ] F) (xs : F)
+    (hG : HasFDerivAt G L xs) (hxs : G xs = 0) {μ : ℝ} (hμ : 0 < μ)
+    (hL : ∀ v, inner ℝ (L v) v ≤ -μ * ‖v‖ ^ 2) :
+    ∃ δ > 0, ∀ x : ℝ → F, (∀ t, 0 ≤ t → HasDerivAt x (G (x t)) t) → ‖x 0 - xs‖ < δ →
+      (∀ t, 0 ≤ t → ‖x t - xs‖ ^ 2 ≤ ‖x 0 - xs‖ ^ 2 * Real.exp (-(μ / 2) * t)) ∧
+        Tendsto x atTop (𝓝 xs) := by
+  have hlo := hG.isLittleO
+  rw [Asymptotics.isLittleO_iff] at hlo
+  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.mp (hlo (half_pos hμ))
+  have key : ∀ y, ‖y - xs‖ < δ → inner ℝ (y - xs) (G y) ≤ -(μ / 2) * ‖y - xs‖ ^ 2 := by
+    intro y hy
+    have h1 := hball (by rwa [dist_eq_norm])
+    rw [hxs, sub_zero] at h1
+    have h2 := hL (y - xs)
+    have h3 : inner ℝ (y - xs) (G y - L (y - xs)) ≤ ‖y - xs‖ * ‖G y - L (y - xs)‖ :=
+      real_inner_le_norm _ _
+    have h4 : inner ℝ (y - xs) (G y) =
+        inner ℝ (L (y - xs)) (y - xs) + inner ℝ (y - xs) (G y - L (y - xs)) := by
+      have hc := real_inner_comm (L (y - xs)) (y - xs)
+      rw [inner_sub_right (y - xs) (G y) (L (y - xs))]
+      linarith
+    have h5 := mul_le_mul_of_nonneg_left h1 (norm_nonneg (y - xs))
+    rw [h4]
+    nlinarith
+  refine ⟨δ, hδ, fun x hx hx0 => ?_⟩
+  have hV : ∀ t, 0 ≤ t → HasDerivAt (fun t => ‖x t - xs‖ ^ 2)
+      (2 * inner ℝ (x t - xs) (G (x t))) t := fun t ht => ((hx t ht).sub_const xs).norm_sq
+  have hbound : ∀ ε > 0, ‖x 0 - xs‖ ^ 2 + ε < δ ^ 2 → ∀ t, 0 ≤ t →
+      ‖x t - xs‖ ^ 2 ≤ (‖x 0 - xs‖ ^ 2 + ε) * Real.exp (-(μ / 2) * t) := by
+    intro ε hε hεδ t ht
+    set c := ‖x 0 - xs‖ ^ 2 + ε with hc
+    have hcpos : 0 < c := by positivity
+    have hB : ∀ s, HasDerivAt (fun s => c * Real.exp (-(μ / 2) * s))
+        (-(μ / 2) * (c * Real.exp (-(μ / 2) * s))) s := by
+      intro s
+      refine (((hasDerivAt_id s).const_mul (-(μ / 2))).exp.const_mul c).congr_deriv ?_
+      simp only [id]
+      ring
+    refine image_le_of_deriv_right_lt_deriv_boundary (a := 0) (b := t)
+      (fun s hs => (hV s hs.1).continuousAt.continuousWithinAt)
+      (fun s hs => (hV s hs.1).hasDerivWithinAt) ?_ hB ?_ ⟨ht, le_rfl⟩
+    · simp only [mul_zero, Real.exp_zero, mul_one, hc]
+      linarith
+    · intro s hs hEq
+      have hBpos : 0 < c * Real.exp (-(μ / 2) * s) := mul_pos hcpos (Real.exp_pos _)
+      have hBle : c * Real.exp (-(μ / 2) * s) ≤ c := by
+        have : Real.exp (-(μ / 2) * s) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [hs.1])
+        nlinarith
+      have hlt : ‖x s - xs‖ < δ := by
+        refine lt_of_not_ge fun hge => ?_
+        have := pow_le_pow_left₀ hδ.le hge 2
+        linarith
+      have hk := key (x s) hlt
+      nlinarith
+  have hδ2 : ‖x 0 - xs‖ ^ 2 < δ ^ 2 := pow_lt_pow_left₀ hx0 (norm_nonneg _) two_ne_zero
+  have hdecay : ∀ t, 0 ≤ t → ‖x t - xs‖ ^ 2 ≤ ‖x 0 - xs‖ ^ 2 * Real.exp (-(μ / 2) * t) := by
+    intro t ht
+    refine le_of_forall_pos_le_add fun ε hε => ?_
+    set ε' := min ε ((δ ^ 2 - ‖x 0 - xs‖ ^ 2) / 2) with hε'
+    have hε'pos : 0 < ε' := lt_min hε (by linarith)
+    have hε'le : ε' ≤ ε := min_le_left _ _
+    have hε'δ : ‖x 0 - xs‖ ^ 2 + ε' < δ ^ 2 := by
+      have := min_le_right ε ((δ ^ 2 - ‖x 0 - xs‖ ^ 2) / 2)
+      linarith
+    have h := hbound ε' hε'pos hε'δ t ht
+    have he : Real.exp (-(μ / 2) * t) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith)
+    nlinarith [Real.exp_pos (-(μ / 2) * t)]
+  refine ⟨hdecay, ?_⟩
+  have hexp : Tendsto (fun t => ‖x 0 - xs‖ ^ 2 * Real.exp (-(μ / 2) * t)) atTop (𝓝 0) := by
+    have := (Real.tendsto_exp_atBot.comp
+      (tendsto_id.const_mul_atTop_of_neg (show -(μ / 2) < 0 by linarith))).const_mul
+      (‖x 0 - xs‖ ^ 2)
+    simpa using this
+  have hV0 : Tendsto (fun t => ‖x t - xs‖ ^ 2) atTop (𝓝 0) :=
+    squeeze_zero' (Eventually.of_forall fun t => by positivity)
+      (eventually_atTop.mpr ⟨0, fun t ht => hdecay t ht⟩) hexp
+  have hn : Tendsto (fun t => ‖x t - xs‖) atTop (𝓝 0) := by
+    have := hV0.sqrt
+    simpa [Real.sqrt_sq (norm_nonneg _)] using this
+  exact tendsto_iff_norm_sub_tendsto_zero.mpr hn
+
+end NonlinearStability
+
+section GrobmanHartman
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- Acemoglu, §B.4, MS p. 1170: a steady state is hyperbolic if `DG(x*)` has no (complex)
+eigenvalue with zero real part. -/
+def IsHyperbolic {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : Prop :=
+  ∀ μ : ℂ, (M.map (algebraMap ℝ ℂ) - μ • 1).det = 0 → μ.re ≠ 0
+
+/-- Acemoglu, Theorem B.7 (Grobman–Hartman), MS p. 1170, the conclusion made precise: there are
+open neighbourhoods `U` of `x*` and `V` of `0` and a homeomorphism `h : U → V` (with inverse
+`hinv`), `h x* = 0`, carrying every trajectory of `x' = G(x)` in `U` to a trajectory of the
+linearisation `y' = L y` and every trajectory of the linearisation in `V` back to a trajectory of
+`x' = G(x)` (time is preserved). -/
+def GrobmanHartmanConclusion (G : E → E) (L : E →L[ℝ] E) (xs : E) : Prop :=
+  ∃ (U V : Set E) (h hinv : E → E), IsOpen U ∧ IsOpen V ∧ xs ∈ U ∧ h xs = 0 ∧ MapsTo h U V ∧
+    MapsTo hinv V U ∧ InvOn hinv h U V ∧ ContinuousOn h U ∧ ContinuousOn hinv V ∧
+    (∀ (x : ℝ → E) (I : Set ℝ), IsOpen I → (∀ τ ∈ I, HasDerivAt x (G (x τ)) τ ∧ x τ ∈ U) →
+      ∀ τ ∈ I, HasDerivAt (fun s => h (x s)) (L (h (x τ))) τ) ∧
+    (∀ (y : ℝ → E) (I : Set ℝ), IsOpen I → (∀ τ ∈ I, HasDerivAt y (L (y τ)) τ ∧ y τ ∈ V) →
+      ∀ τ ∈ I, HasDerivAt (fun s => hinv (y s)) (G (hinv (y τ))) τ)
+
+/-- Acemoglu, Theorem B.7 (Grobman–Hartman), MS p. 1170, as a statement on `ℝⁿ`: for `C¹` `G`
+with a hyperbolic steady state `x*`, the flows of `x' = G(x)` near `x*` and of
+`y' = DG(x*) y` near `0` are conjugate. Not proved here in general (programme decision 6). -/
+def GrobmanHartmanStatement (n : ℕ) : Prop :=
+  ∀ (G : (Fin n → ℝ) → Fin n → ℝ) (DG : (Fin n → ℝ) → (Fin n → ℝ) →L[ℝ] (Fin n → ℝ))
+    (xs : Fin n → ℝ), (∀ x, HasFDerivAt G (DG x) x) → Continuous DG → G xs = 0 →
+    IsHyperbolic (LinearMap.toMatrix' (DG xs : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))) →
+    GrobmanHartmanConclusion G (DG xs) xs
+
+/-- Acemoglu, Theorem B.7, MS p. 1170, instance: for linear `G(x) = L(x - x*)` the conclusion holds
+with the translation `h(x) = x - x*` on `U = V = E`. -/
+theorem theorem_B_7_linear (L : E →L[ℝ] E) (xs : E) :
+    GrobmanHartmanConclusion (fun x => L (x - xs)) L xs := by
+  refine ⟨univ, univ, fun x => x - xs, fun y => y + xs, isOpen_univ, isOpen_univ, trivial,
+    sub_self xs, mapsTo_univ _ _, mapsTo_univ _ _, ⟨fun x _ => sub_add_cancel x xs,
+      fun y _ => add_sub_cancel_right y xs⟩, (continuous_id.sub continuous_const).continuousOn,
+    (continuous_id.add continuous_const).continuousOn, ?_, ?_⟩
+  · intro x I _ hx τ hτ
+    exact (hx τ hτ).1.sub_const xs
+  · intro y I _ hy τ hτ
+    simpa using (hy τ hτ).1.add_const xs
+
+/-- Acemoglu, Theorem B.7, MS p. 1170: `x' = -tanh x` has the hyperbolic steady state `0` with
+linearisation `y' = -y`. -/
+theorem theorem_B_7_tanh_deriv : HasDerivAt (fun x => -Real.tanh x) (-1) 0 := by
+  have h := (Real.hasDerivAt_sinh 0).div (Real.hasDerivAt_cosh 0) (Real.cosh_pos 0).ne'
+  simp only [Real.sinh_zero, Real.cosh_zero] at h
+  have h' : HasDerivAt Real.tanh 1 0 := by
+    have heq : Real.tanh = fun x => Real.sinh x / Real.cosh x :=
+      funext fun x => Real.tanh_eq_sinh_div_cosh x
+    rw [heq]
+    convert h using 1
+    norm_num
+  exact h'.neg
+
+/-- Acemoglu, Theorem B.7, MS p. 1170, a genuinely nonlinear instance: for `x' = -tanh x` at the
+steady state `0` the conclusion holds with linearisation `y' = -y`, the explicit global
+conjugacy `h = sinh` and inverse `arsinh`. -/
+theorem theorem_B_7_tanh :
+    GrobmanHartmanConclusion (fun x => -Real.tanh x) (-ContinuousLinearMap.id ℝ ℝ) 0 := by
+  refine ⟨univ, univ, Real.sinh, Real.arsinh, isOpen_univ, isOpen_univ, trivial, Real.sinh_zero,
+    mapsTo_univ _ _, mapsTo_univ _ _, ⟨fun x _ => Real.arsinh_sinh x,
+      fun y _ => Real.sinh_arsinh y⟩, Real.continuous_sinh.continuousOn,
+    Real.continuous_arsinh.continuousOn, ?_, ?_⟩
+  · intro x I _ hx τ hτ
+    have h := (Real.hasDerivAt_sinh (x τ)).comp τ (hx τ hτ).1
+    refine h.congr_deriv ?_
+    have := (Real.cosh_pos (x τ)).ne'
+    have hL : (-ContinuousLinearMap.id ℝ ℝ) (Real.sinh (x τ)) = -Real.sinh (x τ) := by simp
+    simp only [hL, Real.tanh_eq_sinh_div_cosh]
+    field_simp
+  · intro y I _ hy τ hτ
+    have h := (Real.hasDerivAt_arsinh (y τ)).comp τ (hy τ hτ).1
+    refine h.congr_deriv ?_
+    have hL : (-ContinuousLinearMap.id ℝ ℝ) (y τ) = -y τ := by simp
+    simp only [hL, Real.tanh_eq_sinh_div_cosh, Real.sinh_arsinh, Real.cosh_arsinh]
+    ring
+
+/-- Acemoglu, §B.4, MS p. 1170, instance of `section_B_4_local_stability` (its hypotheses hold):
+the steady state `0` of the nonlinear equation `x' = -tanh x` is locally asymptotically stable,
+with `‖x(t)‖² ≤ ‖x(0)‖² e^{-t/2}`. -/
+theorem section_B_4_local_stability_tanh :
+    ∃ δ > 0, ∀ x : ℝ → ℝ, (∀ t, 0 ≤ t → HasDerivAt x (-Real.tanh (x t)) t) → ‖x 0 - 0‖ < δ →
+      (∀ t, 0 ≤ t → ‖x t - 0‖ ^ 2 ≤ ‖x 0 - 0‖ ^ 2 * Real.exp (-(1 / 2) * t)) ∧
+        Tendsto x atTop (𝓝 0) := by
+  have hd : HasFDerivAt (fun x => -Real.tanh x) (-ContinuousLinearMap.id ℝ ℝ) 0 := by
+    have h := theorem_B_7_tanh_deriv.hasFDerivAt
+    convert h using 1
+    ext
+    simp
+  exact section_B_4_local_stability (fun x => -Real.tanh x) (-ContinuousLinearMap.id ℝ ℝ) 0 hd
+    (by simp) one_pos (fun v => by simp [sq])
+
+end GrobmanHartman
+
+section Separable
+
+/-- A function with zero derivative on an open preconnected set is constant there. -/
+theorem separable_const_of_hasDerivAt_zero (g : ℝ → ℝ) {I : Set ℝ} (hI : IsOpen I)
+    (hIc : IsPreconnected I) (hg : ∀ t ∈ I, HasDerivAt g 0 t) {t s : ℝ} (ht : t ∈ I)
+    (hs : s ∈ I) : g t = g s :=
+  hI.is_const_of_deriv_eq_zero hIc (fun u hu => (hg u hu).differentiableAt.differentiableWithinAt)
+    (fun u hu => (hg u hu).deriv) ht hs
+
+/-- Acemoglu, (B.21), MS p. 1171: for a separable equation `x' = f(x) h(t)` with `f(x(t)) ≠ 0`, if
+`F' = 1/f` and `H' = h`, then `F(x(t)) - H(t)` is constant: `∫ dx/f(x) = ∫ h(t) dt`. -/
+theorem section_B_5_separable (f h F H x : ℝ → ℝ) (hx : ∀ t, HasDerivAt x (f (x t) * h t) t)
+    (hf : ∀ t, f (x t) ≠ 0) (hF : ∀ t, HasDerivAt F (f (x t))⁻¹ (x t))
+    (hH : ∀ t, HasDerivAt H (h t) t) (t : ℝ) : F (x t) - H t = F (x 0) - H 0 := by
+  have hd : ∀ t, HasDerivAt (fun t => F (x t) - H t) 0 t := by
+    intro t
+    refine (((hF t).comp t (hx t)).sub (hH t)).congr_deriv ?_
+    field_simp [hf t]
+    ring
+  exact linearODE_eq_of_hasDerivAt_zero _ hd t
+
+/-- The polynomial of Example B.1 is positive. -/
+theorem example_B_1_poly_pos (t : ℝ) : 0 < t ^ 4 + t ^ 3 + t ^ 2 + t + 1 := by
+  nlinarith [sq_nonneg (t ^ 2 + t / 2), sq_nonneg (t + 2 / 3)]
+
+/-- Acemoglu, Example B.1, MS p. 1171: `x(t) = √(t⁴ + t³ + t² + t + 1)` solves
+`x' = (4t³ + 3t² + 2t + 1)/(2x)` on `ℝ` with `x(0) = 1`. -/
+theorem example_B_1 :
+    (∀ t, HasDerivAt (fun t => √(t ^ 4 + t ^ 3 + t ^ 2 + t + 1))
+      ((4 * t ^ 3 + 3 * t ^ 2 + 2 * t + 1) / (2 * √(t ^ 4 + t ^ 3 + t ^ 2 + t + 1))) t) ∧
+      √((0 : ℝ) ^ 4 + 0 ^ 3 + 0 ^ 2 + 0 + 1) = 1 := by
+  refine ⟨fun t => ?_, by norm_num⟩
+  have hp : HasDerivAt (fun t => t ^ 4 + t ^ 3 + t ^ 2 + t + 1)
+      (4 * t ^ 3 + 3 * t ^ 2 + 2 * t + 1) t := by
+    have := ((((hasDerivAt_pow 4 t).fun_add (hasDerivAt_pow 3 t)).fun_add
+      (hasDerivAt_pow 2 t)).fun_add (hasDerivAt_id' t)).add_const 1
+    convert this using 1
+    norm_num
+  exact hp.sqrt (example_B_1_poly_pos t).ne'
+
+/-- Acemoglu, Example B.1, MS p. 1171: every solution `y` of the equation that never vanishes and
+has `y(0) = 1` is `√(t⁴ + t³ + t² + t + 1)` (the negative root is excluded by `y(0) = 1`). -/
+theorem example_B_1_unique (y : ℝ → ℝ)
+    (hy : ∀ t, HasDerivAt y ((4 * t ^ 3 + 3 * t ^ 2 + 2 * t + 1) / (2 * y t)) t)
+    (hne : ∀ t, y t ≠ 0) (h0 : y 0 = 1) (t : ℝ) : y t = √(t ^ 4 + t ^ 3 + t ^ 2 + t + 1) := by
+  have hd : ∀ t, HasDerivAt (fun t => y t ^ 2 - (t ^ 4 + t ^ 3 + t ^ 2 + t + 1)) 0 t := by
+    intro t
+    have hp : HasDerivAt (fun t => t ^ 4 + t ^ 3 + t ^ 2 + t + 1)
+        (4 * t ^ 3 + 3 * t ^ 2 + 2 * t + 1) t := by
+      have := ((((hasDerivAt_pow 4 t).fun_add (hasDerivAt_pow 3 t)).fun_add
+        (hasDerivAt_pow 2 t)).fun_add (hasDerivAt_id' t)).add_const 1
+      convert this using 1
+      norm_num
+    refine (((hy t).pow 2).sub hp).congr_deriv ?_
+    field_simp [hne t]
+    ring
+  have hsq : y t ^ 2 = t ^ 4 + t ^ 3 + t ^ 2 + t + 1 := by
+    have := linearODE_eq_of_hasDerivAt_zero _ hd t
+    simp only [h0] at this
+    norm_num at this
+    linarith
+  have hcont : Continuous y := continuous_iff_continuousAt.mpr fun t => (hy t).continuousAt
+  have hpos : 0 < y t := by
+    refine lt_of_not_ge fun hle => ?_
+    have hmem : (0 : ℝ) ∈ uIcc (y 0) (y t) := by
+      rw [h0]
+      exact mem_uIcc.mpr (Or.inr ⟨hle, zero_le_one⟩)
+    obtain ⟨s, _, hs⟩ := intermediate_value_uIcc (a := 0) (b := t) hcont.continuousOn hmem
+    exact hne s hs
+  rw [← hsq, Real.sqrt_sq hpos.le]
+
+/-- Acemoglu, Example B.1, MS p. 1171, misprint: the printed intermediate step
+`x² - 1 = t⁴ + t³ + t² + 1 + c` holds for no constant `c` along the solution (the `1` should be
+`t`). -/
+theorem example_B_1_printed_false :
+    ¬ ∃ c : ℝ, ∀ t : ℝ,
+      √(t ^ 4 + t ^ 3 + t ^ 2 + t + 1) ^ 2 - 1 = t ^ 4 + t ^ 3 + t ^ 2 + 1 + c := by
+  rintro ⟨c, hc⟩
+  have h0 := hc 0
+  have h1 := hc 1
+  rw [Real.sq_sqrt (example_B_1_poly_pos _).le] at h0 h1
+  norm_num at h0 h1
+  linarith
+
+/-- Acemoglu, (B.22)–(B.23), MS p. 1172: for an exact equation `x' = -(∂F/∂t)/(∂F/∂x)` (with
+`∂F/∂x ≠ 0` along the solution) on an open interval `I`, `d/dt F(x̂(t), t) = 0` (B.22), hence
+`F(x̂(t), t)` is constant on `I` (B.23). Here `F' p` is the derivative of `F : ℝ × ℝ → ℝ` at `p`,
+with partial derivatives `F' p (1,0)` and `F' p (0,1)`. -/
+theorem section_B_5_exact (F : ℝ × ℝ → ℝ) (F' : ℝ × ℝ → ℝ × ℝ →L[ℝ] ℝ)
+    (hF : ∀ p, HasFDerivAt F (F' p) p) {I : Set ℝ} (hI : IsOpen I) (hIc : IsPreconnected I)
+    (x : ℝ → ℝ) (hFx : ∀ t ∈ I, F' (x t, t) (1, 0) ≠ 0)
+    (hx : ∀ t ∈ I, HasDerivAt x (-(F' (x t, t) (0, 1)) / F' (x t, t) (1, 0)) t) :
+    (∀ t ∈ I, HasDerivAt (fun t => F (x t, t)) 0 t) ∧
+      ∀ t ∈ I, ∀ s ∈ I, F (x t, t) = F (x s, s) := by
+  have hd : ∀ t ∈ I, HasDerivAt (fun t => F (x t, t)) 0 t := by
+    intro t ht
+    have h := (hF (x t, t)).comp_hasDerivAt (f := fun s => (x s, s)) t
+      ((hx t ht).prodMk (hasDerivAt_id' t))
+    refine h.congr_deriv ?_
+    set v := -(F' (x t, t) (0, 1)) / F' (x t, t) (1, 0) with hv
+    have hlin : (v, (1 : ℝ)) = v • ((1 : ℝ), (0 : ℝ)) + ((0 : ℝ), (1 : ℝ)) := by
+      ext <;> simp
+    rw [hlin, map_add, map_smul, smul_eq_mul, hv]
+    field_simp [hFx t ht]
+    ring
+  exact ⟨hd, fun t ht s hs => separable_const_of_hasDerivAt_zero _ hI hIc hd ht hs⟩
+
+/-- Acemoglu, Example B.2, MS p. 1172: for `x, t > 0` the right-hand side `-2x ln x / t` equals
+`-(∂F/∂t)/(∂F/∂x)` for `F(x,t) = t² ln x` (`∂F/∂t = 2t ln x`, `∂F/∂x = t²/x`). -/
+theorem example_B_2_exact_form {x t : ℝ} (hx : 0 < x) (ht : 0 < t) :
+    -(2 * x * Real.log x) / t = -(2 * t * Real.log x) / (t ^ 2 / x) := by
+  field_simp
+
+/-- Acemoglu, Example B.2, MS p. 1172: `x̂(t) = exp(t⁻²)` solves `x' = -2x ln x / t` on `t > 0`,
+with `x̂(1) = e`. -/
+theorem example_B_2 :
+    (∀ t > 0, HasDerivAt (fun t => Real.exp (t ^ 2)⁻¹)
+      (-(2 * Real.exp (t ^ 2)⁻¹ * Real.log (Real.exp (t ^ 2)⁻¹)) / t) t) ∧
+      Real.exp ((1 : ℝ) ^ 2)⁻¹ = Real.exp 1 := by
+  refine ⟨fun t ht => ?_, by norm_num⟩
+  have h := ((hasDerivAt_inv (pow_ne_zero 2 ht.ne')).comp (h := fun s : ℝ => s ^ 2) t
+    (hasDerivAt_pow 2 t)).exp
+  refine h.congr_deriv ?_
+  simp only [Function.comp_apply]
+  rw [Real.log_exp]
+  field_simp
+  push_cast
+  ring
+
+/-- Acemoglu, Example B.2, MS p. 1172: every positive solution of `x' = -2x ln x / t` on `t > 0`
+with `x(1) = e` is `exp(t⁻²)`, because `t² ln x(t)` is constant (`= 1`). -/
+theorem example_B_2_unique (x : ℝ → ℝ) (hpos : ∀ t > 0, 0 < x t)
+    (hx : ∀ t > 0, HasDerivAt x (-(2 * x t * Real.log (x t)) / t) t) (h1 : x 1 = Real.exp 1)
+    {t : ℝ} (ht : 0 < t) : x t = Real.exp (t ^ 2)⁻¹ := by
+  have hd : ∀ s ∈ Ioi (0 : ℝ), HasDerivAt (fun s => s ^ 2 * Real.log (x s)) 0 s := by
+    intro s hs
+    have hs' : 0 < s := hs
+    have h := (hasDerivAt_pow 2 s).mul ((hx s hs').log (hpos s hs').ne')
+    refine h.congr_deriv ?_
+    have := (hpos s hs').ne'
+    field_simp
+    push_cast
+    ring
+  have hc := separable_const_of_hasDerivAt_zero _ isOpen_Ioi (convex_Ioi 0).isPreconnected hd
+    (show t ∈ Ioi (0 : ℝ) from ht) (mem_Ioi.mpr one_pos)
+  simp only [h1, Real.log_exp, one_pow, one_mul] at hc
+  have hlog : Real.log (x t) = (t ^ 2)⁻¹ := by
+    field_simp
+    linarith
+  rw [← hlog, Real.exp_log (hpos t ht)]
+
+/-- Acemoglu, Exercise B.8, MS p. 1177, `r ≠ 1`: if `u` is twice differentiable on `c > 0` with
+`u' > 0` and constant relative risk aversion `-u''(c) c / u'(c) = r`, then
+`u(c) = a c^{1-r}/(1-r) + b` for some `a > 0` and `b`. -/
+theorem exercise_B_8 (u u' u'' : ℝ → ℝ) {r : ℝ} (hr1 : r ≠ 1)
+    (hu : ∀ c > 0, HasDerivAt u (u' c) c) (hu' : ∀ c > 0, HasDerivAt u' (u'' c) c)
+    (hpos : ∀ c > 0, 0 < u' c) (hR : ∀ c > 0, -(u'' c * c) / u' c = r) :
+    ∃ a > 0, ∃ b, ∀ c > 0, u c = a * c ^ (1 - r) / (1 - r) + b := by
+  have hv : ∀ c > 0, u'' c = -r * u' c / c := by
+    intro c hc
+    have h := hR c hc
+    have := (hpos c hc).ne'
+    field_simp at h ⊢
+    linarith
+  have hw : ∀ c ∈ Ioi (0 : ℝ), HasDerivAt (fun c => u' c * c ^ r) 0 c := by
+    intro c hc
+    have hc' : 0 < c := hc
+    have h := (hu' c hc').mul (Real.hasDerivAt_rpow_const (p := r) (Or.inl hc'.ne'))
+    refine h.congr_deriv ?_
+    rw [hv c hc', Real.rpow_sub hc', Real.rpow_one]
+    field_simp
+    ring
+  have hconst : ∀ c > 0, u' c * c ^ r = u' 1 := fun c hc => by
+    have := separable_const_of_hasDerivAt_zero _ isOpen_Ioi (convex_Ioi 0).isPreconnected hw
+      (show c ∈ Ioi (0 : ℝ) from hc) (mem_Ioi.mpr one_pos)
+    simpa using this
+  set a := u' 1 with ha
+  have hapos : 0 < a := hpos 1 one_pos
+  have hr1' : (1 : ℝ) - r ≠ 0 := sub_ne_zero.mpr (Ne.symm hr1)
+  have hg : ∀ c ∈ Ioi (0 : ℝ), HasDerivAt (fun c => u c - a * c ^ (1 - r) / (1 - r)) 0 c := by
+    intro c hc
+    have hc' : 0 < c := hc
+    have h := (hu c hc').sub
+      (((Real.hasDerivAt_rpow_const (p := 1 - r) (Or.inl hc'.ne')).const_mul a).div_const (1 - r))
+    refine h.congr_deriv ?_
+    have hu'c : u' c = a / c ^ r := by
+      rw [← hconst c hc']
+      field_simp [(Real.rpow_pos_of_pos hc' r).ne']
+    rw [hu'c, sub_sub_cancel_left, Real.rpow_neg hc'.le]
+    field_simp
+    ring
+  refine ⟨a, hapos, u 1 - a / (1 - r), fun c hc => ?_⟩
+  have := separable_const_of_hasDerivAt_zero _ isOpen_Ioi (convex_Ioi 0).isPreconnected hg
+    (show c ∈ Ioi (0 : ℝ) from hc) (mem_Ioi.mpr one_pos)
+  simp only [Real.one_rpow, mul_one] at this
+  linarith
+
+/-- Acemoglu, Exercise B.8, MS p. 1177, `r = 1`: constant relative risk aversion `1` gives
+`u(c) = a ln c + b` with `a > 0`. -/
+theorem exercise_B_8_log (u u' u'' : ℝ → ℝ) (hu : ∀ c > 0, HasDerivAt u (u' c) c)
+    (hu' : ∀ c > 0, HasDerivAt u' (u'' c) c) (hpos : ∀ c > 0, 0 < u' c)
+    (hR : ∀ c > 0, -(u'' c * c) / u' c = 1) :
+    ∃ a > 0, ∃ b, ∀ c > 0, u c = a * Real.log c + b := by
+  have hw : ∀ c ∈ Ioi (0 : ℝ), HasDerivAt (fun c => u' c * c) 0 c := by
+    intro c hc
+    have hc' : 0 < c := hc
+    have h := (hu' c hc').mul (hasDerivAt_id c)
+    refine h.congr_deriv ?_
+    have h1 := hR c hc'
+    have := (hpos c hc').ne'
+    field_simp at h1
+    simp only [id]
+    linarith
+  have hconst : ∀ c > 0, u' c * c = u' 1 := fun c hc => by
+    have := separable_const_of_hasDerivAt_zero _ isOpen_Ioi (convex_Ioi 0).isPreconnected hw
+      (show c ∈ Ioi (0 : ℝ) from hc) (mem_Ioi.mpr one_pos)
+    simpa using this
+  set a := u' 1 with ha
+  have hg : ∀ c ∈ Ioi (0 : ℝ), HasDerivAt (fun c => u c - a * Real.log c) 0 c := by
+    intro c hc
+    have hc' : 0 < c := hc
+    refine ((hu c hc').sub ((Real.hasDerivAt_log hc'.ne').const_mul a)).congr_deriv ?_
+    rw [← hconst c hc']
+    field_simp
+    ring
+  refine ⟨a, hpos 1 one_pos, u 1, fun c hc => ?_⟩
+  have := separable_const_of_hasDerivAt_zero _ isOpen_Ioi (convex_Ioi 0).isPreconnected hg
+    (show c ∈ Ioi (0 : ℝ) from hc) (mem_Ioi.mpr one_pos)
+  simp only [Real.log_one, mul_zero, sub_zero] at this
+  linarith
+
+/-- Acemoglu, Exercise B.8, MS p. 1177, converse (`r ≠ 1`): `u(c) = a c^{1-r}/(1-r) + b` with
+`a > 0` has relative risk aversion `r` at every `c > 0`. -/
+theorem exercise_B_8_converse {a b r c : ℝ} (ha : 0 < a) (hr1 : r ≠ 1) (hc : 0 < c) :
+    HasDerivAt (fun c => a * c ^ (1 - r) / (1 - r) + b) (a * c ^ (-r)) c ∧
+      HasDerivAt (fun c => a * c ^ (-r)) (a * (-r * c ^ (-r - 1))) c ∧
+      -(a * (-r * c ^ (-r - 1)) * c) / (a * c ^ (-r)) = r := by
+  have hr1' : (1 : ℝ) - r ≠ 0 := sub_ne_zero.mpr (Ne.symm hr1)
+  refine ⟨?_, ?_, ?_⟩
+  · refine ((((Real.hasDerivAt_rpow_const (p := 1 - r) (Or.inl hc.ne')).const_mul a).div_const
+      (1 - r)).add_const b).congr_deriv ?_
+    rw [show (1 : ℝ) - r - 1 = -r by ring]
+    field_simp
+  · exact (Real.hasDerivAt_rpow_const (p := -r) (Or.inl hc.ne')).const_mul a
+  · rw [Real.rpow_sub hc, Real.rpow_one]
+    have := (Real.rpow_pos_of_pos hc (-r)).ne'
+    field_simp
+
+/-- Acemoglu, Exercise B.8, MS p. 1177, converse (`r = 1`): `u(c) = a ln c + b` with `a > 0` has
+relative risk aversion `1`. -/
+theorem exercise_B_8_log_converse {a b c : ℝ} (ha : 0 < a) (hc : 0 < c) :
+    HasDerivAt (fun c => a * Real.log c + b) (a / c) c ∧
+      HasDerivAt (fun c => a / c) (-(a / c ^ 2)) c ∧ -(-(a / c ^ 2) * c) / (a / c) = 1 := by
+  refine ⟨?_, ?_, ?_⟩
+  · refine (((Real.hasDerivAt_log hc.ne').const_mul a).add_const b).congr_deriv ?_
+    field_simp
+  · refine ((hasDerivAt_inv hc.ne').const_mul a).congr_deriv ?_
+    field_simp
+  · field_simp
+
+end Separable
+
+end Acemoglu.DifferentialEquations
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Existence, uniqueness and continuity of solutions (Acemoglu, §§B.6–B.7)
+
+Acemoglu, *Introduction to Modern Economic Growth*, Appendix B, MS pp. 1173–1175. The equation is
+`ẋ(t) = g(x(t), t)` (book argument order), solutions are `IsIVPSolutionOn g X x₀ t₀ I x`
+(derivatives within `I`, values in `X`).
+
+* Definitions B.1, B.2 (Lipschitz condition on a strip): `definition_B_1`, `definition_B_2`,
+  with instances `definition_B_1_affine`, `definition_B_2_affine`.
+* Theorem B.8 / B.10 (Picard, local): `theorem_B_8`, `theorem_B_10`, with `x₀` interior to `X`;
+  for `x₀` on the boundary of `X` the printed statement fails: `theorem_B_8_printed_false`.
+* Theorem B.9 / B.11 (compact `D`) corrected to `X = ℝ` / `X = ℝⁿ`: `theorem_B_9`,
+  `theorem_B_11`; for a proper subset `X` the solution can leave `X`:
+  `theorem_B_9_printed_false`, `theorem_B_11_printed_false`.
+* Theorem B.12 (Peano): stated as `theorem_B_12_conclusion`; the general theorem is not proved
+  (programme decision 6). Instances: locally Lipschitz `g` (`theorem_B_12_of_locally_lipschitz`)
+  and `ẋ = 2√|x|` (`theorem_B_12_sqrt`, not Lipschitz: `existUniq_sqrt_not_lipschitz`). For a
+  non-open `X` the conclusion fails: `theorem_B_12_printed_false`.
+* Theorem B.13 (continuous dependence) corrected to Lipschitz `g`: `theorem_B_13`,
+  `theorem_B_13_system`; as printed (continuity only) it is false for `ẋ = 2√|x|`:
+  `theorem_B_13_printed_false`.
+
+Machinery (generic normed space `E`): uniqueness via Grönwall (`existUniq_eqOn`, from Mathlib's
+`ODE_solution_unique_of_mem_Icc_left/right`), local existence from Mathlib's
+`IsPicardLindelof` (`existUniq_exists_local`), global existence on a compact interval by
+truncating the field with a 1-Lipschitz ball retraction and a two-sided Grönwall a-priori bound
+(`existUniq_exists_global`, `existUniq_norm_sub_le`), and continuous dependence
+(`existUniq_continuous_dependence`).
+-/
+
+namespace Acemoglu.DifferentialEquations
+
+open Set Metric Filter Topology
+open scoped NNReal
+
+section ExistenceUniqueness
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- A solution of the initial value problem `ẋ(t) = g(x(t), t)`, `x(t₀) = x₀`, on the time set
+`I`, staying in the state set `X` (Acemoglu's (B.24)/(B.25), with the book's argument order
+`g(x, t)`). Derivatives are taken within `I`, so endpoints of a compact `I` are one-sided. -/
+def IsIVPSolutionOn (g : E → ℝ → E) (X : Set E) (x₀ : E) (t₀ : ℝ) (I : Set ℝ) (x : ℝ → E) :
+    Prop :=
+  x t₀ = x₀ ∧ ∀ t ∈ I, HasDerivWithinAt x (g (x t) t) I t ∧ x t ∈ X
+
+/-- Uniqueness on a compact interval: two solutions of `ẋ = g(x, t)` that stay in a set `X` on
+which `g(·, t)` is `K`-Lipschitz, and agree at `t₀ ∈ [a, b]`, agree on `[a, b]` (Grönwall). -/
+theorem existUniq_eqOn {g : E → ℝ → E} {X : Set E} {K : ℝ≥0} {a b t₀ : ℝ} {x₀ : E}
+    (ht₀ : t₀ ∈ Icc a b) (hlip : ∀ t ∈ Icc a b, LipschitzOnWith K (fun x => g x t) X)
+    {x y : ℝ → E} (hx : IsIVPSolutionOn g X x₀ t₀ (Icc a b) x)
+    (hy : IsIVPSolutionOn g X x₀ t₀ (Icc a b) y) : EqOn x y (Icc a b) := by
+  have hcx : ContinuousOn x (Icc a b) := fun t ht => (hx.2 t ht).1.continuousWithinAt
+  have hcy : ContinuousOn y (Icc a b) := fun t ht => (hy.2 t ht).1.continuousWithinAt
+  have heq : x t₀ = y t₀ := hx.1.trans hy.1.symm
+  intro t ht
+  rcases le_total t₀ t with h | h
+  · have hsub : ∀ s ∈ Ico t₀ b, s ∈ Icc a b := fun s hs => ⟨ht₀.1.trans hs.1, hs.2.le⟩
+    have hnhds : ∀ s ∈ Ico t₀ b, Icc a b ∈ 𝓝[≥] s := fun s hs =>
+      mem_of_superset (Icc_mem_nhdsGE hs.2) (Icc_subset_Icc_left (ht₀.1.trans hs.1))
+    exact ODE_solution_unique_of_mem_Icc_right (v := fun t x => g x t) (s := fun _ => X)
+      (fun s hs => hlip s (hsub s hs)) (hcx.mono (Icc_subset_Icc_left ht₀.1))
+      (fun s hs => (hx.2 s (hsub s hs)).1.mono_of_mem_nhdsWithin (hnhds s hs))
+      (fun s hs => (hx.2 s (hsub s hs)).2) (hcy.mono (Icc_subset_Icc_left ht₀.1))
+      (fun s hs => (hy.2 s (hsub s hs)).1.mono_of_mem_nhdsWithin (hnhds s hs))
+      (fun s hs => (hy.2 s (hsub s hs)).2) heq ⟨h, ht.2⟩
+  · have hsub : ∀ s ∈ Ioc a t₀, s ∈ Icc a b := fun s hs => ⟨hs.1.le, hs.2.trans ht₀.2⟩
+    have hnhds : ∀ s ∈ Ioc a t₀, Icc a b ∈ 𝓝[≤] s := fun s hs =>
+      mem_of_superset (Icc_mem_nhdsLE hs.1) (Icc_subset_Icc_right (hs.2.trans ht₀.2))
+    exact ODE_solution_unique_of_mem_Icc_left (v := fun t x => g x t) (s := fun _ => X)
+      (fun s hs => hlip s (hsub s hs)) (hcx.mono (Icc_subset_Icc_right ht₀.2))
+      (fun s hs => (hx.2 s (hsub s hs)).1.mono_of_mem_nhdsWithin (hnhds s hs))
+      (fun s hs => (hx.2 s (hsub s hs)).2) (hcy.mono (Icc_subset_Icc_right ht₀.2))
+      (fun s hs => (hy.2 s (hsub s hs)).1.mono_of_mem_nhdsWithin (hnhds s hs))
+      (fun s hs => (hy.2 s (hsub s hs)).2) heq ⟨ht.1, h⟩
+
+/-- Time reversal: if `x` has derivative `v t` within `[a, b]` at every `t ∈ [a, b]`, then
+`s ↦ x(-s)` has derivative `-v(-s)` within `[-b, -a]`. -/
+theorem existUniq_hasDerivWithinAt_neg {x v : ℝ → E} {a b : ℝ}
+    (h : ∀ t ∈ Icc a b, HasDerivWithinAt x (v t) (Icc a b) t) :
+    ∀ s ∈ Icc (-b) (-a), HasDerivWithinAt (fun s => x (-s)) (-v (-s)) (Icc (-b) (-a)) s := by
+  intro s hs
+  have hs' : -s ∈ Icc a b := ⟨by linarith [hs.2], by linarith [hs.1]⟩
+  have hmaps : MapsTo Neg.neg (Icc (-b) (-a)) (Icc a b) := fun u hu =>
+    ⟨by linarith [hu.2], by linarith [hu.1]⟩
+  have := (h (-s) hs').scomp s (hasDerivWithinAt_neg (s := Icc (-b) (-a)) (x := s)) hmaps
+  simpa [Function.comp_def] using this
+
+/-- Forward a-priori bound (Grönwall): if `‖ẋ‖ ≤ K‖x − x₀‖ + M` on `[c, b]` and `x(c) = x₀`,
+then `‖x(t) − x₀‖ ≤ gronwallBound 0 K M (t − c)`. -/
+theorem existUniq_norm_sub_le_right {α v : ℝ → E} {x₀ : E} {c b K M : ℝ}
+    (hd : ∀ t ∈ Icc c b, HasDerivWithinAt α (v t) (Icc c b) t) (h0 : α c = x₀)
+    (hbd : ∀ t ∈ Icc c b, ‖v t‖ ≤ K * ‖α t - x₀‖ + M) :
+    ∀ t ∈ Icc c b, ‖α t - x₀‖ ≤ gronwallBound 0 K M (t - c) := by
+  have hc : ContinuousOn (fun t => α t - x₀) (Icc c b) := fun t ht =>
+    ((hd t ht).sub_const x₀).continuousWithinAt
+  exact norm_le_gronwallBound_of_norm_deriv_right_le hc
+    (fun t ht => ((hd t (Ico_subset_Icc_self ht)).sub_const x₀).mono_of_mem_nhdsWithin
+      (mem_of_superset (Icc_mem_nhdsGE ht.2) (Icc_subset_Icc_left ht.1)))
+    (by simp [h0]) (fun t ht => hbd t (Ico_subset_Icc_self ht))
+
+/-- Two-sided a-priori bound: if `‖ẋ‖ ≤ K‖x − x₀‖ + M` on `[a, b]` and `x(t₀) = x₀` with
+`t₀ ∈ [a, b]`, then `‖x(t) − x₀‖ ≤ gronwallBound 0 K M (b − a)` on `[a, b]`. -/
+theorem existUniq_norm_sub_le {α v : ℝ → E} {x₀ : E} {a b t₀ K M : ℝ} (hK : 0 ≤ K)
+    (hM : 0 ≤ M) (ht₀ : t₀ ∈ Icc a b)
+    (hd : ∀ t ∈ Icc a b, HasDerivWithinAt α (v t) (Icc a b) t) (h0 : α t₀ = x₀)
+    (hbd : ∀ t ∈ Icc a b, ‖v t‖ ≤ K * ‖α t - x₀‖ + M) :
+    ∀ t ∈ Icc a b, ‖α t - x₀‖ ≤ gronwallBound 0 K M (b - a) := by
+  have hmono := gronwallBound_mono le_rfl hM hK
+  intro t ht
+  rcases le_total t₀ t with h | h
+  · have hsub : Icc t₀ b ⊆ Icc a b := Icc_subset_Icc_left ht₀.1
+    have := existUniq_norm_sub_le_right (c := t₀) (b := b)
+      (fun s hs => (hd s (hsub hs)).mono hsub) h0 (fun s hs => hbd s (hsub hs)) t ⟨h, ht.2⟩
+    exact this.trans (hmono (by linarith [ht₀.1, ht.2]))
+  · have hsub : Icc a t₀ ⊆ Icc a b := Icc_subset_Icc_right ht₀.2
+    have hrev := existUniq_hasDerivWithinAt_neg (x := α) (v := v) (a := a) (b := t₀)
+      (fun s hs => (hd s (hsub hs)).mono hsub)
+    have := existUniq_norm_sub_le_right (α := fun s => α (-s)) (v := fun s => -v (-s))
+      (c := -t₀) (b := -a) hrev (by simpa using h0)
+      (fun s hs => by
+        rw [norm_neg]
+        exact hbd (-s) (hsub ⟨by linarith [hs.2], by linarith [hs.1]⟩))
+      (-t) ⟨by linarith, by linarith [ht.1]⟩
+    simp only [neg_neg] at this
+    exact this.trans (hmono (by linarith [ht₀.2, ht.1]))
+
+/-- Global existence on a compact interval for a field that is globally `K`-Lipschitz in `x`
+(on all of `E`) and continuous in `t`, provided `E` has `1`-Lipschitz retractions onto closed
+balls about `x₀` (true for `ℝ` and for `ℝⁿ` with the sup norm). Proof: Picard–Lindelöf for the
+field truncated by the retraction (bounded, so one step covers `[a, b]`), and a Grönwall
+a-priori bound showing the solution never reaches the truncation radius. -/
+theorem existUniq_exists_global [CompleteSpace E] (g : E → ℝ → E) {a b t₀ : ℝ} (x₀ : E)
+    (ht₀ : t₀ ∈ Icc a b) {K : ℝ≥0} (hcont : ∀ x, ContinuousOn (g x) (Icc a b))
+    (hlip : ∀ t ∈ Icc a b, LipschitzWith K (fun x => g x t))
+    (hret : ∀ R : ℝ, 0 ≤ R → ∃ ρ : E → E, LipschitzWith 1 ρ ∧ (∀ x, ρ x ∈ closedBall x₀ R) ∧
+      ∀ x ∈ closedBall x₀ R, ρ x = x) :
+    ∃ x : ℝ → E, IsIVPSolutionOn g univ x₀ t₀ (Icc a b) x := by
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (hcont x₀)
+  set M : ℝ := max C 0 with hMdef
+  have hM : 0 ≤ M := le_max_right _ _
+  have hba : 0 ≤ b - a := by linarith [ht₀.1, ht₀.2]
+  have hmono := gronwallBound_mono le_rfl hM K.2
+  set R : ℝ := gronwallBound 0 K M (b - a) with hRdef
+  have hR : 0 ≤ R := by
+    have := hmono hba
+    rwa [gronwallBound_x0] at this
+  obtain ⟨ρ, hρL, hρin, hρfix⟩ := hret R hR
+  have hρx₀ : ρ x₀ = x₀ := hρfix x₀ (mem_closedBall_self hR)
+  set L : ℝ := M + K * R with hLdef
+  have hL : 0 ≤ L := by positivity
+  set A : ℝ := L * (b - a) with hAdef
+  have hA : 0 ≤ A := by positivity
+  have hnorm : ∀ t ∈ Icc a b, ∀ x, ‖g (ρ x) t‖ ≤ M + K * dist (ρ x) x₀ := by
+    intro t ht x
+    have h1 := (hlip t ht).dist_le_mul (ρ x) x₀
+    have h2 := norm_sub_norm_le (g (ρ x) t) (g x₀ t)
+    have h3 : ‖g x₀ t‖ ≤ M := (hC t ht).trans (le_max_left _ _)
+    rw [dist_eq_norm] at h1
+    linarith
+  have hf : IsPicardLindelof (fun t x => g (ρ x) t) (⟨t₀, ht₀⟩ : Icc a b) x₀
+      A.toNNReal 0 L.toNNReal K := by
+    refine ⟨fun t ht => ?_, fun x _ => hcont (ρ x), fun t ht x _ => ?_, ?_⟩
+    · have := ((hlip t ht).comp hρL).lipschitzOnWith (s := closedBall x₀ A)
+      rw [mul_one] at this
+      rw [Real.coe_toNNReal _ hA]
+      exact this
+    · have := hnorm t ht x
+      have h4 : dist (ρ x) x₀ ≤ R := hρin x
+      have : (K : ℝ) * dist (ρ x) x₀ ≤ K * R := mul_le_mul_of_nonneg_left h4 K.2
+      rw [Real.coe_toNNReal _ hL]
+      linarith
+    · change (L.toNNReal : ℝ) * max (b - t₀) (t₀ - a) ≤ (A.toNNReal : ℝ) - ((0 : ℝ≥0) : ℝ)
+      rw [Real.coe_toNNReal _ hL, Real.coe_toNNReal _ hA, NNReal.coe_zero]
+      have : max (b - t₀) (t₀ - a) ≤ b - a := max_le (by linarith [ht₀.1]) (by linarith [ht₀.2])
+      rw [sub_zero]
+      exact mul_le_mul_of_nonneg_left this hL
+  obtain ⟨α, hα0, hαd⟩ := hf.exists_eq_forall_mem_Icc_hasDerivWithinAt₀
+  have hbound := existUniq_norm_sub_le (K := K) (M := M) K.2 hM ht₀ hαd hα0 (fun t ht => by
+    have := hnorm t ht (α t)
+    have h5 : dist (ρ (α t)) x₀ ≤ dist (α t) x₀ := by
+      have := hρL.dist_le_mul (α t) x₀
+      rw [hρx₀] at this
+      simpa using this
+    simp only [dist_eq_norm] at h5
+    have : (K : ℝ) * dist (ρ (α t)) x₀ ≤ K * ‖α t - x₀‖ := by
+      rw [dist_eq_norm]; exact mul_le_mul_of_nonneg_left h5 K.2
+    linarith)
+  have hfixα : ∀ t ∈ Icc a b, ρ (α t) = α t := fun t ht =>
+    hρfix _ (by rw [mem_closedBall, dist_eq_norm]; exact hbound t ht)
+  refine ⟨α, hα0, fun t ht => ⟨?_, mem_univ _⟩⟩
+  have := hαd t ht
+  rwa [hfixα t ht] at this
+
+/-- Local existence (Picard–Lindelöf) near `t₀ ∈ [a, b]` for a field continuous on
+`X × [a, b]` and `K`-Lipschitz in `x` on `X`, when `X` contains a closed ball about `x₀` (and
+`E` is finite dimensional, so the ball is compact). The time interval is
+`[max a (t₀ − δ), min b (t₀ + δ)]` and the solution stays in that ball. -/
+theorem existUniq_exists_local [CompleteSpace E] [ProperSpace E] (g : E → ℝ → E) {X : Set E}
+    {a b t₀ ρ : ℝ} {x₀ : E} {K : ℝ≥0} (ht₀ : t₀ ∈ Icc a b) (hρ : 0 < ρ)
+    (hball : closedBall x₀ ρ ⊆ X)
+    (hcont : ContinuousOn (fun p : E × ℝ => g p.1 p.2) (X ×ˢ Icc a b))
+    (hlip : ∀ t ∈ Icc a b, LipschitzOnWith K (fun x => g x t) X) :
+    ∃ δ > 0, ∃ x : ℝ → E,
+      IsIVPSolutionOn g X x₀ t₀ (Icc (max a (t₀ - δ)) (min b (t₀ + δ))) x := by
+  have hcpt : IsCompact (closedBall x₀ ρ ×ˢ Icc a b) :=
+    (isCompact_closedBall x₀ ρ).prod isCompact_Icc
+  obtain ⟨C, hC⟩ := hcpt.exists_bound_of_continuousOn (hcont.mono (prod_mono hball subset_rfl))
+  set L : ℝ := max C 0 with hLdef
+  have hL : 0 ≤ L := le_max_right _ _
+  set δ : ℝ := ρ / (L + 1) with hδdef
+  have hδ : 0 < δ := by positivity
+  have hLδ : L * δ ≤ ρ := by
+    rw [hδdef, mul_div_assoc', div_le_iff₀ (by positivity)]
+    nlinarith
+  set lo := max a (t₀ - δ)
+  set hi := min b (t₀ + δ)
+  have ht₀' : t₀ ∈ Icc lo hi := ⟨max_le ht₀.1 (by linarith), le_min ht₀.2 (by linarith)⟩
+  have hsub : Icc lo hi ⊆ Icc a b := Icc_subset_Icc (le_max_left _ _) (min_le_left _ _)
+  have hf : IsPicardLindelof (fun t x => g x t) (⟨t₀, ht₀'⟩ : Icc lo hi) x₀
+      ρ.toNNReal 0 L.toNNReal K := by
+    rw [← Real.coe_toNNReal _ hρ.le] at hball
+    refine ⟨fun t ht => (hlip t (hsub ht)).mono hball, fun x hx => ?_, fun t ht x hx => ?_, ?_⟩
+    · have hmaps : MapsTo (fun t => (x, t)) (Icc lo hi) (X ×ˢ Icc a b) := fun t ht =>
+        ⟨hball hx, hsub ht⟩
+      exact hcont.comp (continuousOn_const.prodMk continuousOn_id) hmaps
+    · rw [Real.coe_toNNReal _ hL]
+      rw [Real.coe_toNNReal _ hρ.le] at hx
+      exact (hC (x, t) ⟨hx, hsub ht⟩).trans (le_max_left _ _)
+    · change (L.toNNReal : ℝ) * max (hi - t₀) (t₀ - lo) ≤ (ρ.toNNReal : ℝ) - ((0 : ℝ≥0) : ℝ)
+      rw [Real.coe_toNNReal _ hL, Real.coe_toNNReal _ hρ.le, NNReal.coe_zero]
+      have : max (hi - t₀) (t₀ - lo) ≤ δ :=
+        max_le (by linarith [min_le_right b (t₀ + δ)]) (by linarith [le_max_right a (t₀ - δ)])
+      rw [sub_zero]
+      exact (mul_le_mul_of_nonneg_left this hL).trans hLδ
+  refine ⟨δ, hδ, ?_⟩
+  obtain ⟨α, hα⟩ := ODE.FunSpace.exists_isFixedPt_next hf
+    (mem_closedBall_self le_rfl : x₀ ∈ closedBall x₀ ((0 : ℝ≥0) : ℝ))
+  refine ⟨α.compProj, ?_, fun t ht => ⟨?_, hball (by
+    have := α.compProj_mem_closedBall hf.mul_max_le (t := t)
+    rwa [Real.coe_toNNReal _ hρ.le] at this)⟩⟩
+  · change α.compProj ((⟨t₀, ht₀'⟩ : Icc lo hi) : ℝ) = x₀
+    rw [ODE.FunSpace.compProj_val, ← hα, ODE.FunSpace.next_apply₀]
+  · apply ODE.hasDerivWithinAt_picard_Icc ht₀' hf.continuousOn_uncurry
+      α.continuous_compProj.continuousOn (fun _ _ => α.compProj_mem_closedBall hf.mul_max_le)
+      x₀ ht |>.congr_of_mem _ ht
+    intro t' ht'
+    nth_rw 1 [← hα]
+    rw [ODE.FunSpace.compProj_of_mem ht', ODE.FunSpace.next_apply]
+
+/-- Enlarging the state set keeps a solution a solution. -/
+theorem existUniq_isIVPSolutionOn_mono {g : E → ℝ → E} {X Y : Set E} {x₀ : E} {t₀ : ℝ}
+    {I : Set ℝ} {x : ℝ → E} (hx : IsIVPSolutionOn g X x₀ t₀ I x) (hXY : X ⊆ Y) :
+    IsIVPSolutionOn g Y x₀ t₀ I x :=
+  ⟨hx.1, fun t ht => ⟨(hx.2 t ht).1, hXY (hx.2 t ht).2⟩⟩
+
+omit [NormedSpace ℝ E] in
+/-- A Lipschitz bound in the book's form (some real `L`, possibly not given as nonnegative)
+yields `LipschitzOnWith` with constant `max L 0`. -/
+theorem existUniq_lipschitzOnWith_of_bound {g : E → ℝ → E} {X : Set E} {D : Set ℝ}
+    (h : ∃ L : ℝ, ∀ x ∈ X, ∀ x' ∈ X, ∀ t ∈ D, ‖g x t - g x' t‖ ≤ L * ‖x - x'‖) :
+    ∃ K : ℝ≥0, ∀ t ∈ D, LipschitzOnWith K (fun x => g x t) X := by
+  obtain ⟨L, hL⟩ := h
+  refine ⟨L.toNNReal, fun t ht => LipschitzOnWith.of_dist_le_mul fun x hx x' hx' => ?_⟩
+  rw [dist_eq_norm, dist_eq_norm, Real.coe_toNNReal']
+  exact (hL x hx x' hx' t ht).trans
+    (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _))
+
+omit [NormedSpace ℝ E] in
+/-- Joint continuity on `X × D` gives continuity in `t` for each fixed `x ∈ X`. -/
+theorem existUniq_continuousOn_slice {g : E → ℝ → E} {X : Set E} {D : Set ℝ}
+    (hcont : ContinuousOn (fun p : E × ℝ => g p.1 p.2) (X ×ˢ D)) {x : E} (hx : x ∈ X) :
+    ContinuousOn (g x) D :=
+  hcont.comp (continuousOn_const.prodMk continuousOn_id) fun _ ht => ⟨hx, ht⟩
+
+/-- Local existence and uniqueness in the book's form (generic finite-dimensional state
+space): `x₀` interior to `X`, `0` interior to `D`, `g` jointly continuous and Lipschitz in `x`
+on `X × D`. There is `δ > 0` with `[-δ, δ] ⊆ D` and a solution on `[-δ, δ]` staying in `X`,
+unique among solutions staying in `X`. -/
+theorem existUniq_local_book [CompleteSpace E] [ProperSpace E] (g : E → ℝ → E) {X : Set E}
+    {D : Set ℝ} {x₀ : E} (hX : X ∈ 𝓝 x₀) (hD : D ∈ 𝓝 (0 : ℝ))
+    (hcont : ContinuousOn (fun p : E × ℝ => g p.1 p.2) (X ×ˢ D))
+    (hlip : ∃ L : ℝ, ∀ x ∈ X, ∀ x' ∈ X, ∀ t ∈ D, ‖g x t - g x' t‖ ≤ L * ‖x - x'‖) :
+    ∃ δ > 0, Icc (-δ) δ ⊆ D ∧ ∃ x : ℝ → E, IsIVPSolutionOn g X x₀ 0 (Icc (-δ) δ) x ∧
+      ∀ y, IsIVPSolutionOn g X x₀ 0 (Icc (-δ) δ) y → EqOn x y (Icc (-δ) δ) := by
+  obtain ⟨K, hK⟩ := existUniq_lipschitzOnWith_of_bound hlip
+  obtain ⟨ρ, hρ, hρX⟩ := Metric.nhds_basis_closedBall.mem_iff.1 hX
+  obtain ⟨ε, hε, hεD⟩ := Metric.nhds_basis_closedBall.mem_iff.1 hD
+  rw [Real.closedBall_eq_Icc, zero_sub, zero_add] at hεD
+  have h0 : (0 : ℝ) ∈ Icc (-ε) ε := ⟨by linarith, hε.le⟩
+  obtain ⟨δ', hδ', x, hx⟩ := existUniq_exists_local g h0 hρ hρX
+    (hcont.mono (prod_mono subset_rfl hεD)) (fun t ht => hK t (hεD ht))
+  have hI : Icc (max (-ε) (0 - δ')) (min ε (0 + δ')) = Icc (-min ε δ') (min ε δ') := by
+    rw [zero_sub, zero_add, max_neg_neg]
+  rw [hI] at hx
+  set δ := min ε δ'
+  have hδ : 0 < δ := lt_min hε hδ'
+  have hsub : Icc (-δ) δ ⊆ D := (Icc_subset_Icc (neg_le_neg (min_le_left _ _))
+    (min_le_left _ _)).trans hεD
+  refine ⟨δ, hδ, hsub, x, hx, fun y hy => existUniq_eqOn ⟨by linarith, hδ.le⟩
+    (fun t ht => hK t (hsub ht)) hx hy⟩
+
+/-- Global existence and uniqueness in the book's form (generic state space with ball
+retractions): `X` is the whole space, `D = [a, b]` compact with `0 ∈ D`, `g` jointly
+continuous and Lipschitz in `x` on `E × D`. -/
+theorem existUniq_global_book [CompleteSpace E] (g : E → ℝ → E) {a b : ℝ} (x₀ : E)
+    (h0 : (0 : ℝ) ∈ Icc a b)
+    (hcont : ContinuousOn (fun p : E × ℝ => g p.1 p.2) (univ ×ˢ Icc a b))
+    (hlip : ∃ L : ℝ, ∀ x ∈ (univ : Set E), ∀ x' ∈ (univ : Set E), ∀ t ∈ Icc a b,
+      ‖g x t - g x' t‖ ≤ L * ‖x - x'‖)
+    (hret : ∀ R : ℝ, 0 ≤ R → ∃ ρ : E → E, LipschitzWith 1 ρ ∧ (∀ x, ρ x ∈ closedBall x₀ R) ∧
+      ∀ x ∈ closedBall x₀ R, ρ x = x) :
+    ∃ x : ℝ → E, IsIVPSolutionOn g univ x₀ 0 (Icc a b) x ∧
+      ∀ y, IsIVPSolutionOn g univ x₀ 0 (Icc a b) y → EqOn x y (Icc a b) := by
+  obtain ⟨K, hK⟩ := existUniq_lipschitzOnWith_of_bound hlip
+  obtain ⟨x, hx⟩ := existUniq_exists_global g x₀ h0 (K := K)
+    (fun y => existUniq_continuousOn_slice hcont (mem_univ y))
+    (fun t ht => lipschitzOnWith_univ.1 (hK t ht)) hret
+  exact ⟨x, hx, fun y hy => existUniq_eqOn h0 hK hx hy⟩
+
+/-- The clamp onto `[x₀ − R, x₀ + R]` is a `1`-Lipschitz retraction of `ℝ` onto the closed
+ball. -/
+theorem existUniq_retract_real (x₀ R : ℝ) (hR : 0 ≤ R) :
+    ∃ ρ : ℝ → ℝ, LipschitzWith 1 ρ ∧ (∀ x, ρ x ∈ closedBall x₀ R) ∧
+      ∀ x ∈ closedBall x₀ R, ρ x = x := by
+  refine ⟨fun x => max (x₀ - R) (min (x₀ + R) x),
+    (LipschitzWith.id.const_min _).const_max _, fun x => ?_, fun x hx => ?_⟩
+  · rw [Real.closedBall_eq_Icc]
+    exact ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩
+  · rw [Real.closedBall_eq_Icc] at hx
+    simp only
+    rw [min_eq_right hx.2, max_eq_right hx.1]
+
+/-- The coordinatewise clamp is a `1`-Lipschitz retraction of `ℝⁿ` (sup norm) onto the closed
+ball (a box). -/
+theorem existUniq_retract_pi {n : ℕ} (x₀ : Fin n → ℝ) (R : ℝ) (hR : 0 ≤ R) :
+    ∃ ρ : (Fin n → ℝ) → (Fin n → ℝ), LipschitzWith 1 ρ ∧ (∀ x, ρ x ∈ closedBall x₀ R) ∧
+      ∀ x ∈ closedBall x₀ R, ρ x = x := by
+  refine ⟨fun x i => max (x₀ i - R) (min (x₀ i + R) (x i)), ?_, fun x => ?_, fun x hx => ?_⟩
+  · refine LipschitzWith.of_dist_le_mul fun x y => ?_
+    rw [NNReal.coe_one, one_mul]
+    refine (dist_pi_le_iff dist_nonneg).2 fun i => ?_
+    have h := ((LipschitzWith.id.const_min (x₀ i + R)).const_max (x₀ i - R)).dist_le_mul
+      (x i) (y i)
+    rw [NNReal.coe_one, one_mul] at h
+    exact h.trans (dist_le_pi_dist x y i)
+  · rw [mem_closedBall, dist_pi_le_iff hR]
+    intro i
+    rw [Real.dist_eq, abs_le]
+    constructor
+    · linarith [le_max_left (x₀ i - R) (min (x₀ i + R) (x i))]
+    · have := max_le (by linarith : x₀ i - R ≤ x₀ i + R) (min_le_left (x₀ i + R) (x i))
+      linarith
+  · rw [mem_closedBall, dist_pi_le_iff hR] at hx
+    funext i
+    have := hx i
+    rw [Real.dist_eq, abs_le] at this
+    simp only
+    rw [min_eq_right (by linarith), max_eq_right (by linarith)]
+
+/-- Continuous dependence (Lipschitz case, generic state space): for a field `g` globally
+`K`-Lipschitz in `x`, a solution `x` of `ẋ = g(x, t)`, `x(t₀) = x₀` on `[a, b]`, and any
+`ε > 0`, there is `δ > 0` such that every solution of any perturbed problem with
+`‖g̃ − g‖ < δ` and `‖x̃₀ − x₀‖ < δ` stays within `ε` of `x` on `[a, b]`. -/
+theorem existUniq_continuous_dependence {g : E → ℝ → E} {a b t₀ : ℝ} (ht₀ : t₀ ∈ Icc a b)
+    {K : ℝ≥0} (hlip : ∀ t ∈ Icc a b, LipschitzWith K (fun x => g x t)) {x₀ : E} {x : ℝ → E}
+    (hx : IsIVPSolutionOn g univ x₀ t₀ (Icc a b) x) :
+    ∀ ε > 0, ∃ δ > 0, ∀ (g' : E → ℝ → E) (x₀' : E),
+      (∀ y, ∀ t ∈ Icc a b, ‖g' y t - g y t‖ < δ) → ‖x₀' - x₀‖ < δ →
+      ∀ x' : ℝ → E, IsIVPSolutionOn g' univ x₀' t₀ (Icc a b) x' →
+      ∀ t ∈ Icc a b, ‖x' t - x t‖ < ε := by
+  intro ε hε
+  have hK : (0 : ℝ) ≤ K := K.2
+  set G : ℝ := gronwallBound 0 K (1 + K) (b - a) with hGdef
+  have hG : 0 ≤ G := by
+    have := gronwallBound_mono (δ := 0) (ε := 1 + (K : ℝ)) le_rfl (by positivity) hK
+      (show (0 : ℝ) ≤ b - a by linarith [ht₀.1, ht₀.2])
+    rwa [gronwallBound_x0] at this
+  refine ⟨ε / (2 * (1 + G)), by positivity, fun g' x₀' hg hx₀ x' hx' t ht => ?_⟩
+  set δ : ℝ := ε / (2 * (1 + G)) with hδdef
+  have hδ : 0 < δ := by positivity
+  have hw : ∀ s ∈ Icc a b, HasDerivWithinAt (fun s => x' s - x s)
+      (g' (x' s) s - g (x s) s) (Icc a b) s := fun s hs => (hx'.2 s hs).1.sub (hx.2 s hs).1
+  have hw0 : ‖x' t₀ - x t₀‖ < δ := by rw [hx'.1, hx.1]; exact hx₀
+  have hbd : ∀ s ∈ Icc a b, ‖g' (x' s) s - g (x s) s‖ ≤
+      K * ‖(x' s - x s) - (x' t₀ - x t₀)‖ + δ * (1 + K) := by
+    intro s hs
+    have h1 := (hg (x' s) s hs).le
+    have h2 := (hlip s hs).dist_le_mul (x' s) (x s)
+    rw [dist_eq_norm, dist_eq_norm] at h2
+    have h3 := norm_sub_le_norm_sub_add_norm_sub (g' (x' s) s) (g (x' s) s) (g (x s) s)
+    have h4 := norm_sub_norm_le (x' s - x s) (x' t₀ - x t₀)
+    have h5 : (K : ℝ) * ‖x' s - x s‖ ≤ K * (‖(x' s - x s) - (x' t₀ - x t₀)‖ + δ) :=
+      mul_le_mul_of_nonneg_left (by linarith) hK
+    nlinarith
+  have hmain := existUniq_norm_sub_le hK (by positivity) ht₀ hw rfl hbd t ht
+  have hlin : gronwallBound 0 K (δ * (1 + K)) (b - a) = δ * G := by
+    rw [hGdef]
+    unfold gronwallBound
+    split_ifs <;> ring
+  rw [hlin] at hmain
+  have h6 := norm_sub_norm_le (x' t - x t) (x' t₀ - x t₀)
+  have h7 : δ * (1 + G) = ε / 2 := by
+    rw [hδdef]
+    field_simp
+  nlinarith
+
+end ExistenceUniqueness
+
+section ExistenceUniquenessBook
+
+/-- Acemoglu, Definition B.1, MS p. 1173: the scalar equation `ẋ = g(x, t)` satisfies the
+Lipschitz condition on the strip `X × D` if `|g(x, t) − g(x', t)| ≤ L|x − x'|` for some real
+`L` and all `x, x' ∈ X`, `t ∈ D`. -/
+def definition_B_1 (g : ℝ → ℝ → ℝ) (X D : Set ℝ) : Prop :=
+  ∃ L : ℝ, ∀ x ∈ X, ∀ x' ∈ X, ∀ t ∈ D, |g x t - g x' t| ≤ L * |x - x'|
+
+/-- Acemoglu, Definition B.2, MS p. 1174: the system `ẋ = G(x, t)` in `ℝⁿ` satisfies the
+Lipschitz condition on `X × D`. (`ℝⁿ` is `Fin n → ℝ` with its sup norm; all norms on `ℝⁿ`
+are equivalent, so the condition does not depend on the choice. The book's text refers to
+(B.24) here; it means the system (B.25).) -/
+def definition_B_2 {n : ℕ} (G : (Fin n → ℝ) → ℝ → Fin n → ℝ) (X : Set (Fin n → ℝ))
+    (D : Set ℝ) : Prop :=
+  ∃ L : ℝ, ∀ x ∈ X, ∀ x' ∈ X, ∀ t ∈ D, ‖G x t - G x' t‖ ≤ L * ‖x - x'‖
+
+/-- Definition B.1 is satisfied (non-vacuity): `g(x, t) = c x + h(t)` with `L = |c|`. -/
+theorem definition_B_1_affine (c : ℝ) (h : ℝ → ℝ) (X D : Set ℝ) :
+    definition_B_1 (fun x t => c * x + h t) X D := by
+  refine ⟨|c|, fun x _ x' _ t _ => ?_⟩
+  rw [show c * x + h t - (c * x' + h t) = c * (x - x') by ring]
+  exact (abs_mul _ _).le
+
+/-- Definition B.2 is satisfied (non-vacuity): `G(x, t) = c x + h(t)` with `L = |c|`. -/
+theorem definition_B_2_affine {n : ℕ} (c : ℝ) (h : ℝ → Fin n → ℝ) (X : Set (Fin n → ℝ))
+    (D : Set ℝ) : definition_B_2 (fun x t => c • x + h t) X D := by
+  refine ⟨|c|, fun x _ x' _ t _ => ?_⟩
+  rw [show c • x + h t - (c • x' + h t) = c • (x - x') by rw [smul_sub]; abel, norm_smul,
+    Real.norm_eq_abs]
+
+/-- Acemoglu, Theorem B.8 (Picard's Theorem I), MS p. 1173, with the hypothesis made explicit
+that `x₀` is an interior point of `X` (and, as the book assumes throughout, `0` is interior to
+`D`): for `g` continuous on `X × D` and Lipschitz there (Definition B.1) there is `δ > 0` with
+`[-δ, δ] ⊆ D` and a solution of `ẋ = g(x, t)`, `x(0) = x₀`, on `[-δ, δ]`, unique among solutions
+staying in `X`. See `theorem_B_8_printed_false` for `x₀` on the boundary of `X`. -/
+theorem theorem_B_8 (g : ℝ → ℝ → ℝ) {X D : Set ℝ} {x₀ : ℝ} (hX : X ∈ 𝓝 x₀)
+    (hD : D ∈ 𝓝 (0 : ℝ)) (hcont : ContinuousOn (fun p : ℝ × ℝ => g p.1 p.2) (X ×ˢ D))
+    (hlip : definition_B_1 g X D) :
+    ∃ δ > 0, Icc (-δ) δ ⊆ D ∧ ∃ x : ℝ → ℝ, IsIVPSolutionOn g X x₀ 0 (Icc (-δ) δ) x ∧
+      ∀ y, IsIVPSolutionOn g X x₀ 0 (Icc (-δ) δ) y → EqOn x y (Icc (-δ) δ) :=
+  existUniq_local_book g hX hD hcont (by simpa only [Real.norm_eq_abs, definition_B_1] using hlip)
+
+/-- Acemoglu, Theorem B.8, MS p. 1173, as printed (only `x₀ ∈ X`) is false: with
+`X = [0, ∞)`, `D = ℝ`, `g ≡ −1`, `x₀ = 0`, the only solution is `x(t) = −t`, which leaves `X`
+for every `t > 0`. -/
+theorem theorem_B_8_printed_false :
+    ¬ ∀ (g : ℝ → ℝ → ℝ) (X D : Set ℝ) (x₀ : ℝ), x₀ ∈ X → D ∈ 𝓝 (0 : ℝ) →
+      ContinuousOn (fun p : ℝ × ℝ => g p.1 p.2) (X ×ˢ D) → definition_B_1 g X D →
+      ∃ δ > 0, Icc (-δ) δ ⊆ D ∧ ∃ x : ℝ → ℝ, IsIVPSolutionOn g X x₀ 0 (Icc (-δ) δ) x := by
+  intro h
+  obtain ⟨δ, hδ, -, x, hx⟩ := h (fun _ _ => -1) (Ici 0) univ 0 (mem_Ici.2 le_rfl) univ_mem
+    continuousOn_const ⟨0, fun _ _ _ _ _ _ => by simp⟩
+  have hy : IsIVPSolutionOn (fun _ _ => (-1 : ℝ)) univ 0 0 (Icc (-δ) δ) (fun t => -t) :=
+    ⟨neg_zero, fun t _ => ⟨hasDerivWithinAt_neg (x := t) (s := Icc (-δ) δ),
+      mem_univ _⟩⟩
+  have heq := existUniq_eqOn (K := 0) ⟨by linarith, hδ.le⟩
+    (fun _ _ => (LipschitzWith.const (-1 : ℝ)).lipschitzOnWith)
+    (existUniq_isIVPSolutionOn_mono hx (subset_univ _)) hy
+    (⟨by linarith, le_rfl⟩ : δ ∈ Icc (-δ) δ)
+  have hmem : x δ ∈ Ici (0 : ℝ) := (hx.2 δ ⟨by linarith, le_rfl⟩).2
+  rw [heq, mem_Ici] at hmem
+  linarith
+
+/-- Acemoglu, Theorem B.9 (Existence and Uniqueness on Compact Sets I), MS p. 1173, corrected:
+with `X = ℝ` (so the Lipschitz condition holds on the whole strip `ℝ × D`) and `D = [a, b]`
+compact containing `0`, a continuous `g` gives a unique solution on all of `D`. The printed
+version allows a proper subset `X`; see `theorem_B_9_printed_false`. -/
+theorem theorem_B_9 (g : ℝ → ℝ → ℝ) {a b : ℝ} (x₀ : ℝ) (h0 : (0 : ℝ) ∈ Icc a b)
+    (hcont : ContinuousOn (fun p : ℝ × ℝ => g p.1 p.2) (univ ×ˢ Icc a b))
+    (hlip : definition_B_1 g univ (Icc a b)) :
+    ∃ x : ℝ → ℝ, IsIVPSolutionOn g univ x₀ 0 (Icc a b) x ∧
+      ∀ y, IsIVPSolutionOn g univ x₀ 0 (Icc a b) y → EqOn x y (Icc a b) :=
+  existUniq_global_book g x₀ h0 hcont (by simpa only [Real.norm_eq_abs, definition_B_1] using hlip)
+    (existUniq_retract_real x₀)
+
+/-- Acemoglu, Theorem B.9, MS p. 1173, as printed (Lipschitz on `X × D` for a subset `X`) is
+false: `g ≡ 1`, `X = [-1, 1]`, `D = [-2, 2]`, `x₀ = 0`; the solution `x(t) = t` leaves `X`,
+so there is no solution on all of `D` with values in `X`. -/
+theorem theorem_B_9_printed_false :
+    ¬ ∀ (g : ℝ → ℝ → ℝ) (X : Set ℝ) (a b x₀ : ℝ), x₀ ∈ X → a < 0 → 0 < b →
+      ContinuousOn (fun p : ℝ × ℝ => g p.1 p.2) (X ×ˢ Icc a b) →
+      definition_B_1 g X (Icc a b) → ∃ x : ℝ → ℝ, IsIVPSolutionOn g X x₀ 0 (Icc a b) x := by
+  intro h
+  obtain ⟨x, hx⟩ := h (fun _ _ => 1) (Icc (-1) 1) (-2) 2 0 ⟨by norm_num, by norm_num⟩
+    (by norm_num) (by norm_num) continuousOn_const ⟨0, fun _ _ _ _ _ _ => by simp⟩
+  have hy : IsIVPSolutionOn (fun _ _ => (1 : ℝ)) univ 0 0 (Icc (-2) 2) (fun t => t) :=
+    ⟨rfl, fun t _ => ⟨hasDerivWithinAt_id t _, mem_univ _⟩⟩
+  have heq := existUniq_eqOn (K := 0) (⟨by norm_num, by norm_num⟩ : (0 : ℝ) ∈ Icc (-2) 2)
+    (fun _ _ => (LipschitzWith.const (1 : ℝ)).lipschitzOnWith)
+    (existUniq_isIVPSolutionOn_mono hx (subset_univ _)) hy
+    (⟨by norm_num, le_rfl⟩ : (2 : ℝ) ∈ Icc (-2) 2)
+  have hmem : x 2 ∈ Icc (-1 : ℝ) 1 := (hx.2 2 ⟨by norm_num, le_rfl⟩).2
+  rw [heq] at hmem
+  norm_num at hmem
+
+/-- Acemoglu, Theorem B.10 (Picard's Theorem II), MS p. 1174, for systems in `ℝⁿ`, with `x₀`
+interior to `X` and `0` interior to `D`. -/
+theorem theorem_B_10 {n : ℕ} (G : (Fin n → ℝ) → ℝ → Fin n → ℝ) {X : Set (Fin n → ℝ)}
+    {D : Set ℝ} {x₀ : Fin n → ℝ} (hX : X ∈ 𝓝 x₀) (hD : D ∈ 𝓝 (0 : ℝ))
+    (hcont : ContinuousOn (fun p : (Fin n → ℝ) × ℝ => G p.1 p.2) (X ×ˢ D))
+    (hlip : definition_B_2 G X D) :
+    ∃ δ > 0, Icc (-δ) δ ⊆ D ∧ ∃ x : ℝ → Fin n → ℝ, IsIVPSolutionOn G X x₀ 0 (Icc (-δ) δ) x ∧
+      ∀ y, IsIVPSolutionOn G X x₀ 0 (Icc (-δ) δ) y → EqOn x y (Icc (-δ) δ) :=
+  existUniq_local_book G hX hD hcont hlip
+
+/-- Acemoglu, Theorem B.11 (Existence and Uniqueness on Compact Sets II), MS p. 1174,
+corrected: `X = ℝⁿ`, `D = [a, b]` compact containing `0`. -/
+theorem theorem_B_11 {n : ℕ} (G : (Fin n → ℝ) → ℝ → Fin n → ℝ) {a b : ℝ} (x₀ : Fin n → ℝ)
+    (h0 : (0 : ℝ) ∈ Icc a b)
+    (hcont : ContinuousOn (fun p : (Fin n → ℝ) × ℝ => G p.1 p.2) (univ ×ˢ Icc a b))
+    (hlip : definition_B_2 G univ (Icc a b)) :
+    ∃ x : ℝ → Fin n → ℝ, IsIVPSolutionOn G univ x₀ 0 (Icc a b) x ∧
+      ∀ y, IsIVPSolutionOn G univ x₀ 0 (Icc a b) y → EqOn x y (Icc a b) :=
+  existUniq_global_book G x₀ h0 hcont hlip (existUniq_retract_pi x₀)
+
+/-- Acemoglu, Theorem B.11, MS p. 1174, as printed (a proper subset `X ⊂ ℝⁿ`) is false, already
+for `n = 1`: `G ≡ 1`, `X` the closed unit ball, `D = [-2, 2]`, `x₀ = 0`. -/
+theorem theorem_B_11_printed_false :
+    ¬ ∀ (n : ℕ) (G : (Fin n → ℝ) → ℝ → Fin n → ℝ) (X : Set (Fin n → ℝ)) (a b : ℝ)
+      (x₀ : Fin n → ℝ), x₀ ∈ X → a < 0 → 0 < b →
+      ContinuousOn (fun p : (Fin n → ℝ) × ℝ => G p.1 p.2) (X ×ˢ Icc a b) →
+      definition_B_2 G X (Icc a b) → ∃ x : ℝ → Fin n → ℝ, IsIVPSolutionOn G X x₀ 0 (Icc a b) x := by
+  intro h
+  set v : Fin 1 → ℝ := fun _ => 1
+  obtain ⟨x, hx⟩ := h 1 (fun _ _ => v) (closedBall 0 1) (-2) 2 0 (mem_closedBall_self zero_le_one)
+    (by norm_num) (by norm_num) continuousOn_const ⟨0, fun _ _ _ _ _ _ => by simp⟩
+  have hy : IsIVPSolutionOn (fun _ _ => v) univ 0 0 (Icc (-2) 2) (fun t => t • v) :=
+    ⟨zero_smul _ _, fun t _ => ⟨by simpa using (hasDerivWithinAt_id t (Icc (-2) 2)).smul_const v,
+      mem_univ _⟩⟩
+  have heq := existUniq_eqOn (K := 0) (⟨by norm_num, by norm_num⟩ : (0 : ℝ) ∈ Icc (-2) 2)
+    (fun _ _ => (LipschitzWith.const v).lipschitzOnWith)
+    (existUniq_isIVPSolutionOn_mono hx (subset_univ _)) hy
+    (⟨by norm_num, le_rfl⟩ : (2 : ℝ) ∈ Icc (-2) 2)
+  have hmem : x 2 ∈ closedBall (0 : Fin 1 → ℝ) 1 := (hx.2 2 ⟨by norm_num, le_rfl⟩).2
+  rw [heq, mem_closedBall, dist_zero_right] at hmem
+  have : ‖(2 : ℝ) • v‖ = 2 := by
+    rw [norm_smul, pi_norm_const]
+    norm_num
+  linarith
+
+/-- The conclusion of Acemoglu, Theorem B.12 (Peano's Theorem), MS p. 1174, for a scalar
+`g : X × [a, b] → ℝ`: through every `(x₀, t₀) ∈ X × [a, b]` passes at least one solution of
+`ẋ = g(x, t)`, defined on `[a, b] ∩ [t₀ − δ, t₀ + δ]` for some `δ > 0` and staying in `X`. The
+general theorem (continuity of `g` suffices, for open `X`) is not proved here (programme
+decision 6: Euler polygons and Arzelà–Ascoli); instances follow. -/
+def theorem_B_12_conclusion (g : ℝ → ℝ → ℝ) (X : Set ℝ) (a b : ℝ) : Prop :=
+  ∀ x₀ ∈ X, ∀ t₀ ∈ Icc a b, ∃ δ > 0, ∃ x : ℝ → ℝ,
+    IsIVPSolutionOn g X x₀ t₀ (Icc (max a (t₀ - δ)) (min b (t₀ + δ))) x
+
+/-- Acemoglu, Theorem B.12, MS p. 1174, instance: the Peano conclusion holds (with `X = ℝ`) for
+every `g` continuous on `ℝ × [a, b]` that is locally Lipschitz in `x`, uniformly in `t`
+(Picard–Lindelöf). -/
+theorem theorem_B_12_of_locally_lipschitz (g : ℝ → ℝ → ℝ) {a b : ℝ}
+    (hcont : ContinuousOn (fun p : ℝ × ℝ => g p.1 p.2) (univ ×ˢ Icc a b))
+    (hloc : ∀ x₀ : ℝ, ∃ ρ > 0, ∃ K : ℝ≥0, ∀ t ∈ Icc a b,
+      LipschitzOnWith K (fun x => g x t) (closedBall x₀ ρ)) :
+    theorem_B_12_conclusion g univ a b := by
+  intro x₀ _ t₀ ht₀
+  obtain ⟨ρ, hρ, K, hK⟩ := hloc x₀
+  obtain ⟨δ, hδ, x, hx⟩ := existUniq_exists_local g ht₀ hρ subset_rfl
+    (hcont.mono (prod_mono (subset_univ _) subset_rfl)) hK
+  exact ⟨δ, hδ, x, existUniq_isIVPSolutionOn_mono hx (subset_univ _)⟩
+
+/-- Acemoglu, Theorem B.12, MS p. 1174, as printed for an arbitrary set `X` is false: with
+`X = [0, ∞)`, `g ≡ −1` (continuous) and `(x₀, t₀) = (0, 0)`, every solution is `x(t) = −t` near
+`0` and leaves `X`. Peano's theorem needs `X` open (or `x₀` interior to `X`). -/
+theorem theorem_B_12_printed_false :
+    ¬ ∀ (g : ℝ → ℝ → ℝ) (X : Set ℝ) (a b : ℝ),
+      ContinuousOn (fun p : ℝ × ℝ => g p.1 p.2) (X ×ˢ Icc a b) →
+      theorem_B_12_conclusion g X a b := by
+  intro h
+  obtain ⟨δ, hδ, x, hx⟩ := h (fun _ _ => -1) (Ici 0) (-1) 1 continuousOn_const 0
+    (mem_Ici.2 le_rfl) 0 ⟨by norm_num, by norm_num⟩
+  set lo : ℝ := max (-1) (0 - δ)
+  set hi : ℝ := min 1 (0 + δ)
+  have hlo : lo ≤ 0 := max_le (by norm_num) (by linarith)
+  have hhi : 0 < hi := lt_min one_pos (by linarith)
+  have hy : IsIVPSolutionOn (fun _ _ => (-1 : ℝ)) univ 0 0 (Icc lo hi) (fun t => -t) :=
+    ⟨neg_zero, fun t _ => ⟨hasDerivWithinAt_neg (x := t) (s := Icc lo hi), mem_univ _⟩⟩
+  have heq := existUniq_eqOn (K := 0) ⟨hlo, hhi.le⟩
+    (fun _ _ => (LipschitzWith.const (-1 : ℝ)).lipschitzOnWith)
+    (existUniq_isIVPSolutionOn_mono hx (subset_univ _)) hy
+    (⟨by linarith, le_rfl⟩ : hi ∈ Icc lo hi)
+  have hmem : x hi ∈ Ici (0 : ℝ) := (hx.2 hi ⟨by linarith, le_rfl⟩).2
+  rw [heq, mem_Ici] at hmem
+  linarith
+
+/-- The derivative of `u ↦ u|u|` is `2|u|` (at every point, including `0`). -/
+theorem existUniq_hasDerivAt_mul_abs (u : ℝ) :
+    HasDerivAt (fun s : ℝ => s * |s|) (2 * |u|) u := by
+  rcases lt_trichotomy u 0 with h | rfl | h
+  · have hev : (fun s : ℝ => s * |s|) =ᶠ[𝓝 u] fun s => -(s * s) := by
+      filter_upwards [Iio_mem_nhds h] with s hs
+      rw [abs_of_neg hs]
+      ring
+    have hd := ((hasDerivAt_id u).mul (hasDerivAt_id u)).neg.congr_of_eventuallyEq hev
+    rw [abs_of_neg h]
+    convert hd using 1
+    simp only [id]
+    ring
+  · rw [hasDerivAt_iff_isLittleO_nhds_zero]
+    simp only [zero_add, abs_zero, mul_zero, sub_zero, smul_eq_mul]
+    have h1 : (fun h : ℝ => |h|) =o[𝓝 0] (fun _ => (1 : ℝ)) := by
+      rw [Asymptotics.isLittleO_one_iff]
+      simpa using (continuous_abs.tendsto (0 : ℝ))
+    have h2 := h1.mul_isBigO (Asymptotics.isBigO_refl (fun h : ℝ => h) (𝓝 0))
+    simp only [one_mul] at h2
+    refine h2.congr_left fun h => ?_
+    ring
+  · have hev : (fun s : ℝ => s * |s|) =ᶠ[𝓝 u] fun s => s * s := by
+      filter_upwards [Ioi_mem_nhds h] with s hs
+      rw [abs_of_pos hs]
+    have hd := ((hasDerivAt_id u).mul (hasDerivAt_id u)).congr_of_eventuallyEq hev
+    rw [abs_of_pos h]
+    convert hd using 1
+    simp only [id]
+    ring
+
+/-- Acemoglu, Theorem B.12, MS p. 1174, instance not covered by Picard: `ẋ = 2√|x|` (continuous,
+not Lipschitz at `0`, `existUniq_sqrt_not_lipschitz`). Through `(x₀, t₀)` passes
+`x(t) = s|s|` with `s = t − t₀ + c` and `c|c| = x₀`. -/
+theorem theorem_B_12_sqrt (a b : ℝ) :
+    theorem_B_12_conclusion (fun x _ => 2 * Real.sqrt |x|) univ a b := by
+  intro x₀ _ t₀ _
+  set c : ℝ := if 0 ≤ x₀ then Real.sqrt x₀ else -Real.sqrt (-x₀) with hcdef
+  have hc : c * |c| = x₀ := by
+    by_cases h : 0 ≤ x₀
+    · simp only [hcdef, h, ↓reduceIte]
+      rw [abs_of_nonneg (Real.sqrt_nonneg _), Real.mul_self_sqrt h]
+    · simp only [hcdef, h, ↓reduceIte]
+      rw [abs_neg, abs_of_nonneg (Real.sqrt_nonneg _), neg_mul,
+        Real.mul_self_sqrt (by linarith)]
+      ring
+  refine ⟨1, one_pos, fun t => (t - t₀ + c) * |t - t₀ + c|, by simp [hc],
+    fun t _ => ⟨?_, mem_univ _⟩⟩
+  have hd := (existUniq_hasDerivAt_mul_abs (t - t₀ + c)).comp t
+    (((hasDerivAt_id t).sub_const t₀).add_const c)
+  have hs : Real.sqrt (abs ((t - t₀ + c) * |t - t₀ + c|)) = |t - t₀ + c| := by
+    rw [abs_mul, abs_abs, Real.sqrt_mul_self (abs_nonneg _)]
+  change HasDerivWithinAt _ (2 * Real.sqrt (abs ((t - t₀ + c) * |t - t₀ + c|))) _ t
+  rw [hs]
+  exact (by simpa [Function.comp_def] using hd : HasDerivAt _ _ t).hasDerivWithinAt
+
+/-- `g(x, t) = 2√|x|` violates Definition B.1 on every strip `X × D` with `X` a neighbourhood
+of `0` (and `D` nonempty): `2√x ≤ Lx` fails for small `x > 0`. -/
+theorem existUniq_sqrt_not_lipschitz {X D : Set ℝ} (hX : X ∈ 𝓝 (0 : ℝ)) (hD : D.Nonempty) :
+    ¬ definition_B_1 (fun x _ => 2 * Real.sqrt |x|) X D := by
+  rintro ⟨L, hL⟩
+  obtain ⟨t, ht⟩ := hD
+  obtain ⟨ρ, hρ, hρX⟩ := Metric.nhds_basis_closedBall.mem_iff.1 hX
+  set s : ℝ := min (Real.sqrt ρ) (1 / (|L| + 1)) with hsdef
+  have hs : 0 < s := lt_min (Real.sqrt_pos.2 hρ) (by positivity)
+  have hsρ : s ^ 2 ≤ ρ := by
+    calc s ^ 2 ≤ Real.sqrt ρ ^ 2 := pow_le_pow_left₀ hs.le (min_le_left _ _) 2
+      _ = ρ := Real.sq_sqrt hρ.le
+  have hx : s ^ 2 ∈ X := hρX (by
+    rw [mem_closedBall, Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)]
+    exact hsρ)
+  have h0 : (0 : ℝ) ∈ X := hρX (mem_closedBall_self hρ.le)
+  have hineq := hL (s ^ 2) hx 0 h0 t ht
+  have e1 : Real.sqrt |s ^ 2| = s := by
+    rw [abs_of_nonneg (by positivity), Real.sqrt_sq hs.le]
+  simp only [e1, abs_zero, Real.sqrt_zero, mul_zero, sub_zero] at hineq
+  rw [abs_of_pos (by positivity), abs_of_nonneg (by positivity)] at hineq
+  have hs1 : s * (|L| + 1) ≤ 1 := by
+    have : s ≤ 1 / (|L| + 1) := min_le_right _ _
+    rwa [le_div_iff₀ (by positivity)] at this
+  have hLs : L * s ^ 2 ≤ |L| * s ^ 2 := mul_le_mul_of_nonneg_right (le_abs_self L) (by positivity)
+  nlinarith [abs_nonneg L]
+
+/-- Acemoglu, Theorem B.13 (Continuity of Solutions), MS p. 1174, corrected: assume `g`
+satisfies the Lipschitz condition (Definition B.1) on `ℝ × D`, `D = [a, b]` compact with
+`0 ∈ D`. Then for every `ε > 0` there is `δ > 0` such that every solution `x̃` of a perturbed
+problem `ẋ = g̃(x, t)`, `x(0) = x̃₀`, with `|g̃ − g| < δ` on `ℝ × D` and `|x̃₀ − x₀| < δ` satisfies
+`|x̃(t) − x(t)| < ε` on `D`. (Continuity of `g̃` is not needed.) Without a uniqueness hypothesis
+the printed statement is false: `theorem_B_13_printed_false`. -/
+theorem theorem_B_13 (g : ℝ → ℝ → ℝ) {a b : ℝ} (h0 : (0 : ℝ) ∈ Icc a b)
+    (hlip : definition_B_1 g univ (Icc a b)) {x₀ : ℝ} {x : ℝ → ℝ}
+    (hx : IsIVPSolutionOn g univ x₀ 0 (Icc a b) x) :
+    ∀ ε > 0, ∃ δ > 0, ∀ (g' : ℝ → ℝ → ℝ) (x₀' : ℝ),
+      (∀ y, ∀ t ∈ Icc a b, |g' y t - g y t| < δ) → |x₀' - x₀| < δ →
+      ∀ x' : ℝ → ℝ, IsIVPSolutionOn g' univ x₀' 0 (Icc a b) x' →
+      ∀ t ∈ Icc a b, |x' t - x t| < ε := by
+  obtain ⟨K, hK⟩ := existUniq_lipschitzOnWith_of_bound (g := g) (X := univ) (D := Icc a b)
+    (by simpa only [Real.norm_eq_abs, definition_B_1] using hlip)
+  have := existUniq_continuous_dependence h0 (fun t ht => lipschitzOnWith_univ.1 (hK t ht)) hx
+  simpa only [Real.norm_eq_abs] using this
+
+/-- Acemoglu, Theorem B.13, MS p. 1174, for systems in `ℝⁿ` ("can also be extended to
+systems"), under the Lipschitz condition of Definition B.2 on `ℝⁿ × D`. -/
+theorem theorem_B_13_system {n : ℕ} (G : (Fin n → ℝ) → ℝ → Fin n → ℝ) {a b : ℝ}
+    (h0 : (0 : ℝ) ∈ Icc a b) (hlip : definition_B_2 G univ (Icc a b)) {x₀ : Fin n → ℝ}
+    {x : ℝ → Fin n → ℝ} (hx : IsIVPSolutionOn G univ x₀ 0 (Icc a b) x) :
+    ∀ ε > 0, ∃ δ > 0, ∀ (G' : (Fin n → ℝ) → ℝ → Fin n → ℝ) (x₀' : Fin n → ℝ),
+      (∀ y, ∀ t ∈ Icc a b, ‖G' y t - G y t‖ < δ) → ‖x₀' - x₀‖ < δ →
+      ∀ x' : ℝ → Fin n → ℝ, IsIVPSolutionOn G' univ x₀' 0 (Icc a b) x' →
+      ∀ t ∈ Icc a b, ‖x' t - x t‖ < ε := by
+  obtain ⟨K, hK⟩ := existUniq_lipschitzOnWith_of_bound hlip
+  exact existUniq_continuous_dependence h0 (fun t ht => lipschitzOnWith_univ.1 (hK t ht)) hx
+
+/-- Acemoglu, Theorem B.13, MS p. 1174, as printed (only continuity of `g`) is false:
+`ẋ = 2√|x|`, `x(0) = 0`, `D = [-1, 1]` has the solutions `x ≡ 0` and `x̃(t) = t|t|`; with
+`g̃ = g` and `x̃₀ = x₀` every `δ` is admissible, yet `|x̃(1) − x(1)| = 1`. -/
+theorem theorem_B_13_printed_false :
+    ¬ ∀ (g : ℝ → ℝ → ℝ) (a b x₀ : ℝ) (x : ℝ → ℝ), a < 0 → 0 < b →
+      ContinuousOn (fun p : ℝ × ℝ => g p.1 p.2) (univ ×ˢ Icc a b) →
+      IsIVPSolutionOn g univ x₀ 0 (Icc a b) x →
+      ∀ ε > 0, ∃ δ > 0, ∀ (g' : ℝ → ℝ → ℝ), ContinuousOn (fun p : ℝ × ℝ => g' p.1 p.2)
+        (univ ×ˢ Icc a b) → ∀ x₀' : ℝ,
+        (∀ y, ∀ t ∈ Icc a b, |g' y t - g y t| < δ) → |x₀' - x₀| < δ →
+        ∀ x' : ℝ → ℝ, IsIVPSolutionOn g' univ x₀' 0 (Icc a b) x' →
+        ∀ t ∈ Icc a b, |x' t - x t| < ε := by
+  intro h
+  set g : ℝ → ℝ → ℝ := fun x _ => 2 * Real.sqrt |x| with hgdef
+  have hcont : ContinuousOn (fun p : ℝ × ℝ => g p.1 p.2) (univ ×ˢ Icc (-1) 1) :=
+    Continuous.continuousOn
+      (continuous_const.mul (Real.continuous_sqrt.comp (continuous_abs.comp continuous_fst)))
+  have hzero : IsIVPSolutionOn g univ 0 0 (Icc (-1) 1) (fun _ => 0) :=
+    ⟨rfl, fun t _ => ⟨by simpa [hgdef] using hasDerivWithinAt_const t (Icc (-1 : ℝ) 1) (0 : ℝ),
+      mem_univ _⟩⟩
+  have hsq : IsIVPSolutionOn g univ 0 0 (Icc (-1) 1) (fun t => t * |t|) := by
+    refine ⟨by simp, fun t _ => ⟨?_, mem_univ _⟩⟩
+    have hs : Real.sqrt (abs (t * |t|)) = |t| := by
+      rw [abs_mul, abs_abs, Real.sqrt_mul_self (abs_nonneg _)]
+    change HasDerivWithinAt _ (2 * Real.sqrt (abs (t * |t|))) _ t
+    rw [hs]
+    exact (existUniq_hasDerivAt_mul_abs t).hasDerivWithinAt
+  obtain ⟨δ, hδ, hδall⟩ := h g (-1) 1 0 (fun _ => 0) (by norm_num) (by norm_num) hcont hzero 1
+    one_pos
+  have := hδall g hcont 0 (fun y t _ => by simpa using hδ) (by simpa using hδ) _ hsq 1
+    ⟨by norm_num, le_rfl⟩
+  norm_num at this
+
+end ExistenceUniquenessBook
+
+end Acemoglu.DifferentialEquations
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Difference equations (Acemoglu, §B.8 and Exercises B.9–B.10)
+
+Acemoglu, *Introduction to Modern Economic Growth*, Appendix B, MS pp. 1175–1178.
+
+* Scalar `x(t + 1) = a x(t) + b`: closed form `text_B_8_scalar_solution`, steady state
+  `text_B_8_scalar_steady_state`, convergence for `|a| < 1` (`text_B_8_scalar_tendsto`) and
+  divergence for `|a| > 1` (`text_B_8_scalar_diverges`), reusing Miao's `eq_1_3` family from
+  `DifferenceEquations.Scalar`.
+* Theorem B.14 (distinct real eigenvalues): `theorem_B_14`, `theorem_B_14_solves`.
+* Theorem B.15 (time-varying linear system; printed title says "Differential"): with the
+  product state-transition matrix `diffEqB_stateTransition` (`Φ(t, s) = A(t − 1) ⋯ A(s)`),
+  `theorem_B_15` = `exercise_B_9`, no invertibility needed. The representation
+  `Φ(t, s) = X(t)X(s)⁻¹` holds when every `A(t)` is invertible
+  (`theorem_B_15_fundamental_inverse`) and fails otherwise (`theorem_B_15_printed_false`,
+  `theorem_B_15_printed_false_singular`).
+* Theorem B.16 (existence and uniqueness for `x(t + 1) = G(x(t))`): `theorem_B_16`.
+* Exercise B.10 (`n`th-order equation, `H` taking `t` as an argument): `exercise_B_10`, via the
+  recursive solution `exerciseB10Solution`; the autonomous form `exercise_B_10_autonomous`.
+-/
+
+namespace Acemoglu.DifferentialEquations
+
+open Filter Topology Finset
+open scoped Matrix
+
+section DifferenceEquationsB
+
+/-- Acemoglu, §B.8, MS p. 1175: the solution of `x(t + 1) = a x(t) + b`, `x(0) = x₀`, is
+`x₀ + bt` if `a = 1` and `aᵗ(x₀ − b/(1 − a)) + b/(1 − a)` otherwise (the case `a ≠ 1` is Miao's
+(1.3), `Miao.DifferenceEquations.eq_1_3`). -/
+theorem text_B_8_scalar_solution (a b x₀ : ℝ) (x : ℕ → ℝ) (hx : ∀ t, x (t + 1) = a * x t + b)
+    (h0 : x 0 = x₀) (t : ℕ) :
+    x t = if a = 1 then x₀ + b * t else a ^ t * (x₀ - b / (1 - a)) + b / (1 - a) := by
+  by_cases ha : a = 1
+  · simp only [ha, ↓reduceIte]
+    subst ha
+    induction t with
+    | zero => simp [h0]
+    | succ k ih => rw [hx k, ih]; push_cast; ring
+  · simp only [ha, ↓reduceIte]
+    have hs : Miao.DifferenceEquations.IsScalarSol a b (fun _ => 1) x := fun t => by
+      rw [hx t, mul_one]
+    rw [(Miao.DifferenceEquations.eq_1_3 ha x).1 hs t, h0]
+    ring
+
+/-- Acemoglu, §B.8, MS p. 1175: for `a ≠ 1` the point `x* = b/(1 − a)` is a steady state of
+`x(t + 1) = a x(t) + b`. -/
+theorem text_B_8_scalar_steady_state {a : ℝ} (ha : a ≠ 1) (b : ℝ) :
+    b / (1 - a) = a * (b / (1 - a)) + b := by
+  have h : (1 - a) ≠ 0 := sub_ne_zero.2 (Ne.symm ha)
+  field_simp
+  ring
+
+/-- Acemoglu, §B.8, MS p. 1175: if `|a| < 1` every solution converges to `x* = b/(1 − a)`
+(Miao, `eq_1_3_tendsto`). -/
+theorem text_B_8_scalar_tendsto {a b : ℝ} (ha : |a| < 1) {x : ℕ → ℝ}
+    (hx : ∀ t, x (t + 1) = a * x t + b) : Tendsto x atTop (𝓝 (b / (1 - a))) :=
+  Miao.DifferenceEquations.eq_1_3_tendsto ha fun t => by rw [hx t, mul_one]
+
+/-- Acemoglu, §B.8, MS p. 1175: if `|a| > 1` every solution not starting at `x*` diverges,
+`|x(t)| → ∞` (Miao, `eq_1_3_diverges`). -/
+theorem text_B_8_scalar_diverges {a b : ℝ} (ha : 1 < |a|) {x : ℕ → ℝ}
+    (hx : ∀ t, x (t + 1) = a * x t + b) (h0 : x 0 ≠ b / (1 - a)) :
+    Tendsto (fun t => |x t|) atTop atTop :=
+  Miao.DifferenceEquations.eq_1_3_diverges ha (fun t => by rw [hx t, mul_one]) h0
+
+/-- The sequence `∑ⱼ cⱼ ξⱼᵗ v_{ξⱼ}` solves `x(t + 1) = A x(t)` when each `v_{ξⱼ}` is an
+eigenvector of `A` for `ξⱼ`. -/
+theorem theorem_B_14_solves {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (ξ : Fin n → ℝ)
+    (v : Fin n → Fin n → ℝ) (hAv : ∀ j, A *ᵥ v j = ξ j • v j) (c : Fin n → ℝ) (t : ℕ) :
+    ∑ j, (c j * ξ j ^ (t + 1)) • v j = A *ᵥ ∑ j, (c j * ξ j ^ t) • v j := by
+  rw [Matrix.mulVec_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Matrix.mulVec_smul, hAv j, smul_smul, pow_succ]
+  ring_nf
+
+/-- Acemoglu, Theorem B.14, MS p. 1175: if `A` has `n` distinct real eigenvalues `ξ₁, …, ξₙ`
+with eigenvectors `v_{ξ₁}, …, v_{ξₙ}`, then there are unique constants `c₁, …, cₙ` (fixed by
+`x₀`) such that every solution of `x(t + 1) = A x(t)`, `x(0) = x₀`, is
+`x(t) = ∑ⱼ cⱼ ξⱼᵗ v_{ξⱼ}`. (The eigenvectors are linearly independent, hence a basis of `ℝⁿ`;
+existence and uniqueness of the solution itself is Theorem B.16; that the formula solves the
+equation is `theorem_B_14_solves`.) -/
+theorem theorem_B_14 {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (ξ : Fin n → ℝ)
+    (hξ : Function.Injective ξ) (v : Fin n → Fin n → ℝ) (hv0 : ∀ j, v j ≠ 0)
+    (hAv : ∀ j, A *ᵥ v j = ξ j • v j) (x₀ : Fin n → ℝ) :
+    ∃! c : Fin n → ℝ, ∀ x : ℕ → Fin n → ℝ, (∀ t, x (t + 1) = A *ᵥ x t) → x 0 = x₀ →
+      ∀ t, x t = ∑ j, (c j * ξ j ^ t) • v j := by
+  have hli : LinearIndependent ℝ v :=
+    Module.End.eigenvectors_linearIndependent' (Matrix.toLin' A) ξ hξ v fun j =>
+      Module.End.hasEigenvector_iff.2
+        ⟨Module.End.mem_eigenspace_iff.2 (by rw [Matrix.toLin'_apply]; exact hAv j), hv0 j⟩
+  have hspan : Submodule.span ℝ (Set.range v) = ⊤ :=
+    hli.span_eq_top_of_card_eq_finrank' (by simp)
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1
+    (hspan ▸ Submodule.mem_top : x₀ ∈ Submodule.span ℝ (Set.range v))
+  -- the formula, for any `c'`, matches every solution once it matches at `t = 0`
+  have hform : ∀ c' : Fin n → ℝ, ∑ j, c' j • v j = x₀ → ∀ x : ℕ → Fin n → ℝ,
+      (∀ t, x (t + 1) = A *ᵥ x t) → x 0 = x₀ → ∀ t, x t = ∑ j, (c' j * ξ j ^ t) • v j := by
+    intro c' hc' x hx h0 t
+    induction t with
+    | zero => simp [h0, hc']
+    | succ k ih => rw [hx k, ih, theorem_B_14_solves A ξ v hAv c' k]
+  refine ⟨c, hform c hc, fun c' hc' => ?_⟩
+  have h0 := hc' (fun t => (A ^ t) *ᵥ x₀) (fun t => by rw [pow_succ', Matrix.mulVec_mulVec])
+    (by simp) 0
+  simp only [pow_zero, Matrix.one_mulVec, mul_one] at h0
+  have hsum : ∑ j, (c' j - c j) • v j = 0 := by
+    simp only [sub_smul, Finset.sum_sub_distrib, ← h0, hc, sub_self]
+  have := Fintype.linearIndependent_iff.1 hli _ hsum
+  funext j
+  linarith [this j]
+
+/-- The state-transition matrix of `x(t + 1) = A(t) x(t)`: `Φ(t, s) = A(t − 1) ⋯ A(s)` for
+`s ≤ t` (the identity when `s = t`, and also, by convention, when `s > t`). -/
+def diffEqB_stateTransition {n : ℕ} (A : ℕ → Matrix (Fin n) (Fin n) ℝ) :
+    ℕ → ℕ → Matrix (Fin n) (Fin n) ℝ
+  | 0, _ => 1
+  | t + 1, s => if s ≤ t then A t * diffEqB_stateTransition A t s else 1
+
+/-- `Φ(t, t) = I`. -/
+theorem diffEqB_stateTransition_self {n : ℕ} (A : ℕ → Matrix (Fin n) (Fin n) ℝ) (t : ℕ) :
+    diffEqB_stateTransition A t t = 1 := by
+  cases t with
+  | zero => rfl
+  | succ k => simp [diffEqB_stateTransition]
+
+/-- `Φ(t + 1, s) = A(t) Φ(t, s)` for `s ≤ t`. -/
+theorem diffEqB_stateTransition_succ {n : ℕ} (A : ℕ → Matrix (Fin n) (Fin n) ℝ) {s t : ℕ}
+    (h : s ≤ t) : diffEqB_stateTransition A (t + 1) s = A t * diffEqB_stateTransition A t s := by
+  simp [diffEqB_stateTransition, h]
+
+/-- Acemoglu, Theorem B.15, MS p. 1176 (printed title "… Differential Equations"; it is about
+difference equations), with the state-transition matrix as the product
+`Φ(t, s) = A(t − 1) ⋯ A(s)`: the solution of `x(t + 1) = A(t) x(t) + B(t)`, `x(0) = x₀`, is
+`x(t) = Φ(t, 0) x₀ + ∑_{s<t} Φ(t, s + 1) B(s)`. No invertibility is needed in this form. -/
+theorem theorem_B_15 {n : ℕ} (A : ℕ → Matrix (Fin n) (Fin n) ℝ) (B : ℕ → Fin n → ℝ)
+    (x : ℕ → Fin n → ℝ) (hx : ∀ t, x (t + 1) = A t *ᵥ x t + B t) (t : ℕ) :
+    x t = diffEqB_stateTransition A t 0 *ᵥ x 0 +
+      ∑ s ∈ range t, diffEqB_stateTransition A t (s + 1) *ᵥ B s := by
+  induction t with
+  | zero => simp [diffEqB_stateTransition]
+  | succ k ih =>
+    rw [hx k, ih, Finset.sum_range_succ, diffEqB_stateTransition_self, Matrix.one_mulVec,
+      diffEqB_stateTransition_succ A (Nat.zero_le k), Matrix.mulVec_add, Matrix.mulVec_sum,
+      Matrix.mulVec_mulVec]
+    have hsum : ∑ s ∈ range k, A k *ᵥ (diffEqB_stateTransition A k (s + 1) *ᵥ B s) =
+        ∑ s ∈ range k, diffEqB_stateTransition A (k + 1) (s + 1) *ᵥ B s := by
+      refine Finset.sum_congr rfl fun s hs => ?_
+      rw [diffEqB_stateTransition_succ A (Finset.mem_range.1 hs), Matrix.mulVec_mulVec]
+    rw [hsum]
+    abel
+
+/-- Acemoglu, Exercise B.9, MS p. 1178: prove Theorem B.15 (by induction; `theorem_B_15`). -/
+theorem exercise_B_9 {n : ℕ} (A : ℕ → Matrix (Fin n) (Fin n) ℝ) (B : ℕ → Fin n → ℝ)
+    (x : ℕ → Fin n → ℝ) (hx : ∀ t, x (t + 1) = A t *ᵥ x t + B t) (t : ℕ) :
+    x t = diffEqB_stateTransition A t 0 *ᵥ x 0 +
+      ∑ s ∈ range t, diffEqB_stateTransition A t (s + 1) *ᵥ B s :=
+  theorem_B_15 A B x hx t
+
+/-- A matrix solution `X(t + 1) = A(t) X(t)` satisfies `X(t) = Φ(t, s) X(s)` for `s ≤ t`. -/
+theorem diffEqB_stateTransition_fundamental {n : ℕ} (A : ℕ → Matrix (Fin n) (Fin n) ℝ)
+    (X : ℕ → Matrix (Fin n) (Fin n) ℝ) (hX : ∀ t, X (t + 1) = A t * X t) {s t : ℕ}
+    (hst : s ≤ t) : X t = diffEqB_stateTransition A t s * X s := by
+  induction t with
+  | zero =>
+    obtain rfl : s = 0 := Nat.le_zero.1 hst
+    simp [diffEqB_stateTransition]
+  | succ k ih =>
+    rcases Nat.lt_or_ge k s with h | h
+    · obtain rfl : s = k + 1 := by omega
+      rw [diffEqB_stateTransition_self, Matrix.one_mul]
+    · rw [hX k, ih h, diffEqB_stateTransition_succ A h, Matrix.mul_assoc]
+
+/-- Acemoglu, (B.18) for difference equations, MS p. 1176, corrected: if every `A(t)` is
+invertible and `X(0)` is invertible (so `X` is a fundamental matrix), then
+`Φ(t, s) = X(t) X(s)⁻¹` for `s ≤ t`. -/
+theorem theorem_B_15_fundamental_inverse {n : ℕ} (A : ℕ → Matrix (Fin n) (Fin n) ℝ)
+    (hA : ∀ t, IsUnit (A t).det) (X : ℕ → Matrix (Fin n) (Fin n) ℝ)
+    (hX : ∀ t, X (t + 1) = A t * X t) (hX0 : IsUnit (X 0).det) {s t : ℕ} (hst : s ≤ t) :
+    diffEqB_stateTransition A t s = X t * (X s)⁻¹ := by
+  have hXs : ∀ k, IsUnit (X k).det := by
+    intro k
+    induction k with
+    | zero => exact hX0
+    | succ k ih => rw [hX k, Matrix.det_mul]; exact (hA k).mul ih
+  rw [diffEqB_stateTransition_fundamental A X hX hst, Matrix.mul_nonsing_inv_cancel_right _ _
+    (hXs s)]
+
+/-- Acemoglu, (B.18) and Theorem B.15 in the form `Φ(t, s) = X(t) X(s)⁻¹`, MS p. 1176, as
+printed (no invertibility) are false: for `n = 1`, `A ≡ 0`, `B ≡ 1`, `X(0) = I`, the
+fundamental matrix `X(1) = 0` is singular, `X(1)X(1)⁻¹ ≠ I`, and the solution formula with
+`X(t)X(s + 1)⁻¹` gives `x(1) = 0` whereas `x(1) = 1`. (Lean's `⁻¹` is total, `0⁻¹ = 0`; in
+the book's reading `X(1)⁻¹` does not exist.) -/
+theorem theorem_B_15_printed_false :
+    ¬ ∀ (n : ℕ) (A : ℕ → Matrix (Fin n) (Fin n) ℝ) (B : ℕ → Fin n → ℝ)
+      (X : ℕ → Matrix (Fin n) (Fin n) ℝ) (x : ℕ → Fin n → ℝ),
+      (∀ t, X (t + 1) = A t * X t) → X 0 = 1 → (∀ t, x (t + 1) = A t *ᵥ x t + B t) →
+      ∀ t, x t = (X t * (X 0)⁻¹) *ᵥ x 0 + ∑ s ∈ range t, (X t * (X (s + 1))⁻¹) *ᵥ B s := by
+  intro h
+  have := h 1 (fun _ => 0) (fun _ _ => 1) (fun t => if t = 0 then 1 else 0)
+    (fun t => if t = 0 then 0 else fun _ => 1) (fun t => by simp) (by simp)
+    (fun t => by simp) 1
+  have h1 := congrFun this 0
+  simp at h1
+
+/-- The fundamental matrix in `theorem_B_15_printed_false` is singular at `t = 1`. -/
+theorem theorem_B_15_printed_false_singular :
+    ¬ IsUnit ((fun t : ℕ => if t = 0 then (1 : Matrix (Fin 1) (Fin 1) ℝ) else 0) 1) := by
+  simp
+
+/-- Acemoglu, Theorem B.16, MS p. 1177: for any map `G : ℝⁿ → ℝⁿ` the equation
+`x(t + 1) = G(x(t))`, `x(0) = x₀`, has a unique solution on `ℕ` (`x(t) = Gᵗ(x₀)`). -/
+theorem theorem_B_16 {n : ℕ} (G : (Fin n → ℝ) → Fin n → ℝ) (x₀ : Fin n → ℝ) :
+    ∃! x : ℕ → Fin n → ℝ, x 0 = x₀ ∧ ∀ t, x (t + 1) = G (x t) := by
+  refine ⟨fun t => G^[t] x₀, ⟨rfl, fun t => Function.iterate_succ_apply' G t x₀⟩, ?_⟩
+  rintro y ⟨hy0, hy⟩
+  funext t
+  induction t with
+  | zero => exact hy0
+  | succ k ih => rw [hy k, ih, Function.iterate_succ_apply']
+
+/-- The solution of the `n`th-order equation of Exercise B.10, defined by recursion: the first
+`n` values are the initial values, and `x(m) = H(x(m − 1), …, x(m − n), m − n)` for `m ≥ n`. -/
+def exerciseB10Solution (n : ℕ) (H : (Fin n → ℝ) → ℕ → ℝ) (init : Fin n → ℝ) : ℕ → ℝ
+  | m => if h : m < n then init ⟨m, h⟩ else
+      H (fun i => have := i.isLt; exerciseB10Solution n H init (m - 1 - i)) (m - n)
+termination_by m => m
+decreasing_by omega
+
+/-- Acemoglu, Exercise B.10, MS p. 1178, with `H` taking `t` as an argument (as printed, `H` has
+domain `ℝⁿ` but is applied to `n + 1` arguments): the `n`th-order difference equation
+`x(t + n) = H(x(t + n − 1), …, x(t), t)` with given `x(0), …, x(n − 1)` has a unique solution. -/
+theorem exercise_B_10 (n : ℕ) (H : (Fin n → ℝ) → ℕ → ℝ) (init : Fin n → ℝ) :
+    ∃! x : ℕ → ℝ, (∀ i : Fin n, x i = init i) ∧
+      ∀ t, x (t + n) = H (fun i : Fin n => x (t + n - 1 - i)) t := by
+  have hinit : ∀ i : Fin n, exerciseB10Solution n H init i = init i := fun i => by
+    rw [exerciseB10Solution]
+    simp only [i.isLt, ↓reduceDIte]
+  have hrec : ∀ t, exerciseB10Solution n H init (t + n) =
+      H (fun i : Fin n => exerciseB10Solution n H init (t + n - 1 - i)) t := fun t => by
+    rw [exerciseB10Solution]
+    simp only [show ¬ (t + n < n) by omega, ↓reduceDIte, Nat.add_sub_cancel]
+  refine ⟨exerciseB10Solution n H init, ⟨hinit, hrec⟩, ?_⟩
+  rintro y ⟨hy0, hy⟩
+  funext m
+  induction m using Nat.strong_induction_on with
+  | _ m ih =>
+    by_cases hm : m < n
+    · rw [show m = ((⟨m, hm⟩ : Fin n) : ℕ) from rfl, hy0, hinit]
+    · obtain ⟨t, rfl⟩ : ∃ t, m = t + n := ⟨m - n, by omega⟩
+      rw [hy t, hrec t]
+      congr 1
+      funext i
+      exact ih _ (by have := i.isLt; omega)
+
+/-- Exercise B.10 in the printed (autonomous) form, `H : ℝⁿ → ℝ` not depending on `t`: a
+special case of `exercise_B_10`. -/
+theorem exercise_B_10_autonomous (n : ℕ) (H : (Fin n → ℝ) → ℝ) (init : Fin n → ℝ) :
+    ∃! x : ℕ → ℝ, (∀ i : Fin n, x i = init i) ∧
+      ∀ t, x (t + n) = H (fun i : Fin n => x (t + n - 1 - i)) :=
+  exercise_B_10 n (fun v _ => H v) init
+
+end DifferenceEquationsB
+
+end Acemoglu.DifferentialEquations
+
+set_option linter.style.longLine false
+#print axioms Acemoglu.DifferentialEquations.section_B_1_isUnit_iff_det_ne_zero
+#print axioms Acemoglu.DifferentialEquations.section_B_1_det_ne_zero_iff_ker
+#print axioms Acemoglu.DifferentialEquations.section_B_1_inv_mul
+#print axioms Acemoglu.DifferentialEquations.section_B_1_eigenvalue_ne_zero
+#print axioms Acemoglu.DifferentialEquations.section_B_1_eigenvector_smul
+#print axioms Acemoglu.DifferentialEquations.section_B_1_diagonalize
+#print axioms Acemoglu.DifferentialEquations.section_B_1_diagonalize_of_det
+#print axioms Acemoglu.DifferentialEquations.theorem_B_1
+#print axioms Acemoglu.DifferentialEquations.theorem_B_1_interior
+#print axioms Acemoglu.DifferentialEquations.theorem_B_2
+#print axioms Acemoglu.DifferentialEquations.theorem_B_2_antiderivative
+#print axioms Acemoglu.DifferentialEquations.theorem_B_3
+#print axioms Acemoglu.DifferentialEquations.exercise_B_1
+#print axioms Acemoglu.DifferentialEquations.exercise_B_1_mathlib
+#print axioms Acemoglu.DifferentialEquations.leibnizBump
+#print axioms Acemoglu.DifferentialEquations.leibnizBump_integral
+#print axioms Acemoglu.DifferentialEquations.leibnizBump_eventually_zero
+#print axioms Acemoglu.DifferentialEquations.theorem_B_4_printed_false
+#print axioms Acemoglu.DifferentialEquations.theorem_B_4_const
+#print axioms Acemoglu.DifferentialEquations.theorem_B_4_dominated
+#print axioms Acemoglu.DifferentialEquations.leibniz_boundary_hasDerivAt_zero
+#print axioms Acemoglu.DifferentialEquations.theorem_B_4
+#print axioms Acemoglu.DifferentialEquations.linearODE_eq_of_hasDerivAt_zero
+#print axioms Acemoglu.DifferentialEquations.linearODE_primitive
+#print axioms Acemoglu.DifferentialEquations.equation_B_8
+#print axioms Acemoglu.DifferentialEquations.equation_B_8_unique
+#print axioms Acemoglu.DifferentialEquations.equation_B_6
+#print axioms Acemoglu.DifferentialEquations.equation_B_6_unique
+#print axioms Acemoglu.DifferentialEquations.equation_B_6_log_deriv
+#print axioms Acemoglu.DifferentialEquations.exercise_B_3
+#print axioms Acemoglu.DifferentialEquations.exercise_B_3_printed_false
+#print axioms Acemoglu.DifferentialEquations.equation_B_10
+#print axioms Acemoglu.DifferentialEquations.equation_B_10_needs_a_ne_zero
+#print axioms Acemoglu.DifferentialEquations.equation_B_10_steady_state
+#print axioms Acemoglu.DifferentialEquations.equation_B_10_stable
+#print axioms Acemoglu.DifferentialEquations.equation_B_10_unstable
+#print axioms Acemoglu.DifferentialEquations.linearODE_integrand_continuous
+#print axioms Acemoglu.DifferentialEquations.equation_B_11
+#print axioms Acemoglu.DifferentialEquations.exercise_B_4
+#print axioms Acemoglu.DifferentialEquations.linearODE_unique
+#print axioms Acemoglu.DifferentialEquations.equation_B_12
+#print axioms Acemoglu.DifferentialEquations.exercise_B_5
+#print axioms Acemoglu.DifferentialEquations.matrixCLM
+#print axioms Acemoglu.DifferentialEquations.matrixCLM_apply
+#print axioms Acemoglu.DifferentialEquations.linearODE_eigen_expansion_hasDerivAt
+#print axioms Acemoglu.DifferentialEquations.theorem_B_5
+#print axioms Acemoglu.DifferentialEquations.theorem_B_5_stable
+#print axioms Acemoglu.DifferentialEquations.theorem_B_5_tendsto_zero_iff
+#print axioms Acemoglu.DifferentialEquations.IsStateTransition
+#print axioms Acemoglu.DifferentialEquations.equation_B_15_const
+#print axioms Acemoglu.DifferentialEquations.equation_B_15_scalar
+#print axioms Acemoglu.DifferentialEquations.exercise_B_6
+#print axioms Acemoglu.DifferentialEquations.equation_B_15_mul
+#print axioms Acemoglu.DifferentialEquations.equation_B_15_mul_swap
+#print axioms Acemoglu.DifferentialEquations.exercise_B_7
+#print axioms Acemoglu.DifferentialEquations.equation_B_18_isUnit
+#print axioms Acemoglu.DifferentialEquations.linearODE_stateTransition_continuous_snd
+#print axioms Acemoglu.DifferentialEquations.theorem_B_6
+#print axioms Acemoglu.DifferentialEquations.higherOrderSystem
+#print axioms Acemoglu.DifferentialEquations.exercise_B_2
+#print axioms Acemoglu.DifferentialEquations.exercise_B_2_of_system
+#print axioms Acemoglu.DifferentialEquations.section_B_4_linearisation
+#print axioms Acemoglu.DifferentialEquations.section_B_4_local_stability
+#print axioms Acemoglu.DifferentialEquations.IsHyperbolic
+#print axioms Acemoglu.DifferentialEquations.GrobmanHartmanConclusion
+#print axioms Acemoglu.DifferentialEquations.GrobmanHartmanStatement
+#print axioms Acemoglu.DifferentialEquations.theorem_B_7_linear
+#print axioms Acemoglu.DifferentialEquations.theorem_B_7_tanh_deriv
+#print axioms Acemoglu.DifferentialEquations.theorem_B_7_tanh
+#print axioms Acemoglu.DifferentialEquations.section_B_4_local_stability_tanh
+#print axioms Acemoglu.DifferentialEquations.separable_const_of_hasDerivAt_zero
+#print axioms Acemoglu.DifferentialEquations.section_B_5_separable
+#print axioms Acemoglu.DifferentialEquations.example_B_1_poly_pos
+#print axioms Acemoglu.DifferentialEquations.example_B_1
+#print axioms Acemoglu.DifferentialEquations.example_B_1_unique
+#print axioms Acemoglu.DifferentialEquations.example_B_1_printed_false
+#print axioms Acemoglu.DifferentialEquations.section_B_5_exact
+#print axioms Acemoglu.DifferentialEquations.example_B_2_exact_form
+#print axioms Acemoglu.DifferentialEquations.example_B_2
+#print axioms Acemoglu.DifferentialEquations.example_B_2_unique
+#print axioms Acemoglu.DifferentialEquations.exercise_B_8
+#print axioms Acemoglu.DifferentialEquations.exercise_B_8_log
+#print axioms Acemoglu.DifferentialEquations.exercise_B_8_converse
+#print axioms Acemoglu.DifferentialEquations.exercise_B_8_log_converse
+#print axioms Acemoglu.DifferentialEquations.IsIVPSolutionOn
+#print axioms Acemoglu.DifferentialEquations.existUniq_eqOn
+#print axioms Acemoglu.DifferentialEquations.existUniq_hasDerivWithinAt_neg
+#print axioms Acemoglu.DifferentialEquations.existUniq_norm_sub_le_right
+#print axioms Acemoglu.DifferentialEquations.existUniq_norm_sub_le
+#print axioms Acemoglu.DifferentialEquations.existUniq_exists_global
+#print axioms Acemoglu.DifferentialEquations.existUniq_exists_local
+#print axioms Acemoglu.DifferentialEquations.existUniq_isIVPSolutionOn_mono
+#print axioms Acemoglu.DifferentialEquations.existUniq_lipschitzOnWith_of_bound
+#print axioms Acemoglu.DifferentialEquations.existUniq_continuousOn_slice
+#print axioms Acemoglu.DifferentialEquations.existUniq_local_book
+#print axioms Acemoglu.DifferentialEquations.existUniq_global_book
+#print axioms Acemoglu.DifferentialEquations.existUniq_retract_real
+#print axioms Acemoglu.DifferentialEquations.existUniq_retract_pi
+#print axioms Acemoglu.DifferentialEquations.existUniq_continuous_dependence
+#print axioms Acemoglu.DifferentialEquations.definition_B_1
+#print axioms Acemoglu.DifferentialEquations.definition_B_2
+#print axioms Acemoglu.DifferentialEquations.definition_B_1_affine
+#print axioms Acemoglu.DifferentialEquations.definition_B_2_affine
+#print axioms Acemoglu.DifferentialEquations.theorem_B_8
+#print axioms Acemoglu.DifferentialEquations.theorem_B_8_printed_false
+#print axioms Acemoglu.DifferentialEquations.theorem_B_9
+#print axioms Acemoglu.DifferentialEquations.theorem_B_9_printed_false
+#print axioms Acemoglu.DifferentialEquations.theorem_B_10
+#print axioms Acemoglu.DifferentialEquations.theorem_B_11
+#print axioms Acemoglu.DifferentialEquations.theorem_B_11_printed_false
+#print axioms Acemoglu.DifferentialEquations.theorem_B_12_conclusion
+#print axioms Acemoglu.DifferentialEquations.theorem_B_12_of_locally_lipschitz
+#print axioms Acemoglu.DifferentialEquations.theorem_B_12_printed_false
+#print axioms Acemoglu.DifferentialEquations.existUniq_hasDerivAt_mul_abs
+#print axioms Acemoglu.DifferentialEquations.theorem_B_12_sqrt
+#print axioms Acemoglu.DifferentialEquations.existUniq_sqrt_not_lipschitz
+#print axioms Acemoglu.DifferentialEquations.theorem_B_13
+#print axioms Acemoglu.DifferentialEquations.theorem_B_13_system
+#print axioms Acemoglu.DifferentialEquations.theorem_B_13_printed_false
+#print axioms Acemoglu.DifferentialEquations.text_B_8_scalar_solution
+#print axioms Acemoglu.DifferentialEquations.text_B_8_scalar_steady_state
+#print axioms Acemoglu.DifferentialEquations.text_B_8_scalar_tendsto
+#print axioms Acemoglu.DifferentialEquations.text_B_8_scalar_diverges
+#print axioms Acemoglu.DifferentialEquations.theorem_B_14_solves
+#print axioms Acemoglu.DifferentialEquations.theorem_B_14
+#print axioms Acemoglu.DifferentialEquations.diffEqB_stateTransition
+#print axioms Acemoglu.DifferentialEquations.diffEqB_stateTransition_self
+#print axioms Acemoglu.DifferentialEquations.diffEqB_stateTransition_succ
+#print axioms Acemoglu.DifferentialEquations.theorem_B_15
+#print axioms Acemoglu.DifferentialEquations.exercise_B_9
+#print axioms Acemoglu.DifferentialEquations.diffEqB_stateTransition_fundamental
+#print axioms Acemoglu.DifferentialEquations.theorem_B_15_fundamental_inverse
+#print axioms Acemoglu.DifferentialEquations.theorem_B_15_printed_false
+#print axioms Acemoglu.DifferentialEquations.theorem_B_15_printed_false_singular
+#print axioms Acemoglu.DifferentialEquations.theorem_B_16
+#print axioms Acemoglu.DifferentialEquations.exerciseB10Solution
+#print axioms Acemoglu.DifferentialEquations.exercise_B_10
+#print axioms Acemoglu.DifferentialEquations.exercise_B_10_autonomous
