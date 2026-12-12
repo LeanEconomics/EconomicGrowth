@@ -1,0 +1,27 @@
+{
+  "library": "AcemogluSolowData",
+  "modules": [
+    "AcemogluSolowData/Convergence.lean",
+    "AcemogluSolowData/GrowthAccounting.lean",
+    "AcemogluSolowData/GrowthRegressions.lean",
+    "AcemogluSolowData/AugmentedSolow.lean",
+    "AcemogluSolowData/AugmentedStability.lean",
+    "AcemogluSolowData/AugmentedCobbDouglas.lean",
+    "AcemogluSolowData/DevelopmentAccounting.lean",
+    "AcemogluSolowData/TreflerHOV.lean",
+    "AcemogluSolowData/SimonKremer.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluSolowData/Convergence.lean": 27,
+    "AcemogluSolowData/GrowthAccounting.lean": 19,
+    "AcemogluSolowData/GrowthRegressions.lean": 15,
+    "AcemogluSolowData/AugmentedSolow.lean": 33,
+    "AcemogluSolowData/AugmentedStability.lean": 10,
+    "AcemogluSolowData/AugmentedCobbDouglas.lean": 25,
+    "AcemogluSolowData/DevelopmentAccounting.lean": 19,
+    "AcemogluSolowData/TreflerHOV.lean": 10,
+    "AcemogluSolowData/SimonKremer.lean": 34
+  },
+  "scope": "Acemoglu Chapters 3-4 (MS pp. 87-175): the Solow model and the data; fundamental determinants (Simon-Kremer model).",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapters 3 and 4"
+}

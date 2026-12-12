@@ -1,0 +1,2408 @@
+{
+  "checked_at_utc": "2026-12-12T22:06:35.637426+00:00",
+  "theorems": 192,
+  "module_theorems": {
+    "AcemogluSolowData/Convergence.lean": 27,
+    "AcemogluSolowData/GrowthAccounting.lean": 19,
+    "AcemogluSolowData/GrowthRegressions.lean": 15,
+    "AcemogluSolowData/AugmentedSolow.lean": 33,
+    "AcemogluSolowData/AugmentedStability.lean": 10,
+    "AcemogluSolowData/AugmentedCobbDouglas.lean": 25,
+    "AcemogluSolowData/DevelopmentAccounting.lean": 19,
+    "AcemogluSolowData/TreflerHOV.lean": 10,
+    "AcemogluSolowData/SimonKremer.lean": 34
+  },
+  "audited_declarations": 236,
+  "declarations": [
+    {
+      "name": "Acemoglu.SolowData.solowConvElasticity",
+      "kind": "def",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_7",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_7_elasticity",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.solowConv_comp_exp_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_8_capital",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_8_output",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_8_growth",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_8",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_8_coefficient",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_8_speed",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.example_3_1",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.example_3_1_numeric",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.solowConv_log_bounds",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.solowConv_exp_le",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.example_3_1_halving",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.solowConvExactPhi",
+      "kind": "def",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_3",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_3_deriv",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.solowConvSecant",
+      "kind": "def",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.solowConvSecant_of_ne",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.solowConvSecant_zero",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.solowConvSecant_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.solowConvExactSpeed",
+      "kind": "def",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.solowConvExactSpeed_eq",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_3_speed_strictAnti",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.example_3_1_exact",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.example_3_1_coefficient",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_4_gap",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_4",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_5",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_5_cobbDouglas",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/Convergence.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growthAcct_clm_apply3",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growthAcct_clm_apply2",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_1",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_2",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_2_harrod",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growthAcctResidual",
+      "kind": "def",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growthAcct_residual_error",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_1_bias_begin",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_1_bias_end",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_1_same_proportions",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_1_cobbDouglas",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_1_ratio",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growthAcct_ex31_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_1_technology",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growthAcct_ex31_values",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_1",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_1_arbitrary",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_2",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_2_cobbDouglas",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_8",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growthRegSlope",
+      "kind": "def",
+      "module": "AcemogluSolowData/GrowthRegressions.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growthReg_cov_add_left",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthRegressions.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growthReg_cov_add_right",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthRegressions.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growthReg_cov_sub_left",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthRegressions.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growthReg_cov_linear",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthRegressions.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_10_omitted_bias",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthRegressions.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growthReg_gaussian_var",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthRegressions.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_10_omitted_bias_instance",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthRegressions.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growth_regression_measurement_error",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthRegressions.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growthReg_prod_memLp",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthRegressions.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growthReg_prod_cov",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthRegressions.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growth_regression_measurement_error_instance",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthRegressions.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growth_regression_measurement_bias_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthRegressions.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growth_regression_attenuation",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthRegressions.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growth_regression_endogenous_control",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthRegressions.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.growth_regression_endogenous_control_instance",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/GrowthRegressions.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_1_prime",
+      "kind": "structure",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_1_prime.mk",
+      "kind": "constructor",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_1_prime.nonneg",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_1_prime.continuous",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_1_prime.smooth",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_1_prime.FK_pos",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_1_prime.FH_pos",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_1_prime.FX_pos",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_1_prime.FKK_neg",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_1_prime.FHH_neg",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_1_prime.FXX_neg",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_1_prime.crs",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_2_prime",
+      "kind": "structure",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_2_prime.mk",
+      "kind": "constructor",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_2_prime.inada_K_zero",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_2_prime.inada_K_top",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_2_prime.inada_H_zero",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_2_prime.inada_H_top",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_2_prime.inada_X_zero",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_2_prime.inada_X_top",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.AugmentedMonotoneCRS",
+      "kind": "structure",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.AugmentedMonotoneCRS.mk",
+      "kind": "constructor",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.AugmentedMonotoneCRS.monoK",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.AugmentedMonotoneCRS.monoH",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.AugmentedMonotoneCRS.monoX",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.AugmentedMonotoneCRS.pos",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.AugmentedMonotoneCRS.crs",
+      "kind": "projection",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_strictMonoOn_of_deriv_pos",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.assumption_1_prime.monotoneCRS",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.AugmentedMonotoneCRS.swap",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_ratio_upper",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_ratio_lower",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_twoPower",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmentedCD",
+      "kind": "def",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmentedTwoCD",
+      "kind": "def",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_cd_term_crs",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_cd_term_contDiffAt",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_cd_term_continuous",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmentedTwoCD_assumption_1_prime",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmentedTwoCD_assumption_2_prime",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmentedCD_eq_twoCD",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.example_3_2_assumption_1_prime",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.example_3_2_assumption_2_prime",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_14",
+      "kind": "def",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_15",
+      "kind": "def",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_steady_ratio",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_ray_value",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.proposition_3_1_unique",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.proposition_3_1_exists_iff",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.proposition_3_1",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.proposition_3_1_cobbDouglas",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_counterexample_assumptions",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.proposition_3_1_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_euler",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_16_3_17",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_compstat_core",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_7_monotone",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_compstat_strict_core",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_7_strict",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_7_sk",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_7_sh",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_7_n",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_law_of_motion",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_law_of_motion_h",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedSolow.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_max_barrier",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedStability.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_path_pos",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedStability.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_ratio_exp",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedStability.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_upper_barrier",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedStability.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_lower_barrier",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedStability.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_global_stability",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedStability.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.proposition_3_2",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedStability.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_6",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedStability.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.proposition_3_2_steady_path",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedStability.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.proposition_3_2_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedStability.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.cdSteadyK",
+      "kind": "def",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.cdSteadyH",
+      "kind": "def",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.cdSteadyK_pos",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.cdSteadyH_pos",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.cdSteadyK_log",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.cdSteadyH_log",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmentedCD_eq_of_log",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_19",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_20",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_20_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.example_3_2_comparative_statics",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_4_nesting",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_4_nesting_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_21",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_22",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_23",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_4_basic_regression",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_4_implied_alpha",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_4_implied_alpha_beta",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_4_implied_alpha_value",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_4_schooling_coefficient",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_4_schooling_coefficient_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_exp_gt",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.augmented_exp_lt",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_4_log_gap",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_4_income_ratio",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_4_mincer_ratio",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/AugmentedCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_24",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.humanCapitalStock",
+      "kind": "def",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_5_human_capital",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.hallJonesOutput",
+      "kind": "def",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.hallJonesOutput_pos",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.hallJonesOutput_log",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.hallJones_eq_of_log",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_25",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_5_capital_ratio",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_5_wage",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_5_income",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_5_income_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_5_productivity_ratio",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.section_3_5_predicted_base",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_28",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_28_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_9_1",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_9_2",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_10",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_11_1",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_3_11_4",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/DevelopmentAccounting.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.treflerMap",
+      "kind": "def",
+      "module": "AcemogluSolowData/TreflerHOV.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.treflerMap_apply",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/TreflerHOV.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_29_sum_zero",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/TreflerHOV.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_29_idempotent",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/TreflerHOV.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_29_ker",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/TreflerHOV.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_29_solutions",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/TreflerHOV.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_29_solvable_iff",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/TreflerHOV.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_29_rank",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/TreflerHOV.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_29_productivity",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/TreflerHOV.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_29_normalised",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/TreflerHOV.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_3_29_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/TreflerHOV.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.simonKremer_power_invariant",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.simonKremer_power_unique",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.simonKremer_power_lifespan",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.simonKremerPowerPath",
+      "kind": "def",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.simonKremerPowerPath_zero",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.simonKremer_powerPath_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.simonKremer_powerPath_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.simonKremer_power_sublinear",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.simonKremer_exp_unique",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.simonKremerModel",
+      "kind": "def",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.simonKremer_fixedPoint",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.simonKremer_reduction",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.simonKremer_model_of_path",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_4_3",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_4_4",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_4_4_exists",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_4_5",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_4_7",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_4_7_exists",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_4_7_unique",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.simonKremer_power_exists_blowup",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.simonKremer_rpow_half_four",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.simonKremer_printed_reduction",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_4_3_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_4_5_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_4_4_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.simonKremer_printed_blowup",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.equation_4_7_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_4_1",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_4_2",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_4_3_1",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_4_3_2_population",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_4_3_2_income",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_4_3_2_linear",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_4_3_2_linear_exists",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    },
+    {
+      "name": "Acemoglu.SolowData.exercise_4_3_2_scale",
+      "kind": "theorem",
+      "module": "AcemogluSolowData/SimonKremer.lean"
+    }
+  ],
+  "full_build": "passed",
+  "fresh_source_compilation": "passed",
+  "fresh_source_lint_options": [
+    "-Dlinter.mathlibStandardSet=true",
+    "-Dlinter.style.header=false"
+  ],
+  "axioms": {
+    "Acemoglu.SolowData.solowConvElasticity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_7_elasticity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.solowConv_comp_exp_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_8_capital": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_8_output": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_8_growth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_8_coefficient": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_8_speed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.example_3_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.example_3_1_numeric": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.solowConv_log_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.solowConv_exp_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.example_3_1_halving": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.solowConvExactPhi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_3_deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.solowConvSecant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.solowConvSecant_of_ne": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.solowConvSecant_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.solowConvSecant_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.solowConvExactSpeed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.solowConvExactSpeed_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_3_speed_strictAnti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.example_3_1_exact": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.example_3_1_coefficient": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_4_gap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_5_cobbDouglas": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growthAcct_clm_apply3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growthAcct_clm_apply2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_2_harrod": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growthAcctResidual": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growthAcct_residual_error": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_1_bias_begin": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_1_bias_end": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_1_same_proportions": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_1_cobbDouglas": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_1_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growthAcct_ex31_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_1_technology": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growthAcct_ex31_values": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_1_arbitrary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_2_cobbDouglas": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growthRegSlope": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growthReg_cov_add_left": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growthReg_cov_add_right": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growthReg_cov_sub_left": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growthReg_cov_linear": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_10_omitted_bias": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growthReg_gaussian_var": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_10_omitted_bias_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growth_regression_measurement_error": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growthReg_prod_memLp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growthReg_prod_cov": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growth_regression_measurement_error_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growth_regression_measurement_bias_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growth_regression_attenuation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growth_regression_endogenous_control": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.growth_regression_endogenous_control_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_1_prime": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_1_prime.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_1_prime.nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_1_prime.continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_1_prime.smooth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_1_prime.FK_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_1_prime.FH_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_1_prime.FX_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_1_prime.FKK_neg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_1_prime.FHH_neg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_1_prime.FXX_neg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_1_prime.crs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_2_prime": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_2_prime.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_2_prime.inada_K_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_2_prime.inada_K_top": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_2_prime.inada_H_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_2_prime.inada_H_top": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_2_prime.inada_X_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_2_prime.inada_X_top": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.AugmentedMonotoneCRS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.AugmentedMonotoneCRS.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.AugmentedMonotoneCRS.monoK": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.AugmentedMonotoneCRS.monoH": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.AugmentedMonotoneCRS.monoX": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.AugmentedMonotoneCRS.pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.AugmentedMonotoneCRS.crs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_strictMonoOn_of_deriv_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.assumption_1_prime.monotoneCRS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.AugmentedMonotoneCRS.swap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_ratio_upper": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_ratio_lower": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_twoPower": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmentedCD": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmentedTwoCD": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_cd_term_crs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_cd_term_contDiffAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_cd_term_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmentedTwoCD_assumption_1_prime": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmentedTwoCD_assumption_2_prime": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmentedCD_eq_twoCD": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.example_3_2_assumption_1_prime": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.example_3_2_assumption_2_prime": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_steady_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_ray_value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.proposition_3_1_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.proposition_3_1_exists_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.proposition_3_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.proposition_3_1_cobbDouglas": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_counterexample_assumptions": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.proposition_3_1_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_16_3_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_compstat_core": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_7_monotone": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_compstat_strict_core": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_7_strict": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_7_sk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_7_sh": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_7_n": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_law_of_motion": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_law_of_motion_h": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_max_barrier": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_path_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_ratio_exp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_upper_barrier": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_lower_barrier": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_global_stability": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.proposition_3_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.proposition_3_2_steady_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.proposition_3_2_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.cdSteadyK": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.cdSteadyH": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.cdSteadyK_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.cdSteadyH_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.cdSteadyK_log": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.cdSteadyH_log": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmentedCD_eq_of_log": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_19": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_20_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.example_3_2_comparative_statics": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_4_nesting": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_4_nesting_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_21": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_22": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_23": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_4_basic_regression": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_4_implied_alpha": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_4_implied_alpha_beta": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_4_implied_alpha_value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_4_schooling_coefficient": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_4_schooling_coefficient_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_exp_gt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.augmented_exp_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_4_log_gap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_4_income_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_4_mincer_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_24": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.humanCapitalStock": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_5_human_capital": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.hallJonesOutput": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.hallJonesOutput_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.hallJonesOutput_log": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.hallJones_eq_of_log": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_25": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_5_capital_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_5_wage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_5_income": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_5_income_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_5_productivity_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.section_3_5_predicted_base": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_28": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_28_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_9_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_9_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_11_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_3_11_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.treflerMap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.treflerMap_apply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_29_sum_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_29_idempotent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_29_ker": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_29_solutions": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_29_solvable_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_29_rank": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_29_productivity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_29_normalised": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_3_29_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.simonKremer_power_invariant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.simonKremer_power_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.simonKremer_power_lifespan": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.simonKremerPowerPath": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.simonKremerPowerPath_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.simonKremer_powerPath_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.simonKremer_powerPath_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.simonKremer_power_sublinear": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.simonKremer_exp_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.simonKremerModel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.simonKremer_fixedPoint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.simonKremer_reduction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.simonKremer_model_of_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_4_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_4_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_4_4_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_4_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_4_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_4_7_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_4_7_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.simonKremer_power_exists_blowup": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.simonKremer_rpow_half_four": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.simonKremer_printed_reduction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_4_3_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_4_5_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_4_4_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.simonKremer_printed_blowup": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.equation_4_7_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_4_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_4_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_4_3_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_4_3_2_population": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_4_3_2_income": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_4_3_2_linear": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_4_3_2_linear_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.SolowData.exercise_4_3_2_scale": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "source_sha256": {
+    "AcemogluSolowData/Convergence.lean": "ca65de6b92a1e791faefe4f1b116b61d78fa3f714d8797afeb3af1ac0079b8bf",
+    "AcemogluSolowData/GrowthAccounting.lean": "fb712c3074f3ba8079eeb69b5cfcc9552835ba2936dbe72e4b5481aab6797b0f",
+    "AcemogluSolowData/GrowthRegressions.lean": "965ce7d56a73ddccc09b858b48032f28cecd3ba5393416bf878008d10e908fce",
+    "AcemogluSolowData/AugmentedSolow.lean": "953bc1d86a518e86e26ef3021d49ad77ccbe5130ffc092769327ffdae9d42f6d",
+    "AcemogluSolowData/AugmentedStability.lean": "3a6592ca7f77865d44ad8f95d036eaa3e41b92c3812c5e4156f4b675695bd414",
+    "AcemogluSolowData/AugmentedCobbDouglas.lean": "327b94b8481b3ea5c0b40e3b9971e258541e7231c0299bbda6e105acc4ff3ad3",
+    "AcemogluSolowData/DevelopmentAccounting.lean": "0ffb22a7b2bef42b033c3ec53ffdf87ad752136898dee44dcaf15c30df6ff240",
+    "AcemogluSolowData/TreflerHOV.lean": "ab7e9a8a25e32f6300f388449dba65b594110ba1ae7180f8c57193481bd415df",
+    "AcemogluSolowData/SimonKremer.lean": "0fc2def32ff3b24828ea1fcad16f19e6c03dc62cbcbed51bd74281b5a2482260",
+    "AcemogluSolowData.lean": "7360755404e5f577de789cf5c9859ab302a2b512fa8136b89924450acd48bda8",
+    "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
+    "lakefile.toml": "49dfb1d5b6752aa7af860df889b1789aa8f4a7a2f259f2fdf8d1bc95be90e696",
+    "lake-manifest.json": "ccfa87931d9c2b8b8690cf2a39f963fb158ab29133abfb994ceb24b573782898",
+    "proof-manifest.json": "72c808bd14951ece0d94c5c27488e206f469668f59b5b257c9909d0ab2bc84e8",
+    "scripts/verify.py": "b04c46a7dbcbf2c3fc54dfc3861895ed182e737f3f8eb1a293c808f304075cb9",
+    "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
+  },
+  "fresh_audit_sha256": "7f9a13bd9513c5643b5a5f0b9874db4ae0fd2f88ff7df7386176e8de9d5311ec",
+  "lean_toolchain": "leanprover/lean4:v4.34.0",
+  "scope": "Acemoglu Chapters 3-4 (MS pp. 87-175): the Solow model and the data; fundamental determinants (Simon-Kremer model).",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapters 3 and 4"
+}
