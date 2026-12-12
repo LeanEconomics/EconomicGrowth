@@ -57,6 +57,7 @@ book are in [PROPOSAL-Acemoglu.md](PROPOSAL-Acemoglu.md).
 | 1 | (none: no formal content) | — |
 | A | [RealAnalysis](Acemoglu/RealAnalysis/README.md) | 250 theorems: metric and topological spaces, compactness, product topologies, hemicontinuity and Berge's theorem, Kakutani and Brouwer, one- and several-variable calculus, separating hyperplanes, the Slater saddle point and Kuhn–Tucker with nonnegative multipliers; 28 printed statements corrected |
 | B | [DifferentialEquations](Acemoglu/DifferentialEquations/README.md) | 125 theorems: the integral theorems and a corrected Leibniz rule, linear differential equations and the state-transition matrix, local stability, Picard–Lindelöf on compact intervals, continuous dependence, linear difference equations; Grobman–Hartman and Peano stated with proved instances; 13 printed statements corrected |
+| 2 | [Solow](Acemoglu/Solow/README.md) | 266 theorems: the book's statements of the Solow results built on SolowSwan and Uzawa, Euler's theorem, the case `f(0) > 0`, stability for maps with spectral radius below one and for Hurwitz linear and linearised systems in `ℝⁿ`, CES and its limits, Uzawa's theorem with corrected Corollary 2.4, comparative dynamics; 22 printed statements corrected |
 
 ## Build and verify
 

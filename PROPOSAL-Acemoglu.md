@@ -30,8 +30,8 @@ including about 30 results that are **false as stated** (each with a counterexam
 Chapters 2 and 8 (and Propositions 6.1–6.4 in their discrete-time library).
 
 Status: decisions settled 2026-12-08 (§4, all as recommended); Phase 0 scaffold done 2026-12-08; Appendix A done 2026-12-11 (250 theorems, 28 corrections); Appendix B done
-2026-12-11 (125 theorems, 13 corrections) on branch `acemoglu-chB-differential-equations`; next
-Chapters 2–5.
+2026-12-11 (125 theorems, 13 corrections); Chapter 2 done 2026-12-13 (266 theorems, 22
+corrections) on branch `acemoglu-ch2-solow`; next Chapters 3–4.
 
 ---
 

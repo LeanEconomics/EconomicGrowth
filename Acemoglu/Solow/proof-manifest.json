@@ -1,0 +1,37 @@
+{
+  "library": "AcemogluSolow",
+  "modules": [
+    "AcemogluSolow/Production.lean",
+    "AcemogluSolow/DiscreteSolow.lean",
+    "AcemogluSolow/Stability.lean",
+    "AcemogluSolow/SolowDynamics.lean",
+    "AcemogluSolow/ScalarStability.lean",
+    "AcemogluSolow/LinearStability.lean",
+    "AcemogluSolow/ContinuousSolow.lean",
+    "AcemogluSolow/CobbDouglasCES.lean",
+    "AcemogluSolow/SolowExercises.lean",
+    "AcemogluSolow/NeutralProgressUzawa.lean",
+    "AcemogluSolow/HarrodNeutralSolow.lean",
+    "AcemogluSolow/ComparativeDynamics.lean",
+    "AcemogluSolow/TechnologyExercises.lean",
+    "AcemogluSolow/LandExercise.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluSolow/Production.lean": 26,
+    "AcemogluSolow/DiscreteSolow.lean": 27,
+    "AcemogluSolow/Stability.lean": 17,
+    "AcemogluSolow/SolowDynamics.lean": 24,
+    "AcemogluSolow/ScalarStability.lean": 8,
+    "AcemogluSolow/LinearStability.lean": 24,
+    "AcemogluSolow/ContinuousSolow.lean": 25,
+    "AcemogluSolow/CobbDouglasCES.lean": 34,
+    "AcemogluSolow/SolowExercises.lean": 13,
+    "AcemogluSolow/NeutralProgressUzawa.lean": 20,
+    "AcemogluSolow/HarrodNeutralSolow.lean": 14,
+    "AcemogluSolow/ComparativeDynamics.lean": 7,
+    "AcemogluSolow/TechnologyExercises.lean": 21,
+    "AcemogluSolow/LandExercise.lean": 6
+  },
+  "scope": "Acemoglu Chapter 2 (MS pp. 31-85): the Solow growth model.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 2"
+}
