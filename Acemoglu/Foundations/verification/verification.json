@@ -1,0 +1,2282 @@
+{
+  "checked_at_utc": "2026-12-12T23:34:45.694125+00:00",
+  "theorems": 136,
+  "module_theorems": {
+    "AcemogluFoundations/TimeConsistency.lean": 11,
+    "AcemogluFoundations/RepresentativeHousehold.lean": 17,
+    "AcemogluFoundations/CESGorman.lean": 10,
+    "AcemogluFoundations/InfiniteHorizon.lean": 11,
+    "AcemogluFoundations/RepresentativeFirm.lean": 7,
+    "AcemogluFoundations/ContinuousCompounding.lean": 8,
+    "AcemogluFoundations/FirstWelfare.lean": 23,
+    "AcemogluFoundations/SecondWelfare.lean": 15,
+    "AcemogluFoundations/SecondWelfareExercises.lean": 20,
+    "AcemogluFoundations/SequentialTrading.lean": 9,
+    "AcemogluFoundations/OptimalGrowthProblems.lean": 5
+  },
+  "audited_declarations": 223,
+  "declarations": [
+    {
+      "name": "Acemoglu.Foundations.equation_5_1",
+      "kind": "def",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.timeCons_value",
+      "kind": "def",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.timeCons_IsOptimalFrom",
+      "kind": "def",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.timeCons_TimeConsistent",
+      "kind": "def",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.timeCons_value_split",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_1_1_general",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_1_1",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_1_1_infinite",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.timeCons_qhValue0",
+      "kind": "def",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.timeCons_qhValue1",
+      "kind": "def",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_1_3",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.timeCons_dynastyU1",
+      "kind": "def",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.timeCons_dynastyU0",
+      "kind": "def",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_8_2_weights",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_8_2",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_2_felicity_neg",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_2_monotone_transform",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.timeCons_felicity_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_2_1",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/TimeConsistency.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_1",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_1_printed_codomain_trivial",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repHH_royDemand",
+      "kind": "def",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repHH_gradientVec_sum",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_2",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_3",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_2_continuum",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_2_continuum_gradient_instance",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_2_converse",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repHH_gormanUtility",
+      "kind": "def",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repHH_repUtility",
+      "kind": "def",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repHH_ParetoOptimal",
+      "kind": "def",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_3_1",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repHH_totalConstraintSet",
+      "kind": "def",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_3_2",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_3_2_nonconstant_a_fails",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repHH_bookConstraint",
+      "kind": "def",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_3_book",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_4",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_5",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repHH_IsOptSaving",
+      "kind": "def",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repHH_isOptSaving_iff",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_11",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_11_equal_discount",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.ces_utility",
+      "kind": "def",
+      "module": "AcemogluFoundations/CESGorman.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.ces_priceSum",
+      "kind": "def",
+      "module": "AcemogluFoundations/CESGorman.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.ces_indirect",
+      "kind": "def",
+      "module": "AcemogluFoundations/CESGorman.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.ces_demand",
+      "kind": "def",
+      "module": "AcemogluFoundations/CESGorman.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.ces_holder",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/CESGorman.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.ces_holder_gt",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/CESGorman.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.ces_holder_lt",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/CESGorman.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.ces_priceSum_pos",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/CESGorman.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.ces_indirect_eq",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/CESGorman.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_6_1",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/CESGorman.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.ces_indirect_homogeneous",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/CESGorman.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.example_5_1_gorman",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/CESGorman.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_6_2",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/CESGorman.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.ces_utilityNoPower",
+      "kind": "def",
+      "module": "AcemogluFoundations/CESGorman.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_6_3",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/CESGorman.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.infHor_lifetimeUtility",
+      "kind": "def",
+      "module": "AcemogluFoundations/InfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.infHor_survival_sum",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/InfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.infHor_partial_bound",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/InfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.infHor_geom_summable",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/InfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.equation_5_9",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/InfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.equation_5_9_printed",
+      "kind": "def",
+      "module": "AcemogluFoundations/InfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.equation_5_9_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/InfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_7",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/InfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.infHor_income",
+      "kind": "def",
+      "module": "AcemogluFoundations/InfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.infHor_feasiblePlan",
+      "kind": "def",
+      "module": "AcemogluFoundations/InfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.infHor_policyIncome",
+      "kind": "def",
+      "module": "AcemogluFoundations/InfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.infHor_income_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/InfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.section_5_3_dynastic_bellman",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/InfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.section_5_3_dynastic_bellman_unique",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/InfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.section_5_3_dynastic_bellman_instance",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/InfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_8_1",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/InfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_4",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeFirm.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repFirm_aggSet",
+      "kind": "def",
+      "module": "AcemogluFoundations/RepresentativeFirm.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repFirm_supply",
+      "kind": "def",
+      "module": "AcemogluFoundations/RepresentativeFirm.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repFirm_aggSupply",
+      "kind": "def",
+      "module": "AcemogluFoundations/RepresentativeFirm.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_4_countable",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeFirm.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repFirm_dotCLM",
+      "kind": "def",
+      "module": "AcemogluFoundations/RepresentativeFirm.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_4_countable_finiteDim",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeFirm.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repFirm_seqPairing",
+      "kind": "def",
+      "module": "AcemogluFoundations/RepresentativeFirm.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repFirm_seqSupply",
+      "kind": "def",
+      "module": "AcemogluFoundations/RepresentativeFirm.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repFirm_seqAggSupply",
+      "kind": "def",
+      "module": "AcemogluFoundations/RepresentativeFirm.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repFirm_step",
+      "kind": "def",
+      "module": "AcemogluFoundations/RepresentativeFirm.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repFirm_pairing_single",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeFirm.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repFirm_pairing_smul_step",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeFirm.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.repFirm_hasSum_step",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeFirm.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_4_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/RepresentativeFirm.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.equation_5_11",
+      "kind": "def",
+      "module": "AcemogluFoundations/ContinuousCompounding.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.equation_5_11_summable",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/ContinuousCompounding.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.equation_5_12",
+      "kind": "def",
+      "module": "AcemogluFoundations/ContinuousCompounding.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.equation_5_12_integrable",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/ContinuousCompounding.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.compound_exp_rate_eq_pow",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/ContinuousCompounding.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.section_5_5_compounding_limit",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/ContinuousCompounding.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.section_5_5_compounding_zero",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/ContinuousCompounding.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.section_5_5_log_limit",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/ContinuousCompounding.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.section_5_5_compounding_limit_nat",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/ContinuousCompounding.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.section_5_5_discount_limit",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/ContinuousCompounding.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareValue",
+      "kind": "def",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.WelfareEconomy",
+      "kind": "structure",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.WelfareEconomy.mk",
+      "kind": "constructor",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.WelfareEconomy.X",
+      "kind": "projection",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.WelfareEconomy.u",
+      "kind": "projection",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.WelfareEconomy.\u03c9",
+      "kind": "projection",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.WelfareEconomy.Y",
+      "kind": "projection",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.WelfareEconomy.\u03b8",
+      "kind": "projection",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.WelfareEconomy.WellFormed",
+      "kind": "def",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareFeasible",
+      "kind": "def",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.definition_5_1",
+      "kind": "def",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.definition_5_2",
+      "kind": "def",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.definition_5_3",
+      "kind": "def",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareValue_smul",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareValue_add",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareValue_add_single",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfare_profit_zero",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfare_tsum_swap",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfare_first_welfare",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_5",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_6",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareCexU",
+      "kind": "def",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareCex\u03c9",
+      "kind": "def",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareCexEconomy",
+      "kind": "def",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareCexPrice",
+      "kind": "def",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareCex_value",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareCex_\u03c9_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareCex_wellFormed",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareCex_equilibrium",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareCex_lns",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareCex_not_pareto",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_5_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfare_tsum_two",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareCexNEconomy",
+      "kind": "def",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareCexN_\u03c9_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareCexN_\u03c9_zero",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareCexN_u",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareCexN_equilibrium",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareCexN_lns",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_6_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.welfareOneEconomy",
+      "kind": "def",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_5_instance",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/FirstWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.SWTSpace",
+      "kind": "abbrev",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swtNonneg",
+      "kind": "def",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swtUnit",
+      "kind": "def",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swtFeasible",
+      "kind": "def",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swtParetoOptimal",
+      "kind": "def",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swtLNS",
+      "kind": "def",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swtCompetitiveEq",
+      "kind": "def",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swt_sum_apply",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swt_lns_mem_closure",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swtDisposalSet",
+      "kind": "def",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swt_disposal_convex",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swtConst",
+      "kind": "def",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swtConst_apply",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swt_interior_nonempty",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.section_5_7_interior_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swt_separation",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swt_le_of_weaklyPreferred",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swt_trunc_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.section_5_7_part1",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.section_5_7_part2",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.section_5_7_part2_bound",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.section_5_7_part2_prices",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swt_assemble",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_7",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_13_1",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.separablePlans",
+      "kind": "def",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_13_2",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_13_2_neoclassical",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.crraUtility",
+      "kind": "def",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.crra_tendsto_atBot",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_14_1",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swt_translate_pareto",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_14_2",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.crra_rpow_convexOn",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.crra_concaveOn",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.crra_strictMonoOn",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.crra_abs_le",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.crraSet",
+      "kind": "def",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.swt_add_unit_apply",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.crraSet_convex",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.crra_period_bound",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.crra_period_concaveOn",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.crra_period_continuousOn",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.crra_seq_lns",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.crra_translate_set",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.crra_translate_utility",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_14_3",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SecondWelfareExercises.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.seqDateValue",
+      "kind": "def",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.seqNonneg",
+      "kind": "def",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.adBudgetSet",
+      "kind": "def",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.adEquilibrium",
+      "kind": "def",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.seqBudgetSet",
+      "kind": "def",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.seqEquilibrium",
+      "kind": "def",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.seqBonds",
+      "kind": "def",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.seqTrade_ad_to_seq",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.seqTrade_seq_to_ad",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.seqTrade_bonds_clear",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_8_ad_to_seq",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_8_seq_to_ad",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.printedSeqBudgetSet",
+      "kind": "def",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.seqTrade_printed_no_max",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.seqTradeCexU",
+      "kind": "def",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.seqTradeCexOne",
+      "kind": "def",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.theorem_5_8_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_10_1",
+      "kind": "def",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.seqTrade_bond_telescope",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_10_2",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/SequentialTrading.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.equation_5_20",
+      "kind": "def",
+      "module": "AcemogluFoundations/OptimalGrowthProblems.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.equation_5_19",
+      "kind": "def",
+      "module": "AcemogluFoundations/OptimalGrowthProblems.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.equation_5_19_optimal",
+      "kind": "def",
+      "module": "AcemogluFoundations/OptimalGrowthProblems.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.equation_5_21",
+      "kind": "def",
+      "module": "AcemogluFoundations/OptimalGrowthProblems.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.equation_5_21_printed_ne",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/OptimalGrowthProblems.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.equation_5_23",
+      "kind": "def",
+      "module": "AcemogluFoundations/OptimalGrowthProblems.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.equation_5_22",
+      "kind": "def",
+      "module": "AcemogluFoundations/OptimalGrowthProblems.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.equation_5_22_optimal",
+      "kind": "def",
+      "module": "AcemogluFoundations/OptimalGrowthProblems.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.cakeStorageFeasible",
+      "kind": "def",
+      "module": "AcemogluFoundations/OptimalGrowthProblems.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_12_1",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/OptimalGrowthProblems.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.cakeUtility",
+      "kind": "def",
+      "module": "AcemogluFoundations/OptimalGrowthProblems.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.cakeParetoOptimal",
+      "kind": "def",
+      "module": "AcemogluFoundations/OptimalGrowthProblems.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_12_2",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/OptimalGrowthProblems.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_12_4",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/OptimalGrowthProblems.lean"
+    },
+    {
+      "name": "Acemoglu.Foundations.exercise_5_12_4_clearing",
+      "kind": "theorem",
+      "module": "AcemogluFoundations/OptimalGrowthProblems.lean"
+    }
+  ],
+  "full_build": "passed",
+  "fresh_source_compilation": "passed",
+  "fresh_source_lint_options": [
+    "-Dlinter.mathlibStandardSet=true",
+    "-Dlinter.style.header=false"
+  ],
+  "axioms": {
+    "Acemoglu.Foundations.equation_5_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.timeCons_value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.timeCons_IsOptimalFrom": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.timeCons_TimeConsistent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.timeCons_value_split": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_1_1_general": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_1_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_1_1_infinite": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.timeCons_qhValue0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.timeCons_qhValue1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_1_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.timeCons_dynastyU1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.timeCons_dynastyU0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_8_2_weights": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_8_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_2_felicity_neg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_2_monotone_transform": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.timeCons_felicity_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_2_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_1_printed_codomain_trivial": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repHH_royDemand": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repHH_gradientVec_sum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_2_continuum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_2_continuum_gradient_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_2_converse": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repHH_gormanUtility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repHH_repUtility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repHH_ParetoOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_3_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repHH_totalConstraintSet": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_3_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_3_2_nonconstant_a_fails": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repHH_bookConstraint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_3_book": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repHH_IsOptSaving": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repHH_isOptSaving_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_11_equal_discount": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.ces_utility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.ces_priceSum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.ces_indirect": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.ces_demand": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.ces_holder": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.ces_holder_gt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.ces_holder_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.ces_priceSum_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.ces_indirect_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_6_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.ces_indirect_homogeneous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.example_5_1_gorman": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_6_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.ces_utilityNoPower": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_6_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.infHor_lifetimeUtility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.infHor_survival_sum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.infHor_partial_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.infHor_geom_summable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.equation_5_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.equation_5_9_printed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.equation_5_9_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.infHor_income": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.infHor_feasiblePlan": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.infHor_policyIncome": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.infHor_income_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.section_5_3_dynastic_bellman": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.section_5_3_dynastic_bellman_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.section_5_3_dynastic_bellman_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_8_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repFirm_aggSet": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repFirm_supply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repFirm_aggSupply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_4_countable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repFirm_dotCLM": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_4_countable_finiteDim": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repFirm_seqPairing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repFirm_seqSupply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repFirm_seqAggSupply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repFirm_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repFirm_pairing_single": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repFirm_pairing_smul_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.repFirm_hasSum_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_4_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.equation_5_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.equation_5_11_summable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.equation_5_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.equation_5_12_integrable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.compound_exp_rate_eq_pow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.section_5_5_compounding_limit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.section_5_5_compounding_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.section_5_5_log_limit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.section_5_5_compounding_limit_nat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.section_5_5_discount_limit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareValue": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.WelfareEconomy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.WelfareEconomy.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.WelfareEconomy.X": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.WelfareEconomy.u": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.WelfareEconomy.\u03c9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.WelfareEconomy.Y": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.WelfareEconomy.\u03b8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.WelfareEconomy.WellFormed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareFeasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.definition_5_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.definition_5_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.definition_5_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareValue_smul": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareValue_add": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareValue_add_single": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfare_profit_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfare_tsum_swap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfare_first_welfare": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareCexU": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareCex\u03c9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareCexEconomy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareCexPrice": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareCex_value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareCex_\u03c9_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareCex_wellFormed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareCex_equilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareCex_lns": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareCex_not_pareto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_5_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfare_tsum_two": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareCexNEconomy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareCexN_\u03c9_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareCexN_\u03c9_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareCexN_u": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareCexN_equilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareCexN_lns": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_6_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.welfareOneEconomy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_5_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.SWTSpace": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swtNonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swtUnit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swtFeasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swtParetoOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swtLNS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swtCompetitiveEq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swt_sum_apply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swt_lns_mem_closure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swtDisposalSet": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swt_disposal_convex": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swtConst": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swtConst_apply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swt_interior_nonempty": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.section_5_7_interior_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swt_separation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swt_le_of_weaklyPreferred": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swt_trunc_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.section_5_7_part1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.section_5_7_part2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.section_5_7_part2_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.section_5_7_part2_prices": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swt_assemble": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_13_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.separablePlans": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_13_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_13_2_neoclassical": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.crraUtility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.crra_tendsto_atBot": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_14_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swt_translate_pareto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_14_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.crra_rpow_convexOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.crra_concaveOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.crra_strictMonoOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.crra_abs_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.crraSet": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.swt_add_unit_apply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.crraSet_convex": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.crra_period_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.crra_period_concaveOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.crra_period_continuousOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.crra_seq_lns": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.crra_translate_set": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.crra_translate_utility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_14_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.seqDateValue": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.seqNonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.adBudgetSet": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.adEquilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.seqBudgetSet": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.seqEquilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.seqBonds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.seqTrade_ad_to_seq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.seqTrade_seq_to_ad": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.seqTrade_bonds_clear": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_8_ad_to_seq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_8_seq_to_ad": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.printedSeqBudgetSet": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.seqTrade_printed_no_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.seqTradeCexU": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.seqTradeCexOne": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.theorem_5_8_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_10_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.seqTrade_bond_telescope": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_10_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.equation_5_20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.equation_5_19": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.equation_5_19_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.equation_5_21": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.equation_5_21_printed_ne": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.equation_5_23": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.equation_5_22": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.equation_5_22_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.cakeStorageFeasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_12_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.cakeUtility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.cakeParetoOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_12_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_12_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Foundations.exercise_5_12_4_clearing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "source_sha256": {
+    "AcemogluFoundations/TimeConsistency.lean": "2041754cb1000363968473ce57fd7111b61e340dbc93b816f4b6a94790a522b9",
+    "AcemogluFoundations/RepresentativeHousehold.lean": "85922942905cdad27aa5681665b1bc1e34cf5834291b6643d9c71f343b4e4da1",
+    "AcemogluFoundations/CESGorman.lean": "692c14d8918504a69cfe398b92b2003510ef28bde2fc7146a76f68853779edc7",
+    "AcemogluFoundations/InfiniteHorizon.lean": "a8e18f948f05ed49c876ee047af7c12ca09ea053e2e28b4794b018267c369500",
+    "AcemogluFoundations/RepresentativeFirm.lean": "730cfaf2ca4d69dd447ffd2c0eb7c8f27b5d4f8ae13ccb5546c4bacb4929b200",
+    "AcemogluFoundations/ContinuousCompounding.lean": "4eec399bf8e6162c440e8230f0498d0718a67005125fb0cbc3d6512960d3f1f0",
+    "AcemogluFoundations/FirstWelfare.lean": "976fda6c3f80bf5d2c2b3987678ddd5bb2853f783bbb6eed5977319982f1d706",
+    "AcemogluFoundations/SecondWelfare.lean": "5e8c98556560f070a2345e8f40139abb6708d17a2a9f522f0f4a22045820e224",
+    "AcemogluFoundations/SecondWelfareExercises.lean": "ec35a854b6b0f72a290d1f56832d40298155c01d47e2d9f8c486cc1890460b62",
+    "AcemogluFoundations/SequentialTrading.lean": "39dd711e5ebeb70cbd79b2049b5331f117fb04e3ca7d4b299f7b48bd2e681ff2",
+    "AcemogluFoundations/OptimalGrowthProblems.lean": "dfc6d6f1b363ad052af437eaa75fbee594d68e2909228021118a18bcfa25813d",
+    "AcemogluFoundations.lean": "16ae8307e16e35295490287c7078492008814881d1de0c08a7a0f1db0b5c78ab",
+    "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
+    "lakefile.toml": "48f4f43e510800db70c0242557b4850ebb2afc682e28bd6a427e3a5cac1d6763",
+    "lake-manifest.json": "ec63cc0bf37d9594c5639e550be1c374013db0474966f4d018e6f6ad9257fb48",
+    "proof-manifest.json": "49ff31596891aedbfbd8c88a6583211516c30bd65b2997cebd955b4d6b193b45",
+    "scripts/verify.py": "b04c46a7dbcbf2c3fc54dfc3861895ed182e737f3f8eb1a293c808f304075cb9",
+    "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
+  },
+  "fresh_audit_sha256": "e87baf82d796688fe5932395c79dd27e378d9bfd3637ad0c0e55d4be3f96dc99",
+  "lean_toolchain": "leanprover/lean4:v4.34.0",
+  "scope": "Acemoglu Chapter 5 (MS pp. 179-214): foundations of neoclassical growth.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 5"
+}

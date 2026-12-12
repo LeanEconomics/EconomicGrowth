@@ -1,0 +1,45 @@
+name = "AcemogluFoundations"
+version = "0.1.0"
+keywords = ["math", "economics", "growth"]
+defaultTargets = ["AcemogluFoundations"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+# Mathlib's header rule requires Apache text; this repository uses the Unlicense.
+linter.style.header = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.34.0"
+
+[[require]]
+name = "MWGAggregateDemand"
+git = "https://github.com/LeanEconomics/LeanMicroeconomics.git"
+rev = "50fcc8a3381b28b051d836e994c6ba13f73f8740"
+subDir = "MicroeconomicTheory/04_AggregateDemand"
+
+[[require]]
+name = "MWGProduction"
+git = "https://github.com/LeanEconomics/LeanMicroeconomics.git"
+rev = "50fcc8a3381b28b051d836e994c6ba13f73f8740"
+subDir = "MicroeconomicTheory/05_Production"
+
+[[require]]
+name = "MWGPositiveEquilibriumTheory"
+git = "https://github.com/LeanEconomics/LeanMicroeconomics.git"
+rev = "50fcc8a3381b28b051d836e994c6ba13f73f8740"
+subDir = "MicroeconomicTheory/17_PositiveEquilibriumTheory"
+
+[[require]]
+name = "ParetoOptimaEquilibria"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "RecursiveMethods/ParetoOptimaEquilibria"
+
+[[lean_lib]]
+name = "AcemogluFoundations"
