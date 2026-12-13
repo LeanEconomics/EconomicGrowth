@@ -2,7 +2,7 @@
 SPDX-License-Identifier: Unlicense
 Developed with Claude (Anthropic).
 -/
-import DiscreteTime.Dynamics
+import RCKDiscreteTime.Dynamics
 import RamseyCassKoopmans.CassEnvelope
 
 /-!

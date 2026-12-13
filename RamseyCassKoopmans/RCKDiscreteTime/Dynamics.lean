@@ -2,7 +2,7 @@
 SPDX-License-Identifier: Unlicense
 Developed with Claude (Anthropic).
 -/
-import DiscreteTime.Euler
+import RCKDiscreteTime.Euler
 import RamseyCassKoopmans.Stationary
 
 /-!

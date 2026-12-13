@@ -2,7 +2,7 @@
 SPDX-License-Identifier: Unlicense
 Developed with Claude (Anthropic).
 -/
-import DiscreteTime.Model
+import RCKDiscreteTime.Model
 
 /-!
 # The principle of optimality, uniqueness, and the shape of the value function

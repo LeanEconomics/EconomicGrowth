@@ -2,7 +2,7 @@
 SPDX-License-Identifier: Unlicense
 Developed with Claude (Anthropic).
 -/
-import DiscreteTime.Bellman
+import RCKDiscreteTime.Bellman
 
 /-!
 # Interiority and the Euler equation
