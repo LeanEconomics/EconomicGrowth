@@ -1,0 +1,25 @@
+{
+  "library": "AcemogluNeoclassicalGrowth",
+  "modules": [
+    "AcemogluNeoclassicalGrowth/Household.lean",
+    "AcemogluNeoclassicalGrowth/Welfare.lean",
+    "AcemogluNeoclassicalGrowth/HouseholdExercises.lean",
+    "AcemogluNeoclassicalGrowth/SaddlePath.lean",
+    "AcemogluNeoclassicalGrowth/SteadyState.lean",
+    "AcemogluNeoclassicalGrowth/Detrending.lean",
+    "AcemogluNeoclassicalGrowth/Taxes.lean",
+    "AcemogluNeoclassicalGrowth/Exercises.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluNeoclassicalGrowth/Household.lean": 38,
+    "AcemogluNeoclassicalGrowth/Welfare.lean": 17,
+    "AcemogluNeoclassicalGrowth/HouseholdExercises.lean": 16,
+    "AcemogluNeoclassicalGrowth/SaddlePath.lean": 36,
+    "AcemogluNeoclassicalGrowth/SteadyState.lean": 12,
+    "AcemogluNeoclassicalGrowth/Detrending.lean": 27,
+    "AcemogluNeoclassicalGrowth/Taxes.lean": 7,
+    "AcemogluNeoclassicalGrowth/Exercises.lean": 14
+  },
+  "scope": "Acemoglu Chapter 8 (MS pp. 309-344): the neoclassical growth model.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 8"
+}

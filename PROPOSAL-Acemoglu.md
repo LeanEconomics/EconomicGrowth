@@ -34,8 +34,9 @@ Status: decisions settled 2026-12-08 (§4, all as recommended); Phase 0 scaffold
 corrections); Chapters 3–4 done 2026-12-13 (192 theorems, 16 corrections); Chapter 5 done 2026-12-13 (136
 theorems, 17 corrections); RamseyCassKoopmans' `DiscreteTime` library renamed `RCKDiscreteTime`
 2026-12-14; Chapter 6 done 2026-12-14 (171 theorems, 24 corrections); Chapter 7 done 2026-12-14 (310
-theorems, 37 corrections; general necessity, existence and stable manifold deferred) on branch
-`acemoglu-ch7-optimal-control`; next Chapter 8.
+theorems, 37 corrections; general necessity, existence and stable manifold deferred); Chapter 8
+done 2026-12-14 (167 theorems, 12 corrections) on branch `acemoglu-ch8-neoclassical-growth`; next
+Chapters 9–11.
 
 ---
 
