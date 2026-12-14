@@ -1,0 +1,9285 @@
+import AcemogluDifferentialEquations
+import EulerTransversality.GrowthModel
+import Mathlib
+import RamseyCassKoopmans.Concavity
+import RamseyCassKoopmans.Stationary
+import RamseyCassKoopmans
+import AcemogluSolow
+set_option autoImplicit false
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # First-variation machinery for §7.1 (Acemoglu, Chapter 7)
+
+Analytic tools behind the variational argument of Acemoglu, *Introduction to Modern Economic
+Growth*, §7.1 (MS pp. 260–264), for the scalar problem
+`max ∫_0^{t₁} f(t, x, y) dt`, `ẋ = g(t, x, y)`, `x(0) = x₀`.
+
+* `variational_C1`: the book's "continuously differentiable" (partials in `x` and `y`, jointly
+  continuous in `(t, x, y)`); instance `variational_C1_poly`.
+* `variational_uniform_near`, `variational_bound_near`: uniform continuity and bounds of a
+  continuous function in a tube around a continuous path on a compact time set.
+* `variational_linearise`: first-order expansion of a `C¹` function, uniform along a path.
+* `variational_hasFDerivAt`: a `C¹` function is Fréchet differentiable in `(x, y)`.
+* `variational_integral_pos`, `variational_eq_zero_of_integral_sq`: a continuous `h ≥ 0`
+  positive somewhere has positive integral; a continuous function with `∫ h² = 0` vanishes.
+* `variational_first_variation`: for the perturbed control `ŷ + εη` the perturbed state exists
+  on `[0, t₁]` (global existence for a clamped field, from Appendix B's
+  `existUniq_exists_global`) and `W(ε) = W(0) + ε ∫ (f_x ξ + f_y η) + o(ε)`, where `ξ` solves
+  the linearised state equation `ξ̇ = g_x ξ + g_y η`, `ξ(0) = 0` (two Grönwall estimates).
+* `variational_costate`, `variational_linearised_state`: the costate of (7.10) with `λ(t₁) = 0`
+  and the linearised state, from the variation-of-constants formula (B.11) of Appendix B.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory Acemoglu.DifferentialEquations
+
+section FirstVariation
+
+/-- `f` is continuously differentiable in the book's sense (§7.1, MS p. 260): it has partial
+derivatives `fx` in `x` and `fy` in `y`, and `f`, `fx`, `fy` are jointly continuous in
+`(t, x, y)`. -/
+def variational_C1 (f fx fy : ℝ → ℝ → ℝ → ℝ) : Prop :=
+  (∀ t x y, HasDerivAt (fun x => f t x y) (fx t x y) x) ∧
+    (∀ t x y, HasDerivAt (fun y => f t x y) (fy t x y) y) ∧
+    Continuous (fun p : ℝ × ℝ × ℝ => f p.1 p.2.1 p.2.2) ∧
+    Continuous (fun p : ℝ × ℝ × ℝ => fx p.1 p.2.1 p.2.2) ∧
+    Continuous (fun p : ℝ × ℝ × ℝ => fy p.1 p.2.1 p.2.2)
+
+/-- Non-vacuity of `variational_C1`: `f(t, x, y) = a x + b y + c y²`. -/
+theorem variational_C1_poly (a b c : ℝ) :
+    variational_C1 (fun _ x y => a * x + b * y + c * y ^ 2) (fun _ _ _ => a)
+      (fun _ _ y => b + 2 * c * y) := by
+  refine ⟨fun t x y => ?_, fun t x y => ?_, by fun_prop, by fun_prop, by fun_prop⟩
+  · simpa using ((hasDerivAt_id x).const_mul a).add_const (b * y + c * y ^ 2)
+  · have h := (((hasDerivAt_id y).const_mul b).add ((hasDerivAt_pow 2 y).const_mul c)).const_add
+      (a * x)
+    convert h using 1
+    · ext y; simp; ring
+    · simp; ring
+
+/-- Composition of a jointly continuous `G(t, x, y)` with paths continuous on `S`. -/
+theorem variational_continuousOn_comp {G : ℝ → ℝ → ℝ → ℝ}
+    (hG : Continuous (fun p : ℝ × ℝ × ℝ => G p.1 p.2.1 p.2.2)) {S : Set ℝ} {a b : ℝ → ℝ}
+    (ha : ContinuousOn a S) (hb : ContinuousOn b S) :
+    ContinuousOn (fun t => G t (a t) (b t)) S :=
+  hG.comp_continuousOn (continuousOn_id.prodMk (ha.prodMk hb))
+
+/-- A function continuous on a compact time set `S`, composed with a tube around paths `x̂, ŷ`
+of radii `r₁, r₂`, is bounded. -/
+theorem variational_bound_near {G : ℝ → ℝ → ℝ → ℝ}
+    (hG : Continuous (fun p : ℝ × ℝ × ℝ => G p.1 p.2.1 p.2.2)) {S : Set ℝ} (hS : IsCompact S)
+    {xh yh : ℝ → ℝ} (hx : ContinuousOn xh S) (hy : ContinuousOn yh S) (r₁ r₂ : ℝ) :
+    ∃ M, 0 ≤ M ∧ ∀ t ∈ S, ∀ a b, |a - xh t| ≤ r₁ → |b - yh t| ≤ r₂ → |G t a b| ≤ M := by
+  set K : Set (ℝ × ℝ × ℝ) := S ×ˢ (Metric.closedBall 0 r₁ ×ˢ Metric.closedBall 0 r₂)
+  have hK : IsCompact K := hS.prod ((isCompact_closedBall _ _).prod (isCompact_closedBall _ _))
+  have hc : ContinuousOn (fun p : ℝ × ℝ × ℝ => G p.1 (xh p.1 + p.2.1) (yh p.1 + p.2.2)) K := by
+    have h1 : ContinuousOn (fun p : ℝ × ℝ × ℝ => xh p.1) K :=
+      hx.comp continuousOn_fst fun p hp => hp.1
+    have h2 : ContinuousOn (fun p : ℝ × ℝ × ℝ => yh p.1) K :=
+      hy.comp continuousOn_fst fun p hp => hp.1
+    exact hG.comp_continuousOn (continuousOn_fst.prodMk
+      ((h1.add (continuous_fst.comp continuous_snd).continuousOn).prodMk
+        (h2.add (continuous_snd.comp continuous_snd).continuousOn)))
+  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn hc
+  refine ⟨max C 0, le_max_right _ _, fun t ht a b ha hb => ?_⟩
+  have hmem : (t, a - xh t, b - yh t) ∈ K :=
+    ⟨ht, by simpa [Real.dist_eq] using ha, by simpa [Real.dist_eq] using hb⟩
+  have := hC _ hmem
+  simp only [add_sub_cancel, Real.norm_eq_abs] at this
+  exact this.trans (le_max_left _ _)
+
+/-- Uniform continuity in a tube: for `G` jointly continuous and paths `x̂, ŷ` continuous on a
+compact `S`, `G(t, a, b)` is uniformly close to `G(t, x̂(t), ŷ(t))` when `(a, b)` is close to
+`(x̂(t), ŷ(t))`. -/
+theorem variational_uniform_near {G : ℝ → ℝ → ℝ → ℝ}
+    (hG : Continuous (fun p : ℝ × ℝ × ℝ => G p.1 p.2.1 p.2.2)) {S : Set ℝ} (hS : IsCompact S)
+    {xh yh : ℝ → ℝ} (hx : ContinuousOn xh S) (hy : ContinuousOn yh S) {ω : ℝ} (hω : 0 < ω) :
+    ∃ δ > 0, ∀ t ∈ S, ∀ a b, |a - xh t| ≤ δ → |b - yh t| ≤ δ →
+      |G t a b - G t (xh t) (yh t)| ≤ ω := by
+  set K : Set (ℝ × ℝ × ℝ) := S ×ˢ (Metric.closedBall 0 1 ×ˢ Metric.closedBall 0 1)
+  have hK : IsCompact K := hS.prod ((isCompact_closedBall _ _).prod (isCompact_closedBall _ _))
+  have hc : ContinuousOn (fun p : ℝ × ℝ × ℝ => G p.1 (xh p.1 + p.2.1) (yh p.1 + p.2.2)) K := by
+    have h1 : ContinuousOn (fun p : ℝ × ℝ × ℝ => xh p.1) K :=
+      hx.comp continuousOn_fst fun p hp => hp.1
+    have h2 : ContinuousOn (fun p : ℝ × ℝ × ℝ => yh p.1) K :=
+      hy.comp continuousOn_fst fun p hp => hp.1
+    exact hG.comp_continuousOn (continuousOn_fst.prodMk
+      ((h1.add (continuous_fst.comp continuous_snd).continuousOn).prodMk
+        (h2.add (continuous_snd.comp continuous_snd).continuousOn)))
+  obtain ⟨δ, hδ, hδK⟩ := Metric.uniformContinuousOn_iff.1
+    (hK.uniformContinuousOn_of_continuous hc) ω hω
+  refine ⟨min (δ / 2) 1, lt_min (by linarith) one_pos, fun t ht a b ha hb => ?_⟩
+  have ha1 : |a - xh t| ≤ 1 := ha.trans (min_le_right _ _)
+  have hb1 : |b - yh t| ≤ 1 := hb.trans (min_le_right _ _)
+  have hmem : (t, a - xh t, b - yh t) ∈ K :=
+    ⟨ht, by simpa [Real.dist_eq] using ha1, by simpa [Real.dist_eq] using hb1⟩
+  have hmem0 : (t, (0 : ℝ), (0 : ℝ)) ∈ K := ⟨ht, by simp, by simp⟩
+  have hd : dist (t, a - xh t, b - yh t) (t, (0 : ℝ), (0 : ℝ)) < δ := by
+    simp only [Prod.dist_eq, dist_self, Real.dist_eq, sub_zero]
+    refine max_lt (by linarith) (max_lt ?_ ?_)
+    · exact lt_of_le_of_lt (ha.trans (min_le_left _ _)) (by linarith)
+    · exact lt_of_le_of_lt (hb.trans (min_le_left _ _)) (by linarith)
+  have := hδK _ hmem _ hmem0 hd
+  simp only [add_sub_cancel, add_zero, Real.dist_eq] at this
+  exact this.le
+
+/-- First-order expansion of a `C¹` function, uniform along a path: for every `ω > 0` there is
+`δ > 0` with `|g(t,a,b) − g(t,x̂,ŷ) − g_x(t,x̂,ŷ)(a − x̂) − g_y(t,x̂,ŷ)(b − ŷ)| ≤
+ω (|a − x̂| + |b − ŷ|)` whenever `|a − x̂(t)|, |b − ŷ(t)| ≤ δ`, `t ∈ S`. -/
+theorem variational_linearise {g gx gy : ℝ → ℝ → ℝ → ℝ} (hg : variational_C1 g gx gy)
+    {S : Set ℝ} (hS : IsCompact S) {xh yh : ℝ → ℝ} (hx : ContinuousOn xh S)
+    (hy : ContinuousOn yh S) {ω : ℝ} (hω : 0 < ω) :
+    ∃ δ > 0, ∀ t ∈ S, ∀ a b, |a - xh t| ≤ δ → |b - yh t| ≤ δ →
+      |g t a b - g t (xh t) (yh t) - gx t (xh t) (yh t) * (a - xh t) -
+        gy t (xh t) (yh t) * (b - yh t)| ≤ ω * (|a - xh t| + |b - yh t|) := by
+  obtain ⟨hgx, hgy, -, hcx, hcy⟩ := hg
+  obtain ⟨δ₁, hδ₁, h₁⟩ := variational_uniform_near hcx hS hx hy hω
+  obtain ⟨δ₂, hδ₂, h₂⟩ := variational_uniform_near hcy hS hx hy hω
+  refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun t ht a b ha hb => ?_⟩
+  set gx0 := gx t (xh t) (yh t)
+  set gy0 := gy t (xh t) (yh t)
+  -- step in `x`, at the new `b`
+  have hA : |(g t a b - gx0 * a) - (g t (xh t) b - gx0 * xh t)| ≤ ω * |a - xh t| := by
+    have hd : ∀ s ∈ uIcc (xh t) a, HasDerivWithinAt (fun s => g t s b - gx0 * s)
+        (gx t s b - gx0) (uIcc (xh t) a) s := fun s _ =>
+      ((hgx t s b).sub ((hasDerivAt_id s).const_mul gx0)).hasDerivWithinAt.congr_deriv
+        (by simp)
+    have hbd : ∀ s ∈ uIcc (xh t) a, ‖gx t s b - gx0‖ ≤ ω := fun s hs => by
+      have hs' : |s - xh t| ≤ δ₁ := (abs_sub_left_of_mem_uIcc hs).trans
+        (ha.trans (min_le_left _ _))
+      exact h₁ t ht s b hs' (hb.trans (min_le_left _ _))
+    have := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hd hbd (convex_uIcc _ _)
+      left_mem_uIcc right_mem_uIcc
+    simpa [Real.norm_eq_abs] using this
+  -- step in `y`, at `x̂`
+  have hB : |(g t (xh t) b - gy0 * b) - (g t (xh t) (yh t) - gy0 * yh t)| ≤
+      ω * |b - yh t| := by
+    have hd : ∀ s ∈ uIcc (yh t) b, HasDerivWithinAt (fun s => g t (xh t) s - gy0 * s)
+        (gy t (xh t) s - gy0) (uIcc (yh t) b) s := fun s _ =>
+      ((hgy t (xh t) s).sub ((hasDerivAt_id s).const_mul gy0)).hasDerivWithinAt.congr_deriv
+        (by simp)
+    have hbd : ∀ s ∈ uIcc (yh t) b, ‖gy t (xh t) s - gy0‖ ≤ ω := fun s hs => by
+      have hs' : |s - yh t| ≤ δ₂ := (abs_sub_left_of_mem_uIcc hs).trans
+        (hb.trans (min_le_right _ _))
+      exact h₂ t ht (xh t) s (by simp [hδ₂.le]) hs'
+    have := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hd hbd (convex_uIcc _ _)
+      left_mem_uIcc right_mem_uIcc
+    simpa [Real.norm_eq_abs] using this
+  have heq : g t a b - g t (xh t) (yh t) - gx0 * (a - xh t) - gy0 * (b - yh t) =
+      ((g t a b - gx0 * a) - (g t (xh t) b - gx0 * xh t)) +
+        ((g t (xh t) b - gy0 * b) - (g t (xh t) (yh t) - gy0 * yh t)) := by ring
+  rw [heq]
+  refine (abs_add_le _ _).trans ?_
+  linarith
+
+/-- A `C¹` function (in the sense of `variational_C1`) is Fréchet differentiable in `(x, y)`,
+with derivative `(u, v) ↦ g_x u + g_y v`. -/
+theorem variational_hasFDerivAt {g gx gy : ℝ → ℝ → ℝ → ℝ} (hg : variational_C1 g gx gy)
+    (t a b : ℝ) :
+    HasFDerivAt (fun p : ℝ × ℝ => g t p.1 p.2)
+      (gx t a b • ContinuousLinearMap.fst ℝ ℝ ℝ + gy t a b • ContinuousLinearMap.snd ℝ ℝ ℝ)
+      (a, b) := by
+  rw [hasFDerivAt_iff_isLittleO_nhds_zero]
+  refine Asymptotics.IsLittleO.of_bound fun c hc => ?_
+  obtain ⟨δ, hδ, hlin⟩ := variational_linearise hg (isCompact_singleton (x := t))
+    (xh := fun _ => a) (yh := fun _ => b) continuousOn_const continuousOn_const
+    (half_pos hc)
+  filter_upwards [Metric.closedBall_mem_nhds (0 : ℝ × ℝ) hδ] with h hh
+  rw [Metric.mem_closedBall, dist_zero_right, Prod.norm_def] at hh
+  have h1 : |h.1| ≤ δ := by rw [← Real.norm_eq_abs]; exact (le_max_left _ _).trans hh
+  have h2 : |h.2| ≤ δ := by rw [← Real.norm_eq_abs]; exact (le_max_right _ _).trans hh
+  have := hlin t rfl (a + h.1) (b + h.2) (by simpa using h1) (by simpa using h2)
+  simp only [add_sub_cancel_left] at this
+  have hn1 : |h.1| ≤ ‖h‖ := by rw [Prod.norm_def, ← Real.norm_eq_abs]; exact le_max_left _ _
+  have hn2 : |h.2| ≤ ‖h‖ := by rw [Prod.norm_def, ← Real.norm_eq_abs]; exact le_max_right _ _
+  simp only [Prod.fst_add, Prod.snd_add, FunLike.coe_add, Pi.add_apply,
+    FunLike.coe_smul, Pi.smul_apply, ContinuousLinearMap.coe_fst',
+    ContinuousLinearMap.coe_snd', smul_eq_mul, Real.norm_eq_abs]
+  calc |g t (a + h.1) (b + h.2) - g t a b - (gx t a b * h.1 + gy t a b * h.2)|
+      = |g t (a + h.1) (b + h.2) - g t a b - gx t a b * h.1 - gy t a b * h.2| := by
+        ring_nf
+    _ ≤ c / 2 * (|h.1| + |h.2|) := this
+    _ ≤ c * ‖h‖ := by nlinarith
+
+/-- A continuous function `h ≥ 0` on `[0, T]` (`T > 0`) that is positive at one point has
+positive integral. -/
+theorem variational_integral_pos {h : ℝ → ℝ} {T : ℝ} (hT : 0 < T)
+    (hc : ContinuousOn h (Icc 0 T)) (hnn : ∀ t ∈ Icc 0 T, 0 ≤ h t) {t₀ : ℝ}
+    (ht₀ : t₀ ∈ Icc 0 T) (hpos : 0 < h t₀) : 0 < ∫ t in (0 : ℝ)..T, h t := by
+  obtain ⟨δ, hδ, hδh⟩ := Metric.continuousWithinAt_iff.1 (hc t₀ ht₀) _ (half_pos hpos)
+  set c := max 0 (t₀ - δ / 2)
+  set d := min T (t₀ + δ / 2)
+  have hcd : c < d := max_lt (lt_min hT (by linarith [ht₀.1])) (lt_min (by linarith [ht₀.2])
+    (by linarith))
+  have hsub : Icc c d ⊆ Icc 0 T := Icc_subset_Icc (le_max_left _ _) (min_le_left _ _)
+  have hint : IntervalIntegrable h volume c d :=
+    (hc.mono (by rw [uIcc_of_le hcd.le]; exact hsub)).intervalIntegrable
+  have hpos' : 0 < ∫ t in c..d, h t := by
+    refine intervalIntegral.intervalIntegral_pos_of_pos_on hint (fun t ht => ?_) hcd
+    have htS : t ∈ Icc 0 T := hsub (Ioo_subset_Icc_self ht)
+    have hdist : dist t t₀ < δ := by
+      rw [Real.dist_eq, abs_lt]
+      constructor
+      · linarith [ht.1, le_max_right 0 (t₀ - δ / 2)]
+      · linarith [ht.2, min_le_right T (t₀ + δ / 2)]
+    have := hδh htS hdist
+    rw [Real.dist_eq, abs_lt] at this
+    linarith [this.1]
+  have hle : ∫ t in c..d, h t ≤ ∫ t in (0 : ℝ)..T, h t := by
+    refine intervalIntegral.integral_mono_interval (le_max_left _ _) hcd.le (min_le_left _ _)
+      ?_ (hc.intervalIntegrable_of_Icc hT.le)
+    rw [Filter.EventuallyLE, ae_restrict_iff' measurableSet_Ioc]
+    exact Eventually.of_forall fun t ht => hnn t (Ioc_subset_Icc_self ht)
+  linarith
+
+/-- A continuous function on `[0, T]` (`T > 0`) with `∫_0^T h² = 0` vanishes on `[0, T]`. -/
+theorem variational_eq_zero_of_integral_sq {h : ℝ → ℝ} {T : ℝ} (hT : 0 < T)
+    (hc : ContinuousOn h (Icc 0 T)) (hI : ∫ t in (0 : ℝ)..T, h t * h t = 0) :
+    ∀ t ∈ Icc 0 T, h t = 0 := by
+  intro t₀ ht₀
+  by_contra hne
+  have := variational_integral_pos (h := fun t => h t * h t) hT (hc.mul hc)
+    (fun t _ => mul_self_nonneg (h t)) ht₀ (mul_self_pos.2 hne)
+  linarith
+
+/-- The Grönwall bound with zero initial gap is linear in the forcing term. -/
+theorem variational_gronwallBound_linear (K ε x : ℝ) :
+    gronwallBound 0 K ε x = ε * gronwallBound 0 K 1 x := by
+  unfold gronwallBound
+  split_ifs <;> ring
+
+/-- A linear equation `ẋ = a(t) x + b(t)` with continuous coefficients has a solution with any
+prescribed value `c` at any time `T` (from the variation-of-constants formula (B.11)). -/
+theorem variational_linear_solution {a b : ℝ → ℝ} (ha : Continuous a) (hb : Continuous b)
+    (T c : ℝ) : ∃ x : ℝ → ℝ, (∀ t, HasDerivAt x (a t * x t + b t) t) ∧ x T = c := by
+  set E : ℝ → ℝ := fun t => Real.exp (∫ s in (0 : ℝ)..t, a s)
+  set I : ℝ → ℝ := fun t => ∫ s in (0 : ℝ)..t, b s * (Real.exp (∫ v in (0 : ℝ)..s, a v))⁻¹
+  obtain ⟨hsol, -⟩ := equation_B_11 ha hb (c / E T - I T)
+  refine ⟨fun t => (c / E T - I T + I t) * E t, hsol, ?_⟩
+  have hE : E T ≠ 0 := (Real.exp_pos _).ne'
+  simp only
+  field_simp
+  ring
+
+/-- The clamp of `a` onto `[c − 1, c + 1]`. -/
+theorem variational_clamp_mem (c a : ℝ) : max (c - 1) (min a (c + 1)) ∈ Icc (c - 1) (c + 1) :=
+  ⟨le_max_left _ _, max_le (by linarith) (min_le_right _ _)⟩
+
+/-- The clamp fixes the points of `[c − 1, c + 1]`. -/
+theorem variational_clamp_eq {c a : ℝ} (h : |a - c| ≤ 1) : max (c - 1) (min a (c + 1)) = a := by
+  rw [abs_le] at h
+  rw [min_eq_left (by linarith), max_eq_right (by linarith)]
+
+/-- The clamp is `1`-Lipschitz. -/
+theorem variational_clamp_lip (c a a' : ℝ) :
+    |max (c - 1) (min a (c + 1)) - max (c - 1) (min a' (c + 1))| ≤ |a - a'| := by
+  calc |max (c - 1) (min a (c + 1)) - max (c - 1) (min a' (c + 1))|
+      = |max (min a (c + 1)) (c - 1) - max (min a' (c + 1)) (c - 1)| := by
+        rw [max_comm, max_comm (c - 1)]
+    _ ≤ |min a (c + 1) - min a' (c + 1)| := abs_max_sub_max_le_abs _ _ _
+    _ ≤ max |a - a'| |(c + 1) - (c + 1)| := abs_min_sub_min_le_max _ _ _ _
+    _ = |a - a'| := by simp
+
+/-- **First variation** (Acemoglu, §7.1, (7.4)–(7.8), MS pp. 262–263). Let `f, g` be `C¹`,
+let `(x̂, ŷ)` solve `ẋ = g(t, x, y)`, `x(0) = x₀` on `[0, T]` with `ŷ` continuous, let `η` be
+continuous and let `ξ` solve the linearised equation `ξ̇ = g_x ξ + g_y η`, `ξ(0) = 0`. Then for
+small `ε` the state `x(·, ε)` driven by `ŷ + εη` exists on `[0, T]` (the book takes this for
+granted in (7.4)), and `W(ε) − W(0) − ε ∫_0^T (f_x ξ + f_y η) = o(ε)`, i.e. `W'(0)` is the
+book's expression after the substitution of (7.10). -/
+theorem variational_first_variation {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ}
+    (hf : variational_C1 f fx fy) (hg : variational_C1 g gx gy) {T x0 : ℝ} (hT : 0 ≤ T)
+    {xh yh η ξ : ℝ → ℝ} (hx0 : xh 0 = x0)
+    (hxh : ∀ t ∈ Icc 0 T, HasDerivWithinAt xh (g t (xh t) (yh t)) (Icc 0 T) t)
+    (hyh : ContinuousOn yh (Icc 0 T)) (hη : ContinuousOn η (Icc 0 T)) (hξ0 : ξ 0 = 0)
+    (hξ : ∀ t ∈ Icc 0 T, HasDerivWithinAt ξ
+      (gx t (xh t) (yh t) * ξ t + gy t (xh t) (yh t) * η t) (Icc 0 T) t) :
+    ∃ K₀, 0 ≤ K₀ ∧ ∀ ω > 0, ∃ δ > 0, ∀ ε : ℝ, |ε| ≤ δ → ∃ x : ℝ → ℝ, x 0 = x0 ∧
+      (∀ t ∈ Icc 0 T, HasDerivWithinAt x (g t (x t) (yh t + ε * η t)) (Icc 0 T) t) ∧
+      |(∫ t in (0 : ℝ)..T, f t (x t) (yh t + ε * η t)) -
+          (∫ t in (0 : ℝ)..T, f t (xh t) (yh t)) -
+          ε * ∫ t in (0 : ℝ)..T, (fx t (xh t) (yh t) * ξ t + fy t (xh t) (yh t) * η t)| ≤
+        ω * K₀ * |ε| := by
+  have hg' := hg
+  have hf' := hf
+  obtain ⟨hgx, hgy, hgc, hgxc, hgyc⟩ := hg
+  obtain ⟨-, -, hfc, hfxc, hfyc⟩ := hf
+  set S := Icc (0 : ℝ) T with hSdef
+  have hS : IsCompact S := isCompact_Icc
+  have hxc : ContinuousOn xh S := fun t ht => (hxh t ht).continuousWithinAt
+  have hξc : ContinuousOn ξ S := fun t ht => (hξ t ht).continuousWithinAt
+  obtain ⟨B0, hB0⟩ := hS.exists_bound_of_continuousOn hη
+  set B := max B0 0
+  have hB : 0 ≤ B := le_max_right _ _
+  have hηB : ∀ t ∈ S, |η t| ≤ B := fun t ht => (hB0 t ht).trans (le_max_left _ _)
+  obtain ⟨Lx, hLx0, hLx⟩ := variational_bound_near hgxc hS hxc hyh 1 B
+  obtain ⟨Ly, hLy0, hLy⟩ := variational_bound_near hgyc hS hxc hyh 1 B
+  obtain ⟨Mx, hMx0, hMx⟩ := variational_bound_near hfxc hS hxc hyh 1 B
+  set G1 := gronwallBound 0 Lx 1 T
+  have hGmono : ∀ t ∈ S, gronwallBound 0 Lx 1 t ≤ G1 := fun t ht =>
+    gronwallBound_mono le_rfl zero_le_one hLx0 ht.2
+  have hG1 : 0 ≤ G1 := by
+    have := hGmono 0 ⟨le_rfl, hT⟩
+    rwa [gronwallBound_x0] at this
+  set C1 := Ly * B * G1
+  have hC1 : 0 ≤ C1 := by positivity
+  refine ⟨T * (C1 + B) * (1 + Mx * G1), by positivity, fun ω hω => ?_⟩
+  obtain ⟨δg, hδg, hlg⟩ := variational_linearise hg' hS hxc hyh hω
+  obtain ⟨δf, hδf, hlf⟩ := variational_linearise hf' hS hxc hyh hω
+  set m := min 1 (min δg δf)
+  have hm : 0 < m := lt_min one_pos (lt_min hδg hδf)
+  refine ⟨m / (C1 + B + 1), by positivity, fun ε hε => ?_⟩
+  have hεC : (C1 + B) * |ε| ≤ m := by
+    have h1 : (C1 + B + 1) * |ε| ≤ m := by
+      rw [le_div_iff₀ (by positivity)] at hε
+      linarith
+    nlinarith [abs_nonneg ε]
+  have hε1 : |ε| ≤ 1 := by
+    have : m / (C1 + B + 1) ≤ 1 := by
+      rw [div_le_one (by positivity)]
+      linarith [min_le_left 1 (min δg δf)]
+    linarith
+  have hεm1 : (C1 + B) * |ε| ≤ 1 := hεC.trans (min_le_left _ _)
+  have hεmg : (C1 + B) * |ε| ≤ δg := hεC.trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hεmf : (C1 + B) * |ε| ≤ δf := hεC.trans ((min_le_right _ _).trans (min_le_right _ _))
+  set yε : ℝ → ℝ := fun t => yh t + ε * η t with hyεdef
+  have hyεc : ContinuousOn yε S := hyh.add (continuousOn_const.mul hη)
+  have hyε : ∀ t ∈ S, |yε t - yh t| ≤ B * |ε| := fun t ht => by
+    simp only [yε, add_sub_cancel_left, abs_mul]
+    nlinarith [hηB t ht, abs_nonneg ε, abs_nonneg (η t)]
+  have hyεB : ∀ t ∈ S, |yε t - yh t| ≤ B := fun t ht =>
+    (hyε t ht).trans (by nlinarith [abs_nonneg ε])
+  -- Lipschitz in `x` in the tube
+  have hlipx : ∀ t ∈ S, ∀ a a' b, a ∈ Icc (xh t - 1) (xh t + 1) →
+      a' ∈ Icc (xh t - 1) (xh t + 1) → |b - yh t| ≤ B → |g t a b - g t a' b| ≤ Lx * |a - a'| := by
+    intro t ht a a' b ha ha' hb
+    have hd : ∀ s ∈ uIcc a' a, HasDerivWithinAt (fun s => g t s b) (gx t s b) (uIcc a' a) s :=
+      fun s _ => (hgx t s b).hasDerivWithinAt
+    have hbd : ∀ s ∈ uIcc a' a, ‖gx t s b‖ ≤ Lx := fun s hs => by
+      have hs' := uIcc_subset_Icc ha' ha hs
+      rw [Real.norm_eq_abs]
+      exact hLx t ht s b (by rw [abs_le]; constructor <;> linarith [hs'.1, hs'.2]) hb
+    have := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hd hbd (convex_uIcc _ _)
+      left_mem_uIcc right_mem_uIcc
+    simpa [Real.norm_eq_abs] using this
+  -- Lipschitz in `y` at `x̂`
+  have hlipy : ∀ t ∈ S, ∀ b, |b - yh t| ≤ B →
+      |g t (xh t) b - g t (xh t) (yh t)| ≤ Ly * |b - yh t| := by
+    intro t ht b hb
+    have hd : ∀ s ∈ uIcc (yh t) b, HasDerivWithinAt (fun s => g t (xh t) s) (gy t (xh t) s)
+        (uIcc (yh t) b) s := fun s _ => (hgy t (xh t) s).hasDerivWithinAt
+    have hbd : ∀ s ∈ uIcc (yh t) b, ‖gy t (xh t) s‖ ≤ Ly := fun s hs => by
+      rw [Real.norm_eq_abs]
+      exact hLy t ht (xh t) s (by simp) ((abs_sub_left_of_mem_uIcc hs).trans hb)
+    have := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hd hbd (convex_uIcc _ _)
+      left_mem_uIcc right_mem_uIcc
+    simpa [Real.norm_eq_abs] using this
+  -- the clamped field and its global solution
+  set cl : ℝ → ℝ → ℝ := fun t a => max (xh t - 1) (min a (xh t + 1)) with hcldef
+  have hclc : ∀ a, ContinuousOn (fun t => cl t a) S := fun a =>
+    continuous_max.comp_continuousOn ((hxc.sub continuousOn_const).prodMk
+      (continuous_min.comp_continuousOn (continuousOn_const.prodMk
+        (hxc.add continuousOn_const))))
+  set F : ℝ → ℝ → ℝ := fun a t => g t (cl t a) (yε t) with hFdef
+  have hFc : ∀ a, ContinuousOn (F a) S := fun a =>
+    variational_continuousOn_comp hgc (hclc a) hyεc
+  have hFl : ∀ t ∈ S, LipschitzWith Lx.toNNReal (fun a => F a t) := by
+    intro t ht
+    refine LipschitzWith.of_dist_le_mul fun a a' => ?_
+    rw [Real.coe_toNNReal _ hLx0, Real.dist_eq, Real.dist_eq]
+    exact (hlipx t ht _ _ _ (variational_clamp_mem _ _) (variational_clamp_mem _ _)
+      (hyεB t ht)).trans (mul_le_mul_of_nonneg_left (variational_clamp_lip _ _ _) hLx0)
+  obtain ⟨x, hx0', hxd⟩ := existUniq_exists_global F x0 ⟨le_rfl, hT⟩ hFc hFl
+    (fun R hR => existUniq_retract_real x0 R hR)
+  have hxdS : ∀ t ∈ S, HasDerivWithinAt x (F (x t) t) S t := fun t ht => (hxd t ht).1
+  have hclxh : ∀ t, cl t (xh t) = xh t := fun t => variational_clamp_eq (by simp)
+  -- a-priori bound `|x − x̂| ≤ C1 |ε|`
+  have hd : ∀ t ∈ S, |x t - xh t| ≤ C1 * |ε| := by
+    have hbd : ∀ t ∈ S, ‖F (x t) t - g t (xh t) (yh t)‖ ≤
+        Lx * ‖(x t - xh t) - 0‖ + Ly * B * |ε| := by
+      intro t ht
+      rw [Real.norm_eq_abs, Real.norm_eq_abs, sub_zero]
+      have h1 : |g t (cl t (x t)) (yε t) - g t (cl t (xh t)) (yε t)| ≤ Lx * |x t - xh t| :=
+        (hlipx t ht _ _ _ (variational_clamp_mem _ _) (variational_clamp_mem _ _)
+          (hyεB t ht)).trans (mul_le_mul_of_nonneg_left (variational_clamp_lip _ _ _) hLx0)
+      have h2 := hlipy t ht (yε t) (hyεB t ht)
+      have h3 : Ly * |yε t - yh t| ≤ Ly * (B * |ε|) := mul_le_mul_of_nonneg_left (hyε t ht) hLy0
+      rw [hclxh] at h1
+      have heq : F (x t) t - g t (xh t) (yh t) =
+          (g t (cl t (x t)) (yε t) - g t (xh t) (yε t)) +
+            (g t (xh t) (yε t) - g t (xh t) (yh t)) := by simp only [F]; ring
+      rw [heq]
+      refine (abs_add_le _ _).trans ?_
+      nlinarith
+    have hgr := existUniq_norm_sub_le_right (c := 0) (b := T) (x₀ := 0)
+      (α := fun t => x t - xh t) (fun t ht => (hxdS t ht).sub (hxh t ht))
+      (by simp [hx0', hx0]) hbd
+    intro t ht
+    have := hgr t ht
+    rw [sub_zero, sub_zero, Real.norm_eq_abs, variational_gronwallBound_linear] at this
+    refine this.trans ?_
+    have : Ly * B * |ε| * gronwallBound 0 Lx 1 t ≤ Ly * B * |ε| * G1 :=
+      mul_le_mul_of_nonneg_left (hGmono t ht) (by positivity)
+    simp only [C1]
+    nlinarith
+  have hd1 : ∀ t ∈ S, |x t - xh t| ≤ 1 := fun t ht =>
+    (hd t ht).trans (by nlinarith [abs_nonneg ε])
+  have hxeq : ∀ t ∈ S, F (x t) t = g t (x t) (yε t) := fun t ht => by
+    simp only [F, cl]
+    rw [variational_clamp_eq (hd1 t ht)]
+  have hxd' : ∀ t ∈ S, HasDerivWithinAt x (g t (x t) (yε t)) S t := fun t ht =>
+    (hxeq t ht) ▸ hxdS t ht
+  have hxcε : ContinuousOn x S := fun t ht => (hxd' t ht).continuousWithinAt
+  -- linearisation bounds along the path
+  have hdg : ∀ t ∈ S, |x t - xh t| ≤ δg := fun t ht =>
+    (hd t ht).trans (by nlinarith [abs_nonneg ε])
+  have hdf : ∀ t ∈ S, |x t - xh t| ≤ δf := fun t ht =>
+    (hd t ht).trans (by nlinarith [abs_nonneg ε])
+  have hyg : ∀ t ∈ S, |yε t - yh t| ≤ δg := fun t ht =>
+    (hyε t ht).trans (by nlinarith [abs_nonneg ε])
+  have hyf : ∀ t ∈ S, |yε t - yh t| ≤ δf := fun t ht =>
+    (hyε t ht).trans (by nlinarith [abs_nonneg ε])
+  have hsum : ∀ t ∈ S, |x t - xh t| + |yε t - yh t| ≤ (C1 + B) * |ε| := fun t ht => by
+    nlinarith [hd t ht, hyε t ht]
+  -- remainder `r = x − x̂ − εξ`
+  have hr : ∀ t ∈ S, |x t - xh t - ε * ξ t| ≤ ω * (C1 + B) * |ε| * G1 := by
+    have hbd : ∀ t ∈ S, ‖(g t (x t) (yε t) - g t (xh t) (yh t) -
+        ε * (gx t (xh t) (yh t) * ξ t + gy t (xh t) (yh t) * η t))‖ ≤
+        Lx * ‖(x t - xh t - ε * ξ t) - 0‖ + ω * (C1 + B) * |ε| := by
+      intro t ht
+      rw [Real.norm_eq_abs, Real.norm_eq_abs, sub_zero]
+      have hE := hlg t ht (x t) (yε t) (hdg t ht) (hyg t ht)
+      have hgx0 : |gx t (xh t) (yh t)| ≤ Lx := hLx t ht _ _ (by simp) (by simp [hB])
+      have heq : g t (x t) (yε t) - g t (xh t) (yh t) -
+          ε * (gx t (xh t) (yh t) * ξ t + gy t (xh t) (yh t) * η t) =
+          (g t (x t) (yε t) - g t (xh t) (yh t) - gx t (xh t) (yh t) * (x t - xh t) -
+            gy t (xh t) (yh t) * (yε t - yh t)) +
+          gx t (xh t) (yh t) * (x t - xh t - ε * ξ t) := by simp only [yε]; ring
+      rw [heq]
+      refine (abs_add_le _ _).trans ?_
+      rw [abs_mul]
+      have h1 : ω * (|x t - xh t| + |yε t - yh t|) ≤ ω * ((C1 + B) * |ε|) :=
+        mul_le_mul_of_nonneg_left (hsum t ht) hω.le
+      have h2 : |gx t (xh t) (yh t)| * |x t - xh t - ε * ξ t| ≤
+          Lx * |x t - xh t - ε * ξ t| :=
+        mul_le_mul_of_nonneg_right hgx0 (abs_nonneg _)
+      nlinarith
+    have hgr := existUniq_norm_sub_le_right (c := 0) (b := T) (x₀ := 0)
+      (α := fun t => x t - xh t - ε * ξ t)
+      (fun t ht => ((hxd' t ht).sub (hxh t ht)).sub ((hξ t ht).const_mul ε))
+      (by simp [hx0', hx0, hξ0]) hbd
+    intro t ht
+    have := hgr t ht
+    rw [sub_zero, sub_zero, Real.norm_eq_abs, variational_gronwallBound_linear] at this
+    refine this.trans ?_
+    exact mul_le_mul_of_nonneg_left (hGmono t ht) (by positivity)
+  -- the objective
+  have hint : ∀ {φ : ℝ → ℝ}, ContinuousOn φ S → IntervalIntegrable φ volume 0 T :=
+    fun hφ => hφ.intervalIntegrable_of_Icc hT
+  have h1i := hint (variational_continuousOn_comp hfc hxcε hyεc)
+  have h0i := hint (variational_continuousOn_comp hfc hxc hyh)
+  have hLi : IntervalIntegrable
+      (fun t => fx t (xh t) (yh t) * ξ t + fy t (xh t) (yh t) * η t) volume 0 T :=
+    hint (((variational_continuousOn_comp hfxc hxc hyh).mul hξc).add
+    ((variational_continuousOn_comp hfyc hxc hyh).mul hη))
+  have hsplit : (∫ t in (0 : ℝ)..T, f t (x t) (yε t)) - (∫ t in (0 : ℝ)..T, f t (xh t) (yh t)) -
+      ε * ∫ t in (0 : ℝ)..T, (fx t (xh t) (yh t) * ξ t + fy t (xh t) (yh t) * η t) =
+      ∫ t in (0 : ℝ)..T, (f t (x t) (yε t) - f t (xh t) (yh t) -
+        ε * (fx t (xh t) (yh t) * ξ t + fy t (xh t) (yh t) * η t)) := by
+    rw [intervalIntegral.integral_sub (h1i.sub h0i) (hLi.const_mul ε),
+      intervalIntegral.integral_sub h1i h0i, intervalIntegral.integral_const_mul]
+  refine ⟨x, hx0', hxd', ?_⟩
+  rw [hsplit]
+  have hbound : ∀ t ∈ uIoc 0 T, ‖f t (x t) (yε t) - f t (xh t) (yh t) -
+      ε * (fx t (xh t) (yh t) * ξ t + fy t (xh t) (yh t) * η t)‖ ≤
+      ω * (C1 + B) * |ε| + Mx * (ω * (C1 + B) * |ε| * G1) := by
+    intro t ht
+    have htS : t ∈ S := by
+      rw [uIoc_of_le hT] at ht
+      exact Ioc_subset_Icc_self ht
+    rw [Real.norm_eq_abs]
+    have hE := hlf t htS (x t) (yε t) (hdf t htS) (hyf t htS)
+    have hfx0 : |fx t (xh t) (yh t)| ≤ Mx := hMx t htS _ _ (by simp) (by simp [hB])
+    have heq : f t (x t) (yε t) - f t (xh t) (yh t) -
+        ε * (fx t (xh t) (yh t) * ξ t + fy t (xh t) (yh t) * η t) =
+        (f t (x t) (yε t) - f t (xh t) (yh t) - fx t (xh t) (yh t) * (x t - xh t) -
+          fy t (xh t) (yh t) * (yε t - yh t)) +
+        fx t (xh t) (yh t) * (x t - xh t - ε * ξ t) := by simp only [yε]; ring
+    rw [heq]
+    refine (abs_add_le _ _).trans ?_
+    rw [abs_mul]
+    have h1 : ω * (|x t - xh t| + |yε t - yh t|) ≤ ω * ((C1 + B) * |ε|) :=
+      mul_le_mul_of_nonneg_left (hsum t htS) hω.le
+    have h2 : |fx t (xh t) (yh t)| * |x t - xh t - ε * ξ t| ≤
+        Mx * (ω * (C1 + B) * |ε| * G1) :=
+      mul_le_mul hfx0 (hr t htS) (abs_nonneg _) hMx0
+    nlinarith
+  have := intervalIntegral.norm_integral_le_of_norm_le_const hbound
+  rw [Real.norm_eq_abs, sub_zero, abs_of_nonneg hT] at this
+  refine this.trans (le_of_eq ?_)
+  ring
+
+/-- First-order condition for a one-parameter family: if `W(ε) ≤ W(0)` for small `|ε|` and
+`W(ε) = W(0) + ε D + o(ε)` (in the form: for every `ω > 0`, `|W ε − W 0 − ε D| ≤ ω K |ε|` for
+small `ε`), then `D = 0` ((7.8), MS p. 263). -/
+theorem variational_derivative_zero {W : ℝ → ℝ} {D K : ℝ}
+    (hle : ∃ e > 0, ∀ ε, |ε| ≤ e → W ε ≤ W 0)
+    (hexp : ∀ ω > 0, ∃ δ > 0, ∀ ε, |ε| ≤ δ → |W ε - W 0 - ε * D| ≤ ω * K * |ε|) : D = 0 := by
+  obtain ⟨e, he, hWe⟩ := hle
+  have hDle : ∀ ω > 0, |D| ≤ ω * K := by
+    intro ω hω
+    obtain ⟨δ, hδ, hW⟩ := hexp ω hω
+    set m := min e δ
+    have hm : 0 < m := lt_min he hδ
+    have hside : ∀ ε : ℝ, |ε| = m → ε * D ≤ ω * K * m := by
+      intro ε hε
+      have h1 := hWe ε (hε ▸ min_le_left _ _)
+      have h2 := hW ε (hε ▸ min_le_right _ _)
+      rw [hε] at h2
+      linarith [(abs_le.1 h2).1]
+    have h1 := hside m (abs_of_pos hm)
+    have h2 := hside (-m) (by rw [abs_neg, abs_of_pos hm])
+    rw [abs_le]
+    constructor <;> nlinarith
+  by_contra hne
+  have hpos : 0 < |D| := abs_pos.2 hne
+  have hK : 0 ≤ K := by
+    have := hDle 1 one_pos
+    linarith [abs_nonneg D]
+  have := hDle (|D| / (K + 1)) (by positivity)
+  have h3 : |D| / (K + 1) * K < |D| := by
+    rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
+    nlinarith
+  linarith
+
+end FirstVariation
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Variational necessary conditions (Acemoglu, §7.1)
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.1 (MS pp. 260–267).
+
+* (7.1)–(7.3): `finiteHorizon_W`, `finiteHorizon_Admissible` (free terminal state), the
+  fixed-endpoint class `finiteHorizon_AdmissibleFixed` ((7.11)).
+* (7.6)–(7.7) and the integration by parts after (7.7): `equation_7_6`, `equation_7_7`.
+* Theorem 7.1 (free endpoint, interior continuous control): `theorem_7_1`, proved in full by the
+  first variation (`variational_first_variation`), a costate solving (7.10) with `λ(t₁) = 0`,
+  integration by parts and the choice `η = f_y + λ g_y`. The book's interiority hypothesis is
+  pointwise; the variation needs a uniform margin `ball (ŷ(t)) r ⊆ Y(t)`, and with a merely
+  pointwise interior the theorem is false: `theorem_7_1_printed_false`.
+* Counterexample machinery: `variational_oddDyadic_unique`, `variational_dyadicBound`,
+  `variational_thomaeY` (open convex control sets containing `0` whose bound has `liminf 0`
+  everywhere), `variational_thomaeY_nonpos`; the printed statement `theorem_7_1_printed`.
+* Exercise 7.1 (in `Examples`): `exercise_7_1`, `exercise_7_1_printed_false`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory Acemoglu.DifferentialEquations
+
+section NecessaryConditions
+
+/-- Acemoglu, (7.1), MS p. 260: the objective `W(x, y) = ∫_0^{t₁} f(t, x(t), y(t)) dt`. -/
+noncomputable def finiteHorizon_W {E F : Type*} (f : ℝ → E → F → ℝ) (t1 : ℝ) (x : ℝ → E)
+    (y : ℝ → F) : ℝ :=
+  ∫ t in (0 : ℝ)..t1, f t (x t) (y t)
+
+/-- Acemoglu, (7.2)–(7.3), MS p. 260 (and (7.22)–(7.23), MS p. 272, for vector states and
+controls): an admissible pair with free terminal state: `x(0) = x₀`, `ẋ = g(t, x, y)` on
+`[0, t₁]` (one-sided at the endpoints) and `y(t) ∈ Y(t)`. -/
+def finiteHorizon_Admissible {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (g : ℝ → E → F → E) (Y : ℝ → Set F) (x0 : E) (t1 : ℝ) (x : ℝ → E) (y : ℝ → F) : Prop :=
+  x 0 = x0 ∧ (∀ t ∈ Icc 0 t1, HasDerivWithinAt x (g t (x t) (y t)) (Icc 0 t1) t) ∧
+    ∀ t ∈ Icc 0 t1, y t ∈ Y t
+
+/-- Acemoglu, (7.11), MS p. 264: an admissible pair with fixed terminal state `x(t₁) = x₁`. -/
+def finiteHorizon_AdmissibleFixed {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (g : ℝ → E → F → E) (Y : ℝ → Set F) (x0 x1 : E) (t1 : ℝ) (x : ℝ → E) (y : ℝ → F) : Prop :=
+  finiteHorizon_Admissible g Y x0 t1 x y ∧ x t1 = x1
+
+/-- Acemoglu, (7.6), MS p. 262: along an admissible pair, `∫ λ (g − ẋ) = 0` for every `λ`. -/
+theorem equation_7_6 {g : ℝ → ℝ → ℝ → ℝ} {t1 : ℝ} {x y : ℝ → ℝ} (ht1 : 0 ≤ t1)
+    (lam xdot : ℝ → ℝ) (hxdot : ∀ t ∈ Icc 0 t1, xdot t = g t (x t) (y t)) :
+    ∫ t in (0 : ℝ)..t1, lam t * (g t (x t) (y t) - xdot t) = 0 := by
+  refine (intervalIntegral.integral_congr fun t htt => ?_).trans intervalIntegral.integral_zero
+  rw [uIcc_of_le ht1] at htt
+  simp [hxdot t htt]
+
+/-- Acemoglu, (7.7) and the integration by parts after it, MS p. 263: for an admissible pair with
+continuous control and any `C¹` function `λ`,
+`W = ∫_0^{t₁} [f + λ g + λ̇ x] dt − λ(t₁) x(t₁) + λ(0) x₀`. -/
+theorem equation_7_7 {f g : ℝ → ℝ → ℝ → ℝ}
+    (hfc : Continuous (fun p : ℝ × ℝ × ℝ => f p.1 p.2.1 p.2.2))
+    (hgc : Continuous (fun p : ℝ × ℝ × ℝ => g p.1 p.2.1 p.2.2)) {Y : ℝ → Set ℝ} {x0 t1 : ℝ}
+    (ht1 : 0 ≤ t1) {x y : ℝ → ℝ} (h : finiteHorizon_Admissible g Y x0 t1 x y)
+    (hy : ContinuousOn y (Icc 0 t1)) {lam lam' : ℝ → ℝ} (hlam : ∀ t, HasDerivAt lam (lam' t) t)
+    (hlam' : Continuous lam') :
+    finiteHorizon_W f t1 x y =
+      (∫ t in (0 : ℝ)..t1, (f t (x t) (y t) + lam t * g t (x t) (y t) + lam' t * x t)) -
+        lam t1 * x t1 + lam 0 * x0 := by
+  obtain ⟨hx0, hxd, -⟩ := h
+  have hxc : ContinuousOn x (Icc 0 t1) := fun t ht => (hxd t ht).continuousWithinAt
+  have hlc : Continuous lam := continuous_iff_continuousAt.2 fun t => (hlam t).continuousAt
+  have hF := variational_continuousOn_comp hfc hxc hy
+  have hG := variational_continuousOn_comp hgc hxc hy
+  have hI : ∀ {φ : ℝ → ℝ}, ContinuousOn φ (Icc 0 t1) → IntervalIntegrable φ volume 0 t1 :=
+    fun hφ => hφ.intervalIntegrable_of_Icc ht1
+  have hD : ∫ t in (0 : ℝ)..t1, (lam t * g t (x t) (y t) + lam' t * x t) =
+      lam t1 * x t1 - lam 0 * x 0 := by
+    refine intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le ht1
+      (hlc.continuousOn.mul hxc) (fun t ht => ?_)
+      (hI ((hlc.continuousOn.mul hG).add (hlam'.continuousOn.mul hxc)))
+    have hxa : HasDerivAt x (g t (x t) (y t)) t :=
+      (hxd t (Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds ht.1 ht.2)
+    exact ((hlam t).mul hxa).hasDerivWithinAt.congr_deriv (by ring)
+  have hsplit : ∫ t in (0 : ℝ)..t1,
+      (f t (x t) (y t) + lam t * g t (x t) (y t) + lam' t * x t) =
+      finiteHorizon_W f t1 x y + ∫ t in (0 : ℝ)..t1, (lam t * g t (x t) (y t) + lam' t * x t) := by
+    have hJ : IntervalIntegrable (fun t => lam t * g t (x t) (y t) + lam' t * x t) volume 0 t1 :=
+      hI ((hlc.continuousOn.mul hG).add (hlam'.continuousOn.mul hxc))
+    have hF' : IntervalIntegrable (fun t => f t (x t) (y t)) volume 0 t1 := hI hF
+    rw [finiteHorizon_W, ← intervalIntegral.integral_add hF' hJ]
+    exact intervalIntegral.integral_congr fun t _ => by ring
+  rw [hsplit, hD, hx0]
+  ring
+
+/-- **Theorem 7.1** (Acemoglu, Necessary Conditions, MS p. 264). Let `f, g` be continuously
+differentiable and let `(x̂, ŷ)` be an admissible pair (free terminal state) with `ŷ`
+continuous and uniformly interior (`ball (ŷ(t)) r ⊆ Y(t)` for some `r > 0`; the book's pointwise
+interiority does not suffice, `theorem_7_1_printed_false`) that maximizes `W` among admissible
+pairs with continuous controls. Then there is a continuously differentiable costate `λ` with
+(7.9) `f_y + λ g_y = 0`, (7.10) `λ̇ = −(f_x + λ g_x)` on `[0, t₁]`, and `λ(t₁) = 0`. -/
+theorem theorem_7_1 {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ} (hf : variational_C1 f fx fy)
+    (hg : variational_C1 g gx gy) {Y : ℝ → Set ℝ} {x0 t1 : ℝ} (ht1 : 0 < t1) {xh yh : ℝ → ℝ}
+    (had : finiteHorizon_Admissible g Y x0 t1 xh yh) (hyc : ContinuousOn yh (Icc 0 t1))
+    (hint : ∃ r > 0, ∀ t ∈ Icc 0 t1, Metric.ball (yh t) r ⊆ Y t)
+    (hopt : ∀ x y, finiteHorizon_Admissible g Y x0 t1 x y → ContinuousOn y (Icc 0 t1) →
+      finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh) :
+    ∃ lam lam' : ℝ → ℝ, Continuous lam' ∧ (∀ t, HasDerivAt lam (lam' t) t) ∧
+      (∀ t ∈ Icc 0 t1, fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0) ∧
+      (∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) ∧
+      lam t1 = 0 := by
+  obtain ⟨hx0, hxd, -⟩ := had
+  obtain ⟨r, hr, hball⟩ := hint
+  have hf' := hf
+  have hg' := hg
+  obtain ⟨-, -, -, hfxc, hfyc⟩ := hf
+  obtain ⟨-, -, -, hgxc, hgyc⟩ := hg
+  set S := Icc (0 : ℝ) t1 with hSdef
+  have hxc : ContinuousOn xh S := fun t ht => (hxd t ht).continuousWithinAt
+  set p : ℝ → ℝ := fun t => (projIcc 0 t1 ht1.le t : ℝ) with hpdef
+  have hpc : Continuous p := continuous_subtype_val.comp continuous_projIcc
+  have hpS : ∀ t, p t ∈ S := fun t => (projIcc 0 t1 ht1.le t).2
+  have hpeq : ∀ t ∈ S, p t = t := fun t ht => by simp [p, projIcc_of_mem ht1.le ht]
+  have hext : ∀ {φ : ℝ → ℝ}, ContinuousOn φ S → Continuous (fun t => φ (p t)) :=
+    fun hφ => hφ.comp_continuous hpc hpS
+  have hextG : ∀ {G : ℝ → ℝ → ℝ → ℝ}, Continuous (fun q : ℝ × ℝ × ℝ => G q.1 q.2.1 q.2.2) →
+      Continuous (fun t => G (p t) (xh (p t)) (yh (p t))) := fun hG =>
+    hG.comp (hpc.prodMk ((hext hxc).prodMk (hext hyc)))
+  -- the costate: `λ̇ = −g_x λ − f_x`, `λ(t₁) = 0`
+  set a : ℝ → ℝ := fun t => -gx (p t) (xh (p t)) (yh (p t))
+  set b : ℝ → ℝ := fun t => -fx (p t) (xh (p t)) (yh (p t))
+  have ha : Continuous a := (hextG hgxc).neg
+  have hb : Continuous b := (hextG hfxc).neg
+  obtain ⟨lam, hlam, hlamT⟩ := variational_linear_solution ha hb t1 0
+  have hlc : Continuous lam := continuous_iff_continuousAt.2 fun t => (hlam t).continuousAt
+  have hlamS : ∀ t ∈ S, a t * lam t + b t =
+      -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t)) := fun t ht => by
+    simp only [a, b, hpeq t ht]; ring
+  -- the direction `η = f_y + λ g_y`
+  set η : ℝ → ℝ := fun t => fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) with hηdef
+  have hηc : ContinuousOn η S := (variational_continuousOn_comp hfyc hxc hyc).add
+    (hlc.continuousOn.mul (variational_continuousOn_comp hgyc hxc hyc))
+  -- the linearised state `ξ̇ = g_x ξ + g_y η`, `ξ(0) = 0`
+  set a2 : ℝ → ℝ := fun t => gx (p t) (xh (p t)) (yh (p t))
+  set b2 : ℝ → ℝ := fun t => gy (p t) (xh (p t)) (yh (p t)) * η (p t)
+  have ha2 : Continuous a2 := hextG hgxc
+  have hb2 : Continuous b2 := (hextG hgyc).mul (hext hηc)
+  obtain ⟨ξ, hξ, hξ0⟩ := variational_linear_solution ha2 hb2 0 0
+  have hξc : Continuous ξ := continuous_iff_continuousAt.2 fun t => (hξ t).continuousAt
+  have hξS : ∀ t ∈ S, HasDerivWithinAt ξ
+      (gx t (xh t) (yh t) * ξ t + gy t (xh t) (yh t) * η t) S t := fun t ht =>
+    (hξ t).hasDerivWithinAt.congr_deriv (by simp only [a2, b2, hpeq t ht])
+  obtain ⟨K₀, hK₀, hvar⟩ := variational_first_variation hf' hg' ht1.le hx0 hxd hyc hηc hξ0 hξS
+  -- `W'(0) = ∫ η²` by integration by parts
+  set D := ∫ t in (0 : ℝ)..t1, (fx t (xh t) (yh t) * ξ t + fy t (xh t) (yh t) * η t)
+  have hI : ∀ {φ : ℝ → ℝ}, ContinuousOn φ S → IntervalIntegrable φ volume 0 t1 :=
+    fun hφ => hφ.intervalIntegrable_of_Icc ht1.le
+  have hDsq : D = ∫ t in (0 : ℝ)..t1, η t * η t := by
+    have hP : ∫ t in (0 : ℝ)..t1, ((a t * lam t + b t) * ξ t + lam t * (a2 t * ξ t + b2 t)) =
+        lam t1 * ξ t1 - lam 0 * ξ 0 :=
+      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => (hlam t).mul (hξ t))
+        (((ha.mul hlc).add hb).mul hξc |>.add (hlc.mul ((ha2.mul hξc).add hb2))
+          |>.intervalIntegrable _ _)
+    rw [hlamT, hξ0, zero_mul, mul_zero, sub_zero] at hP
+    have hcongr : ∫ t in (0 : ℝ)..t1,
+        (fx t (xh t) (yh t) * ξ t + fy t (xh t) (yh t) * η t) =
+        ∫ t in (0 : ℝ)..t1, (η t * η t -
+          ((a t * lam t + b t) * ξ t + lam t * (a2 t * ξ t + b2 t))) := by
+      refine intervalIntegral.integral_congr fun t ht => ?_
+      rw [uIcc_of_le ht1.le] at ht
+      simp only [a, b, a2, b2, hpeq t ht, η]
+      ring
+    have hηη : IntervalIntegrable (fun t => η t * η t) volume 0 t1 := hI (hηc.mul hηc)
+    have hcongr' : D = _ := hcongr
+    have hPi : IntervalIntegrable
+        (fun t => (a t * lam t + b t) * ξ t + lam t * (a2 t * ξ t + b2 t)) volume 0 t1 :=
+      (((ha.mul hlc).add hb).mul hξc |>.add (hlc.mul ((ha2.mul hξc).add hb2)))
+        |>.intervalIntegrable _ _
+    rw [hcongr', intervalIntegral.integral_sub hηη hPi, hP, sub_zero]
+  -- optimality forces `W'(0) = 0`
+  obtain ⟨B0, hB0⟩ := isCompact_Icc.exists_bound_of_continuousOn hηc
+  set B := max B0 0
+  have hB : 0 ≤ B := le_max_right _ _
+  have hηB : ∀ t ∈ S, |η t| ≤ B := fun t ht => (hB0 t ht).trans (le_max_left _ _)
+  have hDle : ∀ ω > 0, |D| ≤ ω * K₀ := by
+    intro ω hω
+    obtain ⟨δ, hδ, hW⟩ := hvar ω hω
+    set e := min δ (r / (2 * (B + 1)))
+    have he : 0 < e := lt_min hδ (by positivity)
+    have hside : ∀ ε : ℝ, |ε| = e → ε * D ≤ ω * K₀ * e := by
+      intro ε hε
+      obtain ⟨x, hx0', hxd', hWε⟩ := hW ε (hε ▸ min_le_left _ _)
+      have hadm : finiteHorizon_Admissible g Y x0 t1 x (fun t => yh t + ε * η t) := by
+        refine ⟨hx0', hxd', fun t ht => hball t ht ?_⟩
+        rw [Metric.mem_ball, Real.dist_eq, add_sub_cancel_left, abs_mul, hε]
+        have h1 : e * |η t| ≤ e * B := mul_le_mul_of_nonneg_left (hηB t ht) he.le
+        have h2 : e * B < r := by
+          have : e ≤ r / (2 * (B + 1)) := min_le_right _ _
+          rw [le_div_iff₀ (by positivity)] at this
+          nlinarith
+        linarith
+      have hopt' := hopt _ _ hadm (hyc.add (continuousOn_const.mul hηc))
+      simp only [finiteHorizon_W] at hopt'
+      rw [hε] at hWε
+      have := (abs_le.1 hWε).1
+      linarith
+    have h1 := hside e (abs_of_pos he)
+    have h2 := hside (-e) (by rw [abs_neg, abs_of_pos he])
+    rw [abs_le]
+    constructor
+    · nlinarith
+    · nlinarith
+  have hD0 : D = 0 := by
+    by_contra hne
+    have hpos : 0 < |D| := abs_pos.2 hne
+    have := hDle (|D| / (K₀ + 1)) (by positivity)
+    have h3 : |D| / (K₀ + 1) * K₀ < |D| := by
+      rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
+      nlinarith
+    linarith
+  have hη0 := variational_eq_zero_of_integral_sq ht1 hηc (hDsq ▸ hD0)
+  refine ⟨lam, fun t => a t * lam t + b t, (ha.mul hlc).add hb, hlam, hη0, hlamS, hlamT⟩
+
+/-- Odd dyadic representations are unique: `(2k+1)/2ⁿ = (2j+1)/2ᵐ` forces `n = m`. -/
+theorem variational_oddDyadic_unique {n m : ℕ} {k j : ℤ}
+    (h : ((2 * k + 1 : ℤ) : ℝ) / 2 ^ n = ((2 * j + 1 : ℤ) : ℝ) / 2 ^ m) : n = m := by
+  have key : ∀ {n m : ℕ} {k j : ℤ}, n < m →
+      ((2 * k + 1 : ℤ) : ℝ) / 2 ^ n ≠ ((2 * j + 1 : ℤ) : ℝ) / 2 ^ m := by
+    intro n m k j hnm heq
+    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_lt hnm
+    rw [div_eq_div_iff (by positivity) (by positivity)] at heq
+    have hz : ((2 * k + 1) * 2 ^ (n + d + 1) : ℤ) = (2 * j + 1) * 2 ^ n := by exact_mod_cast heq
+    have hz' : (2 * ((2 * k + 1) * 2 ^ d) : ℤ) * 2 ^ n = (2 * j + 1) * 2 ^ n := by
+      rw [← hz]; ring
+    have h2 := mul_right_cancel₀ (by positivity : (2 : ℤ) ^ n ≠ 0) hz'
+    generalize (2 * k + 1) * 2 ^ d = z at h2
+    omega
+  rcases lt_trichotomy n m with hlt | heq | hgt
+  · exact absurd h (key hlt)
+  · exact heq
+  · exact absurd h.symm (key hgt)
+
+/-- The bound of `variational_thomaeY`: `(1/2)ⁿ` at an odd dyadic `(2k+1)/2ⁿ`, `1` elsewhere. -/
+noncomputable def variational_dyadicBound (t : ℝ) : ℝ := by
+  classical
+  exact if h : ∃ n : ℕ, ∃ k : ℤ, t = ((2 * k + 1 : ℤ) : ℝ) / 2 ^ n then (1 / 2) ^ Nat.find h
+    else 1
+
+/-- The control sets of `theorem_7_1_printed_false`: `Y(t) = (−∞, b(t))` with
+`b = variational_dyadicBound > 0`; each is open and convex and contains `0`, but `b` has
+`liminf 0` at every point. -/
+def variational_thomaeY (t : ℝ) : Set ℝ := Iio (variational_dyadicBound t)
+
+theorem variational_dyadicBound_pos (t : ℝ) : 0 < variational_dyadicBound t := by
+  unfold variational_dyadicBound
+  split_ifs <;> positivity
+
+theorem variational_dyadicBound_odd (n : ℕ) (k : ℤ) :
+    variational_dyadicBound (((2 * k + 1 : ℤ) : ℝ) / 2 ^ n) = (1 / 2) ^ n := by
+  have h : ∃ n' : ℕ, ∃ k' : ℤ, ((2 * k + 1 : ℤ) : ℝ) / 2 ^ n = ((2 * k' + 1 : ℤ) : ℝ) / 2 ^ n' :=
+    ⟨n, k, rfl⟩
+  classical
+  unfold variational_dyadicBound
+  split_ifs with h'
+  · obtain ⟨j, hj⟩ := Nat.find_spec h'
+    exact congrArg _ (variational_oddDyadic_unique hj).symm
+  · exact absurd h h'
+
+/-- Every point of `[0, 1]` is within `2⁻ⁿ` of an odd dyadic point of level `n ≥ 1` in
+`[0, 1]`. -/
+theorem variational_oddDyadic_near {t₀ : ℝ} (ht₀ : t₀ ∈ Icc (0 : ℝ) 1) (N : ℕ) :
+    ∃ k : ℤ, ((2 * k + 1 : ℤ) : ℝ) / 2 ^ (N + 1) ∈ Icc (0 : ℝ) 1 ∧
+      |((2 * k + 1 : ℤ) : ℝ) / 2 ^ (N + 1) - t₀| ≤ 1 / 2 ^ (N + 1) := by
+  set P : ℝ := 2 ^ (N + 1)
+  have hP : 0 < P := by positivity
+  have hP2 : (2 : ℝ) ≤ P := by
+    simp only [P, pow_succ]
+    nlinarith [one_le_pow₀ (M₀ := ℝ) (a := 2) (by norm_num) (n := N)]
+  set u := t₀ * P
+  have hu0 : 0 ≤ u := mul_nonneg ht₀.1 hP.le
+  have hu1 : u ≤ P := by nlinarith [ht₀.2]
+  have hkey : ∀ q : ℤ, |(q : ℝ) - u| ≤ 1 → 0 ≤ (q : ℝ) → (q : ℝ) ≤ P →
+      (q : ℝ) / P ∈ Icc (0 : ℝ) 1 ∧ |(q : ℝ) / P - t₀| ≤ 1 / P := by
+    intro q hq h0 h1
+    refine ⟨⟨div_nonneg h0 hP.le, (div_le_one hP).2 h1⟩, ?_⟩
+    have : (q : ℝ) / P - t₀ = ((q : ℝ) - u) / P := by simp only [u]; field_simp
+    rw [this, abs_div, abs_of_pos hP]
+    exact div_le_div_of_nonneg_right hq hP.le
+  by_cases hu : u ≤ P - 1
+  · refine ⟨⌊u / 2⌋, ?_⟩
+    have hf1 := Int.floor_le (u / 2)
+    have hf2 := Int.lt_floor_add_one (u / 2)
+    have hf0 : (0 : ℝ) ≤ ⌊u / 2⌋ := by exact_mod_cast Int.floor_nonneg.2 (by positivity)
+    refine hkey (2 * ⌊u / 2⌋ + 1) ?_ (by push_cast; linarith) (by push_cast; linarith)
+    push_cast
+    rw [abs_le]; constructor <;> linarith
+  · obtain ⟨M, hM⟩ : ∃ M : ℤ, (M : ℝ) = 2 ^ N := ⟨2 ^ N, by push_cast; ring⟩
+    refine ⟨M - 1, ?_⟩
+    have hPM : P = 2 * M := by rw [hM]; simp only [P]; ring
+    refine hkey (2 * (M - 1) + 1) ?_ (by push_cast; linarith) (by push_cast; linarith)
+    push_cast
+    rw [abs_le]; constructor <;> linarith
+
+/-- A continuous control with `y(t) ∈ variational_thomaeY t` on `[0, 1]` is `≤ 0` there. -/
+theorem variational_thomaeY_nonpos {y : ℝ → ℝ} (hy : ContinuousOn y (Icc 0 1))
+    (hY : ∀ t ∈ Icc (0 : ℝ) 1, y t ∈ variational_thomaeY t) : ∀ t ∈ Icc (0 : ℝ) 1, y t ≤ 0 := by
+  intro t₀ ht₀
+  by_contra hpos'
+  have hpos := not_le.1 hpos'
+  obtain ⟨δ, hδ, hδy⟩ := Metric.continuousWithinAt_iff.1 (hy t₀ ht₀) _ (half_pos hpos)
+  obtain ⟨N, hN⟩ := exists_pow_lt_of_lt_one (lt_min hδ (half_pos hpos))
+    (by norm_num : (1 / 2 : ℝ) < 1)
+  obtain ⟨k, hkI, hkd⟩ := variational_oddDyadic_near ht₀ N
+  set t := ((2 * k + 1 : ℤ) : ℝ) / 2 ^ (N + 1)
+  have hN' : (1 / 2 : ℝ) ^ (N + 1) ≤ (1 / 2) ^ N :=
+    pow_le_pow_of_le_one (by norm_num) (by norm_num) (Nat.le_succ N)
+  have hpow : (1 : ℝ) / 2 ^ (N + 1) = (1 / 2) ^ (N + 1) := by rw [one_div_pow]
+  have hdist : dist t t₀ < δ := by
+    rw [Real.dist_eq]
+    calc |t - t₀| ≤ 1 / 2 ^ (N + 1) := hkd
+      _ < δ := by rw [hpow]; exact lt_of_le_of_lt hN' (hN.trans_le (min_le_left _ _))
+  have h1 := hδy hkI hdist
+  rw [Real.dist_eq, abs_lt] at h1
+  have h2 := hY t hkI
+  simp only [variational_thomaeY, mem_Iio, t, variational_dyadicBound_odd] at h2
+  have h3 : (1 / 2 : ℝ) ^ (N + 1) < y t₀ / 2 := lt_of_le_of_lt hN' (hN.trans_le (min_le_right _ _))
+  linarith [h1.1]
+
+/-- Theorem 7.1 as printed (MS p. 264): `Y(t)` nonempty and convex, `ŷ` continuous with
+`ŷ(t) ∈ Int Y(t)` for each `t` (pointwise), optimal among admissible pairs with continuous
+controls ⇒ there is a `C¹` costate with (7.9), (7.10), `λ(t₁) = 0`. -/
+def theorem_7_1_printed : Prop :=
+  ∀ (f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ) (Y : ℝ → Set ℝ) (x0 t1 : ℝ) (xh yh : ℝ → ℝ),
+    variational_C1 f fx fy → variational_C1 g gx gy → 0 < t1 → (∀ t, Convex ℝ (Y t)) →
+    finiteHorizon_Admissible g Y x0 t1 xh yh → ContinuousOn yh (Icc 0 t1) →
+    (∀ t ∈ Icc 0 t1, yh t ∈ interior (Y t)) →
+    (∀ x y, finiteHorizon_Admissible g Y x0 t1 x y → ContinuousOn y (Icc 0 t1) →
+      finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh) →
+    ∃ lam lam' : ℝ → ℝ, Continuous lam' ∧ (∀ t, HasDerivAt lam (lam' t) t) ∧
+      (∀ t ∈ Icc 0 t1, fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0) ∧
+      (∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) ∧
+      lam t1 = 0
+
+/-- **Theorem 7.1 with pointwise interiority is false** (the variation step "we can always find
+`ε_η`", MS p. 262, needs a margin uniform in `t`): `f = y`, `g = 0`, `x₀ = 0`, `t₁ = 1`,
+`Y(t) = (−∞, b(t))` with `b((2k+1)/2ⁿ) = 2⁻ⁿ` and `b = 1` elsewhere. Every `Y(t)` is open and
+convex and contains `ŷ(t) = 0`, but every continuous admissible control is `≤ 0`
+(`variational_thomaeY_nonpos`), so `ŷ = 0` is optimal, while `f_y + λ g_y = 1 ≠ 0`. -/
+theorem theorem_7_1_printed_false : ¬ theorem_7_1_printed := by
+  intro h
+  have hf : variational_C1 (fun _ _ y => y) (fun _ _ _ => 0) (fun _ _ _ => 1) :=
+    ⟨fun _ _ _ => hasDerivAt_const _ _, fun _ _ y => hasDerivAt_id y, by fun_prop, by fun_prop,
+      by fun_prop⟩
+  have hg : variational_C1 (fun _ _ _ => (0 : ℝ)) (fun _ _ _ => 0) (fun _ _ _ => 0) :=
+    ⟨fun _ _ _ => hasDerivAt_const _ _, fun _ _ _ => hasDerivAt_const _ _, by fun_prop,
+      by fun_prop, by fun_prop⟩
+  obtain ⟨lam, -, -, -, h79, -, -⟩ := h (fun _ _ y => y) (fun _ _ _ => 0) (fun _ _ _ => 0)
+    (fun _ _ _ => 1) (fun _ _ _ => 0) (fun _ _ _ => 0) variational_thomaeY 0 1 (fun _ => 0)
+    (fun _ => 0) hf hg one_pos (fun _ => convex_Iio _)
+    ⟨rfl, fun _ _ => hasDerivWithinAt_const _ _ _, fun t _ => variational_dyadicBound_pos t⟩
+    continuousOn_const (fun t _ => by
+      rw [variational_thomaeY, interior_Iio]; exact variational_dyadicBound_pos t)
+    (fun x y hxy hy => by
+      have h0 := variational_thomaeY_nonpos hy hxy.2.2
+      have := intervalIntegral.integral_mono_on zero_le_one
+        (hy.intervalIntegrable_of_Icc (μ := volume) zero_le_one)
+        (intervalIntegrable_const (c := (0 : ℝ)))
+        fun t ht => h0 t ht
+      simpa [finiteHorizon_W] using this)
+  have := h79 0 ⟨le_rfl, zero_le_one⟩
+  norm_num at this
+
+end NecessaryConditions
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Sufficiency: Mangasarian and Arrow (Acemoglu, §7.2)
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.2 (MS pp. 268–273). General
+(inner-product state space `E`, normed control space `F`) machinery behind Theorems 7.4, 7.5,
+7.7, 7.8 and Exercises 7.2, 7.7, 7.8, with the boundary term `⟪λ(t₁), x(t₁) − x̂(t₁)⟫` kept, so
+that free (`λ(t₁) = 0`) and fixed (`x(t₁) = x̂(t₁)`) terminal states are both covered.
+
+* `finiteHorizon_sufficiency_core`: the integration by parts (7.17)–(7.20) of the proof of
+  Theorem 7.5, as a one-sided FTC (only the competitor's payoff needs to be integrable).
+* `finiteHorizon_concave_le`, `finiteHorizon_strictConcave_lt`: tangent-plane inequalities for
+  (strictly) concave differentiable functions (via
+  `DPExtensions.EulerTransversality.concave_tangent`).
+* `finiteHorizon_envelope`, `finiteHorizon_envelope_strict`, `finiteHorizon_envelope_hasFDerivAt`:
+  the envelope step of Arrow's theorem (first line of (7.18)) and Exercise 7.2: a concave `M`
+  touching a differentiable `h ≤ M` at `x̂` is differentiable there with `M' = h'`.
+* `finiteHorizon_mangasarian`, `finiteHorizon_mangasarian_unique`: Mangasarian with boundary
+  term, and uniqueness of the pair under strict concavity (competitors with continuous controls).
+* `finiteHorizon_arrow`, `finiteHorizon_arrow_unique`: Arrow with boundary term, under the
+  maximum condition, and uniqueness of the state path under strict concavity of `M`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory
+
+section Sufficiency
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- The integration-by-parts core of the sufficiency proofs (the proof of Theorem 7.5,
+(7.17)–(7.20), MS pp. 270–271), with the boundary term kept. If on `(0, t₁)`
+`f + ⟪λ, ẋ⟫ ≤ f̂ + ⟪λ, ẋ̂⟫ − ⟪λ̇, x − x̂⟫` and `x(0) = x̂(0)`, then
+`∫ f ≤ ∫ f̂ − ⟪λ(t₁), x(t₁) − x̂(t₁)⟫`. Only the competitor's payoff needs to be integrable. -/
+theorem finiteHorizon_sufficiency_core {t1 : ℝ} (ht1 : 0 ≤ t1) {x xh lam lam' gc gh : ℝ → E}
+    {fc fh : ℝ → ℝ}
+    (hlam : ∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t)
+    (hx : ∀ t ∈ Icc 0 t1, HasDerivWithinAt x (gc t) (Icc 0 t1) t)
+    (hxh : ∀ t ∈ Icc 0 t1, HasDerivWithinAt xh (gh t) (Icc 0 t1) t) (h0 : x 0 = xh 0)
+    (hfc : IntervalIntegrable fc volume 0 t1) (hfh : IntervalIntegrable fh volume 0 t1)
+    (hineq : ∀ t ∈ Ioo 0 t1, fc t + inner ℝ (lam t) (gc t) ≤
+      fh t + inner ℝ (lam t) (gh t) - inner ℝ (lam' t) (x t - xh t)) :
+    ∫ t in (0 : ℝ)..t1, fc t ≤
+      (∫ t in (0 : ℝ)..t1, fh t) - inner ℝ (lam t1) (x t1 - xh t1) := by
+  have hcont : ContinuousOn (fun t => inner ℝ (lam t) (x t - xh t)) (Icc 0 t1) :=
+    ContinuousOn.inner (fun t ht => (hlam t ht).continuousWithinAt)
+      (fun t ht => ((hx t ht).sub (hxh t ht)).continuousWithinAt)
+  have hderiv : ∀ t ∈ Ioo 0 t1, HasDerivWithinAt (fun t => inner ℝ (lam t) (x t - xh t))
+      (inner ℝ (lam t) (gc t - gh t) + inner ℝ (lam' t) (x t - xh t)) (Ioi t) t := by
+    intro t ht
+    have hn : Icc 0 t1 ∈ 𝓝 t := Icc_mem_nhds ht.1 ht.2
+    have h1 := ((hlam t (Ioo_subset_Icc_self ht)).hasDerivAt hn)
+    have h2 := (((hx t (Ioo_subset_Icc_self ht)).sub (hxh t (Ioo_subset_Icc_self ht))).hasDerivAt
+      hn)
+    exact (h1.inner ℝ h2).hasDerivWithinAt
+  have hint : IntegrableOn (fun t => fh t - fc t) (Icc 0 t1) volume :=
+    (intervalIntegrable_iff_integrableOn_Icc_of_le ht1).1 (hfh.sub hfc)
+  have := intervalIntegral.sub_le_integral_of_hasDeriv_right_of_le ht1 hcont hderiv hint
+    (fun t ht => by
+      have := hineq t ht
+      rw [inner_sub_right]
+      linarith)
+  rw [intervalIntegral.integral_sub hfh hfc, h0, sub_self, inner_zero_right, sub_zero] at this
+  linarith
+
+/-- A concave function lies below its tangent plane (normed-space version of
+`DPExtensions.EulerTransversality.concave_tangent`, which it uses on the segment `[p, q]`): if
+`Φ` is concave on `S ∋ p, q` and differentiable at `p`, then `Φ q ≤ Φ p + Φ'(p)(q − p)`. -/
+theorem finiteHorizon_concave_le {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {S : Set V} {Φ : V → ℝ} {L : V →L[ℝ] ℝ} {p q : V} (hconc : ConcaveOn ℝ S Φ) (hp : p ∈ S)
+    (hq : q ∈ S) (hd : HasFDerivAt Φ L p) : Φ q ≤ Φ p + L (q - p) := by
+  set ℓ : ℝ →ᵃ[ℝ] V := AffineMap.lineMap p q
+  have hc := hconc.comp_affineMap ℓ
+  have hd0 : HasFDerivAt Φ L (ℓ 0) := by
+    simp only [ℓ, AffineMap.lineMap_apply_zero]
+    exact hd
+  have hd' : HasDerivAt (Φ ∘ ℓ) (L (q - p)) 0 :=
+    hd0.comp_hasDerivAt (0 : ℝ) AffineMap.hasDerivAt_lineMap
+  have h0 : (0 : ℝ) ∈ ⇑ℓ ⁻¹' S := by simpa [ℓ] using hp
+  have h1 : (1 : ℝ) ∈ ⇑ℓ ⁻¹' S := by simpa [ℓ] using hq
+  have := DPExtensions.EulerTransversality.concave_tangent hc h0 h1 hd'
+  simpa [ℓ] using this
+
+/-- Strict version of `finiteHorizon_concave_le`: for a strictly concave `Φ` and `q ≠ p`,
+`Φ q < Φ p + Φ'(p)(q − p)`. -/
+theorem finiteHorizon_strictConcave_lt {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {S : Set V} {Φ : V → ℝ} {L : V →L[ℝ] ℝ} {p q : V} (hconc : StrictConcaveOn ℝ S Φ)
+    (hp : p ∈ S) (hq : q ∈ S) (hne : p ≠ q) (hd : HasFDerivAt Φ L p) :
+    Φ q < Φ p + L (q - p) := by
+  have hm : (1 / 2 : ℝ) • p + (1 / 2 : ℝ) • q ∈ S :=
+    hconc.1 hp hq (by norm_num) (by norm_num) (by norm_num)
+  have hs := hconc.2 hp hq hne (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (0 : ℝ) < 1 / 2)
+    (by norm_num)
+  have hle := finiteHorizon_concave_le hconc.concaveOn hp hm hd
+  have hmp : (1 / 2 : ℝ) • p + (1 / 2 : ℝ) • q - p = (1 / 2 : ℝ) • (q - p) := by module
+  rw [hmp, L.map_smul, smul_eq_mul] at hle
+  simp only [smul_eq_mul] at hs
+  linarith
+
+/-- The envelope step of Arrow's theorem (the first line of (7.18), MS p. 270, corrected): if
+`M` is concave, `M ≥ h` and `M(x̂) = h(x̂)` (the control attains the maximum at `x̂`), and `h`
+is differentiable at `x̂`, then `h'(x̂)` is a supergradient of `M` at `x̂`:
+`M x ≤ M x̂ + h'(x̂)(x − x̂)`. -/
+theorem finiteHorizon_envelope {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {M h : V → ℝ} {L : V →L[ℝ] ℝ} {xh : V} (hconc : ConcaveOn ℝ univ M)
+    (hge : ∀ x, h x ≤ M x) (heq : M xh = h xh) (hd : HasFDerivAt h L xh) (x : V) :
+    M x ≤ M xh + L (x - xh) := by
+  set d := x - xh with hddef
+  have hφ : HasDerivAt (fun s : ℝ => h (xh - s • d)) (L (-d)) 0 := by
+    have hl : HasDerivAt (fun s : ℝ => xh - s • d) (-d) 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).smul_const d).const_sub xh
+    have hd0 : HasFDerivAt h L (xh - (0 : ℝ) • d) := by simpa using hd
+    exact hd0.comp_hasDerivAt (0 : ℝ) hl
+  have hlim := hφ.tendsto_slope_zero_right
+  have hlim' : Tendsto (fun s : ℝ => -(s⁻¹ • (h (xh - (0 + s) • d) - h (xh - (0 : ℝ) • d))))
+      (𝓝[>] 0) (𝓝 (L d)) := by
+    have := hlim.neg
+    simpa [L.map_neg] using this
+  have hev : ∀ᶠ s in 𝓝[>] (0 : ℝ),
+      M x - M xh ≤ -(s⁻¹ • (h (xh - (0 + s) • d) - h (xh - (0 : ℝ) • d))) := by
+    refine eventually_nhdsWithin_of_forall fun s hs => ?_
+    have hs : 0 < s := hs
+    set z := xh - s • d
+    have hx : x = xh + d := by simp [d]
+    have hcomb : (1 / (1 + s)) • z + (s / (1 + s)) • x = xh := by
+      rw [hx]
+      simp only [z, smul_sub, smul_add, smul_smul]
+      have h1 : 1 / (1 + s) * s = s / (1 + s) := by ring
+      rw [h1]
+      have h2 : (1 / (1 + s)) • xh + (s / (1 + s)) • xh = xh := by
+        rw [← add_smul]
+        have : 1 / (1 + s) + s / (1 + s) = 1 := by field_simp
+        rw [this, one_smul]
+      calc (1 / (1 + s)) • xh - (s / (1 + s)) • d + ((s / (1 + s)) • xh + (s / (1 + s)) • d)
+          = (1 / (1 + s)) • xh + (s / (1 + s)) • xh := by abel
+        _ = xh := h2
+    have hc := hconc.2 (mem_univ z) (mem_univ x) (by positivity : (0 : ℝ) ≤ 1 / (1 + s))
+      (by positivity : (0 : ℝ) ≤ s / (1 + s)) (by field_simp)
+    rw [hcomb, smul_eq_mul, smul_eq_mul] at hc
+    have hz := hge z
+    simp only [zero_add, zero_smul, sub_zero, smul_eq_mul]
+    rw [← heq]
+    have key : s * (M x - M xh) ≤ M xh - h z := by
+      have h3 : 1 / (1 + s) * M z + s / (1 + s) * M x ≤ M xh := hc
+      have h4 : M z + s * M x ≤ (1 + s) * M xh := by
+        have h5 : (1 + s) * (1 / (1 + s) * M z + s / (1 + s) * M x) = M z + s * M x := by
+          field_simp
+        nlinarith
+      nlinarith
+    rw [show -(s⁻¹ * (h z - M xh)) = (M xh - h z) / s by field_simp; ring]
+    rw [le_div_iff₀ hs]
+    linarith
+  have := ge_of_tendsto hlim' hev
+  linarith
+
+/-- Strict envelope step: if moreover `M` is strictly concave, the supergradient inequality is
+strict for `x ≠ x̂`. -/
+theorem finiteHorizon_envelope_strict {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {M h : V → ℝ} {L : V →L[ℝ] ℝ} {xh : V} (hconc : StrictConcaveOn ℝ univ M)
+    (hge : ∀ x, h x ≤ M x) (heq : M xh = h xh) (hd : HasFDerivAt h L xh) {x : V}
+    (hne : xh ≠ x) : M x < M xh + L (x - xh) := by
+  have hs := hconc.2 (mem_univ xh) (mem_univ x) hne (by norm_num : (0 : ℝ) < 1 / 2)
+    (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
+  have hle := finiteHorizon_envelope hconc.concaveOn hge heq hd
+    ((1 / 2 : ℝ) • xh + (1 / 2 : ℝ) • x)
+  have hmp : (1 / 2 : ℝ) • xh + (1 / 2 : ℝ) • x - xh = (1 / 2 : ℝ) • (x - xh) := by module
+  rw [hmp, L.map_smul, smul_eq_mul] at hle
+  simp only [smul_eq_mul] at hs
+  linarith
+
+/-- Acemoglu, Exercise 7.2, MS p. 301, corrected: if `M` is concave, `M ≥ H(·, ŷ)` with
+equality at `x̂` (the maximum condition) and `H(·, ŷ)` is differentiable at `x̂`, then `M` is
+differentiable at `x̂` with the same derivative (the envelope theorem; with (7.14) this gives
+`λ̇ = −M_x`). -/
+theorem finiteHorizon_envelope_hasFDerivAt {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {M h : V → ℝ} {L : V →L[ℝ] ℝ} {xh : V} (hconc : ConcaveOn ℝ univ M)
+    (hge : ∀ x, h x ≤ M x) (heq : M xh = h xh) (hd : HasFDerivAt h L xh) :
+    HasFDerivAt M L xh := by
+  have hd0 := hd
+  rw [hasFDerivAt_iff_isLittleO_nhds_zero] at hd ⊢
+  refine Asymptotics.IsBigO.trans_isLittleO (Asymptotics.IsBigO.of_bound 1
+    (Eventually.of_forall fun k => ?_)) hd
+  have hup := finiteHorizon_envelope hconc hge heq hd0 (xh + k)
+  have hlo := hge (xh + k)
+  rw [add_sub_cancel_left] at hup
+  rw [one_mul, Real.norm_eq_abs, Real.norm_eq_abs,
+    abs_of_nonpos (by linarith : M (xh + k) - M xh - L k ≤ 0),
+    abs_of_nonpos (by linarith : h (xh + k) - h xh - L k ≤ 0)]
+  linarith
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+/-- **Mangasarian sufficiency with boundary term** (general state space `E` with inner product,
+control space `F`): under (7.25)–(7.27) (`D_y H = 0`, `λ̇ = −D_x H`, admissibility) and joint
+concavity of `H(t, ·, ·, λ(t)) = f + ⟪λ, g⟫` on `E × Y(t)`, every admissible competitor with
+integrable payoff satisfies `W(x, y) ≤ W(x̂, ŷ) − ⟪λ(t₁), x(t₁) − x̂(t₁)⟫`. -/
+theorem finiteHorizon_mangasarian {f : ℝ → E → F → ℝ} {g : ℝ → E → F → E} {Y : ℝ → Set F}
+    {x0 : E} {t1 : ℝ} (ht1 : 0 ≤ t1) {xh : ℝ → E} {yh : ℝ → F} {lam lam' : ℝ → E}
+    {L : ℝ → (E × F) →L[ℝ] ℝ} (hadm : finiteHorizon_Admissible g Y x0 t1 xh yh)
+    (hfh : IntervalIntegrable (fun t => f t (xh t) (yh t)) volume 0 t1)
+    (hlam : ∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t)
+    (hH : ∀ t ∈ Icc 0 t1, HasFDerivAt
+      (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2)) (L t) (xh t, yh t))
+    (hHy : ∀ t ∈ Icc 0 t1, ∀ v : F, L t (0, v) = 0)
+    (hHx : ∀ t ∈ Icc 0 t1, ∀ u : E, L t (u, 0) = -inner ℝ (lam' t) u)
+    (hconc : ∀ t ∈ Icc 0 t1,
+      ConcaveOn ℝ (univ ×ˢ Y t) (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2)))
+    {x : ℝ → E} {y : ℝ → F} (hxy : finiteHorizon_Admissible g Y x0 t1 x y)
+    (hf : IntervalIntegrable (fun t => f t (x t) (y t)) volume 0 t1) :
+    finiteHorizon_W f t1 x y ≤
+      finiteHorizon_W f t1 xh yh - inner ℝ (lam t1) (x t1 - xh t1) := by
+  refine finiteHorizon_sufficiency_core ht1 hlam hxy.2.1 hadm.2.1 (hxy.1.trans hadm.1.symm) hf hfh
+    fun t ht => ?_
+  have htI := Ioo_subset_Icc_self ht
+  have hle := finiteHorizon_concave_le (hconc t htI) (p := (xh t, yh t)) (q := (x t, y t))
+    ⟨mem_univ _, hadm.2.2 t htI⟩ ⟨mem_univ _, hxy.2.2 t htI⟩ (hH t htI)
+  have hsplit : (x t, y t) - (xh t, yh t) = (x t - xh t, 0) + (0, y t - yh t) := by
+    ext <;> simp
+  rw [hsplit, map_add, hHx t htI, hHy t htI] at hle
+  simp only at hle
+  linarith
+
+/-- **Mangasarian, strict concavity: uniqueness.** If moreover `H(t, ·, ·, λ(t))` is strictly
+concave, `f`, `g` are continuous and `λ̇` is continuous, then any admissible competitor with a
+continuous control that does at least as well, `W(x, y) ≥ W(x̂, ŷ) − ⟪λ(t₁), x(t₁) − x̂(t₁)⟫`,
+coincides with `(x̂, ŷ)` on `[0, t₁]`. -/
+theorem finiteHorizon_mangasarian_unique {f : ℝ → E → F → ℝ} {g : ℝ → E → F → E}
+    (hfc : Continuous (fun p : ℝ × E × F => f p.1 p.2.1 p.2.2))
+    (hgc : Continuous (fun p : ℝ × E × F => g p.1 p.2.1 p.2.2)) {Y : ℝ → Set F}
+    {x0 : E} {t1 : ℝ} (ht1 : 0 < t1) {xh : ℝ → E} {yh : ℝ → F} {lam lam' : ℝ → E}
+    {L : ℝ → (E × F) →L[ℝ] ℝ} (hadm : finiteHorizon_Admissible g Y x0 t1 xh yh)
+    (hyhc : ContinuousOn yh (Icc 0 t1))
+    (hlam : ∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t)
+    (hlam'c : ContinuousOn lam' (Icc 0 t1))
+    (hH : ∀ t ∈ Icc 0 t1, HasFDerivAt
+      (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2)) (L t) (xh t, yh t))
+    (hHy : ∀ t ∈ Icc 0 t1, ∀ v : F, L t (0, v) = 0)
+    (hHx : ∀ t ∈ Icc 0 t1, ∀ u : E, L t (u, 0) = -inner ℝ (lam' t) u)
+    (hconc : ∀ t ∈ Icc 0 t1, StrictConcaveOn ℝ (univ ×ˢ Y t)
+      (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2)))
+    {x : ℝ → E} {y : ℝ → F} (hxy : finiteHorizon_Admissible g Y x0 t1 x y)
+    (hyc : ContinuousOn y (Icc 0 t1))
+    (hge : finiteHorizon_W f t1 xh yh - inner ℝ (lam t1) (x t1 - xh t1) ≤
+      finiteHorizon_W f t1 x y) :
+    ∀ t ∈ Icc 0 t1, x t = xh t ∧ y t = yh t := by
+  set S := Icc (0 : ℝ) t1
+  have hxc : ContinuousOn x S := fun t ht => (hxy.2.1 t ht).continuousWithinAt
+  have hxhc : ContinuousOn xh S := fun t ht => (hadm.2.1 t ht).continuousWithinAt
+  have hlc : ContinuousOn lam S := fun t ht => (hlam t ht).continuousWithinAt
+  have hf1 : ContinuousOn (fun t => f t (x t) (y t)) S :=
+    hfc.comp_continuousOn (continuousOn_id.prodMk (hxc.prodMk hyc))
+  have hf0 : ContinuousOn (fun t => f t (xh t) (yh t)) S :=
+    hfc.comp_continuousOn (continuousOn_id.prodMk (hxhc.prodMk hyhc))
+  have hg1 : ContinuousOn (fun t => g t (x t) (y t)) S :=
+    hgc.comp_continuousOn (continuousOn_id.prodMk (hxc.prodMk hyc))
+  have hg0 : ContinuousOn (fun t => g t (xh t) (yh t)) S :=
+    hgc.comp_continuousOn (continuousOn_id.prodMk (hxhc.prodMk hyhc))
+  set H : ℝ → E → F → ℝ := fun t u v => f t u v + inner ℝ (lam t) (g t u v)
+  set gap : ℝ → ℝ := fun t => H t (xh t) (yh t) - inner ℝ (lam' t) (x t - xh t) - H t (x t) (y t)
+  have hgapc : ContinuousOn gap S := by
+    have h1 : ContinuousOn (fun t => H t (xh t) (yh t)) S :=
+      hf0.add (hlc.inner hg0)
+    have h2 : ContinuousOn (fun t => H t (x t) (y t)) S :=
+      hf1.add (hlc.inner hg1)
+    exact (h1.sub (hlam'c.inner (hxc.sub hxhc))).sub h2
+  have hgap : ∀ t ∈ S, 0 ≤ gap t ∧ ((x t, y t) ≠ (xh t, yh t) → 0 < gap t) := by
+    intro t ht
+    have hsplit : (x t, y t) - (xh t, yh t) = (x t - xh t, 0) + (0, y t - yh t) := by
+      ext <;> simp
+    have hle := finiteHorizon_concave_le (hconc t ht).concaveOn (p := (xh t, yh t))
+      (q := (x t, y t)) ⟨mem_univ _, hadm.2.2 t ht⟩ ⟨mem_univ _, hxy.2.2 t ht⟩ (hH t ht)
+    rw [hsplit, map_add, hHx t ht, hHy t ht] at hle
+    simp only at hle
+    refine ⟨by simp only [gap, H]; linarith, fun hne => ?_⟩
+    have hlt := finiteHorizon_strictConcave_lt (hconc t ht) (p := (xh t, yh t))
+      (q := (x t, y t)) ⟨mem_univ _, hadm.2.2 t ht⟩ ⟨mem_univ _, hxy.2.2 t ht⟩ (Ne.symm hne)
+      (hH t ht)
+    rw [hsplit, map_add, hHx t ht, hHy t ht] at hlt
+    simp only at hlt
+    simp only [gap, H]
+    linarith
+  have hI : ∀ {φ : ℝ → ℝ}, ContinuousOn φ S → IntervalIntegrable φ volume 0 t1 :=
+    fun hφ => hφ.intervalIntegrable_of_Icc ht1.le
+  have hfI := hI hf1
+  have hcore := finiteHorizon_sufficiency_core (fc := fun t => f t (x t) (y t) + gap t)
+    ht1.le hlam hxy.2.1 hadm.2.1 (hxy.1.trans hadm.1.symm) (hfI.add (hI hgapc))
+    (hI hf0) (fun t _ => by simp only [gap, H]; linarith)
+  rw [intervalIntegral.integral_add hfI (hI hgapc)] at hcore
+  intro t₀ ht₀
+  by_contra hne
+  have hne' : (x t₀, y t₀) ≠ (xh t₀, yh t₀) := fun h => hne (Prod.mk.inj h)
+  have hpos := variational_integral_pos ht1 hgapc (fun t ht => (hgap t ht).1) ht₀
+    ((hgap t₀ ht₀).2 hne')
+  simp only [finiteHorizon_W] at hge
+  linarith
+
+omit [NormedAddCommGroup F] [NormedSpace ℝ F] in
+/-- **Arrow sufficiency with boundary term** (general state space `E`, control space `F`;
+Theorems 7.5, 7.8 corrected). `M(t, ·)` is any upper bound of `H(t, ·, y, λ(t))` over
+`y ∈ Y(t)` (e.g. the maximized Hamiltonian (7.16)) that is concave and is attained by `ŷ(t)`
+at `x̂(t)` (the maximum condition, which the book wrongly derives from (7.13)); with
+`λ̇ = −H_x(t, x̂, ŷ, λ)`, every admissible competitor with integrable payoff satisfies
+`W(x, y) ≤ W(x̂, ŷ) − ⟪λ(t₁), x(t₁) − x̂(t₁)⟫`. -/
+theorem finiteHorizon_arrow {f : ℝ → E → F → ℝ} {g : ℝ → E → F → E} {Y : ℝ → Set F}
+    {x0 : E} {t1 : ℝ} (ht1 : 0 ≤ t1) {xh : ℝ → E} {yh : ℝ → F} {lam lam' : ℝ → E}
+    {M : ℝ → E → ℝ} {Lx : ℝ → E →L[ℝ] ℝ} (hadm : finiteHorizon_Admissible g Y x0 t1 xh yh)
+    (hfh : IntervalIntegrable (fun t => f t (xh t) (yh t)) volume 0 t1)
+    (hlam : ∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t)
+    (hH : ∀ t ∈ Icc 0 t1, HasFDerivAt
+      (fun u : E => f t u (yh t) + inner ℝ (lam t) (g t u (yh t))) (Lx t) (xh t))
+    (hHx : ∀ t ∈ Icc 0 t1, ∀ u : E, Lx t u = -inner ℝ (lam' t) u)
+    (hMge : ∀ t ∈ Icc 0 t1, ∀ u, ∀ v ∈ Y t, f t u v + inner ℝ (lam t) (g t u v) ≤ M t u)
+    (hMmax : ∀ t ∈ Icc 0 t1, M t (xh t) = f t (xh t) (yh t) + inner ℝ (lam t) (g t (xh t) (yh t)))
+    (hMconc : ∀ t ∈ Icc 0 t1, ConcaveOn ℝ univ (M t))
+    {x : ℝ → E} {y : ℝ → F} (hxy : finiteHorizon_Admissible g Y x0 t1 x y)
+    (hf : IntervalIntegrable (fun t => f t (x t) (y t)) volume 0 t1) :
+    finiteHorizon_W f t1 x y ≤
+      finiteHorizon_W f t1 xh yh - inner ℝ (lam t1) (x t1 - xh t1) := by
+  refine finiteHorizon_sufficiency_core ht1 hlam hxy.2.1 hadm.2.1 (hxy.1.trans hadm.1.symm) hf hfh
+    fun t ht => ?_
+  have htI := Ioo_subset_Icc_self ht
+  have henv := finiteHorizon_envelope (hMconc t htI)
+    (fun u => hMge t htI u (yh t) (hadm.2.2 t htI)) (hMmax t htI) (hH t htI) (x t)
+  rw [hHx t htI, hMmax t htI] at henv
+  have := hMge t htI (x t) (y t) (hxy.2.2 t htI)
+  linarith
+
+omit [NormedSpace ℝ F] in
+/-- **Arrow, strict concavity: the state path is unique** (Theorems 7.5, 7.8, corrected: the
+book also claims uniqueness of the control, which fails, `theorem_7_5_printed_false`). If
+`M(t, ·)` is strictly concave, `f`, `g` continuous and `λ̇` continuous, every admissible
+competitor with a continuous control that does at least as well has `x = x̂` on `[0, t₁]`. -/
+theorem finiteHorizon_arrow_unique {f : ℝ → E → F → ℝ} {g : ℝ → E → F → E}
+    (hfc : Continuous (fun p : ℝ × E × F => f p.1 p.2.1 p.2.2))
+    (hgc : Continuous (fun p : ℝ × E × F => g p.1 p.2.1 p.2.2)) {Y : ℝ → Set F}
+    {x0 : E} {t1 : ℝ} (ht1 : 0 < t1) {xh : ℝ → E} {yh : ℝ → F} {lam lam' : ℝ → E}
+    {M : ℝ → E → ℝ} {Lx : ℝ → E →L[ℝ] ℝ} (hadm : finiteHorizon_Admissible g Y x0 t1 xh yh)
+    (hyhc : ContinuousOn yh (Icc 0 t1))
+    (hlam : ∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t)
+    (hlam'c : ContinuousOn lam' (Icc 0 t1))
+    (hH : ∀ t ∈ Icc 0 t1, HasFDerivAt
+      (fun u : E => f t u (yh t) + inner ℝ (lam t) (g t u (yh t))) (Lx t) (xh t))
+    (hHx : ∀ t ∈ Icc 0 t1, ∀ u : E, Lx t u = -inner ℝ (lam' t) u)
+    (hMge : ∀ t ∈ Icc 0 t1, ∀ u, ∀ v ∈ Y t, f t u v + inner ℝ (lam t) (g t u v) ≤ M t u)
+    (hMmax : ∀ t ∈ Icc 0 t1, M t (xh t) = f t (xh t) (yh t) + inner ℝ (lam t) (g t (xh t) (yh t)))
+    (hMconc : ∀ t ∈ Icc 0 t1, StrictConcaveOn ℝ univ (M t))
+    {x : ℝ → E} {y : ℝ → F} (hxy : finiteHorizon_Admissible g Y x0 t1 x y)
+    (hyc : ContinuousOn y (Icc 0 t1))
+    (hge : finiteHorizon_W f t1 xh yh - inner ℝ (lam t1) (x t1 - xh t1) ≤
+      finiteHorizon_W f t1 x y) :
+    ∀ t ∈ Icc 0 t1, x t = xh t := by
+  set S := Icc (0 : ℝ) t1
+  have hxc : ContinuousOn x S := fun t ht => (hxy.2.1 t ht).continuousWithinAt
+  have hxhc : ContinuousOn xh S := fun t ht => (hadm.2.1 t ht).continuousWithinAt
+  have hlc : ContinuousOn lam S := fun t ht => (hlam t ht).continuousWithinAt
+  have hf1 : ContinuousOn (fun t => f t (x t) (y t)) S :=
+    hfc.comp_continuousOn (continuousOn_id.prodMk (hxc.prodMk hyc))
+  have hf0 : ContinuousOn (fun t => f t (xh t) (yh t)) S :=
+    hfc.comp_continuousOn (continuousOn_id.prodMk (hxhc.prodMk hyhc))
+  have hg1 : ContinuousOn (fun t => g t (x t) (y t)) S :=
+    hgc.comp_continuousOn (continuousOn_id.prodMk (hxc.prodMk hyc))
+  have hg0 : ContinuousOn (fun t => g t (xh t) (yh t)) S :=
+    hgc.comp_continuousOn (continuousOn_id.prodMk (hxhc.prodMk hyhc))
+  set H : ℝ → E → F → ℝ := fun t u v => f t u v + inner ℝ (lam t) (g t u v)
+  set gap : ℝ → ℝ := fun t => H t (xh t) (yh t) - inner ℝ (lam' t) (x t - xh t) - H t (x t) (y t)
+  have hgapc : ContinuousOn gap S :=
+    ((hf0.add (hlc.inner hg0)).sub (hlam'c.inner (hxc.sub hxhc))).sub (hf1.add (hlc.inner hg1))
+  have hgap : ∀ t ∈ S, 0 ≤ gap t ∧ (x t ≠ xh t → 0 < gap t) := by
+    intro t ht
+    have hge' := hMge t ht (x t) (y t) (hxy.2.2 t ht)
+    have henv := finiteHorizon_envelope (hMconc t ht).concaveOn
+      (fun u => hMge t ht u (yh t) (hadm.2.2 t ht)) (hMmax t ht) (hH t ht) (x t)
+    rw [hHx t ht, hMmax t ht] at henv
+    refine ⟨by simp only [gap, H]; linarith, fun hne => ?_⟩
+    have hlt := finiteHorizon_envelope_strict (hMconc t ht)
+      (fun u => hMge t ht u (yh t) (hadm.2.2 t ht)) (hMmax t ht) (hH t ht) (Ne.symm hne)
+    rw [hHx t ht, hMmax t ht] at hlt
+    simp only [gap, H]
+    linarith
+  have hI : ∀ {φ : ℝ → ℝ}, ContinuousOn φ S → IntervalIntegrable φ volume 0 t1 :=
+    fun hφ => hφ.intervalIntegrable_of_Icc ht1.le
+  have hcore := finiteHorizon_sufficiency_core (fc := fun t => f t (x t) (y t) + gap t)
+    ht1.le hlam hxy.2.1 hadm.2.1 (hxy.1.trans hadm.1.symm) ((hI hf1).add (hI hgapc))
+    (hI hf0) (fun t _ => by simp only [gap, H]; linarith)
+  rw [intervalIntegral.integral_add (hI hf1) (hI hgapc)] at hcore
+  intro t₀ ht₀
+  by_contra hne
+  have hpos := variational_integral_pos ht1 hgapc (fun t ht => (hgap t ht).1) ht₀
+    ((hgap t₀ ht₀).2 hne)
+  simp only [finiteHorizon_W] at hge
+  linarith
+
+end Sufficiency
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # The Hamiltonian, the Maximum Principle and Mangasarian–Arrow (Acemoglu, §7.2)
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.2.1 (MS pp. 268–271).
+
+* (7.12) `finiteHorizon_H`; its derivatives `finiteHorizon_H_hasFDerivAt`,
+  `finiteHorizon_H_hasFDerivAt_x`; `finiteHorizon_integrable`.
+* Theorem 7.3 (Maximum Principle): `theorem_7_3` ((7.13)–(7.15), `λ(t₁) = 0` from Theorem 7.1,
+  and the maximum condition when `H` is concave in `y`); the general maximum condition for a
+  constant convex `Y` is the deferred `theorem_7_3_statement` (decision 6). As printed, for all
+  `t` and all `y ∈ Y(t)`, it is false: `theorem_7_3_printed`, `theorem_7_3_printed_false`
+  (control set jumping at one date, `finiteHorizon_jumpY`, `finiteHorizon_jumpY_bound`).
+* MS p. 269: an interior maximum of (7.16) satisfies (7.13): `finiteHorizon_max_implies_7_13`.
+* Theorem 7.4 (Mangasarian): `theorem_7_4`, `theorem_7_4_unique`; Exercise 7.7: `exercise_7_7`.
+* Theorem 7.5 (Arrow), corrected with the maximum condition: `theorem_7_5`, and uniqueness of
+  the state path `theorem_7_5_unique`. As printed both parts are false:
+  `theorem_7_5_printed_false` ((7.13) does not give `M(x̂) = H(x̂, ŷ)`),
+  `theorem_7_5_printed_unique_false` (controls are not unique).
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory
+
+section MaximumPrinciple
+
+/-- The real inner product is multiplication. -/
+theorem finiteHorizon_inner_real (a b : ℝ) : inner ℝ a b = a * b := by
+  simp [mul_comm]
+
+/-- Acemoglu, (7.12), MS p. 268: the Hamiltonian `H(t, x, y, λ) = f(t, x, y) + λ g(t, x, y)`. -/
+def finiteHorizon_H (f g : ℝ → ℝ → ℝ → ℝ) (t x y lam : ℝ) : ℝ := f t x y + lam * g t x y
+
+/-- The derivative of the Hamiltonian in `(x, y)` for `C¹` data: `(u, v) ↦ H_x u + H_y v`. -/
+theorem finiteHorizon_H_hasFDerivAt {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ}
+    (hf : variational_C1 f fx fy) (hg : variational_C1 g gx gy) (t a b lam : ℝ) :
+    HasFDerivAt (fun p : ℝ × ℝ => f t p.1 p.2 + inner ℝ lam (g t p.1 p.2))
+      ((fx t a b + lam * gx t a b) • ContinuousLinearMap.fst ℝ ℝ ℝ +
+        (fy t a b + lam * gy t a b) • ContinuousLinearMap.snd ℝ ℝ ℝ) (a, b) := by
+  have h := (variational_hasFDerivAt hf t a b).add
+    ((variational_hasFDerivAt hg t a b).const_mul lam)
+  simp only [finiteHorizon_inner_real]
+  convert h using 1
+  ext <;> simp
+
+/-- The derivative of the Hamiltonian in `x` at a fixed control, as a continuous linear map. -/
+theorem finiteHorizon_H_hasFDerivAt_x {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ}
+    (hf : variational_C1 f fx fy) (hg : variational_C1 g gx gy) (t a b lam : ℝ) :
+    HasFDerivAt (fun u : ℝ => f t u b + inner ℝ lam (g t u b))
+      (ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (fx t a b + lam * gx t a b)) a := by
+  have h := ((hf.1 t a b).add ((hg.1 t a b).const_mul lam)).hasFDerivAt
+  simp only [finiteHorizon_inner_real]
+  exact h
+
+/-- The payoff along an admissible pair with continuous control is integrable. -/
+theorem finiteHorizon_integrable {f g : ℝ → ℝ → ℝ → ℝ}
+    (hfc : Continuous (fun p : ℝ × ℝ × ℝ => f p.1 p.2.1 p.2.2)) {Y : ℝ → Set ℝ} {x0 t1 : ℝ}
+    (ht1 : 0 ≤ t1) {x y : ℝ → ℝ} (h : finiteHorizon_Admissible g Y x0 t1 x y)
+    (hy : ContinuousOn y (Icc 0 t1)) :
+    IntervalIntegrable (fun t => f t (x t) (y t)) volume 0 t1 :=
+  (variational_continuousOn_comp hfc (fun t ht => (h.2.1 t ht).continuousWithinAt) hy)
+    |>.intervalIntegrable_of_Icc ht1
+
+/-- **Theorem 7.4** (Acemoglu, Mangasarian's Sufficient Conditions, MS p. 269). If `(x̂, ŷ)`
+is admissible and, with a `C¹` costate `λ`, satisfies (7.13) `H_y = 0`, (7.14)
+`λ̇ = −H_x`, (7.15) (admissibility) and `λ(t₁) = 0`, and `H(t, ·, ·, λ(t))` is jointly
+concave on `ℝ × Y(t)`, then `(x̂, ŷ)` maximizes (7.1) among all admissible pairs (any controls
+with integrable payoff). Interiority of `ŷ` is not needed. -/
+theorem theorem_7_4 {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ} (hf : variational_C1 f fx fy)
+    (hg : variational_C1 g gx gy) {Y : ℝ → Set ℝ} {x0 t1 : ℝ} (ht1 : 0 ≤ t1)
+    {xh yh lam lam' : ℝ → ℝ} (hadm : finiteHorizon_Admissible g Y x0 t1 xh yh)
+    (hyc : ContinuousOn yh (Icc 0 t1))
+    (hlam : ∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t)
+    (h713 : ∀ t ∈ Icc 0 t1, fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0)
+    (h714 : ∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t)))
+    (hT : lam t1 = 0)
+    (hconc : ∀ t ∈ Icc 0 t1,
+      ConcaveOn ℝ (univ ×ˢ Y t) (fun p : ℝ × ℝ => finiteHorizon_H f g t p.1 p.2 (lam t)))
+    {x y : ℝ → ℝ} (hxy : finiteHorizon_Admissible g Y x0 t1 x y)
+    (hfi : IntervalIntegrable (fun t => f t (x t) (y t)) volume 0 t1) :
+    finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh := by
+  have key := finiteHorizon_mangasarian (E := ℝ) (F := ℝ) ht1 hadm
+    (finiteHorizon_integrable hf.2.2.1 ht1 hadm hyc) hlam
+    (fun t _ => finiteHorizon_H_hasFDerivAt hf hg t (xh t) (yh t) (lam t))
+    (fun t ht v => by simp [h713 t ht]) (fun t ht u => by simp [h714 t ht]; ring)
+    (fun t ht => (hconc t ht).congr fun p _ => by
+      simp only [finiteHorizon_H, finiteHorizon_inner_real]) hxy hfi
+  rw [hT, inner_zero_left, sub_zero] at key
+  exact key
+
+/-- **Theorem 7.4, uniqueness** (Acemoglu, MS p. 269): if `H(t, ·, ·, λ(t))` is strictly
+concave, any admissible pair with a continuous control attaining the maximum coincides with
+`(x̂, ŷ)` on `[0, t₁]`. -/
+theorem theorem_7_4_unique {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ} (hf : variational_C1 f fx fy)
+    (hg : variational_C1 g gx gy) {Y : ℝ → Set ℝ} {x0 t1 : ℝ} (ht1 : 0 < t1)
+    {xh yh lam lam' : ℝ → ℝ} (hadm : finiteHorizon_Admissible g Y x0 t1 xh yh)
+    (hyc : ContinuousOn yh (Icc 0 t1))
+    (hlam : ∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t)
+    (h713 : ∀ t ∈ Icc 0 t1, fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0)
+    (h714 : ∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t)))
+    (hT : lam t1 = 0)
+    (hconc : ∀ t ∈ Icc 0 t1,
+      StrictConcaveOn ℝ (univ ×ˢ Y t) (fun p : ℝ × ℝ => finiteHorizon_H f g t p.1 p.2 (lam t)))
+    {x y : ℝ → ℝ} (hxy : finiteHorizon_Admissible g Y x0 t1 x y)
+    (hy : ContinuousOn y (Icc 0 t1))
+    (hge : finiteHorizon_W f t1 xh yh ≤ finiteHorizon_W f t1 x y) :
+    ∀ t ∈ Icc 0 t1, x t = xh t ∧ y t = yh t := by
+  have hxhc : ContinuousOn xh (Icc 0 t1) := fun t ht => (hadm.2.1 t ht).continuousWithinAt
+  have hlc : ContinuousOn lam (Icc 0 t1) := fun t ht => (hlam t ht).continuousWithinAt
+  have hlam'c : ContinuousOn lam' (Icc 0 t1) := by
+    refine ContinuousOn.congr (f := fun t => -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t)))
+      ?_ h714
+    exact ((variational_continuousOn_comp hf.2.2.2.1 hxhc hyc).add
+      (hlc.mul (variational_continuousOn_comp hg.2.2.2.1 hxhc hyc))).neg
+  refine finiteHorizon_mangasarian_unique (E := ℝ) (F := ℝ) hf.2.2.1 hg.2.2.1 ht1 hadm hyc hlam
+    hlam'c (fun t _ => finiteHorizon_H_hasFDerivAt hf hg t (xh t) (yh t) (lam t))
+    (fun t ht v => by simp [h713 t ht]) (fun t ht u => by simp [h714 t ht]; ring)
+    (fun t ht => (hconc t ht).congr fun p _ => by
+      simp only [finiteHorizon_H, finiteHorizon_inner_real]) hxy hy ?_
+  rw [hT, inner_zero_left, sub_zero]
+  exact hge
+
+/-- Acemoglu, Exercise 7.7, MS p. 302: prove Theorem 7.4 (it is `theorem_7_4`). -/
+theorem exercise_7_7 {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ} (hf : variational_C1 f fx fy)
+    (hg : variational_C1 g gx gy) {Y : ℝ → Set ℝ} {x0 t1 : ℝ} (ht1 : 0 ≤ t1)
+    {xh yh lam lam' : ℝ → ℝ} (hadm : finiteHorizon_Admissible g Y x0 t1 xh yh)
+    (hyc : ContinuousOn yh (Icc 0 t1))
+    (hlam : ∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t)
+    (h713 : ∀ t ∈ Icc 0 t1, fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0)
+    (h714 : ∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t)))
+    (hT : lam t1 = 0)
+    (hconc : ∀ t ∈ Icc 0 t1,
+      ConcaveOn ℝ (univ ×ˢ Y t) (fun p : ℝ × ℝ => finiteHorizon_H f g t p.1 p.2 (lam t)))
+    {x y : ℝ → ℝ} (hxy : finiteHorizon_Admissible g Y x0 t1 x y)
+    (hfi : IntervalIntegrable (fun t => f t (x t) (y t)) volume 0 t1) :
+    finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh :=
+  theorem_7_4 hf hg ht1 hadm hyc hlam h713 h714 hT hconc hxy hfi
+
+/-- Acemoglu, MS p. 269 (after (7.16)): the necessary condition for an interior maximum in
+(7.16) is (7.13): if `ŷ(t)` maximizes `H(t, x̂(t), ·, λ(t))` over `Y(t)` and is interior, then
+`H_y = 0`. -/
+theorem finiteHorizon_max_implies_7_13 {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ}
+    (hf : variational_C1 f fx fy) (hg : variational_C1 g gx gy) {Yt : Set ℝ} {t a b lam : ℝ}
+    (hint : Yt ∈ 𝓝 b) (hmax : ∀ v ∈ Yt, finiteHorizon_H f g t a v lam ≤
+      finiteHorizon_H f g t a b lam) :
+    fy t a b + lam * gy t a b = 0 := by
+  have hd : HasDerivAt (fun v => finiteHorizon_H f g t a v lam) (fy t a b + lam * gy t a b) b :=
+    (hf.2.1 t a b).add ((hg.2.1 t a b).const_mul lam)
+  exact (show IsLocalMax (fun v => finiteHorizon_H f g t a v lam) b from
+    Filter.mem_of_superset hint fun v hv => hmax v hv).hasDerivAt_eq_zero hd
+
+/-- **Theorem 7.5** (Acemoglu, Arrow's Sufficient Conditions, MS p. 270), corrected. Let `M` be
+the maximized Hamiltonian (7.16) (`M(t, x)` the least upper bound of `H(t, x, y, λ(t))` over
+`y ∈ Y(t)`), concave in `x`. If `(x̂, ŷ)` is admissible, `ŷ(t)` attains the maximum at `x̂(t)`
+(`M(t, x̂, λ) = H(t, x̂, ŷ, λ)`; the book derives this from (7.13), which is false:
+`theorem_7_5_printed_false_max`), (7.14) holds and `λ(t₁) = 0`, then `(x̂, ŷ)` maximizes (7.1)
+among all admissible pairs with integrable payoff. -/
+theorem theorem_7_5 {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ} (hf : variational_C1 f fx fy)
+    (hg : variational_C1 g gx gy) {Y : ℝ → Set ℝ} {x0 t1 : ℝ} (ht1 : 0 ≤ t1)
+    {xh yh lam lam' : ℝ → ℝ} {M : ℝ → ℝ → ℝ} (hadm : finiteHorizon_Admissible g Y x0 t1 xh yh)
+    (hyc : ContinuousOn yh (Icc 0 t1))
+    (hlam : ∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t)
+    (h714 : ∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t)))
+    (hT : lam t1 = 0)
+    (hM : ∀ t ∈ Icc 0 t1, ∀ u, IsLUB ((fun v => finiteHorizon_H f g t u v (lam t)) '' Y t) (M t u))
+    (hmax : ∀ t ∈ Icc 0 t1, M t (xh t) = finiteHorizon_H f g t (xh t) (yh t) (lam t))
+    (hMconc : ∀ t ∈ Icc 0 t1, ConcaveOn ℝ univ (M t))
+    {x y : ℝ → ℝ} (hxy : finiteHorizon_Admissible g Y x0 t1 x y)
+    (hfi : IntervalIntegrable (fun t => f t (x t) (y t)) volume 0 t1) :
+    finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh := by
+  have key := finiteHorizon_arrow (E := ℝ) (F := ℝ) ht1 hadm
+    (finiteHorizon_integrable hf.2.2.1 ht1 hadm hyc) hlam
+    (fun t _ => finiteHorizon_H_hasFDerivAt_x hf hg t (xh t) (yh t) (lam t))
+    (fun t ht u => by simp [h714 t ht]; ring)
+    (fun t ht u v hv => by
+      have := (hM t ht u).1 (mem_image_of_mem _ hv)
+      rw [finiteHorizon_inner_real]
+      simpa only [finiteHorizon_H] using this)
+    (fun t ht => by rw [finiteHorizon_inner_real]; simpa only [finiteHorizon_H] using hmax t ht)
+    hMconc hxy hfi
+  rw [hT, inner_zero_left, sub_zero] at key
+  exact key
+
+/-- **Theorem 7.5, uniqueness** (corrected): if `M(t, ·)` is strictly concave, every admissible
+pair with a continuous control attaining the maximum has the same state path `x = x̂`. The
+control need not be unique (`theorem_7_5_printed_false`). -/
+theorem theorem_7_5_unique {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ} (hf : variational_C1 f fx fy)
+    (hg : variational_C1 g gx gy) {Y : ℝ → Set ℝ} {x0 t1 : ℝ} (ht1 : 0 < t1)
+    {xh yh lam lam' : ℝ → ℝ} {M : ℝ → ℝ → ℝ} (hadm : finiteHorizon_Admissible g Y x0 t1 xh yh)
+    (hyc : ContinuousOn yh (Icc 0 t1))
+    (hlam : ∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t)
+    (h714 : ∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t)))
+    (hT : lam t1 = 0)
+    (hM : ∀ t ∈ Icc 0 t1, ∀ u, IsLUB ((fun v => finiteHorizon_H f g t u v (lam t)) '' Y t) (M t u))
+    (hmax : ∀ t ∈ Icc 0 t1, M t (xh t) = finiteHorizon_H f g t (xh t) (yh t) (lam t))
+    (hMconc : ∀ t ∈ Icc 0 t1, StrictConcaveOn ℝ univ (M t))
+    {x y : ℝ → ℝ} (hxy : finiteHorizon_Admissible g Y x0 t1 x y)
+    (hy : ContinuousOn y (Icc 0 t1))
+    (hge : finiteHorizon_W f t1 xh yh ≤ finiteHorizon_W f t1 x y) :
+    ∀ t ∈ Icc 0 t1, x t = xh t := by
+  have hxhc : ContinuousOn xh (Icc 0 t1) := fun t ht => (hadm.2.1 t ht).continuousWithinAt
+  have hlc : ContinuousOn lam (Icc 0 t1) := fun t ht => (hlam t ht).continuousWithinAt
+  have hlam'c : ContinuousOn lam' (Icc 0 t1) := by
+    refine ContinuousOn.congr (f := fun t => -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t)))
+      ?_ h714
+    exact ((variational_continuousOn_comp hf.2.2.2.1 hxhc hyc).add
+      (hlc.mul (variational_continuousOn_comp hg.2.2.2.1 hxhc hyc))).neg
+  refine finiteHorizon_arrow_unique (E := ℝ) (F := ℝ) hf.2.2.1 hg.2.2.1 ht1 hadm hyc hlam hlam'c
+    (fun t _ => finiteHorizon_H_hasFDerivAt_x hf hg t (xh t) (yh t) (lam t))
+    (fun t ht u => by simp [h714 t ht]; ring)
+    (fun t ht u v hv => by
+      have := (hM t ht u).1 (mem_image_of_mem _ hv)
+      rw [finiteHorizon_inner_real]
+      simpa only [finiteHorizon_H] using this)
+    (fun t ht => by rw [finiteHorizon_inner_real]; simpa only [finiteHorizon_H] using hmax t ht)
+    hMconc hxy hy ?_
+  rw [hT, inner_zero_left, sub_zero]
+  exact hge
+
+/-- Theorem 7.5 as printed (MS p. 270): (7.13)–(7.15), `λ(t₁) = 0` and concavity of the
+maximized Hamiltonian `M` in `x` imply that `(x̂, ŷ)` is a global maximum. -/
+def theorem_7_5_printed : Prop :=
+  ∀ (f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ) (Y : ℝ → Set ℝ) (x0 t1 : ℝ) (xh yh lam lam' : ℝ → ℝ)
+    (M : ℝ → ℝ → ℝ), variational_C1 f fx fy → variational_C1 g gx gy → 0 < t1 →
+    (∀ t, Convex ℝ (Y t)) → finiteHorizon_Admissible g Y x0 t1 xh yh →
+    ContinuousOn yh (Icc 0 t1) → (∀ t ∈ Icc 0 t1, yh t ∈ interior (Y t)) →
+    (∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t) →
+    (∀ t ∈ Icc 0 t1, fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0) →
+    (∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) →
+    lam t1 = 0 →
+    (∀ t ∈ Icc 0 t1, ∀ u, IsLUB ((fun v => finiteHorizon_H f g t u v (lam t)) '' Y t) (M t u)) →
+    (∀ t ∈ Icc 0 t1, ConcaveOn ℝ univ (M t)) →
+    ∀ x y, finiteHorizon_Admissible g Y x0 t1 x y → ContinuousOn y (Icc 0 t1) →
+      finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh
+
+/-- `f(t, x, y) = y²` is `C¹`. -/
+theorem finiteHorizon_C1_sq : variational_C1 (fun _ _ y => y ^ 2) (fun _ _ _ => 0)
+    (fun _ _ y => 2 * y) :=
+  ⟨fun _ _ _ => hasDerivAt_const _ _, fun _ _ y => by simpa using hasDerivAt_pow 2 y,
+    by fun_prop, by fun_prop, by fun_prop⟩
+
+/-- The zero function is `C¹`. -/
+theorem finiteHorizon_C1_zero : variational_C1 (fun _ _ _ => 0) (fun _ _ _ => 0)
+    (fun _ _ _ => 0) :=
+  ⟨fun _ _ _ => hasDerivAt_const _ _, fun _ _ _ => hasDerivAt_const _ _,
+    by fun_prop, by fun_prop, by fun_prop⟩
+
+/-- A constant state and any control are admissible when `g = 0`. -/
+theorem finiteHorizon_admissible_zero {Y : ℝ → Set ℝ} {c t1 : ℝ} {y : ℝ → ℝ}
+    (hy : ∀ t ∈ Icc 0 t1, y t ∈ Y t) :
+    finiteHorizon_Admissible (fun _ _ _ => (0 : ℝ)) Y c t1 (fun _ => c) y :=
+  ⟨rfl, fun _ _ => hasDerivWithinAt_const _ _ _, hy⟩
+
+/-- **Theorem 7.5 as printed is false** (missing maximum condition): `f = y²`, `g = 0`,
+`Y(t) = [−1, 1]`, `t₁ = 1`, `x₀ = 0`. The interior control `ŷ = 0` with `λ = 0` satisfies
+(7.13)–(7.15) and `λ(1) = 0`, and the maximized Hamiltonian `M = 1` is concave, but `y = 1`
+gives `W = 1 > 0`. The condition `H_y = 0` only makes `ŷ` a critical point of `H`, here its
+minimum. -/
+theorem theorem_7_5_printed_false : ¬ theorem_7_5_printed := by
+  intro h
+  have := h (fun _ _ y => y ^ 2) (fun _ _ _ => 0) (fun _ _ _ => 0) (fun _ _ y => 2 * y)
+    (fun _ _ _ => 0) (fun _ _ _ => 0) (fun _ => Icc (-1) 1) 0 1 (fun _ => 0) (fun _ => 0)
+    (fun _ => 0) (fun _ => 0) (fun _ _ => 1) finiteHorizon_C1_sq finiteHorizon_C1_zero one_pos
+    (fun _ => convex_Icc _ _)
+    (finiteHorizon_admissible_zero fun _ _ => ⟨by norm_num, by norm_num⟩) continuousOn_const
+    (fun _ _ => by rw [interior_Icc]; norm_num) (fun _ _ => hasDerivWithinAt_const _ _ _)
+    (fun _ _ => by ring) (fun _ _ => by ring) rfl
+    (fun _ _ u => by
+      refine ⟨?_, fun b hb => hb ⟨1, ⟨by norm_num, le_rfl⟩, by simp [finiteHorizon_H]⟩⟩
+      rintro _ ⟨v, hv, rfl⟩
+      simp only [finiteHorizon_H, mul_zero, add_zero]
+      nlinarith [hv.1, hv.2])
+    (fun _ _ => concaveOn_const _ convex_univ) (fun _ => 0) (fun _ => 1)
+    (finiteHorizon_admissible_zero fun _ _ => ⟨by norm_num, le_rfl⟩) continuousOn_const
+  norm_num [finiteHorizon_W] at this
+
+/-- The uniqueness clause of Theorem 7.5 as printed (MS p. 270): if moreover `M` is strictly
+concave in `x`, the pair `(x̂, ŷ)` is the unique maximum. -/
+def theorem_7_5_printed_unique : Prop :=
+  ∀ (f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ) (Y : ℝ → Set ℝ) (x0 t1 : ℝ) (xh yh lam lam' : ℝ → ℝ)
+    (M : ℝ → ℝ → ℝ), variational_C1 f fx fy → variational_C1 g gx gy → 0 < t1 →
+    (∀ t, Convex ℝ (Y t)) → finiteHorizon_Admissible g Y x0 t1 xh yh →
+    ContinuousOn yh (Icc 0 t1) → (∀ t ∈ Icc 0 t1, yh t ∈ interior (Y t)) →
+    (∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t) →
+    (∀ t ∈ Icc 0 t1, fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0) →
+    (∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) →
+    lam t1 = 0 →
+    (∀ t ∈ Icc 0 t1, ∀ u, IsLUB ((fun v => finiteHorizon_H f g t u v (lam t)) '' Y t) (M t u)) →
+    (∀ t ∈ Icc 0 t1, StrictConcaveOn ℝ univ (M t)) →
+    ∀ x y, finiteHorizon_Admissible g Y x0 t1 x y → ContinuousOn y (Icc 0 t1) →
+      finiteHorizon_W f t1 xh yh ≤ finiteHorizon_W f t1 x y →
+      ∀ t ∈ Icc 0 t1, x t = xh t ∧ y t = yh t
+
+/-- **The uniqueness clause of Theorem 7.5 is false** (only the state path is unique,
+`theorem_7_5_unique`): `f = −x²`, `g = 0`, `Y = ℝ`, `x₀ = 0`. Then `M(t, x) = −x²` is strictly
+concave and `ŷ = 0` satisfies all the conditions (including the maximum condition), but every
+control is optimal, e.g. `y = 1`. -/
+theorem theorem_7_5_printed_unique_false : ¬ theorem_7_5_printed_unique := by
+  intro h
+  have hC1 : variational_C1 (fun _ x _ => -x ^ 2) (fun _ x _ => -(2 * x)) (fun _ _ _ => 0) :=
+    ⟨fun _ x _ => by
+        have h := (hasDerivAt_pow 2 x).const_mul (-1 : ℝ)
+        convert h using 1
+        · funext y; ring
+        · simp,
+      fun _ _ _ => hasDerivAt_const _ _,
+      by fun_prop, by fun_prop, by fun_prop⟩
+  have hsc : StrictConcaveOn ℝ univ (fun u : ℝ => -u ^ 2) :=
+    (Even.strictConvexOn_pow even_two two_ne_zero).neg
+  have := h (fun _ x _ => -x ^ 2) (fun _ _ _ => 0) (fun _ x _ => -(2 * x)) (fun _ _ _ => 0)
+    (fun _ _ _ => 0) (fun _ _ _ => 0) (fun _ => univ) 0 1 (fun _ => 0) (fun _ => 0)
+    (fun _ => 0) (fun _ => 0) (fun _ u => -u ^ 2) hC1 finiteHorizon_C1_zero one_pos
+    (fun _ => convex_univ) (finiteHorizon_admissible_zero fun _ _ => mem_univ _)
+    continuousOn_const (fun _ _ => by simp) (fun _ _ => hasDerivWithinAt_const _ _ _)
+    (fun _ _ => by ring) (fun _ _ => by ring) rfl
+    (fun t _ u => by
+      have : (fun v => finiteHorizon_H (fun _ x _ => -x ^ 2) (fun _ _ _ => 0) t u v 0) '' univ =
+          {-u ^ 2} := by
+        ext z; simp [finiteHorizon_H]
+      rw [this]
+      exact isLUB_singleton)
+    (fun _ _ => hsc) (fun _ => 0) (fun _ => 1)
+    (finiteHorizon_admissible_zero fun _ _ => mem_univ _) continuousOn_const
+    (by simp [finiteHorizon_W]) 0 ⟨le_rfl, zero_le_one⟩
+  norm_num at this
+
+/-- **Theorem 7.3** (Acemoglu, Maximum Principle, MS p. 268), proved when the Hamiltonian is
+concave in the control: under the hypotheses of Theorem 7.1 there is a `C¹` costate with
+(7.13) `H_y = 0`, (7.14) `λ̇ = −H_x`, (7.15) (admissibility, a hypothesis) and `λ(t₁) = 0`; if
+moreover `H(t, x̂(t), ·, λ)` is concave on `Y(t)` (e.g. `f` concave and `g` affine in `y`), the
+maximum condition `H(t, x̂, ŷ, λ) ≥ H(t, x̂, y, λ)` holds for all `y ∈ Y(t)`. The book cites
+Theorem 7.2, but `λ(t₁) = 0` comes from the free-endpoint Theorem 7.1; for non-concave `H` the
+maximum condition needs needle variations (`theorem_7_3_statement`, deferred) and must be
+restricted (`theorem_7_3_printed_false`). -/
+theorem theorem_7_3 {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ} (hf : variational_C1 f fx fy)
+    (hg : variational_C1 g gx gy) {Y : ℝ → Set ℝ} {x0 t1 : ℝ} (ht1 : 0 < t1) {xh yh : ℝ → ℝ}
+    (had : finiteHorizon_Admissible g Y x0 t1 xh yh) (hyc : ContinuousOn yh (Icc 0 t1))
+    (hint : ∃ r > 0, ∀ t ∈ Icc 0 t1, Metric.ball (yh t) r ⊆ Y t)
+    (hopt : ∀ x y, finiteHorizon_Admissible g Y x0 t1 x y → ContinuousOn y (Icc 0 t1) →
+      finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh)
+    (hconcY : ∀ t ∈ Icc 0 t1, ∀ lam,
+      ConcaveOn ℝ (Y t) (fun v => finiteHorizon_H f g t (xh t) v lam)) :
+    ∃ lam lam' : ℝ → ℝ, Continuous lam' ∧ (∀ t, HasDerivAt lam (lam' t) t) ∧
+      (∀ t ∈ Icc 0 t1, fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0) ∧
+      (∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) ∧
+      lam t1 = 0 ∧
+      ∀ t ∈ Icc 0 t1, ∀ v ∈ Y t,
+        finiteHorizon_H f g t (xh t) v (lam t) ≤ finiteHorizon_H f g t (xh t) (yh t) (lam t) := by
+  obtain ⟨lam, lam', hc, hd, h713, h714, hT⟩ := theorem_7_1 hf hg ht1 had hyc hint hopt
+  refine ⟨lam, lam', hc, hd, h713, h714, hT, fun t ht v hv => ?_⟩
+  have hD : HasDerivAt (fun v => finiteHorizon_H f g t (xh t) v (lam t))
+      (fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t)) (yh t) :=
+    (hf.2.1 t (xh t) (yh t)).add ((hg.2.1 t (xh t) (yh t)).const_mul (lam t))
+  have := DPExtensions.EulerTransversality.concave_tangent (hconcY t ht (lam t))
+    (had.2.2 t ht) hv hD
+  rw [h713 t ht, zero_mul, add_zero] at this
+  exact this
+
+/-- Theorem 7.3 as printed (MS p. 268), with the uniform interiority that Theorem 7.1 needs:
+an optimal interior continuous control admits a `C¹` costate with (7.13), (7.14), `λ(t₁) = 0`
+and the maximum condition at every `t ∈ [0, t₁]` and every `y ∈ Y(t)`. -/
+def theorem_7_3_printed : Prop :=
+  ∀ (f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ) (Y : ℝ → Set ℝ) (x0 t1 : ℝ) (xh yh : ℝ → ℝ),
+    variational_C1 f fx fy → variational_C1 g gx gy → 0 < t1 → (∀ t, Convex ℝ (Y t)) →
+    finiteHorizon_Admissible g Y x0 t1 xh yh → ContinuousOn yh (Icc 0 t1) →
+    (∃ r > 0, ∀ t ∈ Icc 0 t1, Metric.ball (yh t) r ⊆ Y t) →
+    (∀ x y, finiteHorizon_Admissible g Y x0 t1 x y → ContinuousOn y (Icc 0 t1) →
+      finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh) →
+    ∃ lam lam' : ℝ → ℝ, Continuous lam' ∧ (∀ t, HasDerivAt lam (lam' t) t) ∧
+      (∀ t ∈ Icc 0 t1, fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0) ∧
+      (∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) ∧
+      lam t1 = 0 ∧
+      ∀ t ∈ Icc 0 t1, ∀ v ∈ Y t,
+        finiteHorizon_H f g t (xh t) v (lam t) ≤ finiteHorizon_H f g t (xh t) (yh t) (lam t)
+
+/-- The control set of `theorem_7_3_printed_false`: all of `ℝ` at `t = 1/2`, `(−1/2, 1/2)`
+otherwise. -/
+def finiteHorizon_jumpY (t : ℝ) : Set ℝ := if t = 1 / 2 then univ else Metric.ball 0 (1 / 2)
+
+/-- A continuous control with values in `finiteHorizon_jumpY` on `[0, 1]` stays in
+`[−1/2, 1/2]`. -/
+theorem finiteHorizon_jumpY_bound {y : ℝ → ℝ} (hy : ContinuousOn y (Icc 0 1))
+    (hY : ∀ t ∈ Icc (0 : ℝ) 1, y t ∈ finiteHorizon_jumpY t) :
+    ∀ t ∈ Icc (0 : ℝ) 1, |y t| ≤ 1 / 2 := by
+  have hoff : ∀ t ∈ Icc (0 : ℝ) 1, t ≠ 1 / 2 → |y t| < 1 / 2 := fun t ht hne => by
+    have := hY t ht
+    simp only [finiteHorizon_jumpY, hne, ite_false, Metric.mem_ball, Real.dist_eq,
+      sub_zero] at this
+    exact this
+  intro t ht
+  by_cases hne : t = 1 / 2
+  · subst hne
+    have hmem : Icc (0 : ℝ) 1 ∈ 𝓝[<] (1 / 2 : ℝ) :=
+      mem_of_superset (Ioo_mem_nhdsLT (by norm_num : (0 : ℝ) < 1 / 2))
+        (Ioo_subset_Icc_self.trans (Icc_subset_Icc le_rfl (by norm_num)))
+    have hc := ((hy (1 / 2) ht).mono_of_mem_nhdsWithin hmem).tendsto.abs
+    refine le_of_tendsto hc ?_
+    filter_upwards [Ioo_mem_nhdsLT (by norm_num : (0 : ℝ) < 1 / 2)] with s hs
+    exact (hoff s ⟨hs.1.le, by linarith [hs.2]⟩ hs.2.ne).le
+  · exact (hoff t ht hne).le
+
+/-- **Theorem 7.3 as printed is false**: the maximum condition cannot hold at every `t` when
+`Y(t)` jumps. With `f = y⁴ − y²`, `g = 0`, `x₀ = 0`, `t₁ = 1` and `Y(t) = (−1/2, 1/2)` except
+`Y(1/2) = ℝ` (convex, and `ball 0 (1/2) ⊆ Y(t)` for all `t`), `ŷ = 0` is optimal among
+continuous controls (they stay in `[−1/2, 1/2]`, where `f ≤ 0`), but at `t = 1/2` the
+Hamiltonian is larger at `y = 2` (`H = 12 > 0`) whatever `λ` is. -/
+theorem theorem_7_3_printed_false : ¬ theorem_7_3_printed := by
+  intro h
+  have hC1 : variational_C1 (fun _ _ y => y ^ 4 - y ^ 2) (fun _ _ _ => 0)
+      (fun _ _ y => 4 * y ^ 3 - 2 * y) := by
+    refine ⟨fun _ _ _ => hasDerivAt_const _ _, fun _ _ y => ?_, by fun_prop, by fun_prop,
+      by fun_prop⟩
+    have := (hasDerivAt_pow 4 y).sub (hasDerivAt_pow 2 y)
+    convert this using 1
+    simp
+  have hopt : ∀ x y, finiteHorizon_Admissible (fun _ _ _ => (0 : ℝ)) finiteHorizon_jumpY 0 1 x y →
+      ContinuousOn y (Icc 0 1) → finiteHorizon_W (fun _ _ y => y ^ 4 - y ^ 2) 1 x y ≤
+        finiteHorizon_W (fun _ _ y => y ^ 4 - y ^ 2) 1 (fun _ => 0) (fun _ => 0) := by
+    intro x y hxy hy
+    have hb := finiteHorizon_jumpY_bound hy hxy.2.2
+    have hint : IntervalIntegrable (fun t => y t ^ 4 - y t ^ 2) volume 0 1 :=
+      ((hy.pow 4).sub (hy.pow 2)).intervalIntegrable_of_Icc zero_le_one
+    have := intervalIntegral.integral_mono_on zero_le_one hint
+      (intervalIntegrable_const (c := (0 : ℝ))) fun t ht => by
+        have h1 := hb t ht
+        have h2 : y t ^ 2 ≤ 1 / 4 := by nlinarith [abs_nonneg (y t), sq_abs (y t)]
+        nlinarith [sq_nonneg (y t)]
+    simpa [finiteHorizon_W] using this
+  obtain ⟨lam, -, -, -, -, -, -, hmax⟩ := h (fun _ _ y => y ^ 4 - y ^ 2) (fun _ _ _ => 0)
+    (fun _ _ _ => 0) (fun _ _ y => 4 * y ^ 3 - 2 * y) (fun _ _ _ => 0) (fun _ _ _ => 0)
+    finiteHorizon_jumpY 0 1 (fun _ => 0) (fun _ => 0) hC1 finiteHorizon_C1_zero one_pos
+    (fun t => by unfold finiteHorizon_jumpY; split_ifs; exacts [convex_univ, convex_ball _ _])
+    (finiteHorizon_admissible_zero fun t _ => by
+      unfold finiteHorizon_jumpY; split_ifs <;> simp)
+    continuousOn_const ⟨1 / 2, by norm_num, fun t _ => by
+      unfold finiteHorizon_jumpY; split_ifs <;> simp⟩ hopt
+  have := hmax (1 / 2) ⟨by norm_num, by norm_num⟩ 2 (by simp [finiteHorizon_jumpY])
+  norm_num [finiteHorizon_H] at this
+
+/-- Theorem 7.3, corrected statement (deferred, programme decision 6): for a constant convex
+control set `Y` and an optimal, uniformly interior, continuous control, the costate of
+Theorem 7.1 also satisfies the maximum condition. The general proof needs needle (or spike)
+variations; it is proved here when the Hamiltonian is concave in the control
+(`theorem_7_3`). -/
+def theorem_7_3_statement : Prop :=
+  ∀ (f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ) (Yc : Set ℝ) (x0 t1 : ℝ) (xh yh : ℝ → ℝ),
+    variational_C1 f fx fy → variational_C1 g gx gy → 0 < t1 → Convex ℝ Yc →
+    finiteHorizon_Admissible g (fun _ => Yc) x0 t1 xh yh → ContinuousOn yh (Icc 0 t1) →
+    (∃ r > 0, ∀ t ∈ Icc 0 t1, Metric.ball (yh t) r ⊆ Yc) →
+    (∀ x y, finiteHorizon_Admissible g (fun _ => Yc) x0 t1 x y → ContinuousOn y (Icc 0 t1) →
+      finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh) →
+    ∃ lam lam' : ℝ → ℝ, Continuous lam' ∧ (∀ t, HasDerivAt lam (lam' t) t) ∧
+      (∀ t ∈ Icc 0 t1, fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0) ∧
+      (∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) ∧
+      lam t1 = 0 ∧
+      ∀ t ∈ Icc 0 t1, ∀ v ∈ Yc,
+        finiteHorizon_H f g t (xh t) v (lam t) ≤ finiteHorizon_H f g t (xh t) (yh t) (lam t)
+
+end MaximumPrinciple
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Fixed terminal state: Theorem 7.2, the Euler–Lagrange equation (Acemoglu, §7.1)
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.1 (MS pp. 264–265), Exercises 7.3–7.5,
+7.8.
+
+* Theorem 7.2 (fixed endpoint): printed `theorem_7_2_printed` is false
+  (`theorem_7_2_printed_false`: `f = y`, `ẋ = y²`, `x(0) = x(1) = 0`, only `y = 0` is
+  feasible, `theorem_7_2_only_zero`). Corrected conclusion with the multiplier `λ₀ ∈ {0, 1}`:
+  `theorem_7_2_conclusion`; the general statement `theorem_7_2_statement` is deferred
+  (decision 6) and proved in the abnormal counterexample (`theorem_7_2_abnormal`) and in the
+  normal calculus-of-variations case `g = y` (`theorem_7_2_euler_lagrange`).
+* Exercise 7.5: `exercise_7_5` (no nontrivial feasible variations in the counterexample).
+* Exercise 7.3 (Euler–Lagrange): `eulerLagrange_first_variation`, the du Bois-Reymond form
+  `eulerLagrange_integrated`, and `exercise_7_3`.
+* Mangasarian with fixed endpoint `theorem_7_4_fixed`; Exercise 7.8 (Arrow with fixed endpoint,
+  maximum condition assumed): `exercise_7_8`.
+* Exercise 7.4 (shortest path): `shortestPath_C1`, `shortestPath_tangent`,
+  `shortestPath_injective`, sufficiency `exercise_7_4_line_optimal`, necessity `exercise_7_4`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory
+
+section FixedEndpoint
+
+/-- Theorem 7.2 as printed (MS p. 265): for the fixed-endpoint problem (7.11), an optimal
+uniformly interior continuous control admits a `C¹` costate with (7.9) and (7.10). -/
+def theorem_7_2_printed : Prop :=
+  ∀ (f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ) (Y : ℝ → Set ℝ) (x0 x1 t1 : ℝ) (xh yh : ℝ → ℝ),
+    variational_C1 f fx fy → variational_C1 g gx gy → 0 < t1 →
+    finiteHorizon_AdmissibleFixed g Y x0 x1 t1 xh yh → ContinuousOn yh (Icc 0 t1) →
+    (∃ r > 0, ∀ t ∈ Icc 0 t1, Metric.ball (yh t) r ⊆ Y t) →
+    (∀ x y, finiteHorizon_AdmissibleFixed g Y x0 x1 t1 x y → ContinuousOn y (Icc 0 t1) →
+      finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh) →
+    ∃ lam lam' : ℝ → ℝ, Continuous lam' ∧ (∀ t, HasDerivAt lam (lam' t) t) ∧
+      (∀ t ∈ Icc 0 t1, fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0) ∧
+      (∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t)))
+
+/-- The conclusion of Theorem 7.2 corrected (Pontryagin's form, cf. footnote 3, MS p. 268):
+there are `λ₀ ∈ {0, 1}` and a `C¹` costate `λ`, not both zero, with `λ₀ f_y + λ g_y = 0` and
+`λ̇ = −(λ₀ f_x + λ g_x)` on `[0, t₁]`. The problem is *normal* when `λ₀ = 1` can be taken. -/
+def theorem_7_2_conclusion (fx fy gx gy : ℝ → ℝ → ℝ → ℝ) (t1 : ℝ) (xh yh : ℝ → ℝ) :
+    Prop :=
+  ∃ (lam0 : ℝ) (lam lam' : ℝ → ℝ), (lam0 = 0 ∨ lam0 = 1) ∧
+    (lam0 = 1 ∨ ∃ t ∈ Icc 0 t1, lam t ≠ 0) ∧ Continuous lam' ∧
+    (∀ t, HasDerivAt lam (lam' t) t) ∧
+    (∀ t ∈ Icc 0 t1, lam0 * fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0) ∧
+    (∀ t ∈ Icc 0 t1, lam' t = -(lam0 * fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t)))
+
+/-- Theorem 7.2 corrected (deferred, programme decision 6): every optimal uniformly interior
+continuous control of the fixed-endpoint problem satisfies `theorem_7_2_conclusion`. Proved
+here in the abnormal counterexample (`theorem_7_2_abnormal`) and in the normal
+calculus-of-variations case `g = y` (`theorem_7_2_euler_lagrange`). -/
+def theorem_7_2_statement : Prop :=
+  ∀ (f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ) (Y : ℝ → Set ℝ) (x0 x1 t1 : ℝ) (xh yh : ℝ → ℝ),
+    variational_C1 f fx fy → variational_C1 g gx gy → 0 < t1 →
+    finiteHorizon_AdmissibleFixed g Y x0 x1 t1 xh yh → ContinuousOn yh (Icc 0 t1) →
+    (∃ r > 0, ∀ t ∈ Icc 0 t1, Metric.ball (yh t) r ⊆ Y t) →
+    (∀ x y, finiteHorizon_AdmissibleFixed g Y x0 x1 t1 x y → ContinuousOn y (Icc 0 t1) →
+      finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh) →
+    theorem_7_2_conclusion fx fy gx gy t1 xh yh
+
+/-- In the problem `ẋ = y²`, `x(0) = x(1) = 0`, every admissible pair with a continuous control
+has `y = 0` on `[0, 1]`: `∫ y² = x(1) − x(0) = 0`. -/
+theorem theorem_7_2_only_zero {x y : ℝ → ℝ}
+    (h : finiteHorizon_AdmissibleFixed (fun _ _ y => y ^ 2) (fun _ => univ) 0 0 1 x y)
+    (hy : ContinuousOn y (Icc 0 1)) : ∀ t ∈ Icc (0 : ℝ) 1, y t = 0 := by
+  obtain ⟨⟨hx0, hxd, -⟩, hx1⟩ := h
+  have hxc : ContinuousOn x (Icc 0 1) := fun t ht => (hxd t ht).continuousWithinAt
+  have hI : ∫ t in (0 : ℝ)..1, y t * y t = 0 := by
+    have := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le zero_le_one hxc
+      (fun t ht => ((hxd t (Ioo_subset_Icc_self ht)).hasDerivAt
+        (Icc_mem_nhds ht.1 ht.2)).hasDerivWithinAt)
+      ((hy.pow 2).intervalIntegrable_of_Icc zero_le_one)
+    rw [hx0, hx1, sub_zero] at this
+    simpa [sq] using this
+  exact variational_eq_zero_of_integral_sq one_pos hy hI
+
+/-- **Theorem 7.2 as printed is false** (missing normality, MS p. 265; Exercise 7.5's "what if
+there are no feasible variations"): `f = y`, `ẋ = y²`, `x(0) = x(1) = 0`, `Y = ℝ`. The only
+admissible continuous control is `ŷ = 0` (`theorem_7_2_only_zero`), so it is optimal and
+interior, but `f_y + λ g_y = 1 + 2λ·0 = 1 ≠ 0` for every `λ`. -/
+theorem theorem_7_2_printed_false : ¬ theorem_7_2_printed := by
+  intro h
+  have hf : variational_C1 (fun _ _ y => y) (fun _ _ _ => 0) (fun _ _ _ => 1) :=
+    ⟨fun _ _ _ => hasDerivAt_const _ _, fun _ _ y => hasDerivAt_id y, by fun_prop, by fun_prop,
+      by fun_prop⟩
+  obtain ⟨lam, -, -, -, h79, -⟩ := h (fun _ _ y => y) (fun _ _ y => y ^ 2) (fun _ _ _ => 0)
+    (fun _ _ _ => 1) (fun _ _ _ => 0) (fun _ _ y => 2 * y) (fun _ => univ) 0 0 1 (fun _ => 0)
+    (fun _ => 0) hf finiteHorizon_C1_sq one_pos
+    ⟨⟨rfl, fun t _ => by simpa using hasDerivWithinAt_const t (Icc (0 : ℝ) 1) (0 : ℝ),
+      fun _ _ => mem_univ _⟩, rfl⟩
+    continuousOn_const ⟨1, one_pos, fun _ _ => subset_univ _⟩
+    (fun x y hxy hy => by
+      have h0 := theorem_7_2_only_zero hxy hy
+      have : finiteHorizon_W (fun _ _ y => y) 1 x y = 0 := by
+        unfold finiteHorizon_W
+        rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ)) fun t ht => by
+          rw [uIcc_of_le zero_le_one] at ht; exact h0 t ht]
+        simp
+      rw [this]
+      simp [finiteHorizon_W])
+  have := h79 0 ⟨le_rfl, zero_le_one⟩
+  norm_num at this
+
+/-- The corrected conclusion holds in the counterexample with the **abnormal** multiplier
+`λ₀ = 0`, `λ = 1` (Exercise 7.5, the case with no feasible variations). -/
+theorem theorem_7_2_abnormal :
+    theorem_7_2_conclusion (fun _ _ _ => 0) (fun _ _ _ => 1) (fun _ _ _ => 0)
+      (fun _ _ y => 2 * y) 1 (fun _ => 0) (fun _ => 0) :=
+  ⟨0, fun _ => 1, fun _ => 0, Or.inl rfl, Or.inr ⟨0, ⟨le_rfl, zero_le_one⟩, one_ne_zero⟩,
+    continuous_const, fun _ => hasDerivAt_const _ _, fun _ _ => by ring, fun _ _ => by ring⟩
+
+/-- Acemoglu, Exercise 7.5, MS p. 302: in the counterexample there are no nontrivial feasible
+variations: every admissible continuous control equals `ŷ = 0` on `[0, 1]`, so no `y(t, ε)`
+with `∂y/∂ε ≠ 0` keeps `x(1, ε) = 0` (and the conclusion holds only with `λ₀ = 0`,
+`theorem_7_2_abnormal`). -/
+theorem exercise_7_5 {η : ℝ → ℝ} (hη : ∃ t ∈ Icc (0 : ℝ) 1, η t ≠ 0)
+    (hηc : ContinuousOn η (Icc 0 1)) {ε : ℝ} (hε : ε ≠ 0) (x : ℝ → ℝ) :
+    ¬ finiteHorizon_AdmissibleFixed (fun _ _ y => y ^ 2) (fun _ => univ) 0 0 1 x
+      (fun t => 0 + ε * η t) := by
+  intro h
+  obtain ⟨t, ht, hne⟩ := hη
+  have := theorem_7_2_only_zero h (continuousOn_const.add (continuousOn_const.mul hηc)) t ht
+  simp only [zero_add, mul_eq_zero] at this
+  tauto
+
+/-- First variation for the calculus-of-variations problem (`ẋ = y`, fixed endpoints): for an
+optimal `C¹` path `x̂` (with `ŷ = x̂'` continuous) and every `C¹` `ξ` with `ξ(0) = ξ(t₁) = 0`,
+`∫_0^{t₁} (F_x ξ + F_ẋ ξ̇) dt = 0`. -/
+theorem eulerLagrange_first_variation {F Fx Fy : ℝ → ℝ → ℝ → ℝ} (hF : variational_C1 F Fx Fy)
+    {x0 x1 t1 : ℝ} (ht1 : 0 < t1) {xh yh : ℝ → ℝ}
+    (had : finiteHorizon_AdmissibleFixed (fun _ _ y => y) (fun _ => univ) x0 x1 t1 xh yh)
+    (hyc : ContinuousOn yh (Icc 0 t1))
+    (hopt : ∀ x y, finiteHorizon_AdmissibleFixed (fun _ _ y => y) (fun _ => univ) x0 x1 t1 x y →
+      ContinuousOn y (Icc 0 t1) → finiteHorizon_W F t1 x y ≤ finiteHorizon_W F t1 xh yh)
+    {ξ ξ' : ℝ → ℝ} (hξ : ∀ t, HasDerivAt ξ (ξ' t) t) (hξ'c : Continuous ξ') (hξ0 : ξ 0 = 0)
+    (hξ1 : ξ t1 = 0) :
+    ∫ t in (0 : ℝ)..t1, (Fx t (xh t) (yh t) * ξ t + Fy t (xh t) (yh t) * ξ' t) = 0 := by
+  obtain ⟨⟨hx0, hxd, -⟩, hx1⟩ := had
+  set S := Icc (0 : ℝ) t1
+  have hxc : ContinuousOn xh S := fun t ht => (hxd t ht).continuousWithinAt
+  have hξc : Continuous ξ := continuous_iff_continuousAt.2 fun t => (hξ t).continuousAt
+  obtain ⟨B1, hB1⟩ := isCompact_Icc.exists_bound_of_continuousOn hξc.continuousOn (s := S)
+  obtain ⟨B2, hB2⟩ := isCompact_Icc.exists_bound_of_continuousOn hξ'c.continuousOn (s := S)
+  set B := max B1 0 + max B2 0
+  have hB : 0 ≤ B := by positivity
+  have hb1 : ∀ t ∈ S, |ξ t| ≤ B := fun t ht =>
+    (hB1 t ht).trans ((le_max_left _ _).trans (le_add_of_nonneg_right (le_max_right _ _)))
+  have hb2 : ∀ t ∈ S, |ξ' t| ≤ B := fun t ht =>
+    (hB2 t ht).trans ((le_max_left _ _).trans (le_add_of_nonneg_left (le_max_right _ _)))
+  set W : ℝ → ℝ := fun ε => ∫ t in (0 : ℝ)..t1, F t (xh t + ε * ξ t) (yh t + ε * ξ' t)
+  have hI : ∀ {φ : ℝ → ℝ}, ContinuousOn φ S → IntervalIntegrable φ volume 0 t1 :=
+    fun hφ => hφ.intervalIntegrable_of_Icc ht1.le
+  refine variational_derivative_zero (W := W) (K := 2 * B * t1) ⟨1, one_pos, fun ε _ => ?_⟩
+    fun ω hω => ?_
+  · have h0 : W 0 = finiteHorizon_W F t1 xh yh := by simp [W, finiteHorizon_W]
+    rw [h0]
+    refine hopt _ _ ⟨⟨by simp [hx0, hξ0], fun t ht => ?_, fun _ _ => mem_univ _⟩, ?_⟩
+      (hyc.add (continuousOn_const.mul hξ'c.continuousOn))
+    · exact (hxd t ht).add ((hξ t).hasDerivWithinAt.const_mul ε)
+    · simp [hx1, hξ1]
+  · obtain ⟨δ, hδ, hlin⟩ := variational_linearise hF isCompact_Icc hxc hyc hω
+    refine ⟨δ / (B + 1), by positivity, fun ε hε => ?_⟩
+    have hεB : |ε| * B ≤ δ := by
+      rw [le_div_iff₀ (by positivity)] at hε
+      nlinarith [abs_nonneg ε]
+    have h1i : IntervalIntegrable (fun t => F t (xh t + ε * ξ t) (yh t + ε * ξ' t)) volume 0 t1 :=
+      hI (variational_continuousOn_comp hF.2.2.1 (hxc.add (continuousOn_const.mul hξc.continuousOn))
+        (hyc.add (continuousOn_const.mul hξ'c.continuousOn)))
+    have h0i : IntervalIntegrable (fun t => F t (xh t) (yh t)) volume 0 t1 :=
+      hI (variational_continuousOn_comp hF.2.2.1 hxc hyc)
+    have hLi : IntervalIntegrable
+        (fun t => Fx t (xh t) (yh t) * ξ t + Fy t (xh t) (yh t) * ξ' t) volume 0 t1 :=
+      hI (((variational_continuousOn_comp hF.2.2.2.1 hxc hyc).mul hξc.continuousOn).add
+        ((variational_continuousOn_comp hF.2.2.2.2 hxc hyc).mul hξ'c.continuousOn))
+    have hsplit : W ε - W 0 - ε * ∫ t in (0 : ℝ)..t1,
+        (Fx t (xh t) (yh t) * ξ t + Fy t (xh t) (yh t) * ξ' t) =
+        ∫ t in (0 : ℝ)..t1, (F t (xh t + ε * ξ t) (yh t + ε * ξ' t) - F t (xh t) (yh t) -
+          ε * (Fx t (xh t) (yh t) * ξ t + Fy t (xh t) (yh t) * ξ' t)) := by
+      simp only [W, zero_mul, add_zero]
+      rw [intervalIntegral.integral_sub (h1i.sub h0i) (hLi.const_mul ε),
+        intervalIntegral.integral_sub h1i h0i, intervalIntegral.integral_const_mul]
+    rw [hsplit]
+    have hbound : ∀ t ∈ uIoc 0 t1, ‖F t (xh t + ε * ξ t) (yh t + ε * ξ' t) - F t (xh t) (yh t) -
+        ε * (Fx t (xh t) (yh t) * ξ t + Fy t (xh t) (yh t) * ξ' t)‖ ≤ ω * (2 * B * |ε|) := by
+      intro t ht
+      rw [uIoc_of_le ht1.le] at ht
+      have htS : t ∈ S := Ioc_subset_Icc_self ht
+      have ha : |xh t + ε * ξ t - xh t| ≤ |ε| * B := by
+        rw [add_sub_cancel_left, abs_mul]
+        exact mul_le_mul_of_nonneg_left (hb1 t htS) (abs_nonneg ε)
+      have hb : |yh t + ε * ξ' t - yh t| ≤ |ε| * B := by
+        rw [add_sub_cancel_left, abs_mul]
+        exact mul_le_mul_of_nonneg_left (hb2 t htS) (abs_nonneg ε)
+      have := hlin t htS _ _ (ha.trans hεB) (hb.trans hεB)
+      rw [Real.norm_eq_abs]
+      have heq : F t (xh t + ε * ξ t) (yh t + ε * ξ' t) - F t (xh t) (yh t) -
+          ε * (Fx t (xh t) (yh t) * ξ t + Fy t (xh t) (yh t) * ξ' t) =
+          F t (xh t + ε * ξ t) (yh t + ε * ξ' t) - F t (xh t) (yh t) -
+            Fx t (xh t) (yh t) * (xh t + ε * ξ t - xh t) -
+            Fy t (xh t) (yh t) * (yh t + ε * ξ' t - yh t) := by ring
+      rw [heq]
+      refine this.trans ?_
+      nlinarith
+    have := intervalIntegral.norm_integral_le_of_norm_le_const hbound
+    rw [Real.norm_eq_abs, sub_zero, abs_of_pos ht1] at this
+    refine this.trans (le_of_eq ?_)
+    ring
+
+/-- **Du Bois-Reymond form of the Euler–Lagrange equation.** For an optimal `C¹` path of the
+fixed-endpoint calculus-of-variations problem, `F_ẋ(t, x̂, x̂') = c + ∫_0^t F_x(s, x̂, x̂') ds` on
+`[0, t₁]` for a constant `c`. -/
+theorem eulerLagrange_integrated {F Fx Fy : ℝ → ℝ → ℝ → ℝ} (hF : variational_C1 F Fx Fy)
+    {x0 x1 t1 : ℝ} (ht1 : 0 < t1) {xh yh : ℝ → ℝ}
+    (had : finiteHorizon_AdmissibleFixed (fun _ _ y => y) (fun _ => univ) x0 x1 t1 xh yh)
+    (hyc : ContinuousOn yh (Icc 0 t1))
+    (hopt : ∀ x y, finiteHorizon_AdmissibleFixed (fun _ _ y => y) (fun _ => univ) x0 x1 t1 x y →
+      ContinuousOn y (Icc 0 t1) → finiteHorizon_W F t1 x y ≤ finiteHorizon_W F t1 xh yh) :
+    ∃ (c : ℝ) (a : ℝ → ℝ), Continuous a ∧ (∀ t ∈ Icc 0 t1, a t = Fx t (xh t) (yh t)) ∧
+      ∀ t ∈ Icc 0 t1, Fy t (xh t) (yh t) = c + ∫ s in (0 : ℝ)..t, a s := by
+  have hxc : ContinuousOn xh (Icc 0 t1) := fun t ht => (had.1.2.1 t ht).continuousWithinAt
+  set p : ℝ → ℝ := fun t => (projIcc 0 t1 ht1.le t : ℝ)
+  have hpc : Continuous p := continuous_subtype_val.comp continuous_projIcc
+  have hpS : ∀ t, p t ∈ Icc 0 t1 := fun t => (projIcc 0 t1 ht1.le t).2
+  have hpeq : ∀ t ∈ Icc 0 t1, p t = t := fun t ht => by simp [p, projIcc_of_mem ht1.le ht]
+  have hextG : ∀ {G : ℝ → ℝ → ℝ → ℝ}, Continuous (fun q : ℝ × ℝ × ℝ => G q.1 q.2.1 q.2.2) →
+      Continuous (fun t => G (p t) (xh (p t)) (yh (p t))) := fun hG =>
+    hG.comp (hpc.prodMk ((hxc.comp_continuous hpc hpS).prodMk (hyc.comp_continuous hpc hpS)))
+  set a : ℝ → ℝ := fun t => Fx (p t) (xh (p t)) (yh (p t))
+  set b : ℝ → ℝ := fun t => Fy (p t) (xh (p t)) (yh (p t))
+  have ha : Continuous a := hextG hF.2.2.2.1
+  have hb : Continuous b := hextG hF.2.2.2.2
+  set A : ℝ → ℝ := fun t => ∫ s in (0 : ℝ)..t, a s
+  have hA : ∀ t, HasDerivAt A (a t) t := fun t =>
+    intervalIntegral.integral_hasDerivAt_right (ha.intervalIntegrable _ _)
+      (ha.stronglyMeasurableAtFilter volume _) ha.continuousAt
+  have hAc : Continuous A := continuous_iff_continuousAt.2 fun t => (hA t).continuousAt
+  set B : ℝ → ℝ := fun t => b t - A t
+  have hBc : Continuous B := hb.sub hAc
+  set c : ℝ := (∫ t in (0 : ℝ)..t1, B t) / t1
+  set ξ : ℝ → ℝ := fun t => ∫ s in (0 : ℝ)..t, (B s - c)
+  have hξ : ∀ t, HasDerivAt ξ (B t - c) t := fun t =>
+    intervalIntegral.integral_hasDerivAt_right ((hBc.sub continuous_const).intervalIntegrable _ _)
+      ((hBc.sub continuous_const).stronglyMeasurableAtFilter volume _)
+      (hBc.sub continuous_const).continuousAt
+  have hξc : Continuous ξ := continuous_iff_continuousAt.2 fun t => (hξ t).continuousAt
+  have hξ0 : ξ 0 = 0 := by simp [ξ]
+  have hξ1 : ξ t1 = 0 := by
+    simp only [ξ]
+    rw [intervalIntegral.integral_sub (hBc.intervalIntegrable _ _) intervalIntegrable_const,
+      intervalIntegral.integral_const, smul_eq_mul, sub_zero]
+    simp only [c]
+    field_simp
+    ring
+  have hfv := eulerLagrange_first_variation hF ht1 had hyc hopt hξ (hBc.sub continuous_const)
+    hξ0 hξ1
+  -- integration by parts: `∫ a ξ = −∫ A ξ'`
+  have hibp : ∫ t in (0 : ℝ)..t1, (a t * ξ t + A t * (B t - c)) = 0 := by
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => (hA t).mul (hξ t))
+      (((ha.mul hξc).add (hAc.mul (hBc.sub continuous_const))).intervalIntegrable _ _)]
+    simp [hξ0, hξ1]
+  have hsq : ∫ t in (0 : ℝ)..t1, (B t - c) * (B t - c) = 0 := by
+    have hc0 : ∫ t in (0 : ℝ)..t1, c * (B t - c) = 0 := by
+      rw [intervalIntegral.integral_const_mul]
+      have : ∫ t in (0 : ℝ)..t1, (B t - c) = ξ t1 := rfl
+      rw [this, hξ1, mul_zero]
+    have hcongr : ∫ t in (0 : ℝ)..t1, (B t - c) * (B t - c) =
+        (∫ t in (0 : ℝ)..t1, (Fx t (xh t) (yh t) * ξ t + Fy t (xh t) (yh t) * (B t - c))) -
+          (∫ t in (0 : ℝ)..t1, (a t * ξ t + A t * (B t - c))) -
+          ∫ t in (0 : ℝ)..t1, c * (B t - c) := by
+      have hi1 : IntervalIntegrable (fun t => Fx t (xh t) (yh t) * ξ t +
+          Fy t (xh t) (yh t) * (B t - c)) volume 0 t1 := by
+        refine (ContinuousOn.intervalIntegrable_of_Icc ht1.le ?_)
+        exact ((variational_continuousOn_comp hF.2.2.2.1 hxc hyc).mul hξc.continuousOn).add
+          ((variational_continuousOn_comp hF.2.2.2.2 hxc hyc).mul
+            (hBc.sub continuous_const).continuousOn)
+      have hi2 : IntervalIntegrable (fun t => a t * ξ t + A t * (B t - c)) volume 0 t1 :=
+        ((ha.mul hξc).add (hAc.mul (hBc.sub continuous_const))).intervalIntegrable _ _
+      have hi3 : IntervalIntegrable (fun t => c * (B t - c)) volume 0 t1 :=
+        (continuous_const.mul (hBc.sub continuous_const)).intervalIntegrable _ _
+      rw [← intervalIntegral.integral_sub hi1 hi2,
+        ← intervalIntegral.integral_sub (hi1.sub hi2) hi3]
+      refine intervalIntegral.integral_congr fun t ht => ?_
+      rw [uIcc_of_le ht1.le] at ht
+      simp only [a, b, B, hpeq t ht]
+      ring
+    rw [hcongr, hfv, hibp, hc0]
+    ring
+  have h0 := variational_eq_zero_of_integral_sq ht1 (hBc.sub continuous_const).continuousOn hsq
+  refine ⟨c, a, ha, fun t ht => by simp only [a, hpeq t ht], fun t ht => ?_⟩
+  have h1 : b t - A t - c = 0 := h0 t ht
+  have hbt : b t = Fy t (xh t) (yh t) := by simp only [b, hpeq t ht]
+  have : Fy t (xh t) (yh t) = c + A t := by linarith
+  exact this
+
+/-- Acemoglu, **Exercise 7.3**, MS p. 301 (the Euler–Lagrange equation from the fixed-endpoint
+problem with `y = ẋ`): if `x̂` is a `C¹` path maximizing `∫_0^{t₁} F(t, x, ẋ) dt` among `C¹`
+paths with `x(0) = x₀`, `x(t₁) = x₁`, then `∂F/∂ẋ` is differentiable along `x̂` and
+`∂F/∂x − d/dt (∂F/∂ẋ) = 0`. (Printed with `∂²F/∂ẋ∂t` for the total derivative
+`d/dt (∂F/∂ẋ)`, and with the constraint "`x(t) = 0`".) -/
+theorem exercise_7_3 {F Fx Fy : ℝ → ℝ → ℝ → ℝ} (hF : variational_C1 F Fx Fy)
+    {x0 x1 t1 : ℝ} (ht1 : 0 < t1) {xh yh : ℝ → ℝ}
+    (had : finiteHorizon_AdmissibleFixed (fun _ _ y => y) (fun _ => univ) x0 x1 t1 xh yh)
+    (hyc : ContinuousOn yh (Icc 0 t1))
+    (hopt : ∀ x y, finiteHorizon_AdmissibleFixed (fun _ _ y => y) (fun _ => univ) x0 x1 t1 x y →
+      ContinuousOn y (Icc 0 t1) → finiteHorizon_W F t1 x y ≤ finiteHorizon_W F t1 xh yh) :
+    ∀ t ∈ Icc 0 t1, HasDerivWithinAt (fun s => Fy s (xh s) (yh s)) (Fx t (xh t) (yh t))
+      (Icc 0 t1) t := by
+  obtain ⟨c, a, ha, hae, hEL⟩ := eulerLagrange_integrated hF ht1 had hyc hopt
+  intro t ht
+  have hd : HasDerivAt (fun s => c + ∫ u in (0 : ℝ)..s, a u) (a t) t :=
+    (intervalIntegral.integral_hasDerivAt_right (ha.intervalIntegrable _ _)
+      (ha.stronglyMeasurableAtFilter volume _) ha.continuousAt).const_add c
+  rw [← hae t ht]
+  exact hd.hasDerivWithinAt.congr (fun s hs => hEL s hs) (hEL t ht)
+
+/-- **Theorem 7.2, normal case `g = y`** (calculus of variations): the corrected conclusion
+holds with `λ₀ = 1` and `λ = −F_ẋ` along the optimum. -/
+theorem theorem_7_2_euler_lagrange {F Fx Fy : ℝ → ℝ → ℝ → ℝ} (hF : variational_C1 F Fx Fy)
+    {x0 x1 t1 : ℝ} (ht1 : 0 < t1) {xh yh : ℝ → ℝ}
+    (had : finiteHorizon_AdmissibleFixed (fun _ _ y => y) (fun _ => univ) x0 x1 t1 xh yh)
+    (hyc : ContinuousOn yh (Icc 0 t1))
+    (hopt : ∀ x y, finiteHorizon_AdmissibleFixed (fun _ _ y => y) (fun _ => univ) x0 x1 t1 x y →
+      ContinuousOn y (Icc 0 t1) → finiteHorizon_W F t1 x y ≤ finiteHorizon_W F t1 xh yh) :
+    theorem_7_2_conclusion Fx Fy (fun _ _ _ => 0) (fun _ _ _ => 1) t1 xh yh := by
+  obtain ⟨c, a, ha, hae, hEL⟩ := eulerLagrange_integrated hF ht1 had hyc hopt
+  have hd : ∀ t, HasDerivAt (fun s => -(c + ∫ u in (0 : ℝ)..s, a u)) (-a t) t := fun t =>
+    ((intervalIntegral.integral_hasDerivAt_right (ha.intervalIntegrable _ _)
+      (ha.stronglyMeasurableAtFilter volume _) ha.continuousAt).const_add c).neg
+  refine ⟨1, fun s => -(c + ∫ u in (0 : ℝ)..s, a u), fun t => -a t, Or.inr rfl, Or.inl rfl,
+    ha.neg, hd, fun t ht => ?_, fun t ht => ?_⟩
+  · simp only [hEL t ht]; ring
+  · simp only [hae t ht]; ring
+
+/-- **Mangasarian, fixed terminal state** (scalar, the fixed-endpoint version of Theorem 7.4
+used with Theorem 7.2; MS p. 269): (7.13)–(7.15) and joint concavity of `H` give optimality
+among admissible pairs with `x(t₁) = x̂(t₁)`, with no condition on `λ(t₁)`. -/
+theorem theorem_7_4_fixed {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ} (hf : variational_C1 f fx fy)
+    (hg : variational_C1 g gx gy) {Y : ℝ → Set ℝ} {x0 x1 t1 : ℝ} (ht1 : 0 ≤ t1)
+    {xh yh lam lam' : ℝ → ℝ} (hadm : finiteHorizon_AdmissibleFixed g Y x0 x1 t1 xh yh)
+    (hyc : ContinuousOn yh (Icc 0 t1))
+    (hlam : ∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t)
+    (h713 : ∀ t ∈ Icc 0 t1, fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0)
+    (h714 : ∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t)))
+    (hconc : ∀ t ∈ Icc 0 t1,
+      ConcaveOn ℝ (univ ×ˢ Y t) (fun p : ℝ × ℝ => finiteHorizon_H f g t p.1 p.2 (lam t)))
+    {x y : ℝ → ℝ} (hxy : finiteHorizon_AdmissibleFixed g Y x0 x1 t1 x y)
+    (hfi : IntervalIntegrable (fun t => f t (x t) (y t)) volume 0 t1) :
+    finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh := by
+  have key := finiteHorizon_mangasarian (E := ℝ) (F := ℝ) ht1 hadm.1
+    (finiteHorizon_integrable hf.2.2.1 ht1 hadm.1 hyc) hlam
+    (fun t _ => finiteHorizon_H_hasFDerivAt hf hg t (xh t) (yh t) (lam t))
+    (fun t ht v => by simp [h713 t ht]) (fun t ht u => by simp [h714 t ht]; ring)
+    (fun t ht => (hconc t ht).congr fun p _ => by
+      simp only [finiteHorizon_H, finiteHorizon_inner_real]) hxy.1 hfi
+  rw [hxy.2, hadm.2, sub_self, inner_zero_right, sub_zero] at key
+  exact key
+
+/-- Acemoglu, **Exercise 7.8**, MS p. 302: Arrow's theorem for the fixed-endpoint problem
+(7.11): instead of `λ(t₁) = 0` the proof uses `x(t₁) = x̂(t₁) = x₁`. As in `theorem_7_5`, the
+maximum condition `M(t, x̂, λ) = H(t, x̂, ŷ, λ)` is assumed (it does not follow from (7.13)). -/
+theorem exercise_7_8 {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ} (hf : variational_C1 f fx fy)
+    (hg : variational_C1 g gx gy) {Y : ℝ → Set ℝ} {x0 x1 t1 : ℝ} (ht1 : 0 ≤ t1)
+    {xh yh lam lam' : ℝ → ℝ} {M : ℝ → ℝ → ℝ}
+    (hadm : finiteHorizon_AdmissibleFixed g Y x0 x1 t1 xh yh) (hyc : ContinuousOn yh (Icc 0 t1))
+    (hlam : ∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t)
+    (h714 : ∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t)))
+    (hM : ∀ t ∈ Icc 0 t1, ∀ u, IsLUB ((fun v => finiteHorizon_H f g t u v (lam t)) '' Y t) (M t u))
+    (hmax : ∀ t ∈ Icc 0 t1, M t (xh t) = finiteHorizon_H f g t (xh t) (yh t) (lam t))
+    (hMconc : ∀ t ∈ Icc 0 t1, ConcaveOn ℝ univ (M t))
+    {x y : ℝ → ℝ} (hxy : finiteHorizon_AdmissibleFixed g Y x0 x1 t1 x y)
+    (hfi : IntervalIntegrable (fun t => f t (x t) (y t)) volume 0 t1) :
+    finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh := by
+  have key := finiteHorizon_arrow (E := ℝ) (F := ℝ) ht1 hadm.1
+    (finiteHorizon_integrable hf.2.2.1 ht1 hadm.1 hyc) hlam
+    (fun t _ => finiteHorizon_H_hasFDerivAt_x hf hg t (xh t) (yh t) (lam t))
+    (fun t ht u => by simp [h714 t ht]; ring)
+    (fun t ht u v hv => by
+      have := (hM t ht u).1 (mem_image_of_mem _ hv)
+      rw [finiteHorizon_inner_real]
+      simpa only [finiteHorizon_H] using this)
+    (fun t ht => by rw [finiteHorizon_inner_real]; simpa only [finiteHorizon_H] using hmax t ht)
+    hMconc hxy.1 hfi
+  rw [hxy.2, hadm.2, sub_self, inner_zero_right, sub_zero] at key
+  exact key
+
+/-- The tangent-line inequality for `√(1 + y²)` (Cauchy–Schwarz for `(1, m)·(1, y)`):
+`√(1 + m²) + m (y − m)/√(1 + m²) ≤ √(1 + y²)`. -/
+theorem shortestPath_tangent (m y : ℝ) :
+    √(1 + m ^ 2) + m / √(1 + m ^ 2) * (y - m) ≤ √(1 + y ^ 2) := by
+  have hs : 0 < √(1 + m ^ 2) := Real.sqrt_pos.2 (by positivity)
+  have hss : √(1 + m ^ 2) ^ 2 = 1 + m ^ 2 := Real.sq_sqrt (by positivity)
+  have hcs : 1 + m * y ≤ √(1 + m ^ 2) * √(1 + y ^ 2) := by
+    rw [← Real.sqrt_mul (by positivity)]
+    refine Real.le_sqrt_of_sq_le ?_
+    nlinarith [sq_nonneg (m - y)]
+  have : √(1 + m ^ 2) + m / √(1 + m ^ 2) * (y - m) = (1 + m * y) / √(1 + m ^ 2) := by
+    field_simp
+    nlinarith [hss]
+  rw [this, div_le_iff₀ hs]
+  linarith
+
+/-- `s ↦ s / √(1 + s²)` is injective. -/
+theorem shortestPath_injective {a b : ℝ} (h : a / √(1 + a ^ 2) = b / √(1 + b ^ 2)) : a = b := by
+  have ha : 0 < √(1 + a ^ 2) := Real.sqrt_pos.2 (by positivity)
+  have hb : 0 < √(1 + b ^ 2) := Real.sqrt_pos.2 (by positivity)
+  have haa : √(1 + a ^ 2) ^ 2 = 1 + a ^ 2 := Real.sq_sqrt (by positivity)
+  have hbb : √(1 + b ^ 2) ^ 2 = 1 + b ^ 2 := Real.sq_sqrt (by positivity)
+  rw [div_eq_div_iff ha.ne' hb.ne'] at h
+  have hsq : a ^ 2 = b ^ 2 := by
+    have := congrArg (· ^ 2) h
+    simp only [mul_pow, haa, hbb] at this
+    nlinarith
+  rcases sq_eq_sq_iff_eq_or_eq_neg.1 hsq with hab | hab
+  · exact hab
+  · subst hab
+    have : √(1 + (-b) ^ 2) = √(1 + b ^ 2) := by rw [neg_sq]
+    rw [this] at h
+    nlinarith [mul_pos ha hb]
+
+/-- The arc-length integrand `F(t, x, ẋ) = −√(1 + ẋ²)` of Exercise 7.4 is `C¹`, with
+`F_ẋ = −ẋ/√(1 + ẋ²)`. -/
+theorem shortestPath_C1 : variational_C1 (fun _ _ y => -√(1 + y ^ 2)) (fun _ _ _ => 0)
+    (fun _ _ y => -(y / √(1 + y ^ 2))) := by
+  refine ⟨fun _ _ _ => hasDerivAt_const _ _, fun _ _ y => ?_, by fun_prop, by fun_prop, ?_⟩
+  · have hpos : 0 < √(1 + y ^ 2) := Real.sqrt_pos.2 (by positivity)
+    have h := (((hasDerivAt_pow 2 y).const_add 1).sqrt (by positivity)).neg
+    convert h using 1
+    field_simp
+    ring
+  · refine (Continuous.div (by fun_prop) (by fun_prop) fun p => ?_).neg
+    exact (Real.sqrt_pos.2 (by positivity)).ne'
+
+/-- Acemoglu, **Exercise 7.4**, MS pp. 301–302, sufficiency: the straight line
+`x(t) = x₀ + m t`, `m = (x₁ − x₀)/t₁`, maximizes `−∫_0^{t₁} √(1 + ẋ²) dt` (minimizes arc
+length) among all admissible paths with `x(0) = x₀`, `x(t₁) = x₁` (Mangasarian with the
+constant costate `λ = m/√(1 + m²)`). -/
+theorem exercise_7_4_line_optimal {x0 x1 t1 : ℝ} (ht1 : 0 < t1) {x y : ℝ → ℝ}
+    (hxy : finiteHorizon_AdmissibleFixed (fun _ _ y => y) (fun _ => univ) x0 x1 t1 x y)
+    (hi : IntervalIntegrable (fun t => -√(1 + y t ^ 2)) volume 0 t1) :
+    finiteHorizon_W (fun _ _ y => -√(1 + y ^ 2)) t1 x y ≤
+      finiteHorizon_W (fun _ _ y => -√(1 + y ^ 2)) t1 (fun t => x0 + (x1 - x0) / t1 * t)
+        (fun _ => (x1 - x0) / t1) := by
+  set m := (x1 - x0) / t1
+  have hxh : ∀ t ∈ Icc 0 t1, HasDerivWithinAt (fun t => x0 + m * t) m (Icc 0 t1) t :=
+    fun t _ => by simpa using ((hasDerivAt_id t).const_mul m).const_add x0 |>.hasDerivWithinAt
+  have hcore := finiteHorizon_sufficiency_core (E := ℝ) (lam := fun _ => m / √(1 + m ^ 2))
+    (lam' := fun _ => 0) (fc := fun t => -√(1 + y t ^ 2)) (fh := fun _ => -√(1 + m ^ 2))
+    ht1.le (fun t _ => hasDerivWithinAt_const _ _ _) hxy.1.2.1 hxh
+    (by rw [hxy.1.1]; simp) hi intervalIntegrable_const (fun t _ => by
+      simp only [finiteHorizon_inner_real, zero_mul, sub_zero]
+      have := shortestPath_tangent m (y t)
+      linarith)
+  have hend : x t1 - (x0 + m * t1) = 0 := by
+    rw [hxy.2]; simp only [m]; field_simp; ring
+  rw [hend, inner_zero_right, sub_zero] at hcore
+  simpa [finiteHorizon_W] using hcore
+
+/-- Acemoglu, **Exercise 7.4**, necessity: a `C¹` path minimizing arc length between
+`(0, x₀)` and `(t₁, x₁)` satisfies the Euler–Lagrange equation
+`d/dt [ẋ (1 + ẋ²)^{−1/2}] = 0` (printed as `d/dt [ẋ (1 + ẋ²)] = 0`), hence has constant slope
+(`ẍ = 0`): it is the straight line. -/
+theorem exercise_7_4 {x0 x1 t1 : ℝ} (ht1 : 0 < t1) {xh yh : ℝ → ℝ}
+    (had : finiteHorizon_AdmissibleFixed (fun _ _ y => y) (fun _ => univ) x0 x1 t1 xh yh)
+    (hyc : ContinuousOn yh (Icc 0 t1))
+    (hopt : ∀ x y, finiteHorizon_AdmissibleFixed (fun _ _ y => y) (fun _ => univ) x0 x1 t1 x y →
+      ContinuousOn y (Icc 0 t1) → finiteHorizon_W (fun _ _ y => -√(1 + y ^ 2)) t1 x y ≤
+        finiteHorizon_W (fun _ _ y => -√(1 + y ^ 2)) t1 xh yh) :
+    (∀ t ∈ Icc 0 t1, HasDerivWithinAt (fun s => yh s / √(1 + yh s ^ 2)) 0 (Icc 0 t1) t) ∧
+    ∀ t ∈ Icc 0 t1, yh t = (x1 - x0) / t1 ∧ xh t = x0 + (x1 - x0) / t1 * t := by
+  have hEL := exercise_7_3 shortestPath_C1 ht1 had hyc hopt
+  have hEL' : ∀ t ∈ Icc 0 t1,
+      HasDerivWithinAt (fun s => yh s / √(1 + yh s ^ 2)) 0 (Icc 0 t1) t := fun t ht => by
+    have h := (hEL t ht).neg
+    rw [neg_zero] at h
+    exact h.congr (fun s _ => by simp) (by simp)
+  refine ⟨hEL', ?_⟩
+  set φ := fun s => yh s / √(1 + yh s ^ 2)
+  have hφc : ContinuousOn φ (Icc 0 t1) := fun t ht => (hEL' t ht).continuousWithinAt
+  have hright : ∀ {u : ℝ → ℝ} {u' : ℝ → ℝ},
+      (∀ t ∈ Icc 0 t1, HasDerivWithinAt u (u' t) (Icc 0 t1) t) →
+      ∀ t ∈ Ico 0 t1, HasDerivWithinAt u (u' t) (Ici t) t := fun hu t ht =>
+    (hu t (Ico_subset_Icc_self ht)).mono_of_mem_nhdsWithin
+      (mem_of_superset (Icc_mem_nhdsGE ht.2) (Icc_subset_Icc_left ht.1))
+  have hconst := constant_of_has_deriv_right_zero hφc (hright (u' := fun _ => 0) hEL')
+  have hy : ∀ t ∈ Icc 0 t1, yh t = yh 0 := fun t ht => shortestPath_injective (hconst t ht)
+  -- the state is affine
+  set k := yh 0
+  have hd : ∀ t ∈ Icc 0 t1, HasDerivWithinAt (fun s => xh s - (x0 + k * s)) 0 (Icc 0 t1) t := by
+    intro t ht
+    have h1 := had.1.2.1 t ht
+    have h2 : HasDerivWithinAt (fun s => x0 + k * s) k (Icc 0 t1) t := by
+      simpa using ((hasDerivAt_id t).const_mul k).const_add x0 |>.hasDerivWithinAt
+    have := h1.sub h2
+    simp only at this
+    rwa [hy t ht, sub_self] at this
+  have hxc := constant_of_has_deriv_right_zero
+    (fun t ht => (hd t ht).continuousWithinAt) (hright (u' := fun _ => 0) hd)
+  have hx : ∀ t ∈ Icc 0 t1, xh t = x0 + k * t := fun t ht => by
+    have := hxc t ht
+    simp only [had.1.1, mul_zero, add_zero, sub_self] at this
+    linarith
+  have hk : k = (x1 - x0) / t1 := by
+    have := hx t1 ⟨ht1.le, le_rfl⟩
+    rw [had.2] at this
+    field_simp
+    linarith
+  exact fun t ht => ⟨(hy t ht).trans hk, (hx t ht).trans (by rw [hk])⟩
+
+end FixedEndpoint
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Vector states and controls (Acemoglu, §7.2.2)
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.2.2 (MS pp. 271–273), Exercise 7.10.
+States live in a finite-dimensional real inner product space `E` (the book's `ℝ^K`), controls in
+`F` (the book's `ℝ^N`); `λ(t) ∈ E` and `λ g` is the inner product.
+
+* Theorem 7.6: as printed false, `theorem_7_6_printed`, `theorem_7_6_printed_false`; corrected
+  conclusion `theorem_7_6_conclusion` with `λ₀`; the general `theorem_7_6_statement` (which is
+  also Exercise 7.10) is deferred (decision 6); abnormal instance `theorem_7_6_abnormal`.
+* Theorem 7.7 (Mangasarian, vector, fixed endpoint): `theorem_7_7`, `theorem_7_7_unique`.
+* Theorem 7.8 (Arrow, vector, fixed endpoint, with the maximum condition): `theorem_7_8`,
+  `theorem_7_8_unique` (state path only).
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory
+
+section Vector
+
+/-- Theorem 7.6 as printed (MS p. 272): for (7.21)–(7.23) with `C¹` data and an optimal
+uniformly interior continuous control, there is a `C¹` costate with (7.25)
+`D_y H = 0` and (7.26) `λ̇ = −D_x H`. -/
+def theorem_7_6_printed : Prop :=
+  ∀ (E F : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    (f : ℝ → E → F → ℝ) (g : ℝ → E → F → E) (Y : ℝ → Set F) (x0 x1 : E) (t1 : ℝ)
+    (xh : ℝ → E) (yh : ℝ → F),
+    ContDiff ℝ 1 (fun p : ℝ × E × F => f p.1 p.2.1 p.2.2) →
+    ContDiff ℝ 1 (fun p : ℝ × E × F => g p.1 p.2.1 p.2.2) → 0 < t1 →
+    finiteHorizon_AdmissibleFixed g Y x0 x1 t1 xh yh → ContinuousOn yh (Icc 0 t1) →
+    (∃ r > 0, ∀ t ∈ Icc 0 t1, Metric.ball (yh t) r ⊆ Y t) →
+    (∀ x y, finiteHorizon_AdmissibleFixed g Y x0 x1 t1 x y → ContinuousOn y (Icc 0 t1) →
+      finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh) →
+    ∃ lam lam' : ℝ → E, Continuous lam' ∧ (∀ t, HasDerivAt lam (lam' t) t) ∧
+      (∀ t ∈ Icc 0 t1,
+        fderiv ℝ (fun v => f t (xh t) v + inner ℝ (lam t) (g t (xh t) v)) (yh t) = 0) ∧
+      (∀ t ∈ Icc 0 t1, ∀ u : E,
+        fderiv ℝ (fun w => f t w (yh t) + inner ℝ (lam t) (g t w (yh t))) (xh t) u =
+          -inner ℝ (lam' t) u)
+
+/-- **Theorem 7.6 as printed is false** (missing normality; also Exercise 7.10): the scalar
+counterexample of `theorem_7_2_printed_false` (`K = N = 1`): `f = y`, `ẋ = y²`,
+`x(0) = x(1) = 0`; `D_y H = (1 + 2λ·0) = 1 ≠ 0`. -/
+theorem theorem_7_6_printed_false : ¬ theorem_7_6_printed := by
+  intro h
+  obtain ⟨lam, -, -, -, h725, -⟩ := h ℝ ℝ (fun _ _ y => y) (fun _ _ y => y ^ 2)
+    (fun _ => univ) 0 0 1 (fun _ => 0) (fun _ => 0) (by fun_prop) (by fun_prop) one_pos
+    ⟨⟨rfl, fun t _ => by simpa using hasDerivWithinAt_const t (Icc (0 : ℝ) 1) (0 : ℝ),
+      fun _ _ => mem_univ _⟩, rfl⟩
+    continuousOn_const ⟨1, one_pos, fun _ _ => subset_univ _⟩
+    (fun x y hxy hy => by
+      have h0 := theorem_7_2_only_zero hxy hy
+      have : finiteHorizon_W (fun _ _ y => y) 1 x y = 0 := by
+        unfold finiteHorizon_W
+        rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ)) fun t ht => by
+          rw [uIcc_of_le zero_le_one] at ht; exact h0 t ht]
+        simp
+      rw [this]
+      simp [finiteHorizon_W])
+  have h0 := h725 0 ⟨le_rfl, zero_le_one⟩
+  have hd : HasDerivAt (fun v : ℝ => v + inner ℝ (lam 0) (v ^ 2)) 1 0 := by
+    have := (hasDerivAt_id (0 : ℝ)).add ((hasDerivAt_pow 2 (0 : ℝ)).const_mul (lam 0))
+    simp only [finiteHorizon_inner_real]
+    convert this using 1
+    · funext v; simp
+    · simp
+  rw [hd.hasFDerivAt.fderiv] at h0
+  have := congrArg (fun L : ℝ →L[ℝ] ℝ => L 1) h0
+  simp at this
+
+/-- The conclusion of Theorem 7.6 corrected (Pontryagin's form): `λ₀ ∈ {0, 1}` and a `C¹`
+costate `λ`, not both zero, with `D_y (λ₀ f + ⟪λ, g⟫) = 0` and
+`⟪λ̇, u⟫ = −D_x (λ₀ f + ⟪λ, g⟫) u`. -/
+def theorem_7_6_conclusion {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] (f : ℝ → E → F → ℝ) (g : ℝ → E → F → E)
+    (t1 : ℝ) (xh : ℝ → E) (yh : ℝ → F) : Prop :=
+  ∃ (lam0 : ℝ) (lam lam' : ℝ → E), (lam0 = 0 ∨ lam0 = 1) ∧
+    (lam0 = 1 ∨ ∃ t ∈ Icc 0 t1, lam t ≠ 0) ∧ Continuous lam' ∧
+    (∀ t, HasDerivAt lam (lam' t) t) ∧
+    (∀ t ∈ Icc 0 t1,
+      fderiv ℝ (fun v => lam0 * f t (xh t) v + inner ℝ (lam t) (g t (xh t) v)) (yh t) = 0) ∧
+    (∀ t ∈ Icc 0 t1, ∀ u : E,
+      fderiv ℝ (fun w => lam0 * f t w (yh t) + inner ℝ (lam t) (g t w (yh t))) (xh t) u =
+        -inner ℝ (lam' t) u)
+
+/-- Theorem 7.6 corrected (deferred, programme decision 6; Exercise 7.10 asks for its proof):
+every optimal uniformly interior continuous control of (7.21)–(7.23) satisfies
+`theorem_7_6_conclusion`. The general proof needs a controllability (or needle-variation)
+argument; the scalar normal case `g = y` is `theorem_7_2_euler_lagrange` and the abnormal
+counterexample satisfies it (`theorem_7_6_abnormal`). -/
+def theorem_7_6_statement : Prop :=
+  ∀ (E F : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+    (f : ℝ → E → F → ℝ) (g : ℝ → E → F → E) (Y : ℝ → Set F) (x0 x1 : E) (t1 : ℝ)
+    (xh : ℝ → E) (yh : ℝ → F),
+    ContDiff ℝ 1 (fun p : ℝ × E × F => f p.1 p.2.1 p.2.2) →
+    ContDiff ℝ 1 (fun p : ℝ × E × F => g p.1 p.2.1 p.2.2) → 0 < t1 →
+    finiteHorizon_AdmissibleFixed g Y x0 x1 t1 xh yh → ContinuousOn yh (Icc 0 t1) →
+    (∃ r > 0, ∀ t ∈ Icc 0 t1, Metric.ball (yh t) r ⊆ Y t) →
+    (∀ x y, finiteHorizon_AdmissibleFixed g Y x0 x1 t1 x y → ContinuousOn y (Icc 0 t1) →
+      finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh) →
+    theorem_7_6_conclusion f g t1 xh yh
+
+/-- The corrected conclusion holds in the counterexample of `theorem_7_6_printed_false` with
+`λ₀ = 0`, `λ = 1`. -/
+theorem theorem_7_6_abnormal :
+    theorem_7_6_conclusion (fun _ _ y => y) (fun _ _ y => y ^ 2) 1 (fun _ => (0 : ℝ))
+      (fun _ => (0 : ℝ)) := by
+  refine ⟨0, fun _ => 1, fun _ => 0, Or.inl rfl, Or.inr ⟨0, ⟨le_rfl, zero_le_one⟩, one_ne_zero⟩,
+    continuous_const, fun _ => hasDerivAt_const _ _, fun t _ => ?_, fun t _ u => ?_⟩
+  · have hd : HasDerivAt (fun v : ℝ => 0 * v + inner ℝ (1 : ℝ) (v ^ 2)) 0 0 := by
+      have := (hasDerivAt_pow 2 (0 : ℝ))
+      simp only [finiteHorizon_inner_real, zero_mul, one_mul, zero_add]
+      simpa using this
+    rw [hd.hasFDerivAt.fderiv]
+    ext
+    simp
+  · simp
+
+variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup F]
+  [NormedSpace ℝ F]
+
+/-- **Theorem 7.7** (Acemoglu, Mangasarian's Sufficient Conditions, vector form, MS pp. 272–273):
+for (7.21)–(7.23) (fixed terminal state `x(t₁) = x₁`), if `(x̂, ŷ)` and a `C¹` costate satisfy
+(7.25) `D_y H = 0`, (7.26) `λ̇ = −D_x H` (with `L t` the derivative of
+`H(t, ·, ·, λ(t)) = f + ⟪λ, g⟫` at `(x̂, ŷ)`), (7.27), and `H(t, ·, ·, λ(t))` is jointly
+concave on `E × Y(t)`, then `(x̂, ŷ)` maximizes (7.21) among admissible pairs with integrable
+payoff. -/
+theorem theorem_7_7 {f : ℝ → E → F → ℝ} {g : ℝ → E → F → E} {Y : ℝ → Set F} {x0 x1 : E}
+    {t1 : ℝ} (ht1 : 0 ≤ t1) {xh : ℝ → E} {yh : ℝ → F} {lam lam' : ℝ → E}
+    {L : ℝ → (E × F) →L[ℝ] ℝ} (hadm : finiteHorizon_AdmissibleFixed g Y x0 x1 t1 xh yh)
+    (hfh : IntervalIntegrable (fun t => f t (xh t) (yh t)) volume 0 t1)
+    (hlam : ∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t)
+    (hH : ∀ t ∈ Icc 0 t1, HasFDerivAt
+      (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2)) (L t) (xh t, yh t))
+    (h725 : ∀ t ∈ Icc 0 t1, ∀ v : F, L t (0, v) = 0)
+    (h726 : ∀ t ∈ Icc 0 t1, ∀ u : E, L t (u, 0) = -inner ℝ (lam' t) u)
+    (hconc : ∀ t ∈ Icc 0 t1,
+      ConcaveOn ℝ (univ ×ˢ Y t) (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2)))
+    {x : ℝ → E} {y : ℝ → F} (hxy : finiteHorizon_AdmissibleFixed g Y x0 x1 t1 x y)
+    (hf : IntervalIntegrable (fun t => f t (x t) (y t)) volume 0 t1) :
+    finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh := by
+  have key := finiteHorizon_mangasarian ht1 hadm.1 hfh hlam hH h725 h726 hconc hxy.1 hf
+  rw [hxy.2, hadm.2, sub_self, inner_zero_right, sub_zero] at key
+  exact key
+
+/-- **Theorem 7.7, uniqueness** (MS p. 273): with strict joint concavity, continuous `f`, `g`
+and `λ̇`, every admissible pair with a continuous control attaining the maximum coincides with
+`(x̂, ŷ)` on `[0, t₁]`. -/
+theorem theorem_7_7_unique {f : ℝ → E → F → ℝ} {g : ℝ → E → F → E}
+    (hfc : Continuous (fun p : ℝ × E × F => f p.1 p.2.1 p.2.2))
+    (hgc : Continuous (fun p : ℝ × E × F => g p.1 p.2.1 p.2.2)) {Y : ℝ → Set F} {x0 x1 : E}
+    {t1 : ℝ} (ht1 : 0 < t1) {xh : ℝ → E} {yh : ℝ → F} {lam lam' : ℝ → E}
+    {L : ℝ → (E × F) →L[ℝ] ℝ} (hadm : finiteHorizon_AdmissibleFixed g Y x0 x1 t1 xh yh)
+    (hyhc : ContinuousOn yh (Icc 0 t1))
+    (hlam : ∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t)
+    (hlam'c : ContinuousOn lam' (Icc 0 t1))
+    (hH : ∀ t ∈ Icc 0 t1, HasFDerivAt
+      (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2)) (L t) (xh t, yh t))
+    (h725 : ∀ t ∈ Icc 0 t1, ∀ v : F, L t (0, v) = 0)
+    (h726 : ∀ t ∈ Icc 0 t1, ∀ u : E, L t (u, 0) = -inner ℝ (lam' t) u)
+    (hconc : ∀ t ∈ Icc 0 t1, StrictConcaveOn ℝ (univ ×ˢ Y t)
+      (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2)))
+    {x : ℝ → E} {y : ℝ → F} (hxy : finiteHorizon_AdmissibleFixed g Y x0 x1 t1 x y)
+    (hyc : ContinuousOn y (Icc 0 t1))
+    (hge : finiteHorizon_W f t1 xh yh ≤ finiteHorizon_W f t1 x y) :
+    ∀ t ∈ Icc 0 t1, x t = xh t ∧ y t = yh t := by
+  refine finiteHorizon_mangasarian_unique hfc hgc ht1 hadm.1 hyhc hlam hlam'c hH h725 h726 hconc
+    hxy.1 hyc ?_
+  rw [hxy.2, hadm.2, sub_self, inner_zero_right, sub_zero]
+  exact hge
+
+omit [NormedAddCommGroup F] [NormedSpace ℝ F] in
+/-- **Theorem 7.8** (Acemoglu, Arrow's Sufficient Conditions, vector form, MS p. 273),
+corrected: with `M(t, ·)` the maximized Hamiltonian (least upper bound over `Y(t)`), concave,
+attained by `ŷ(t)` at `x̂(t)` (the maximum condition), and (7.26)–(7.27), `(x̂, ŷ)` maximizes
+(7.21) among admissible pairs with integrable payoff. -/
+theorem theorem_7_8 {f : ℝ → E → F → ℝ} {g : ℝ → E → F → E} {Y : ℝ → Set F} {x0 x1 : E}
+    {t1 : ℝ} (ht1 : 0 ≤ t1) {xh : ℝ → E} {yh : ℝ → F} {lam lam' : ℝ → E} {M : ℝ → E → ℝ}
+    {Lx : ℝ → E →L[ℝ] ℝ} (hadm : finiteHorizon_AdmissibleFixed g Y x0 x1 t1 xh yh)
+    (hfh : IntervalIntegrable (fun t => f t (xh t) (yh t)) volume 0 t1)
+    (hlam : ∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t)
+    (hH : ∀ t ∈ Icc 0 t1, HasFDerivAt
+      (fun u : E => f t u (yh t) + inner ℝ (lam t) (g t u (yh t))) (Lx t) (xh t))
+    (h726 : ∀ t ∈ Icc 0 t1, ∀ u : E, Lx t u = -inner ℝ (lam' t) u)
+    (hM : ∀ t ∈ Icc 0 t1, ∀ u,
+      IsLUB ((fun v => f t u v + inner ℝ (lam t) (g t u v)) '' Y t) (M t u))
+    (hmax : ∀ t ∈ Icc 0 t1, M t (xh t) = f t (xh t) (yh t) + inner ℝ (lam t) (g t (xh t) (yh t)))
+    (hMconc : ∀ t ∈ Icc 0 t1, ConcaveOn ℝ univ (M t))
+    {x : ℝ → E} {y : ℝ → F} (hxy : finiteHorizon_AdmissibleFixed g Y x0 x1 t1 x y)
+    (hf : IntervalIntegrable (fun t => f t (x t) (y t)) volume 0 t1) :
+    finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh := by
+  have key := finiteHorizon_arrow ht1 hadm.1 hfh hlam hH h726
+    (fun t ht u v hv => (hM t ht u).1 (mem_image_of_mem _ hv)) hmax hMconc hxy.1 hf
+  rw [hxy.2, hadm.2, sub_self, inner_zero_right, sub_zero] at key
+  exact key
+
+omit [NormedSpace ℝ F] in
+/-- **Theorem 7.8, uniqueness** (corrected): with `M(t, ·)` strictly concave, every admissible
+pair with a continuous control attaining the maximum has the same state path. The book's
+uniqueness of the pair fails (`theorem_7_5_printed_unique_false` is also a counterexample with
+fixed endpoint: both pairs end at `x(1) = 0`). -/
+theorem theorem_7_8_unique {f : ℝ → E → F → ℝ} {g : ℝ → E → F → E}
+    (hfc : Continuous (fun p : ℝ × E × F => f p.1 p.2.1 p.2.2))
+    (hgc : Continuous (fun p : ℝ × E × F => g p.1 p.2.1 p.2.2)) {Y : ℝ → Set F} {x0 x1 : E}
+    {t1 : ℝ} (ht1 : 0 < t1) {xh : ℝ → E} {yh : ℝ → F} {lam lam' : ℝ → E} {M : ℝ → E → ℝ}
+    {Lx : ℝ → E →L[ℝ] ℝ} (hadm : finiteHorizon_AdmissibleFixed g Y x0 x1 t1 xh yh)
+    (hyhc : ContinuousOn yh (Icc 0 t1))
+    (hlam : ∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t)
+    (hlam'c : ContinuousOn lam' (Icc 0 t1))
+    (hH : ∀ t ∈ Icc 0 t1, HasFDerivAt
+      (fun u : E => f t u (yh t) + inner ℝ (lam t) (g t u (yh t))) (Lx t) (xh t))
+    (h726 : ∀ t ∈ Icc 0 t1, ∀ u : E, Lx t u = -inner ℝ (lam' t) u)
+    (hM : ∀ t ∈ Icc 0 t1, ∀ u,
+      IsLUB ((fun v => f t u v + inner ℝ (lam t) (g t u v)) '' Y t) (M t u))
+    (hmax : ∀ t ∈ Icc 0 t1, M t (xh t) = f t (xh t) (yh t) + inner ℝ (lam t) (g t (xh t) (yh t)))
+    (hMconc : ∀ t ∈ Icc 0 t1, StrictConcaveOn ℝ univ (M t))
+    {x : ℝ → E} {y : ℝ → F} (hxy : finiteHorizon_AdmissibleFixed g Y x0 x1 t1 x y)
+    (hyc : ContinuousOn y (Icc 0 t1))
+    (hge : finiteHorizon_W f t1 xh yh ≤ finiteHorizon_W f t1 x y) :
+    ∀ t ∈ Icc 0 t1, x t = xh t := by
+  refine finiteHorizon_arrow_unique hfc hgc ht1 hadm.1 hyhc hlam hlam'c hH h726
+    (fun t ht u v hv => (hM t ht u).1 (mem_image_of_mem _ hv)) hmax hMconc hxy.1 hyc ?_
+  rw [hxy.2, hadm.2, sub_self, inner_zero_right, sub_zero]
+  exact hge
+
+end Vector
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Worked instances, Example 7.1 and Exercises 7.1, 7.2, 7.6, 7.9 (Acemoglu, §§7.1–7.2)
+
+Acemoglu, *Introduction to Modern Economic Growth*, §§7.1–7.2 (MS pp. 265–271) and
+Exercises 7.1, 7.2, 7.6, 7.9 (MS pp. 301–302).
+
+* Non-vacuity: `theorem_7_4_instance` (Mangasarian on `max ∫ (x − y²/2)`, `ẋ = y`) and
+  `theorem_7_1_instance` (its hypotheses meet Theorem 7.1), with `examples_C1_quad`,
+  `examples_C1_y`, `examples_quad_deriv`, `examples_quad_concave`.
+* Exercise 7.9: corrected `exercise_7_9` (`λ > 0` on `[0, t₁)`), `exercise_7_9_free` (for the
+  optimum of Theorem 7.1); as printed false, `exercise_7_9_printed_false_free`,
+  `exercise_7_9_printed_false_fixed`.
+* Exercise 7.1: `exercise_7_1_printed`, `exercise_7_1_printed_false`, corrected `exercise_7_1`.
+* Exercise 7.2: corrected `exercise_7_2` (under Arrow's hypotheses); as printed false,
+  `exercise_7_2_printed_false` (maximized Hamiltonian with a kink at `x̂`).
+* Example 7.1: `example_7_1_C1`, `example_7_1_C1_budget`, `example_7_1_costate`,
+  `example_7_1_euler` (corrected Euler rule), `example_7_1_profile`, `example_7_1_continued`,
+  `example_7_1_optimal` (sufficiency).
+* Exercise 7.6: `exercise_7_6_integral_exp`, `exercise_7_6_budget`, `exercise_7_6_log_rule`,
+  `exercise_7_6` (closed form for `c(0)`), `exercise_7_6_const_wage`, `exercise_7_6_assets`,
+  `exercise_7_6_wage_profile`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory
+
+section Examples
+
+/-- `f(t, x, y) = x − y²/2` is `C¹`. -/
+theorem examples_C1_quad : variational_C1 (fun _ x y => x - y ^ 2 / 2) (fun _ _ _ => 1)
+    (fun _ _ y => -y) := by
+  refine ⟨fun _ x y => ?_, fun _ x y => ?_, by fun_prop, by fun_prop, by fun_prop⟩
+  · simpa using (hasDerivAt_id x).sub_const (y ^ 2 / 2)
+  · have := ((hasDerivAt_pow 2 y).div_const 2).const_sub x
+    convert this using 1
+    simp
+
+/-- `g(t, x, y) = y` is `C¹`. -/
+theorem examples_C1_y : variational_C1 (fun _ _ y => y) (fun _ _ _ => 0) (fun _ _ _ => 1) :=
+  ⟨fun _ _ _ => hasDerivAt_const _ _, fun _ _ y => hasDerivAt_id y, by fun_prop, by fun_prop,
+    by fun_prop⟩
+
+/-- `t ↦ t − t²/2` has derivative `1 − t`. -/
+theorem examples_quad_deriv (t : ℝ) : HasDerivAt (fun s : ℝ => s - s ^ 2 / 2) (1 - t) t := by
+  have h : HasDerivAt (fun s : ℝ => s - s ^ 2 / 2) (1 - 2 * t / 2) t := by
+    have := (hasDerivAt_id' t).fun_sub ((hasDerivAt_pow 2 t).div_const 2)
+    simpa using this
+  convert h using 1
+  ring
+
+/-- The Hamiltonian `x − y²/2 + λ y` of the quadratic examples is jointly concave. -/
+theorem examples_quad_concave (t lam : ℝ) :
+    ConcaveOn ℝ (univ ×ˢ univ) (fun p : ℝ × ℝ =>
+      finiteHorizon_H (fun _ x y => x - y ^ 2 / 2) (fun _ _ y => y) t p.1 p.2 lam) := by
+  refine ⟨convex_univ.prod convex_univ, fun p _ q _ a b ha hb hab => ?_⟩
+  simp only [finiteHorizon_H, Prod.smul_fst, Prod.smul_snd, Prod.fst_add, Prod.snd_add,
+    smul_eq_mul]
+  have hb' : b = 1 - a := by linarith
+  subst hb'
+  nlinarith [mul_nonneg (mul_nonneg ha hb) (sq_nonneg (p.2 - q.2))]
+
+/-- Non-vacuity of Theorem 7.1 (and Theorem 7.4): for `max ∫_0^1 (x − y²/2) dt`, `ẋ = y`,
+`x(0) = 0` (free terminal state, `Y = ℝ`), the pair `x̂ = t − t²/2`, `ŷ = 1 − t` is optimal
+(Mangasarian, `λ = 1 − t`). -/
+theorem theorem_7_4_instance {x y : ℝ → ℝ}
+    (hxy : finiteHorizon_Admissible (fun _ _ y => y) (fun _ => univ) 0 1 x y)
+    (hfi : IntervalIntegrable (fun t => x t - y t ^ 2 / 2) volume 0 1) :
+    finiteHorizon_W (fun _ x y => x - y ^ 2 / 2) 1 x y ≤
+      finiteHorizon_W (fun _ x y => x - y ^ 2 / 2) 1 (fun t => t - t ^ 2 / 2) (fun t => 1 - t) :=
+  theorem_7_4 examples_C1_quad examples_C1_y zero_le_one (lam := fun t => 1 - t)
+    (lam' := fun _ => -1)
+    ⟨by simp, fun t _ => (examples_quad_deriv t).hasDerivWithinAt, fun _ _ => mem_univ _⟩
+    (by fun_prop) (fun t _ => by
+      simpa using ((hasDerivAt_id t).const_sub 1).hasDerivWithinAt)
+    (fun _ _ => by ring) (fun _ _ => by ring) (by ring) (fun t _ => examples_quad_concave t _)
+    hxy hfi
+
+/-- **Theorem 7.1, instance**: the hypotheses of `theorem_7_1` are met by the optimum of
+`theorem_7_4_instance`, and its costate is `λ = 1 − t`. -/
+theorem theorem_7_1_instance :
+    ∃ lam lam' : ℝ → ℝ, Continuous lam' ∧ (∀ t, HasDerivAt lam (lam' t) t) ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, -(1 - t) + lam t * 1 = 0) ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, lam' t = -(1 + lam t * 0)) ∧ lam 1 = 0 := by
+  have had : finiteHorizon_Admissible (fun _ _ y => y) (fun _ => univ) 0 1
+      (fun t => t - t ^ 2 / 2) (fun t => 1 - t) :=
+    ⟨by simp, fun t _ => (examples_quad_deriv t).hasDerivWithinAt, fun _ _ => mem_univ _⟩
+  exact theorem_7_1 examples_C1_quad examples_C1_y one_pos had (by fun_prop)
+    ⟨1, one_pos, fun _ _ => subset_univ _⟩ fun x y hxy hy =>
+      theorem_7_4_instance hxy (finiteHorizon_integrable (f := fun _ x y => x - y ^ 2 / 2)
+        (by fun_prop) zero_le_one hxy hy)
+
+/-- Acemoglu, **Exercise 7.9**, MS p. 302, corrected: if `λ̇ = −(b + λ a)` on `[0, t₁]` with `a`
+continuous (`a = g_x`, `b = f_x` along the path), `b > 0` and `λ(t₁) = 0`, then `λ > 0` on
+`[0, t₁)` (not at `t₁`). Proof: `λ e^{∫a}` is strictly decreasing and vanishes at `t₁`. -/
+theorem exercise_7_9 {t1 : ℝ} (ht1 : 0 < t1) {a b lam lam' : ℝ → ℝ}
+    (ha : ContinuousOn a (Icc 0 t1)) (hb : ∀ t ∈ Icc 0 t1, 0 < b t)
+    (hlam : ∀ t ∈ Icc 0 t1, HasDerivWithinAt lam (lam' t) (Icc 0 t1) t)
+    (heq : ∀ t ∈ Icc 0 t1, lam' t = -(b t + lam t * a t)) (hT : lam t1 = 0) :
+    ∀ t ∈ Ico 0 t1, 0 < lam t := by
+  set p : ℝ → ℝ := fun t => (projIcc 0 t1 ht1.le t : ℝ)
+  have hpc : Continuous p := continuous_subtype_val.comp continuous_projIcc
+  have hpeq : ∀ t ∈ Icc 0 t1, p t = t := fun t ht => by simp [p, projIcc_of_mem ht1.le ht]
+  set ae : ℝ → ℝ := fun t => a (p t)
+  have hae : Continuous ae := ha.comp_continuous hpc fun t => (projIcc 0 t1 ht1.le t).2
+  set A : ℝ → ℝ := fun t => ∫ s in (0 : ℝ)..t, ae s
+  have hA : ∀ t, HasDerivAt A (ae t) t := fun t =>
+    intervalIntegral.integral_hasDerivAt_right (hae.intervalIntegrable _ _)
+      (hae.stronglyMeasurableAtFilter volume _) hae.continuousAt
+  set μ : ℝ → ℝ := fun t => lam t * Real.exp (A t)
+  have hμc : ContinuousOn μ (Icc 0 t1) := fun t ht =>
+    ((hlam t ht).continuousWithinAt).mul (hA t).exp.continuousAt.continuousWithinAt
+  have hμd : ∀ t ∈ Ioo 0 t1, HasDerivAt μ (-(b t * Real.exp (A t))) t := by
+    intro t ht
+    have hl := (hlam t (Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds ht.1 ht.2)
+    convert hl.mul (hA t).exp using 1
+    rw [heq t (Ioo_subset_Icc_self ht)]
+    simp only [ae, hpeq t (Ioo_subset_Icc_self ht)]
+    ring
+  have hanti : StrictAntiOn μ (Icc 0 t1) := by
+    refine strictAntiOn_of_deriv_neg (convex_Icc 0 t1) hμc fun t ht => ?_
+    rw [interior_Icc] at ht
+    rw [(hμd t ht).deriv]
+    have := hb t (Ioo_subset_Icc_self ht)
+    have := Real.exp_pos (A t)
+    nlinarith
+  intro t ht
+  have hlt := hanti ⟨ht.1, ht.2.le⟩ ⟨ht1.le, le_rfl⟩ ht.2
+  simp only [μ, hT, zero_mul] at hlt
+  exact pos_of_mul_pos_left hlt (Real.exp_pos _).le
+
+/-- **Exercise 7.9 for the optimum of Theorem 7.1**: if `f_x > 0` along an optimal interior
+continuous solution of the free-endpoint problem, its costate is positive on `[0, t₁)`. -/
+theorem exercise_7_9_free {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ} (hf : variational_C1 f fx fy)
+    (hg : variational_C1 g gx gy) {Y : ℝ → Set ℝ} {x0 t1 : ℝ} (ht1 : 0 < t1) {xh yh : ℝ → ℝ}
+    (had : finiteHorizon_Admissible g Y x0 t1 xh yh) (hyc : ContinuousOn yh (Icc 0 t1))
+    (hint : ∃ r > 0, ∀ t ∈ Icc 0 t1, Metric.ball (yh t) r ⊆ Y t)
+    (hopt : ∀ x y, finiteHorizon_Admissible g Y x0 t1 x y → ContinuousOn y (Icc 0 t1) →
+      finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh)
+    (hfx : ∀ t ∈ Icc 0 t1, 0 < fx t (xh t) (yh t)) :
+    ∃ lam lam' : ℝ → ℝ, Continuous lam' ∧ (∀ t, HasDerivAt lam (lam' t) t) ∧
+      (∀ t ∈ Icc 0 t1, fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0) ∧
+      (∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) ∧
+      lam t1 = 0 ∧ ∀ t ∈ Ico 0 t1, 0 < lam t := by
+  obtain ⟨lam, lam', hc, hd, h79, h710, hT⟩ := theorem_7_1 hf hg ht1 had hyc hint hopt
+  have hxc : ContinuousOn xh (Icc 0 t1) := fun t ht => (had.2.1 t ht).continuousWithinAt
+  exact ⟨lam, lam', hc, hd, h79, h710, hT, exercise_7_9 ht1
+    (variational_continuousOn_comp hg.2.2.2.1 hxc hyc) hfx (fun t _ => (hd t).hasDerivWithinAt)
+    h710 hT⟩
+
+/-- **Exercise 7.9 as printed is false for the free-endpoint problem (7.1)**: the claim
+`λ(t) > 0` on all of `[0, t₁]` contradicts `λ(t₁) = 0`. In the instance of
+`theorem_7_4_instance` (`f_x = 1 > 0`), (7.9) forces `λ = ŷ = 1 − t`, which vanishes at
+`t = 1`. -/
+theorem exercise_7_9_printed_false_free (lam : ℝ → ℝ)
+    (h79 : ∀ t ∈ Icc (0 : ℝ) 1, -(1 - t) + lam t * 1 = 0) : ¬ ∀ t ∈ Icc (0 : ℝ) 1, 0 < lam t := by
+  intro h
+  have h1 := h79 1 ⟨zero_le_one, le_rfl⟩
+  have h2 := h 1 ⟨zero_le_one, le_rfl⟩
+  linarith
+
+/-- **Exercise 7.9 as printed is false for the fixed-endpoint problem (7.11)**: for
+`max ∫_0^1 (x − y²/2)`, `ẋ = y`, `x(0) = 0`, `x(1) = −2` (`f_x = 1 > 0`), the pair
+`x̂ = −3t/2 − t²/2`, `ŷ = −3/2 − t` is optimal, and every costate satisfying (7.9) is
+`λ = ŷ < 0`. -/
+theorem exercise_7_9_printed_false_fixed :
+    (∀ x y, finiteHorizon_AdmissibleFixed (fun _ _ y => y) (fun _ => univ) 0 (-2) 1 x y →
+      IntervalIntegrable (fun t => x t - y t ^ 2 / 2) volume 0 1 →
+      finiteHorizon_W (fun _ x y => x - y ^ 2 / 2) 1 x y ≤
+        finiteHorizon_W (fun _ x y => x - y ^ 2 / 2) 1 (fun t => -(3 / 2) * t - t ^ 2 / 2)
+          (fun t => -(3 / 2) - t)) ∧
+    ∀ lam : ℝ → ℝ, (∀ t ∈ Icc (0 : ℝ) 1, -(-(3 / 2) - t) + lam t * 1 = 0) →
+      ∀ t ∈ Icc (0 : ℝ) 1, lam t < 0 := by
+  have hxh : ∀ t : ℝ, HasDerivAt (fun s : ℝ => -(3 / 2) * s - s ^ 2 / 2) (-(3 / 2) - t) t := by
+    intro t
+    have := ((hasDerivAt_id' t).const_mul (-(3 / 2) : ℝ)).fun_sub
+      ((hasDerivAt_pow 2 t).div_const 2)
+    convert this using 1
+    simp
+  refine ⟨fun x y hxy hfi => ?_, fun lam h79 t ht => ?_⟩
+  · refine theorem_7_4_fixed examples_C1_quad examples_C1_y zero_le_one
+      (lam := fun t => -(3 / 2) - t) (lam' := fun _ => -1)
+      ⟨⟨by simp, fun t _ => (hxh t).hasDerivWithinAt, fun _ _ => mem_univ _⟩, by norm_num⟩
+      (by fun_prop) (fun t _ => ?_) (fun _ _ => by ring) (fun _ _ => by ring)
+      (fun t _ => examples_quad_concave t _) hxy hfi
+    simpa using ((hasDerivAt_id t).const_sub (-(3 / 2) : ℝ)).hasDerivWithinAt
+  · have := h79 t ht
+    linarith [ht.1]
+
+/-- Exercise 7.1 as printed (MS p. 301): if some `C¹` function `λ` violates the costate equation
+(7.10) on an interval `(t', t'')`, the pair `(x̂, ŷ)` is not optimal. -/
+def exercise_7_1_printed : Prop :=
+  ∀ (f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ) (Y : ℝ → Set ℝ) (x0 t1 : ℝ) (xh yh lam lam' : ℝ → ℝ)
+    (t' t'' : ℝ), variational_C1 f fx fy → variational_C1 g gx gy → 0 < t1 →
+    finiteHorizon_Admissible g Y x0 t1 xh yh → 0 ≤ t' → t' < t'' → t'' ≤ t1 →
+    (∀ t, HasDerivAt lam (lam' t) t) →
+    (∀ t ∈ Ioo t' t'', lam' t ≠ -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) →
+    ¬ ∀ x y, finiteHorizon_Admissible g Y x0 t1 x y → ContinuousOn y (Icc 0 t1) →
+      finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh
+
+/-- **Exercise 7.1 as printed is false**: `λ` is arbitrary. With `f = g = 0` every pair is
+optimal, yet `λ(t) = t` violates (7.10) (`λ̇ = 1 ≠ 0`) everywhere. -/
+theorem exercise_7_1_printed_false : ¬ exercise_7_1_printed := by
+  intro h
+  refine h (fun _ _ _ => 0) (fun _ _ _ => 0) (fun _ _ _ => 0) (fun _ _ _ => 0) (fun _ _ _ => 0)
+    (fun _ _ _ => 0) (fun _ => univ) 0 1 (fun _ => 0) (fun _ => 0) (fun t => t) (fun _ => 1) 0 1
+    finiteHorizon_C1_zero finiteHorizon_C1_zero one_pos
+    (finiteHorizon_admissible_zero fun _ _ => mem_univ _) le_rfl one_pos le_rfl
+    (fun t => hasDerivAt_id t) (fun _ _ => by norm_num) fun x y _ _ => ?_
+  simp [finiteHorizon_W]
+
+/-- Acemoglu, **Exercise 7.1**, corrected: let `(x̂, ŷ)` be as in Theorem 7.1 with `g_y ≠ 0`
+along it, and let `λ` be a `C¹` function satisfying (7.9). If `λ` violates (7.10) at some point
+of an open interval `(t', t'') ⊆ [0, t₁]`, then `(x̂, ŷ)` is not optimal ((7.9) determines
+`λ = −f_y/g_y`, and Theorem 7.1 provides a solution of (7.9) that satisfies (7.10)). -/
+theorem exercise_7_1 {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ} (hf : variational_C1 f fx fy)
+    (hg : variational_C1 g gx gy) {Y : ℝ → Set ℝ} {x0 t1 : ℝ} (ht1 : 0 < t1) {xh yh : ℝ → ℝ}
+    (had : finiteHorizon_Admissible g Y x0 t1 xh yh) (hyc : ContinuousOn yh (Icc 0 t1))
+    (hint : ∃ r > 0, ∀ t ∈ Icc 0 t1, Metric.ball (yh t) r ⊆ Y t)
+    (hgy : ∀ t ∈ Icc 0 t1, gy t (xh t) (yh t) ≠ 0) {lam lam' : ℝ → ℝ}
+    (h79 : ∀ t ∈ Icc 0 t1, fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0)
+    {t' t'' : ℝ} (ht' : 0 ≤ t') (ht'' : t'' ≤ t1)
+    (hd : ∀ t ∈ Ioo t' t'', HasDerivAt lam (lam' t) t)
+    (hne : ∃ t ∈ Ioo t' t'', lam' t ≠ -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) :
+    ¬ ∀ x y, finiteHorizon_Admissible g Y x0 t1 x y → ContinuousOn y (Icc 0 t1) →
+      finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh := by
+  intro hopt
+  obtain ⟨μ, μ', -, hμd, hμ9, hμ10, -⟩ := theorem_7_1 hf hg ht1 had hyc hint hopt
+  have hsub : Ioo t' t'' ⊆ Icc 0 t1 := fun t ht => ⟨ht'.trans ht.1.le, ht.2.le.trans ht''⟩
+  have heq : ∀ t ∈ Icc 0 t1, lam t = μ t := fun t ht => by
+    have h1 := h79 t ht
+    have h2 := hμ9 t ht
+    have : (lam t - μ t) * gy t (xh t) (yh t) = 0 := by linarith
+    rcases mul_eq_zero.1 this with h | h
+    · linarith
+    · exact absurd h (hgy t ht)
+  obtain ⟨t, ht, hlt⟩ := hne
+  have hev : lam =ᶠ[𝓝 t] μ :=
+    Filter.mem_of_superset (isOpen_Ioo.mem_nhds ht) fun s hs => heq s (hsub hs)
+  have hder : lam' t = μ' t := (hd t ht).unique ((hμd t).congr_of_eventuallyEq hev)
+  apply hlt
+  rw [hder, hμ10 t (hsub ht), heq t (hsub ht)]
+
+/-- Acemoglu, **Exercise 7.2**, MS p. 301, corrected (needs the hypotheses of Arrow's theorem
+`theorem_7_5`: `M` concave and attained by `ŷ` at `x̂`): the maximized Hamiltonian is
+differentiable in `x` at `x̂(t)` with `M_x = H_x(t, x̂, ŷ, λ)`, hence (7.14) reads
+`λ̇ = −M_x(t, x̂, λ)`. -/
+theorem exercise_7_2 {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ} (hf : variational_C1 f fx fy)
+    (hg : variational_C1 g gx gy) {Y : ℝ → Set ℝ} {t1 : ℝ} {xh yh lam lam' : ℝ → ℝ}
+    {M : ℝ → ℝ → ℝ} (hyY : ∀ t ∈ Icc 0 t1, yh t ∈ Y t)
+    (h714 : ∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t)))
+    (hM : ∀ t ∈ Icc 0 t1, ∀ u, IsLUB ((fun v => finiteHorizon_H f g t u v (lam t)) '' Y t) (M t u))
+    (hmax : ∀ t ∈ Icc 0 t1, M t (xh t) = finiteHorizon_H f g t (xh t) (yh t) (lam t))
+    (hMconc : ∀ t ∈ Icc 0 t1, ConcaveOn ℝ univ (M t)) :
+    ∀ t ∈ Icc 0 t1, HasDerivAt (M t) (fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t)) (xh t) ∧
+      lam' t = -deriv (M t) (xh t) := by
+  intro t ht
+  have hd : HasFDerivAt (M t)
+      (ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ)
+        (fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) (xh t) := by
+    refine finiteHorizon_envelope_hasFDerivAt (hMconc t ht) (h := fun u =>
+      f t u (yh t) + inner ℝ (lam t) (g t u (yh t))) (fun u => ?_) ?_
+      (finiteHorizon_H_hasFDerivAt_x hf hg t (xh t) (yh t) (lam t))
+    · have := (hM t ht u).1 (mem_image_of_mem _ (hyY t ht))
+      rw [finiteHorizon_inner_real]
+      simpa only [finiteHorizon_H] using this
+    · rw [finiteHorizon_inner_real]
+      simpa only [finiteHorizon_H] using hmax t ht
+  have hD := hd.hasDerivAt
+  simp only [ContinuousLinearMap.smulRight_apply, one_apply_eq_self,
+    one_smul] at hD
+  exact ⟨hD, by rw [hD.deriv, h714 t ht]⟩
+
+/-- Example 7.1 data are `C¹`: `f(t, a, c) = e^{−ρt} u(c)` for `C¹` utility `u`. -/
+theorem example_7_1_C1 {u u' : ℝ → ℝ} (hu : ∀ c, HasDerivAt u (u' c) c) (hu' : Continuous u')
+    (ρ : ℝ) : variational_C1 (fun t _ c => Real.exp (-ρ * t) * u c) (fun _ _ _ => 0)
+      (fun t _ c => Real.exp (-ρ * t) * u' c) := by
+  have huc : Continuous u := continuous_iff_continuousAt.2 fun c => (hu c).continuousAt
+  exact ⟨fun _ _ _ => hasDerivAt_const _ _, fun t _ c => (hu c).const_mul _,
+    (by fun_prop : Continuous fun t : ℝ => Real.exp (-ρ * t)).comp continuous_fst |>.mul
+      (huc.comp (continuous_snd.comp continuous_snd)), continuous_const,
+    (by fun_prop : Continuous fun t : ℝ => Real.exp (-ρ * t)).comp continuous_fst |>.mul
+      (hu'.comp (continuous_snd.comp continuous_snd))⟩
+
+/-- Example 7.1's budget `ȧ = r(a + w − c)` is `C¹`. -/
+theorem example_7_1_C1_budget (r w : ℝ) : variational_C1 (fun _ a c => r * (a + w - c))
+    (fun _ _ _ => r) (fun _ _ _ => -r) := by
+  refine ⟨fun _ a c => ?_, fun _ a c => ?_, by fun_prop, by fun_prop, by fun_prop⟩
+  · simpa using (((hasDerivAt_id a).add_const w).sub_const c).const_mul r
+  · simpa using ((hasDerivAt_id c).const_sub (a + w)).const_mul r
+
+/-- Acemoglu, Example 7.1, MS p. 266: the costate equation `λ̇ = −rλ` (printed `λ̇ = −r`)
+integrates to `λ(t) = λ(0) e^{−rt}` on `[0, 1]`. -/
+theorem example_7_1_costate {r : ℝ} {lam lam' : ℝ → ℝ}
+    (hlam : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt lam (lam' t) (Icc 0 1) t)
+    (h710 : ∀ t ∈ Icc (0 : ℝ) 1, lam' t = -(0 + lam t * r)) :
+    ∀ t ∈ Icc (0 : ℝ) 1, lam t = lam 0 * Real.exp (-r * t) := by
+  have hd : ∀ t ∈ Icc (0 : ℝ) 1,
+      HasDerivWithinAt (fun s => lam s * Real.exp (r * s)) 0 (Icc 0 1) t := by
+    intro t ht
+    have he : HasDerivWithinAt (fun s => Real.exp (r * s)) (Real.exp (r * t) * r) (Icc 0 1) t := by
+      simpa using ((hasDerivAt_id t).const_mul r).exp.hasDerivWithinAt
+    convert (hlam t ht).mul he using 1
+    rw [h710 t ht]
+    ring
+  have hc := constant_of_has_deriv_right_zero (fun t ht => (hd t ht).continuousWithinAt)
+    (fun t ht => (hd t (Ico_subset_Icc_self ht)).mono_of_mem_nhdsWithin
+      (mem_of_superset (Icc_mem_nhdsGE ht.2) (Icc_subset_Icc_left ht.1)))
+  intro t ht
+  have := hc t ht
+  simp only [mul_zero, Real.exp_zero, mul_one] at this
+  have hE : Real.exp (r * t) * Real.exp (-r * t) = 1 := by
+    rw [← Real.exp_add]; ring_nf; exact Real.exp_zero
+  calc lam t = lam t * Real.exp (r * t) * Real.exp (-r * t) := by rw [mul_assoc, hE, mul_one]
+    _ = lam 0 * Real.exp (-r * t) := by rw [this]
+
+/-- Acemoglu, Example 7.1, MS p. 266, corrected: (7.9) `e^{−ρt} u'(ĉ) = rλ` and
+`λ = λ(0)e^{−rt}` give the consumption Euler rule `u'(ĉ(t)) = rλ(0) e^{(ρ−r)t}` (printed as
+`u'(ĉ) = βrλ` with `β = exp(−ρt)`, which should be `exp(+ρt)`, and with `R` for `r`). -/
+theorem example_7_1_euler {ρ r : ℝ} {u' ch lam lam' : ℝ → ℝ}
+    (hlam : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt lam (lam' t) (Icc 0 1) t)
+    (h79 : ∀ t ∈ Icc (0 : ℝ) 1, Real.exp (-ρ * t) * u' (ch t) + lam t * -r = 0)
+    (h710 : ∀ t ∈ Icc (0 : ℝ) 1, lam' t = -(0 + lam t * r)) :
+    ∀ t ∈ Icc (0 : ℝ) 1, u' (ch t) = r * lam 0 * Real.exp ((ρ - r) * t) := by
+  intro t ht
+  have h1 := h79 t ht
+  rw [example_7_1_costate hlam h710 t ht] at h1
+  have hE : Real.exp (ρ * t) * Real.exp (-ρ * t) = 1 := by
+    rw [← Real.exp_add]; ring_nf; exact Real.exp_zero
+  have hE2 : Real.exp ((ρ - r) * t) = Real.exp (ρ * t) * Real.exp (-r * t) := by
+    rw [← Real.exp_add]; ring_nf
+  rw [hE2]
+  have : u' (ch t) = Real.exp (ρ * t) * (Real.exp (-ρ * t) * u' (ch t)) := by
+    rw [← mul_assoc, hE, one_mul]
+  rw [this]
+  have h2 : Real.exp (-ρ * t) * u' (ch t) = r * (lam 0 * Real.exp (-r * t)) := by linarith
+  rw [h2]
+  ring
+
+/-- Acemoglu, Example 7.1, MS pp. 266–267: the shape of the consumption profile. With `u'`
+positive and strictly decreasing (strictly concave `u`): consumption is constant
+if `ρ = r`, strictly decreasing if `ρ > r` and strictly increasing if `ρ < r`. -/
+theorem example_7_1_profile {ρ r : ℝ} {u' ch lam lam' : ℝ → ℝ}
+    (hpos : ∀ c, 0 < u' c) (hanti : StrictAnti u')
+    (hlam : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt lam (lam' t) (Icc 0 1) t)
+    (h79 : ∀ t ∈ Icc (0 : ℝ) 1, Real.exp (-ρ * t) * u' (ch t) + lam t * -r = 0)
+    (h710 : ∀ t ∈ Icc (0 : ℝ) 1, lam' t = -(0 + lam t * r)) :
+    (ρ = r → ∀ t ∈ Icc (0 : ℝ) 1, ch t = ch 0) ∧ (r < ρ → StrictAntiOn ch (Icc 0 1)) ∧
+      (ρ < r → StrictMonoOn ch (Icc 0 1)) := by
+  have he := example_7_1_euler hlam h79 h710
+  have hk : 0 < r * lam 0 := by
+    have := he 0 ⟨le_rfl, zero_le_one⟩
+    simp only [mul_zero, Real.exp_zero, mul_one] at this
+    rw [← this]; exact hpos _
+  refine ⟨fun hρ t ht => ?_, fun hρ s hs t ht hst => ?_, fun hρ s hs t ht hst => ?_⟩
+  · have h1 := he t ht
+    have h0 := he 0 ⟨le_rfl, zero_le_one⟩
+    rw [hρ, sub_self, zero_mul, Real.exp_zero] at h1 h0
+    exact hanti.injective (h1.trans h0.symm)
+  · have hlt : u' (ch s) < u' (ch t) := by
+      rw [he s hs, he t ht]
+      exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.2 (by nlinarith)) hk
+    exact hanti.lt_iff_gt.1 hlt
+  · have hlt : u' (ch t) < u' (ch s) := by
+      rw [he s hs, he t ht]
+      exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.2 (by nlinarith)) hk
+    exact hanti.lt_iff_gt.1 hlt
+
+/-- Acemoglu, Example 7.1 (continued), MS p. 267: with a free terminal asset level, the
+necessary conditions of Theorem 7.1 cannot hold: `λ(1) = 0` and `λ = λ(0)e^{−rt}` force
+`λ = 0`, contradicting `e^{−ρt} u'(ĉ) = rλ` with `u' > 0`. -/
+theorem example_7_1_continued {ρ r : ℝ} {u' ch : ℝ → ℝ} (hpos : ∀ c, 0 < u' c) :
+    ¬ ∃ lam lam' : ℝ → ℝ, (∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt lam (lam' t) (Icc 0 1) t) ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, Real.exp (-ρ * t) * u' (ch t) + lam t * -r = 0) ∧
+      (∀ t ∈ Icc (0 : ℝ) 1, lam' t = -(0 + lam t * r)) ∧ lam 1 = 0 := by
+  rintro ⟨lam, lam', hlam, h79, h710, hT⟩
+  have hc := example_7_1_costate hlam h710
+  have h1 := hc 1 ⟨zero_le_one, le_rfl⟩
+  rw [hT] at h1
+  have h0 : lam 0 = 0 := by
+    rcases mul_eq_zero.1 h1.symm with h | h
+    · exact h
+    · exact absurd h (Real.exp_pos _).ne'
+  have := h79 0 ⟨le_rfl, zero_le_one⟩
+  rw [h0] at this
+  simp only [mul_zero, Real.exp_zero, one_mul, zero_mul, add_zero] at this
+  exact (hpos _).ne' this
+
+/-- Acemoglu, Example 7.1, sufficiency (Theorem 7.4 for the fixed-endpoint problem): with
+`u` concave, a path with `a(1) = 0` satisfying (7.9)–(7.10) is optimal among all admissible
+paths with `a(0) = a₀`, `a(1) = 0` (in particular among those with `a ≥ 0`). -/
+theorem example_7_1_optimal {u u' : ℝ → ℝ} (hu : ∀ c, HasDerivAt u (u' c) c)
+    (hu' : Continuous u') (huc : ConcaveOn ℝ univ u) {ρ r w a0 : ℝ} {ah ch lam : ℝ → ℝ}
+    (hadm : finiteHorizon_AdmissibleFixed (fun _ a c => r * (a + w - c)) (fun _ => univ) a0 0 1
+      ah ch) (hcc : ContinuousOn ch (Icc 0 1))
+    (hlam : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt lam (-(0 + lam t * r)) (Icc 0 1) t)
+    (h79 : ∀ t ∈ Icc (0 : ℝ) 1, Real.exp (-ρ * t) * u' (ch t) + lam t * -r = 0)
+    {a c : ℝ → ℝ}
+    (hac : finiteHorizon_AdmissibleFixed (fun _ a c => r * (a + w - c)) (fun _ => univ) a0 0 1
+      a c) (hfi : IntervalIntegrable (fun t => Real.exp (-ρ * t) * u (c t)) volume 0 1) :
+    finiteHorizon_W (fun t _ c => Real.exp (-ρ * t) * u c) 1 a c ≤
+      finiteHorizon_W (fun t _ c => Real.exp (-ρ * t) * u c) 1 ah ch := by
+  refine theorem_7_4_fixed (example_7_1_C1 hu hu' ρ) (example_7_1_C1_budget r w) zero_le_one hadm
+    hcc hlam h79 (fun _ _ => rfl) (fun t _ => ⟨convex_univ.prod convex_univ,
+      fun p _ q _ α β hα hβ hαβ => ?_⟩) hac hfi
+  simp only [finiteHorizon_H, Prod.smul_fst, Prod.smul_snd, Prod.fst_add, Prod.snd_add,
+    smul_eq_mul]
+  have hu2 := huc.2 (mem_univ p.2) (mem_univ q.2) hα hβ hαβ
+  simp only [smul_eq_mul] at hu2
+  have hE := (Real.exp_pos (-ρ * t)).le
+  have h3 := mul_le_mul_of_nonneg_left hu2 hE
+  have hβ' : β = 1 - α := by linarith
+  subst hβ'
+  nlinarith
+
+/-- `∫_0^1 e^{−ρt} dt = (1 − e^{−ρ})/ρ` for `ρ ≠ 0`. -/
+theorem exercise_7_6_integral_exp {ρ : ℝ} (hρ : ρ ≠ 0) :
+    ∫ t in (0 : ℝ)..1, Real.exp (-ρ * t) = (1 - Real.exp (-ρ)) / ρ := by
+  have hd : ∀ t ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun t => -1 / ρ * Real.exp (-ρ * t))
+      (Real.exp (-ρ * t)) t := by
+    intro t _
+    have h : HasDerivAt (fun t => Real.exp (-ρ * t)) (Real.exp (-ρ * t) * (-ρ)) t := by
+      simpa using ((hasDerivAt_id t).const_mul (-ρ)).exp
+    convert h.const_mul (-1 / ρ) using 1
+    field_simp
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+    ((by fun_prop : Continuous fun t : ℝ => Real.exp (-ρ * t)).intervalIntegrable 0 1)]
+  field_simp
+  simp
+  ring
+
+/-- Acemoglu, Exercise 7.6, the budget step: along `ȧ = r(a + w(t) − c(t))` on `[0, 1]` with
+`a(1) = 0` (Example 7.1), the present value of consumption equals initial assets plus the
+present value of labour income: `∫_0^1 r e^{−rt} c = a(0) + ∫_0^1 r e^{−rt} w`. -/
+theorem exercise_7_6_budget {r : ℝ} {a c w : ℝ → ℝ} (hc : ContinuousOn c (Icc 0 1))
+    (hw : ContinuousOn w (Icc 0 1))
+    (ha : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt a (r * (a t + w t - c t)) (Icc 0 1) t)
+    (ha1 : a 1 = 0) :
+    ∫ t in (0 : ℝ)..1, r * Real.exp (-r * t) * c t =
+      a 0 + ∫ t in (0 : ℝ)..1, r * Real.exp (-r * t) * w t := by
+  have hE : Continuous fun t : ℝ => r * Real.exp (-r * t) := by fun_prop
+  have hci : IntervalIntegrable (fun t => r * Real.exp (-r * t) * c t) volume 0 1 :=
+    (hE.continuousOn.mul hc).intervalIntegrable_of_Icc zero_le_one
+  have hwi : IntervalIntegrable (fun t => r * Real.exp (-r * t) * w t) volume 0 1 :=
+    (hE.continuousOn.mul hw).intervalIntegrable_of_Icc zero_le_one
+  have hac : ContinuousOn a (Icc 0 1) := fun t ht => (ha t ht).continuousWithinAt
+  have hF := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le zero_le_one
+    (f := fun t => a t * Real.exp (-r * t))
+    (f' := fun t => r * Real.exp (-r * t) * w t - r * Real.exp (-r * t) * c t)
+    (hac.mul (by fun_prop : Continuous fun t : ℝ => Real.exp (-r * t)).continuousOn)
+    (fun t ht => by
+      have h1 := (ha t (Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds ht.1 ht.2)
+      have h2 : HasDerivAt (fun s => Real.exp (-r * s)) (Real.exp (-r * t) * (-r)) t := by
+        simpa using ((hasDerivAt_id t).const_mul (-r)).exp
+      convert (h1.mul h2).hasDerivWithinAt using 1
+      ring)
+    (hwi.sub hci)
+  rw [intervalIntegral.integral_sub hwi hci, ha1] at hF
+  simp only [zero_mul, mul_zero, Real.exp_zero, mul_one, zero_sub] at hF
+  linarith
+
+/-- Acemoglu, Exercise 7.6 with log utility (`u'(c) = 1/c`): the Euler rule of Example 7.1,
+`e^{−ρt}/ĉ(t) = rλ(0)e^{−rt}`, gives `ĉ(t) = ĉ(0) e^{(r−ρ)t}`. -/
+theorem exercise_7_6_log_rule {ρ r lam0 : ℝ} {c : ℝ → ℝ} (hc : ∀ t ∈ Icc (0 : ℝ) 1, 0 < c t)
+    (heul : ∀ t ∈ Icc (0 : ℝ) 1, Real.exp (-ρ * t) * (c t)⁻¹ = r * lam0 * Real.exp (-r * t)) :
+    ∀ t ∈ Icc (0 : ℝ) 1, c t = c 0 * Real.exp ((r - ρ) * t) := by
+  intro t ht
+  have h0 := heul 0 ⟨le_rfl, zero_le_one⟩
+  have h1 := heul t ht
+  have hc0 := hc 0 ⟨le_rfl, zero_le_one⟩
+  have hct := hc t ht
+  simp only [mul_zero, Real.exp_zero, one_mul, mul_one] at h0
+  have hk : r * lam0 = (c 0)⁻¹ := h0.symm
+  rw [hk] at h1
+  have hE : Real.exp ((r - ρ) * t) = Real.exp (-ρ * t) * (Real.exp (-r * t))⁻¹ := by
+    rw [← Real.exp_neg, ← Real.exp_add]; ring_nf
+  rw [hE]
+  field_simp at h1 ⊢
+  linarith
+
+/-- Acemoglu, **Exercise 7.6 (1)**, MS p. 302, with log utility: if `ĉ(t) = c₀ e^{(r−ρ)t}`
+and the budget holds with `a(1) = 0`, then
+`c₀ = ρ (a(0) + ∫_0^1 r e^{−rt} w(t) dt) / (r (1 − e^{−ρ}))`; with a constant wage the
+present value is `w (1 − e^{−r})` (`exercise_7_6_const_wage`). (Printed in terms of `β`, a
+discrete-time symbol; here `ρ`.) -/
+theorem exercise_7_6 {ρ r c0 : ℝ} (hρ : ρ ≠ 0) (hr : r ≠ 0) {a c w : ℝ → ℝ}
+    (hw : ContinuousOn w (Icc 0 1))
+    (ha : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt a (r * (a t + w t - c t)) (Icc 0 1) t)
+    (ha1 : a 1 = 0) (hcf : ∀ t ∈ Icc (0 : ℝ) 1, c t = c0 * Real.exp ((r - ρ) * t)) :
+    c0 = ρ * (a 0 + ∫ t in (0 : ℝ)..1, r * Real.exp (-r * t) * w t) /
+      (r * (1 - Real.exp (-ρ))) := by
+  have hcc : ContinuousOn c (Icc 0 1) :=
+    ContinuousOn.congr (f := fun t => c0 * Real.exp ((r - ρ) * t)) (by fun_prop) hcf
+  have hb := exercise_7_6_budget hcc hw ha ha1
+  have hl : ∫ t in (0 : ℝ)..1, r * Real.exp (-r * t) * c t =
+      r * c0 * ∫ t in (0 : ℝ)..1, Real.exp (-ρ * t) := by
+    rw [← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr fun t ht => ?_
+    rw [uIcc_of_le zero_le_one] at ht
+    simp only [hcf t ht]
+    have : Real.exp (-r * t) * Real.exp ((r - ρ) * t) = Real.exp (-ρ * t) := by
+      rw [← Real.exp_add]; ring_nf
+    rw [← this]
+    ring
+  rw [hl, exercise_7_6_integral_exp hρ] at hb
+  have hne : 1 - Real.exp (-ρ) ≠ 0 := by
+    intro h
+    have : Real.exp (-ρ) = Real.exp 0 := by rw [Real.exp_zero]; linarith
+    exact hρ (by linarith [Real.exp_injective this])
+  rw [eq_div_iff (mul_ne_zero hr hne), ← hb]
+  field_simp
+
+/-- The present value of a constant wage: `∫_0^1 r e^{−rt} w dt = w (1 − e^{−r})`. -/
+theorem exercise_7_6_const_wage (r w : ℝ) :
+    ∫ t in (0 : ℝ)..1, r * Real.exp (-r * t) * w = w * (1 - Real.exp (-r)) := by
+  have hd : ∀ t ∈ uIcc (0 : ℝ) 1, HasDerivAt (fun t => -w * Real.exp (-r * t))
+      (r * Real.exp (-r * t) * w) t := by
+    intro t _
+    have h : HasDerivAt (fun t => Real.exp (-r * t)) (Real.exp (-r * t) * (-r)) t := by
+      simpa using ((hasDerivAt_id t).const_mul (-r)).exp
+    convert h.const_mul (-w) using 1
+    ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+    ((by fun_prop : Continuous fun t : ℝ => r * Real.exp (-r * t) * w).intervalIntegrable 0 1)]
+  simp
+  ring
+
+/-- Acemoglu, **Exercise 7.6 (2)**: for `r, ρ > 0`, initial consumption is strictly increasing
+in initial assets (by `ρ/(r(1 − e^{−ρ})) > 0` per unit), and the whole path
+`c(t) = c₀ e^{(r−ρ)t}` shifts up proportionally. -/
+theorem exercise_7_6_assets {ρ r a0 a0' P : ℝ} (hρ : 0 < ρ) (hr : 0 < r) (h : a0 < a0') :
+    ρ * (a0 + P) / (r * (1 - Real.exp (-ρ))) < ρ * (a0' + P) / (r * (1 - Real.exp (-ρ))) ∧
+    ∀ t : ℝ, ρ * (a0 + P) / (r * (1 - Real.exp (-ρ))) * Real.exp ((r - ρ) * t) <
+      ρ * (a0' + P) / (r * (1 - Real.exp (-ρ))) * Real.exp ((r - ρ) * t) := by
+  have hpos : 0 < r * (1 - Real.exp (-ρ)) := by
+    have : Real.exp (-ρ) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+    nlinarith
+  have h1 : ρ * (a0 + P) / (r * (1 - Real.exp (-ρ))) <
+      ρ * (a0' + P) / (r * (1 - Real.exp (-ρ))) :=
+    div_lt_div_of_pos_right (by nlinarith) hpos
+  exact ⟨h1, fun t => mul_lt_mul_of_pos_right h1 (Real.exp_pos _)⟩
+
+/-- Acemoglu, **Exercise 7.6 (3)**: with a time-varying wage `w(t)`, consumption depends on
+labour income only through its present value `∫_0^1 r e^{−rt} w(t) dt`: two wage profiles with
+the same present value give the same initial consumption, hence the same consumption path. -/
+theorem exercise_7_6_wage_profile {ρ r c0 c0' : ℝ} (hρ : ρ ≠ 0) (hr : r ≠ 0)
+    {a a' c c' w w' : ℝ → ℝ} (hw : ContinuousOn w (Icc 0 1)) (hw' : ContinuousOn w' (Icc 0 1))
+    (ha : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt a (r * (a t + w t - c t)) (Icc 0 1) t)
+    (ha' : ∀ t ∈ Icc (0 : ℝ) 1, HasDerivWithinAt a' (r * (a' t + w' t - c' t)) (Icc 0 1) t)
+    (ha1 : a 1 = 0) (ha1' : a' 1 = 0) (h0 : a 0 = a' 0)
+    (hcf : ∀ t ∈ Icc (0 : ℝ) 1, c t = c0 * Real.exp ((r - ρ) * t))
+    (hcf' : ∀ t ∈ Icc (0 : ℝ) 1, c' t = c0' * Real.exp ((r - ρ) * t))
+    (hPV : ∫ t in (0 : ℝ)..1, r * Real.exp (-r * t) * w t =
+      ∫ t in (0 : ℝ)..1, r * Real.exp (-r * t) * w' t) :
+    ∀ t ∈ Icc (0 : ℝ) 1, c t = c' t := by
+  have e1 := exercise_7_6 hρ hr hw ha ha1 hcf
+  have e2 := exercise_7_6 hρ hr hw' ha' ha1' hcf'
+  intro t ht
+  rw [hcf t ht, hcf' t ht, e1, e2, h0, hPV]
+
+/-- **Exercise 7.2 as printed is false** (no concavity): for `max ∫_0^1 (xy − (y² − 1)²) dt`,
+`ẋ = 0`, `x(0) = 0`, `Y = ℝ`, the pair `x̂ = 0`, `ŷ = 1` is optimal (with `λ̇ = −y`,
+`λ(1) = 0`), but the maximized Hamiltonian `M(x) = sup_y (xy − (y² − 1)²) ≥ |x|` with
+`M(0) = 0` has a kink at `x̂ = 0`: it is not differentiable there. -/
+theorem exercise_7_2_printed_false :
+    (∀ x y, finiteHorizon_Admissible (fun _ _ _ => (0 : ℝ)) (fun _ => univ) 0 1 x y →
+      ContinuousOn y (Icc 0 1) →
+      finiteHorizon_W (fun _ x y => x * y - (y ^ 2 - 1) ^ 2) 1 x y ≤
+        finiteHorizon_W (fun _ x y => x * y - (y ^ 2 - 1) ^ 2) 1 (fun _ => 0) (fun _ => 1)) ∧
+    ∀ M : ℝ → ℝ, (∀ u, IsLUB ((fun v => u * v - (v ^ 2 - 1) ^ 2) '' univ) (M u)) →
+      ¬ DifferentiableAt ℝ M 0 := by
+  refine ⟨fun x y hxy hy => ?_, fun M hM hdiff => ?_⟩
+  · have hx0 : ∀ t ∈ Icc (0 : ℝ) 1, x t = 0 := by
+      have := constant_of_has_deriv_right_zero
+        (fun t ht => (hxy.2.1 t ht).continuousWithinAt)
+        (fun t ht => (hxy.2.1 t (Ico_subset_Icc_self ht)).mono_of_mem_nhdsWithin
+          (mem_of_superset (Icc_mem_nhdsGE ht.2) (Icc_subset_Icc_left ht.1)))
+      intro t ht
+      rw [this t ht, hxy.1]
+    have hxc : ContinuousOn x (Icc 0 1) := fun t ht => (hxy.2.1 t ht).continuousWithinAt
+    have hint : IntervalIntegrable (fun t => x t * y t - (y t ^ 2 - 1) ^ 2) volume 0 1 :=
+      ((hxc.mul hy).sub
+        ((hy.pow 2).sub continuousOn_const |>.pow 2)).intervalIntegrable_of_Icc zero_le_one
+    have := intervalIntegral.integral_mono_on zero_le_one hint
+      (intervalIntegrable_const (c := (0 : ℝ))) fun t ht => by
+        rw [hx0 t ht, zero_mul, zero_sub]
+        exact neg_nonpos.2 (sq_nonneg _)
+    simpa [finiteHorizon_W] using this
+  · have hge : ∀ u, |u| ≤ M u := by
+      intro u
+      have h1 := (hM u).1 (mem_image_of_mem _ (mem_univ (1 : ℝ)))
+      have h2 := (hM u).1 (mem_image_of_mem _ (mem_univ (-1 : ℝ)))
+      rcases abs_cases u with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;> nlinarith
+    have hM0 : M 0 = 0 := by
+      refine le_antisymm ((hM 0).2 ?_) (by simpa using hge 0)
+      rintro _ ⟨v, -, rfl⟩
+      simp only [zero_mul, zero_sub]
+      exact neg_nonpos.2 (sq_nonneg _)
+    have hd := hdiff.hasDerivAt
+    have hr := hd.tendsto_slope_zero_right
+    have hl := hd.tendsto_slope_zero_left
+    have h1 : 1 ≤ deriv M 0 := by
+      refine ge_of_tendsto hr (eventually_nhdsWithin_of_forall fun s hs => ?_)
+      have hs : 0 < s := hs
+      simp only [zero_add, hM0, sub_zero, smul_eq_mul]
+      rw [le_inv_mul_iff₀ hs, mul_one]
+      have := hge s
+      rwa [abs_of_pos hs] at this
+    have h2 : deriv M 0 ≤ -1 := by
+      refine le_of_tendsto hl (eventually_nhdsWithin_of_forall fun s hs => ?_)
+      have hs : s < 0 := hs
+      simp only [zero_add, hM0, sub_zero, smul_eq_mul]
+      have := hge s
+      rw [abs_of_neg hs] at this
+      have h3 := mul_le_mul_of_nonpos_left this (inv_lt_zero.2 hs).le
+      rw [mul_neg, inv_mul_cancel₀ hs.ne] at h3
+      exact h3
+    linarith
+
+end Examples
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # The infinite-horizon problem: admissibility, value, principle of optimality, HJB
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.3.1 and §7.3.3, MS pp. 273–283.
+
+The problem (7.28)–(7.30) is to maximise `∫_{t₀}^∞ f(t, x, y)` subject to `ẋ = g(t, x, y)`,
+`x(t₀) = x₀` and `lim x(t) ≥ x₁`. In Lean:
+
+* `InfHorizonAdmissible f g t₀ x₀ x₁ x y`: `x(t₀) = x₀`; `x` is continuous on `[t₀, ∞)` and has
+  derivative `g(t, x(t), y(t))` at every `t > t₀` outside a countable set (this covers the book's
+  piecewise continuous controls, whose kinks are finitely many); `lim x ≥ x₁` in the liminf form
+  `infHorizon_LimGe`; `f` and `g` along the path are integrable on bounded intervals; and the
+  improper integral `∫_{t₀}^T f` converges as `T → ∞` (the book assumes every admissible pair has
+  a finite value, MS p. 274). `infHorizonPayoff` is its limit.
+* `InfHorizonOptimal`: admissible with the largest payoff; `infHorizonValue` is the value
+  function (7.31), the supremum of the payoffs; `infHorizonValue_eq_of_optimal` is (7.32) at an
+  optimum.
+* Gluing and tails: `InfHorizonAdmissible.tail`, `InfHorizonAdmissible.glue`.
+* Lemma 7.1 (principle of optimality, (7.33)): `lemma_7_1` (the tail of an optimal pair is
+  optimal and `V(t₀, x₀) = ∫_{t₀}^{t₁} f + V(t₁, x̂(t₁))`), `lemma_7_1_tail_optimal`;
+  `infHorizonValue_along_tendsto_zero`: `V(t, x̂(t)) → 0` along an optimal path.
+* Theorem 7.10 (HJB along the optimal path, (7.37)): `theorem_7_10`, whenever `V` is
+  differentiable at `(t, x̂(t))`, `ŷ` continuous at `t` and `x̂` differentiable at `t`.
+* §7.3.3 (the sketch of Theorem 7.9 under a twice differentiable value function):
+  `section_7_3_3_needle` (the limit step: the needle inequality for small `Δt` gives
+  `f + V_t + V_x g ≤ 0`), `section_7_3_3_maximum_principle` (with (7.42) this gives the maximum
+  principle (7.43)–(7.44)), `section_7_3_3_hy_zero` ((7.34)) and `section_7_3_3_costate`
+  ((7.35), from the HJB inequality holding at all states near `x̂(t)`, which is what the book's
+  "differentiating (7.42) with respect to x" needs). Instance: `section_7_3_3_instance`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open MeasureTheory Filter Topology Set
+
+section InfiniteHorizon
+
+/-- Acemoglu, (7.30), MS p. 273: the terminal constraint `lim_{t → ∞} x(t) ≥ x₁`, in the liminf
+form (the limit need not exist): for every `ε > 0`, eventually `x(t) ≥ x₁ − ε`. -/
+def infHorizon_LimGe (x : ℝ → ℝ) (x1 : ℝ) : Prop :=
+  ∀ ε > 0, ∀ᶠ t in atTop, x1 - ε ≤ x t
+
+/-- Acemoglu, (7.28)–(7.30), MS pp. 273–274: an admissible pair from `(t₀, x₀)`. -/
+structure InfHorizonAdmissible (f g : ℝ → ℝ → ℝ → ℝ) (t0 x0 x1 : ℝ) (x y : ℝ → ℝ) : Prop where
+  init : x t0 = x0
+  cont : ContinuousOn x (Ici t0)
+  deriv : ∃ S : Set ℝ, S.Countable ∧ ∀ t, t0 < t → t ∉ S → HasDerivAt x (g t (x t) (y t)) t
+  limGe : infHorizon_LimGe x x1
+  intf : ∀ T, IntervalIntegrable (fun t => f t (x t) (y t)) volume t0 T
+  intg : ∀ T, IntervalIntegrable (fun t => g t (x t) (y t)) volume t0 T
+  conv : ∃ W, Tendsto (fun T => ∫ t in t0..T, f t (x t) (y t)) atTop (𝓝 W)
+
+/-- Acemoglu, (7.28), MS p. 273: the payoff `∫_{t₀}^∞ f(t, x(t), y(t)) dt` (an improper
+integral, the limit of `∫_{t₀}^T` as `T → ∞`). -/
+noncomputable def infHorizonPayoff (f : ℝ → ℝ → ℝ → ℝ) (t0 : ℝ) (x y : ℝ → ℝ) : ℝ :=
+  limUnder atTop (fun T => ∫ t in t0..T, f t (x t) (y t))
+
+/-- Acemoglu, MS p. 274: an optimal pair (it reaches the maximal value). -/
+def InfHorizonOptimal (f g : ℝ → ℝ → ℝ → ℝ) (t0 x0 x1 : ℝ) (x y : ℝ → ℝ) : Prop :=
+  InfHorizonAdmissible f g t0 x0 x1 x y ∧
+    ∀ x' y', InfHorizonAdmissible f g t0 x0 x1 x' y' →
+      infHorizonPayoff f t0 x' y' ≤ infHorizonPayoff f t0 x y
+
+/-- Acemoglu, (7.31), MS p. 274: the value function `V(t₀, x₀)`, the supremum of the payoffs of
+the admissible pairs from `(t₀, x₀)`. -/
+noncomputable def infHorizonValue (f g : ℝ → ℝ → ℝ → ℝ) (x1 t0 x0 : ℝ) : ℝ :=
+  sSup {W | ∃ x y, InfHorizonAdmissible f g t0 x0 x1 x y ∧ infHorizonPayoff f t0 x y = W}
+
+variable {f g : ℝ → ℝ → ℝ → ℝ} {t0 x0 x1 : ℝ} {x y : ℝ → ℝ}
+
+/-- The truncated payoffs converge to the payoff. -/
+theorem InfHorizonAdmissible.tendsto_payoff (h : InfHorizonAdmissible f g t0 x0 x1 x y) :
+    Tendsto (fun T => ∫ t in t0..T, f t (x t) (y t)) atTop (𝓝 (infHorizonPayoff f t0 x y)) := by
+  obtain ⟨W, hW⟩ := h.conv
+  rw [infHorizonPayoff, hW.limUnder_eq]
+  exact hW
+
+/-- The payoff is the limit of any convergent sequence of truncations. -/
+theorem infHorizonPayoff_eq_of_tendsto {W : ℝ}
+    (hW : Tendsto (fun T => ∫ t in t0..T, f t (x t) (y t)) atTop (𝓝 W)) :
+    infHorizonPayoff f t0 x y = W := hW.limUnder_eq
+
+/-- Acemoglu, (7.32), MS p. 274: at an optimal pair, the value is the payoff. -/
+theorem infHorizonValue_eq_of_optimal (h : InfHorizonOptimal f g t0 x0 x1 x y) :
+    infHorizonValue f g x1 t0 x0 = infHorizonPayoff f t0 x y := by
+  apply IsGreatest.csSup_eq
+  refine ⟨⟨x, y, h.1, rfl⟩, ?_⟩
+  rintro W ⟨x', y', h', rfl⟩
+  exact h.2 x' y' h'
+
+/-- Acemoglu, (7.32), MS p. 274: the value bounds every admissible payoff when an optimum
+exists. -/
+theorem infHorizonValue_ge (h : InfHorizonOptimal f g t0 x0 x1 x y) {x' y' : ℝ → ℝ}
+    (h' : InfHorizonAdmissible f g t0 x0 x1 x' y') :
+    infHorizonPayoff f t0 x' y' ≤ infHorizonValue f g x1 t0 x0 := by
+  rw [infHorizonValue_eq_of_optimal h]
+  exact h.2 x' y' h'
+
+/-- Strong measurability near a point, from integrability on every bounded interval. -/
+theorem infHorizon_stronglyMeasurableAtFilter {φ : ℝ → ℝ}
+    (hφ : ∀ T, IntervalIntegrable φ volume t0 T) (t : ℝ) :
+    StronglyMeasurableAtFilter φ (𝓝 t) volume := by
+  have hI : IntervalIntegrable φ volume (t - 1) (t + 1) := (hφ (t - 1)).symm.trans (hφ (t + 1))
+  refine ⟨Ioo (t - 1) (t + 1), Ioo_mem_nhds (by linarith) (by linarith), ?_⟩
+  exact (hI.1.mono_set Ioo_subset_Ioc_self).aestronglyMeasurable
+
+/-- The tail `(x, y)` restricted to `[t₁, ∞)` of an admissible pair from `(t₀, x₀)` is admissible
+from `(t₁, x(t₁))`, and its payoff is the payoff minus `∫_{t₀}^{t₁} f`. -/
+theorem InfHorizonAdmissible.tail (h : InfHorizonAdmissible f g t0 x0 x1 x y) {t1 : ℝ}
+    (ht : t0 ≤ t1) :
+    InfHorizonAdmissible f g t1 (x t1) x1 x y ∧
+      infHorizonPayoff f t1 x y =
+        infHorizonPayoff f t0 x y - ∫ t in t0..t1, f t (x t) (y t) := by
+  have hint : ∀ T, IntervalIntegrable (fun t => f t (x t) (y t)) volume t1 T :=
+    fun T => (h.intf t1).symm.trans (h.intf T)
+  have heq : ∀ T, ∫ t in t1..T, f t (x t) (y t) =
+      (∫ t in t0..T, f t (x t) (y t)) - ∫ t in t0..t1, f t (x t) (y t) := fun T =>
+    (intervalIntegral.integral_interval_sub_left (h.intf T) (h.intf t1)).symm
+  have hlim : Tendsto (fun T => ∫ t in t1..T, f t (x t) (y t)) atTop
+      (𝓝 (infHorizonPayoff f t0 x y - ∫ t in t0..t1, f t (x t) (y t))) := by
+    simp_rw [heq]
+    exact h.tendsto_payoff.sub_const _
+  obtain ⟨S, hS, hd⟩ := h.deriv
+  refine ⟨⟨rfl, h.cont.mono (Ici_subset_Ici.2 ht), ⟨S, hS, fun t htt hts => hd t
+    (lt_of_le_of_lt ht htt) hts⟩, h.limGe, hint, fun T => (h.intg t1).symm.trans (h.intg T),
+    ⟨_, hlim⟩⟩, infHorizonPayoff_eq_of_tendsto hlim⟩
+
+/-- Integrability of a glued path: `φ` along `x̂` up to `t₁`, along `x̃` afterwards. -/
+theorem infHorizon_glue_intervalIntegrable (φ : ℝ → ℝ → ℝ → ℝ) {t1 : ℝ} (ht : t0 ≤ t1)
+    {xh yh xt yt : ℝ → ℝ}
+    (hh : ∀ T, IntervalIntegrable (fun t => φ t (xh t) (yh t)) volume t0 T)
+    (htl : ∀ T, IntervalIntegrable (fun t => φ t (xt t) (yt t)) volume t1 T) (T : ℝ) :
+    IntervalIntegrable (fun t => φ t (if t ≤ t1 then xh t else xt t)
+      (if t ≤ t1 then yh t else yt t)) volume t0 T := by
+  have h1 : IntervalIntegrable (fun t => φ t (if t ≤ t1 then xh t else xt t)
+      (if t ≤ t1 then yh t else yt t)) volume t0 t1 := by
+    refine IntervalIntegrable.congr (fun t htt => ?_) (hh t1)
+    rw [uIoc_of_le ht] at htt
+    simp [htt.2]
+  have h2 : IntervalIntegrable (fun t => φ t (if t ≤ t1 then xh t else xt t)
+      (if t ≤ t1 then yh t else yt t)) volume t1 T := by
+    rcases le_total t1 T with hT | hT
+    · refine IntervalIntegrable.congr (fun t htt => ?_) (htl T)
+      rw [uIoc_of_le hT] at htt
+      simp [not_le.2 htt.1]
+    · refine IntervalIntegrable.congr (fun t htt => ?_) ((hh t1).symm.trans (hh T))
+      rw [uIoc_of_ge hT] at htt
+      simp [htt.2]
+  exact h1.trans h2
+
+/-- Gluing: follow an admissible `(x̂, ŷ)` from `(t₀, x₀)` up to `t₁ ≥ t₀`, then an admissible
+`(x̃, ỹ)` from `(t₁, x̂(t₁))`. The result is admissible from `(t₀, x₀)` with payoff
+`∫_{t₀}^{t₁} f(x̂, ŷ) + payoff(x̃, ỹ)`. -/
+theorem InfHorizonAdmissible.glue {xh yh xt yt : ℝ → ℝ}
+    (hh : InfHorizonAdmissible f g t0 x0 x1 xh yh) {t1 : ℝ} (ht : t0 ≤ t1)
+    (htl : InfHorizonAdmissible f g t1 (xh t1) x1 xt yt) :
+    InfHorizonAdmissible f g t0 x0 x1 (fun t => if t ≤ t1 then xh t else xt t)
+        (fun t => if t ≤ t1 then yh t else yt t) ∧
+      infHorizonPayoff f t0 (fun t => if t ≤ t1 then xh t else xt t)
+          (fun t => if t ≤ t1 then yh t else yt t) =
+        (∫ t in t0..t1, f t (xh t) (yh t)) + infHorizonPayoff f t1 xt yt := by
+  set X : ℝ → ℝ := fun t => if t ≤ t1 then xh t else xt t with hX
+  set Y : ℝ → ℝ := fun t => if t ≤ t1 then yh t else yt t with hY
+  have hint := infHorizon_glue_intervalIntegrable f ht hh.intf htl.intf
+  have hconv : ∀ T, t1 ≤ T → ∫ t in t0..T, f t (X t) (Y t) =
+      (∫ t in t0..t1, f t (xh t) (yh t)) + ∫ t in t1..T, f t (xt t) (yt t) := by
+    intro T hT
+    have hiT : IntervalIntegrable (fun t => f t (X t) (Y t)) volume t1 T :=
+      (hint t1).symm.trans (hint T)
+    rw [← intervalIntegral.integral_add_adjacent_intervals (hint t1) hiT]
+    congr 1
+    · refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun t htt => ?_)
+      rw [uIoc_of_le ht] at htt
+      simp [htt.2]
+    · refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun t htt => ?_)
+      rw [uIoc_of_le hT] at htt
+      simp [not_le.2 htt.1]
+  have hlim : Tendsto (fun T => ∫ t in t0..T, f t (X t) (Y t)) atTop
+      (𝓝 ((∫ t in t0..t1, f t (xh t) (yh t)) + infHorizonPayoff f t1 xt yt)) := by
+    refine Tendsto.congr' ?_ (htl.tendsto_payoff.const_add _)
+    filter_upwards [eventually_ge_atTop t1] with T hT
+    exact (hconv T hT).symm
+  obtain ⟨Sh, hSh, hdh⟩ := hh.deriv
+  obtain ⟨St, hSt, hdt⟩ := htl.deriv
+  have hcont : ContinuousOn X (Ici t0) := by
+    refine ContinuousOn.if (fun t ht' => ?_) ?_ ?_
+    · have hfr : frontier {a : ℝ | a ≤ t1} = {t1} := frontier_Iic
+      rw [hfr] at ht'
+      rw [ht'.2]
+      exact htl.init.symm
+    · have hcl : closure {a : ℝ | a ≤ t1} = Iic t1 := closure_Iic t1
+      rw [hcl]
+      exact hh.cont.mono inter_subset_left
+    · have hcl : closure {a : ℝ | ¬a ≤ t1} = Ici t1 := by
+        simp only [not_le]
+        exact closure_Ioi t1
+      rw [hcl]
+      exact htl.cont.mono inter_subset_right
+  refine ⟨⟨by simp [hX, ht, hh.init], hcont, ⟨Sh ∪ St ∪ {t1}, (hSh.union hSt).union
+      (countable_singleton t1), fun t htt hts => ?_⟩, ?_, hint,
+      infHorizon_glue_intervalIntegrable g ht hh.intg htl.intg, ⟨_, hlim⟩⟩,
+      infHorizonPayoff_eq_of_tendsto hlim⟩
+  · simp only [mem_union, mem_singleton_iff, not_or] at hts
+    rcases lt_or_gt_of_ne hts.2 with hlt | hgt
+    · have hev : X =ᶠ[𝓝 t] xh :=
+        Filter.eventually_of_mem (Iio_mem_nhds hlt) fun s hs => by
+          simp [hX, le_of_lt (mem_Iio.1 hs)]
+      have hd := (hdh t htt hts.1.1).congr_of_eventuallyEq hev
+      simpa [hX, hY, le_of_lt hlt] using hd
+    · have hev : X =ᶠ[𝓝 t] xt :=
+        Filter.eventually_of_mem (Ioi_mem_nhds hgt) fun s hs => by
+          simp [hX, not_le.2 (mem_Ioi.1 hs)]
+      have hd := (hdt t hgt hts.1.2).congr_of_eventuallyEq hev
+      simpa [hX, hY, not_le.2 hgt] using hd
+  · intro ε hε
+    filter_upwards [htl.limGe ε hε, eventually_gt_atTop t1] with t h1 h2
+    simpa [hX, not_le.2 h2] using h1
+
+/-- Acemoglu, Lemma 7.1 (principle of optimality), MS p. 275: the tail from `t₁ ≥ t₀` of an
+optimal pair is optimal from `(t₁, x̂(t₁))`. -/
+theorem lemma_7_1_tail_optimal (h : InfHorizonOptimal f g t0 x0 x1 x y) {t1 : ℝ}
+    (ht : t0 ≤ t1) : InfHorizonOptimal f g t1 (x t1) x1 x y := by
+  obtain ⟨htail, hpay⟩ := h.1.tail ht
+  refine ⟨htail, fun x' y' h' => ?_⟩
+  obtain ⟨hg, hgpay⟩ := h.1.glue ht h'
+  have := h.2 _ _ hg
+  rw [hgpay] at this
+  rw [hpay]
+  linarith
+
+/-- Acemoglu, Lemma 7.1 (principle of optimality), (7.33), MS p. 275:
+`V(t₀, x₀) = ∫_{t₀}^{t₁} f(t, x̂, ŷ) dt + V(t₁, x̂(t₁))` for all `t₁ ≥ t₀`. -/
+theorem lemma_7_1 (h : InfHorizonOptimal f g t0 x0 x1 x y) {t1 : ℝ} (ht : t0 ≤ t1) :
+    infHorizonValue f g x1 t0 x0 =
+      (∫ t in t0..t1, f t (x t) (y t)) + infHorizonValue f g x1 t1 (x t1) := by
+  rw [infHorizonValue_eq_of_optimal h, infHorizonValue_eq_of_optimal (lemma_7_1_tail_optimal h ht),
+    (h.1.tail ht).2]
+  ring
+
+/-- Along an optimal path, `V(t, x̂(t)) → 0` as `t → ∞` (the tails of a convergent integral). -/
+theorem infHorizonValue_along_tendsto_zero (h : InfHorizonOptimal f g t0 x0 x1 x y) :
+    Tendsto (fun t => infHorizonValue f g x1 t (x t)) atTop (𝓝 0) := by
+  have hev : ∀ᶠ t in atTop, infHorizonValue f g x1 t (x t) =
+      infHorizonPayoff f t0 x y - ∫ s in t0..t, f s (x s) (y s) := by
+    filter_upwards [eventually_ge_atTop t0] with t ht
+    linarith [lemma_7_1 h ht, infHorizonValue_eq_of_optimal h]
+  refine Tendsto.congr' (EventuallyEq.symm hev) ?_
+  have := h.1.tendsto_payoff.const_sub (infHorizonPayoff f t0 x y)
+  simpa using this
+
+/-- Acemoglu, Theorem 7.10 (Hamilton–Jacobi–Bellman equation along the optimal path), (7.37),
+MS p. 277. Let `(x̂, ŷ)` be optimal from `(t₀, x₀)` and `t > t₀` a date at which `x̂` has
+derivative `g(t, x̂(t), ŷ(t))`, the payoff flow is continuous, and `V` is (Fréchet) differentiable
+at `(t, x̂(t))` with derivative `L`. Then
+`f(t, x̂, ŷ) + V_t + V_x · g(t, x̂, ŷ) = 0` with `V_t = L(1, 0)`, `V_x = L(0, 1)`. -/
+theorem theorem_7_10 (h : InfHorizonOptimal f g t0 x0 x1 x y) {t : ℝ} (ht : t0 < t)
+    (hx : HasDerivAt x (g t (x t) (y t)) t)
+    (hfc : ContinuousAt (fun s => f s (x s) (y s)) t) {L : ℝ × ℝ →L[ℝ] ℝ}
+    (hV : HasFDerivAt (fun p : ℝ × ℝ => infHorizonValue f g x1 p.1 p.2) L (t, x t)) :
+    f t (x t) (y t) + L (1, 0) + L (0, 1) * g t (x t) (y t) = 0 := by
+  have hpath : HasDerivAt (fun s => (s, x s)) ((1 : ℝ), g t (x t) (y t)) t :=
+    (hasDerivAt_id t).prodMk hx
+  have hVs : HasDerivAt (fun s => infHorizonValue f g x1 s (x s))
+      (L ((1 : ℝ), g t (x t) (y t))) t := by
+    have := hV.comp_hasDerivAt t hpath
+    exact this
+  have hI : HasDerivAt (fun s => ∫ r in t0..s, f r (x r) (y r)) (f t (x t) (y t)) t :=
+    intervalIntegral.integral_hasDerivAt_right (h.1.intf t)
+      (infHorizon_stronglyMeasurableAtFilter h.1.intf t) hfc
+  have hsum := hI.add hVs
+  have hconst : (fun s => (∫ r in t0..s, f r (x r) (y r)) +
+      infHorizonValue f g x1 s (x s)) =ᶠ[𝓝 t] fun _ => infHorizonValue f g x1 t0 x0 :=
+    Filter.eventually_of_mem (Ioi_mem_nhds ht) fun s hs =>
+      (lemma_7_1 h (le_of_lt (mem_Ioi.1 hs))).symm
+  have h0 := (hasDerivAt_const t (infHorizonValue f g x1 t0 x0)).congr_of_eventuallyEq hconst
+  have huniq := hsum.unique h0
+  have hL : L ((1 : ℝ), g t (x t) (y t)) = L (1, 0) + L (0, 1) * g t (x t) (y t) := by
+    have : ((1 : ℝ), g t (x t) (y t)) = (1, 0) + g t (x t) (y t) • ((0 : ℝ), (1 : ℝ)) := by
+      simp
+    rw [this, map_add, map_smul, smul_eq_mul, mul_comm]
+  rw [hL] at huniq
+  linarith
+
+/-- Acemoglu, §7.3.3, sketch proof of Theorem 7.9, MS pp. 281–282, the limit step. Suppose the
+needle path `ξ` (control `δ` from date `t` and state `ξ(t)`) satisfies the dynamic-programming
+inequality `∫_t^{t+Δ} f(s, ξ, δ) ds + V(t + Δ, ξ(t + Δ)) ≤ V(t, ξ(t))` for all small `Δ > 0`, `ξ`
+has derivative `g(t, ξ(t), δ)` at `t`, the needle flow is continuous at `t` and integrable near
+it, and `V` is differentiable at `(t, ξ(t))` with derivative `L`. Then
+`f(t, ξ(t), δ) + V_t + V_x g(t, ξ(t), δ) ≤ 0`. -/
+theorem section_7_3_3_needle {V : ℝ → ℝ → ℝ} {ξ : ℝ → ℝ} {t δ ε : ℝ} (hε : 0 < ε)
+    (hξ : HasDerivAt ξ (g t (ξ t) δ) t)
+    (hfc : ContinuousAt (fun s => f s (ξ s) δ) t)
+    (hfi : ∀ T, IntervalIntegrable (fun s => f s (ξ s) δ) volume t T)
+    {L : ℝ × ℝ →L[ℝ] ℝ} (hV : HasFDerivAt (fun p : ℝ × ℝ => V p.1 p.2) L (t, ξ t))
+    (hdp : ∀ Δ, 0 < Δ → Δ < ε →
+      (∫ s in t..t + Δ, f s (ξ s) δ) + V (t + Δ) (ξ (t + Δ)) ≤ V t (ξ t)) :
+    f t (ξ t) δ + L (1, 0) + L (0, 1) * g t (ξ t) δ ≤ 0 := by
+  set ψ : ℝ → ℝ := fun s => (∫ r in t..s, f r (ξ r) δ) + V s (ξ s) - V t (ξ t) with hψ
+  have hpath : HasDerivAt (fun s => (s, ξ s)) ((1 : ℝ), g t (ξ t) δ) t :=
+    (hasDerivAt_id t).prodMk hξ
+  have hVs : HasDerivAt (fun s => V s (ξ s)) (L ((1 : ℝ), g t (ξ t) δ)) t := by
+    have := hV.comp_hasDerivAt t hpath
+    exact this
+  have hI : HasDerivAt (fun s => ∫ r in t..s, f r (ξ r) δ) (f t (ξ t) δ) t :=
+    intervalIntegral.integral_hasDerivAt_right (hfi t)
+      (infHorizon_stronglyMeasurableAtFilter hfi t) hfc
+  have hψd : HasDerivAt ψ (f t (ξ t) δ + L ((1 : ℝ), g t (ξ t) δ)) t :=
+    (hI.add hVs).sub_const _
+  have hψt : ψ t = 0 := by simp [hψ]
+  have hslope := (hasDerivWithinAt_iff_tendsto_slope' (s := Ioi t) (lt_irrefl t)).1
+    hψd.hasDerivWithinAt
+  have hle : f t (ξ t) δ + L ((1 : ℝ), g t (ξ t) δ) ≤ 0 := by
+    refine le_of_tendsto hslope ?_
+    have hmem : Ioo t (t + ε) ∈ 𝓝[Ioi t] t := Ioo_mem_nhdsGT (by linarith)
+    filter_upwards [hmem] with s hs
+    rw [slope_def_field, hψt, sub_zero]
+    have hΔ := hdp (s - t) (by linarith [hs.1]) (by linarith [hs.2])
+    simp only [add_sub_cancel] at hΔ
+    apply div_nonpos_of_nonpos_of_nonneg _ (by linarith [hs.1])
+    simp only [hψ]
+    linarith
+  have hL : L ((1 : ℝ), g t (ξ t) δ) = L (1, 0) + L (0, 1) * g t (ξ t) δ := by
+    have : ((1 : ℝ), g t (ξ t) δ) = (1, 0) + g t (ξ t) δ • ((0 : ℝ), (1 : ℝ)) := by simp
+    rw [this, map_add, map_smul, smul_eq_mul, mul_comm]
+  rw [hL] at hle
+  linarith
+
+/-- Acemoglu, §7.3.3, (7.42)–(7.44), MS p. 282: with the HJB inequality `f + V_t + V_x g ≤ 0` at
+every control `δ` (from `section_7_3_3_needle`) and the HJB equality (7.42) at `ŷ(t)`, the
+costate `λ(t) = V_x(t, x̂(t))` (7.44) makes `ŷ(t)` maximise the Hamiltonian (7.43). -/
+theorem section_7_3_3_maximum_principle {t xh yh Vt Vx : ℝ}
+    (hineq : ∀ δ, f t xh δ + Vt + Vx * g t xh δ ≤ 0)
+    (heq : f t xh yh + Vt + Vx * g t xh yh = 0) (δ : ℝ) :
+    f t xh δ + Vx * g t xh δ ≤ f t xh yh + Vx * g t xh yh := by
+  linarith [hineq δ]
+
+/-- Acemoglu, §7.3.3, MS p. 282, (7.34): an interior maximiser of the Hamiltonian in `y` has
+`H_y = 0`. -/
+theorem section_7_3_3_hy_zero {t xh yh lam Hy : ℝ}
+    (hmax : ∀ δ, f t xh δ + lam * g t xh δ ≤ f t xh yh + lam * g t xh yh)
+    (hHy : HasDerivAt (fun δ => f t xh δ + lam * g t xh δ) Hy yh) : Hy = 0 :=
+  IsLocalMax.hasDerivAt_eq_zero (Eventually.of_forall hmax) hHy
+
+/-- Acemoglu, §7.3.3, MS pp. 282–283, (7.35), under the book's assumption that `V` is twice
+differentiable. `Vt`, `Vx : ℝ → ℝ → ℝ` are the first partial derivatives of `V`. Suppose the HJB
+inequality `f(t, x, ŷ(t)) + V_t(t, x) + V_x(t, x) g(t, x, ŷ(t)) ≤ 0` holds at every state `x`
+(the needle inequality from every state, `section_7_3_3_needle`) with equality at `x̂(t)` (7.42).
+Let `f`, `g`, `V_t(t, ·)` have `x`-derivatives `fx`, `gx`, `Vtx` at `x̂(t)`, and `V_x` be
+differentiable at `(t, x̂(t))` with `∂_x V_x = Vxx` and `∂_t V_x = Vtx` (symmetry of the mixed
+partials of a `C²` function). Then `λ(s) = V_x(s, x̂(s))` satisfies `λ̇ = −(f_x + λ g_x)`. (The
+book differentiates (7.42) along the path; the step needs the inequality at nearby states.) -/
+theorem section_7_3_3_costate {Vt Vx : ℝ → ℝ → ℝ} {t : ℝ} {xh yh : ℝ → ℝ}
+    {fx gx Vtx Vxx : ℝ}
+    (hineq : ∀ z, f t z (yh t) + Vt t z + Vx t z * g t z (yh t) ≤ 0)
+    (heq : f t (xh t) (yh t) + Vt t (xh t) + Vx t (xh t) * g t (xh t) (yh t) = 0)
+    (hf : HasDerivAt (fun z => f t z (yh t)) fx (xh t))
+    (hg : HasDerivAt (fun z => g t z (yh t)) gx (xh t))
+    (hVt : HasDerivAt (fun z => Vt t z) Vtx (xh t))
+    {L : ℝ × ℝ →L[ℝ] ℝ} (hVx : HasFDerivAt (fun p : ℝ × ℝ => Vx p.1 p.2) L (t, xh t))
+    (hVxx : L (0, 1) = Vxx) (hsymm : L (1, 0) = Vtx)
+    (hx : HasDerivAt xh (g t (xh t) (yh t)) t) :
+    HasDerivAt (fun s => Vx s (xh s)) (-(fx + Vx t (xh t) * gx)) t := by
+  have hVxz : HasDerivAt (fun z => Vx t z) Vxx (xh t) := by
+    have hp : HasDerivAt (fun z => (t, z)) ((0 : ℝ), (1 : ℝ)) (xh t) :=
+      (hasDerivAt_const (xh t) t).prodMk (hasDerivAt_id (xh t))
+    have := hVx.comp_hasDerivAt (xh t) hp
+    rw [hVxx] at this
+    exact this
+  have hΦ : HasDerivAt (fun z => f t z (yh t) + Vt t z + Vx t z * g t z (yh t))
+      (fx + Vtx + (Vxx * g t (xh t) (yh t) + Vx t (xh t) * gx)) (xh t) :=
+    (hf.add hVt).add (hVxz.mul hg)
+  have hzero := IsLocalMax.hasDerivAt_eq_zero (a := xh t)
+    (Eventually.of_forall fun z => by rw [heq]; exact hineq z) hΦ
+  have hpath : HasDerivAt (fun s => (s, xh s)) ((1 : ℝ), g t (xh t) (yh t)) t :=
+    (hasDerivAt_id t).prodMk hx
+  have hd := hVx.comp_hasDerivAt t hpath
+  have hL : L ((1 : ℝ), g t (xh t) (yh t)) = Vtx + Vxx * g t (xh t) (yh t) := by
+    have : ((1 : ℝ), g t (xh t) (yh t)) = (1, 0) + g t (xh t) (yh t) • ((0 : ℝ), (1 : ℝ)) := by
+      simp
+    rw [this, map_add, map_smul, smul_eq_mul, hsymm, hVxx, mul_comm]
+  rw [hL] at hd
+  have hval : -(fx + Vx t (xh t) * gx) = Vtx + Vxx * g t (xh t) (yh t) := by linarith
+  rw [hval]
+  exact hd
+
+/-- §7.3.3 non-vacuity instance: for `f = −y²`, `g = y` with value function `V ≡ 0`, the
+hypotheses of `section_7_3_3_costate` hold at `x̂ = ŷ = 0` (and give `λ̇ = 0`). -/
+theorem section_7_3_3_instance (t : ℝ) :
+    HasDerivAt (fun s => (fun _ _ => (0 : ℝ)) s ((fun _ => (0 : ℝ)) s)) (-(0 + 0 * 0)) t :=
+  section_7_3_3_costate (f := fun _ _ v => -v ^ 2) (g := fun _ _ v => v)
+    (Vt := fun _ _ => 0) (Vx := fun _ _ => 0) (xh := fun _ => 0) (yh := fun _ => 0)
+    (L := 0) (fun z => by simp) (by simp) (hasDerivAt_const _ _) (hasDerivAt_const _ _)
+    (hasDerivAt_const _ _) (by simpa using hasFDerivAt_const (0 : ℝ) (t, (0 : ℝ))) rfl rfl
+    (by simpa using hasDerivAt_const t (0 : ℝ))
+
+end InfiniteHorizon
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Infinite-horizon sufficiency: Mangasarian and Arrow (Acemoglu, Theorems 7.11–7.12)
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.3.1, MS p. 278, and Exercise 7.11.
+
+The proof is the book's suggested one (as for Theorem 7.5): with `D(t) = λ(t)(x̃(t) − x̂(t))` and
+the concavity remainder `δ(t) = H(t, x̃, ỹ) − H(t, x̂, ŷ) − H_x(t)(x̃ − x̂)` (here `H = f + λg`),
+`f̃ − f̂ = δ − Ḋ`, so `∫_{t₀}^T f̃ = ∫_{t₀}^T f̂ + λ(T)(x̂(T) − x̃(T)) + ∫_{t₀}^T δ`
+(`infHorizon_payoff_identity`, the fundamental theorem of calculus with countably many exceptional
+dates). Concavity makes `δ ≤ 0`, and the transversality hypothesis disposes of the boundary term.
+
+* `infHorizon_payoff_le_of_remainder`: the payoff comparison, with the transversality condition
+  in its weakest (liminf) form: for every `ε > 0`, `λ(T)(x̂(T) − x̃(T)) ≤ ε` for arbitrarily
+  large `T`. The book's `lim λ(x̂ − x̃) ≤ 0` implies it.
+* Theorem 7.11 (Mangasarian; Exercise 7.11): `theorem_7_11`, `theorem_7_11_optimal` (`H(t, ·, ·)`
+  jointly concave and differentiable at `(x̂, ŷ)`, `H_y = 0`, `λ̇ = −H_x` off a countable set).
+* Theorem 7.12 (Arrow): `theorem_7_12`, `theorem_7_12_optimal`, with
+  `M(t, x) = sup_y H(t, x, y)` (`infHorizonArrowM`) concave in `x` and `ŷ` maximising `H`.
+* Uniqueness, corrected. Under mere concavity the printed "unique global maximum" is false:
+  `theorem_7_11_printed_false`, `theorem_7_12_printed_false` (`f = g = 0`: every control is
+  optimal). What is true: strict joint concavity of `H` makes the optimal state path unique and
+  the optimal control unique almost everywhere (`theorem_7_11_unique`); strict concavity of `M`
+  makes the optimal state path unique (`theorem_7_12_unique_state`) but not the control
+  (`theorem_7_12_strict_control_not_unique`: `f = −x²`, `g = 0`).
+-/
+
+namespace Acemoglu.OptimalControl
+
+open MeasureTheory Filter Topology Set
+
+section InfHorizonSufficiency
+
+variable {f g : ℝ → ℝ → ℝ → ℝ} {t0 x0 x1 : ℝ}
+
+/-- The concavity remainder `δ(t) = H(t, x̃, ỹ) − H(t, x̂, ŷ) − H_x(t)(x̃ − x̂)`,
+with `H = f + λg`. -/
+def infHorizonRemainder (f g : ℝ → ℝ → ℝ → ℝ) (lam Hx xh yh x y : ℝ → ℝ) (t : ℝ) : ℝ :=
+  f t (x t) (y t) + lam t * g t (x t) (y t) - (f t (xh t) (yh t) + lam t * g t (xh t) (yh t)) -
+    Hx t * (x t - xh t)
+
+/-- Admissibility of a smooth explicit pair: `x` differentiable with derivative `g` after `t₀`,
+continuous flows, the terminal constraint and convergence of the payoff. -/
+theorem InfHorizonAdmissible.of_continuous {x y : ℝ → ℝ} (hinit : x t0 = x0)
+    (hxc : ContinuousOn x (Ici t0)) (hx : ∀ t, t0 < t → HasDerivAt x (g t (x t) (y t)) t)
+    (hf : Continuous fun t => f t (x t) (y t)) (hg : Continuous fun t => g t (x t) (y t))
+    (hlim : infHorizon_LimGe x x1)
+    (hconv : ∃ W, Tendsto (fun T => ∫ t in t0..T, f t (x t) (y t)) atTop (𝓝 W)) :
+    InfHorizonAdmissible f g t0 x0 x1 x y :=
+  ⟨hinit, hxc, ⟨∅, countable_empty, fun t ht _ => hx t ht⟩, hlim,
+    fun _ => hf.intervalIntegrable _ _, fun _ => hg.intervalIntegrable _ _, hconv⟩
+
+/-- The payoff identity behind Theorems 7.11–7.12 (and 7.4–7.5): for `T ≥ t₀`,
+`∫_{t₀}^T f̃ = ∫_{t₀}^T f̂ + λ(T)(x̂(T) − x̃(T)) + ∫_{t₀}^T δ`. -/
+theorem infHorizon_payoff_identity {xh yh x y lam Hx : ℝ → ℝ}
+    (hh : InfHorizonAdmissible f g t0 x0 x1 xh yh) (hc : InfHorizonAdmissible f g t0 x0 x1 x y)
+    (hlamc : ContinuousOn lam (Ici t0))
+    (hlam : ∃ S : Set ℝ, S.Countable ∧ ∀ t, t0 < t → t ∉ S → HasDerivAt lam (-Hx t) t)
+    (hHx : ∀ T, IntervalIntegrable Hx volume t0 T) {T : ℝ} (hT : t0 ≤ T) :
+    ∫ t in t0..T, f t (x t) (y t) = (∫ t in t0..T, f t (xh t) (yh t)) + lam T * (xh T - x T) +
+      ∫ t in t0..T, infHorizonRemainder f g lam Hx xh yh x y t := by
+  obtain ⟨Sh, hSh, hdh⟩ := hh.deriv
+  obtain ⟨Sc, hSc, hdc⟩ := hc.deriv
+  obtain ⟨Sl, hSl, hdl⟩ := hlam
+  set D : ℝ → ℝ := fun t => lam t * (x t - xh t) with hD
+  set D' : ℝ → ℝ := fun t => -Hx t * (x t - xh t) +
+    lam t * (g t (x t) (y t) - g t (xh t) (yh t)) with hD'
+  have hsub : uIcc t0 T ⊆ Ici t0 := by
+    rw [uIcc_of_le hT]
+    exact Icc_subset_Ici_self
+  have hdiffc : ContinuousOn (fun t => x t - xh t) (uIcc t0 T) :=
+    (hc.cont.sub hh.cont).mono hsub
+  have hDc : ContinuousOn D (uIcc t0 T) := (hlamc.mono hsub).mul hdiffc
+  have hD'i : IntervalIntegrable D' volume t0 T := by
+    refine ((hHx T).neg.mul_continuousOn hdiffc).add ?_
+    exact ((hc.intg T).sub (hh.intg T)).continuousOn_mul (hlamc.mono hsub)
+  have hDd : ∀ t ∈ Ioo (min t0 T) (max t0 T) \ (Sh ∪ Sc ∪ Sl), HasDerivAt D (D' t) t := by
+    intro t ht
+    rw [min_eq_left hT, max_eq_right hT] at ht
+    simp only [Set.mem_sdiff, mem_union, not_or, mem_Ioo] at ht
+    have h1 := hdl t ht.1.1 ht.2.2
+    have h2 := (hdc t ht.1.1 ht.2.1.2).sub (hdh t ht.1.1 ht.2.1.1)
+    convert h1.mul h2 using 1
+  have hFTC := integral_eq_of_hasDerivAt_off_countable D D' ((hSh.union hSc).union hSl)
+    hDc hDd hD'i
+  have hfh := hh.intf T
+  have hfc := hc.intf T
+  have hδ : IntervalIntegrable (infHorizonRemainder f g lam Hx xh yh x y) volume t0 T := by
+    have : infHorizonRemainder f g lam Hx xh yh x y =
+        fun t => f t (x t) (y t) - f t (xh t) (yh t) + D' t := by
+      funext t
+      simp only [infHorizonRemainder, hD']
+      ring
+    rw [this]
+    exact (hfc.sub hfh).add hD'i
+  have hpt : (fun t => f t (x t) (y t)) =
+      fun t => f t (xh t) (yh t) + infHorizonRemainder f g lam Hx xh yh x y t - D' t := by
+    funext t
+    simp only [infHorizonRemainder, hD']
+    ring
+  rw [hpt, intervalIntegral.integral_sub (hfh.add hδ) hD'i,
+    intervalIntegral.integral_add hfh hδ, hFTC]
+  simp only [hD, hh.init, hc.init, sub_self, mul_zero]
+  ring
+
+/-- Acemoglu, Theorems 7.11–7.12 (core of the proofs): if the remainder integrals are eventually
+at most `c` and the transversality condition holds in the liminf form, the competitor's payoff
+is at most the candidate's plus `c`. -/
+theorem infHorizon_payoff_le_of_remainder {xh yh x y lam Hx : ℝ → ℝ} {c : ℝ}
+    (hh : InfHorizonAdmissible f g t0 x0 x1 xh yh) (hc : InfHorizonAdmissible f g t0 x0 x1 x y)
+    (hlamc : ContinuousOn lam (Ici t0))
+    (hlam : ∃ S : Set ℝ, S.Countable ∧ ∀ t, t0 < t → t ∉ S → HasDerivAt lam (-Hx t) t)
+    (hHx : ∀ T, IntervalIntegrable Hx volume t0 T)
+    (hδ : ∀ᶠ T in atTop, ∫ t in t0..T, infHorizonRemainder f g lam Hx xh yh x y t ≤ c)
+    (htvc : ∀ ε > 0, ∃ᶠ T in atTop, lam T * (xh T - x T) ≤ ε) :
+    infHorizonPayoff f t0 x y ≤ infHorizonPayoff f t0 xh yh + c := by
+  by_contra hne'
+  have hne := not_le.1 hne'
+  set d := infHorizonPayoff f t0 x y - infHorizonPayoff f t0 xh yh - c with hd
+  have hdpos : 0 < d := by rw [hd]; linarith
+  have hconv := hc.tendsto_payoff.sub hh.tendsto_payoff
+  have hev : ∀ᶠ T in atTop, infHorizonPayoff f t0 x y - infHorizonPayoff f t0 xh yh - d / 2 <
+      (∫ t in t0..T, f t (x t) (y t)) - ∫ t in t0..T, f t (xh t) (yh t) :=
+    hconv.eventually (lt_mem_nhds (by linarith))
+  have hfreq := (htvc (d / 4) (by linarith)).and_eventually
+    (hev.and (hδ.and (eventually_ge_atTop t0)))
+  obtain ⟨T, hT4, hT1, hT2, hT3⟩ := hfreq.exists
+  have hid := infHorizon_payoff_identity hh hc hlamc hlam hHx hT3
+  linarith
+
+/-- Concave functions on `ℝ × ℝ` lie below their tangent planes. -/
+theorem infHorizon_concave_gradient {φ : ℝ × ℝ → ℝ} {L : ℝ × ℝ →L[ℝ] ℝ} {p q : ℝ × ℝ}
+    (hφ : ConcaveOn ℝ univ φ) (hd : HasFDerivAt φ L p) : φ q ≤ φ p + L (q - p) := by
+  set ℓ : ℝ →ᵃ[ℝ] ℝ × ℝ := AffineMap.lineMap p q with hℓ
+  have hψc : ConcaveOn ℝ univ (φ ∘ ℓ) := by
+    simpa using hφ.comp_affineMap ℓ
+  have hψd : HasDerivAt (φ ∘ ℓ) (L (q - p)) 0 := by
+    have hl : HasDerivAt ℓ (q - p) (0 : ℝ) := AffineMap.hasDerivAt_lineMap
+    have hd' : HasFDerivAt φ L (ℓ (0 : ℝ)) := by
+      rwa [AffineMap.lineMap_apply_zero]
+    exact hd'.comp_hasDerivAt (0 : ℝ) hl
+  have := RamseyCassKoopmans.concave_support hψc (mem_univ 0) (mem_univ 1) hψd
+  simp only [Function.comp_apply, sub_zero, mul_one] at this
+  rw [hℓ, AffineMap.lineMap_apply_one, AffineMap.lineMap_apply_zero] at this
+  linarith
+
+/-- Strictly concave functions on `ℝ × ℝ` lie strictly below their tangent planes away from the
+point of tangency. -/
+theorem infHorizon_strictConcave_gradient {φ : ℝ × ℝ → ℝ} {L : ℝ × ℝ →L[ℝ] ℝ} {p q : ℝ × ℝ}
+    (hφ : StrictConcaveOn ℝ univ φ) (hd : HasFDerivAt φ L p) (hne : q ≠ p) :
+    φ q < φ p + L (q - p) := by
+  set m : ℝ × ℝ := (1 / 2 : ℝ) • p + (1 / 2 : ℝ) • q with hm
+  have hstrict := hφ.2 (mem_univ p) (mem_univ q) hne.symm (by norm_num : (0 : ℝ) < 1 / 2)
+    (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
+  have hweak := infHorizon_concave_gradient (q := m) hφ.concaveOn hd
+  have hmp : m - p = (1 / 2 : ℝ) • (q - p) := by
+    rw [hm]
+    ext <;> simp <;> ring
+  rw [hmp, map_smul, smul_eq_mul] at hweak
+  simp only [smul_eq_mul] at hstrict
+  linarith
+
+/-- Arrow's supergradient: if `M` is concave, `M ≥ h`, `M(x̂) = h(x̂)` and `h` has derivative `p`
+at `x̂`, then `M(z) ≤ M(x̂) + p(z − x̂)` for all `z`. -/
+theorem infHorizon_arrow_supergradient {M h : ℝ → ℝ} {xh p : ℝ} (hM : ConcaveOn ℝ univ M)
+    (hle : ∀ z, h z ≤ M z) (heq : M xh = h xh) (hd : HasDerivAt h p xh) (z : ℝ) :
+    M z ≤ M xh + p * (z - xh) := by
+  have hslope : ∀ w, (h w - h xh) / (w - xh) = (h xh - h w) / (xh - w) := fun w => by
+    rw [← neg_sub (h xh), ← neg_sub xh, neg_div_neg_eq]
+  rcases lt_trichotomy z xh with hlt | heq' | hgt
+  · have hlim : Tendsto (fun w => (h w - h xh) / (w - xh)) (𝓝[>] xh) (𝓝 p) :=
+      ((hasDerivWithinAt_iff_tendsto_slope' (s := Ioi xh) (lt_irrefl xh)).1
+        hd.hasDerivWithinAt).congr fun w => slope_def_field h xh w
+    have hsl : p ≤ (M xh - M z) / (xh - z) := by
+      refine le_of_tendsto hlim ?_
+      filter_upwards [self_mem_nhdsWithin] with w hw
+      have hw' : xh < w := hw
+      have h3 := hM.slope_anti_adjacent (mem_univ z) (mem_univ w) hlt hw'
+      have hhw : (h w - h xh) / (w - xh) ≤ (M w - M xh) / (w - xh) := by
+        apply div_le_div_of_nonneg_right _ (by linarith)
+        linarith [hle w]
+      linarith
+    have := (le_div_iff₀ (by linarith : (0 : ℝ) < xh - z)).1 hsl
+    linarith
+  · subst heq'
+    simp
+  · have hlim : Tendsto (fun w => (h w - h xh) / (w - xh)) (𝓝[<] xh) (𝓝 p) :=
+      ((hasDerivWithinAt_iff_tendsto_slope' (s := Iio xh) (lt_irrefl xh)).1
+        hd.hasDerivWithinAt).congr fun w => slope_def_field h xh w
+    have hsl : (M z - M xh) / (z - xh) ≤ p := by
+      refine ge_of_tendsto hlim ?_
+      filter_upwards [self_mem_nhdsWithin] with w hw
+      have hw' : w < xh := hw
+      have h3 := hM.slope_anti_adjacent (mem_univ w) (mem_univ z) hw' hgt
+      have hhw : (M xh - M w) / (xh - w) ≤ (h xh - h w) / (xh - w) := by
+        apply div_le_div_of_nonneg_right _ (by linarith)
+        linarith [hle w]
+      rw [hslope w]
+      linarith
+    have := (div_le_iff₀ (by linarith : (0 : ℝ) < z - xh)).1 hsl
+    linarith
+
+
+/-- The concavity remainder is integrable on `[t₀, T]`. -/
+theorem infHorizonRemainder_intervalIntegrable {xh yh x y lam Hx : ℝ → ℝ}
+    (hh : InfHorizonAdmissible f g t0 x0 x1 xh yh) (hc : InfHorizonAdmissible f g t0 x0 x1 x y)
+    (hlamc : ContinuousOn lam (Ici t0)) (hHx : ∀ T, IntervalIntegrable Hx volume t0 T)
+    {T : ℝ} (hT : t0 ≤ T) :
+    IntervalIntegrable (infHorizonRemainder f g lam Hx xh yh x y) volume t0 T := by
+  have hsub : uIcc t0 T ⊆ Ici t0 := by
+    rw [uIcc_of_le hT]
+    exact Icc_subset_Ici_self
+  have h1 : IntervalIntegrable (fun t => lam t * (g t (x t) (y t) - g t (xh t) (yh t)))
+      volume t0 T := ((hc.intg T).sub (hh.intg T)).continuousOn_mul (hlamc.mono hsub)
+  have h2 : IntervalIntegrable (fun t => Hx t * (x t - xh t)) volume t0 T :=
+    (hHx T).mul_continuousOn ((hc.cont.sub hh.cont).mono hsub)
+  have : infHorizonRemainder f g lam Hx xh yh x y = fun t => f t (x t) (y t) -
+      f t (xh t) (yh t) + lam t * (g t (x t) (y t) - g t (xh t) (yh t)) -
+      Hx t * (x t - xh t) := by
+    funext t
+    simp only [infHorizonRemainder]
+    ring
+  rw [this]
+  exact (((hc.intf T).sub (hh.intf T)).add h1).sub h2
+
+/-- An integrand that is nonpositive after `a` outside a countable set has nonpositive integral
+on `[a, b]`. -/
+theorem infHorizon_integral_nonpos {δ : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) {S : Set ℝ}
+    (hS : S.Countable) (h : ∀ t, a < t → t ∉ S → δ t ≤ 0) : ∫ t in a..b, δ t ≤ 0 := by
+  rw [intervalIntegral.integral_of_le hab]
+  have : 0 ≤ ∫ t in Ioc a b, -δ t := by
+    apply integral_nonneg_of_ae
+    filter_upwards [ae_restrict_mem measurableSet_Ioc,
+      ae_restrict_of_ae (hS.ae_notMem volume)] with t ht hts
+    simp only [Pi.zero_apply]
+    linarith [h t ht.1 hts]
+  rw [integral_neg] at this
+  linarith
+
+/-- Strictness: if the remainder is nonpositive after `t₀` outside a countable set and negative
+on a set of positive measure, its integrals are eventually at most some `c < 0`. -/
+theorem infHorizon_integral_neg_of_pos_measure {δ : ℝ → ℝ}
+    (hint : ∀ T, t0 ≤ T → IntervalIntegrable δ volume t0 T) {S : Set ℝ} (hS : S.Countable)
+    (hle : ∀ t, t0 < t → t ∉ S → δ t ≤ 0) (hpos : 0 < volume {t | t0 < t ∧ δ t < 0}) :
+    ∃ c < 0, ∀ᶠ T in atTop, ∫ t in t0..T, δ t ≤ c := by
+  set N := {t | t0 < t ∧ δ t < 0} with hN
+  have hn : ∃ n : ℕ, 0 < volume (N ∩ Ioc t0 (t0 + n)) := by
+    by_contra hcon
+    simp only [not_exists, not_lt, nonpos_iff_eq_zero] at hcon
+    have hsub : N ⊆ ⋃ n : ℕ, N ∩ Ioc t0 (t0 + n) := by
+      intro t ht
+      obtain ⟨n, hn⟩ := exists_nat_ge (t - t0)
+      exact mem_iUnion.2 ⟨n, ht, ht.1, by linarith⟩
+    have := measure_mono_null hsub (measure_iUnion_null hcon)
+    rw [this] at hpos
+    exact lt_irrefl 0 hpos
+  obtain ⟨n, hn⟩ := hn
+  set T1 : ℝ := t0 + n with hT1
+  have hT1le : t0 ≤ T1 := by simp [hT1]
+  have hI : IntervalIntegrable δ volume t0 T1 := hint T1 hT1le
+  have hneg : ∫ t in t0..T1, δ t < 0 := by
+    rw [intervalIntegral.integral_of_le hT1le]
+    have hpos' : 0 < ∫ t in Ioc t0 T1, -δ t := by
+      rw [integral_pos_iff_support_of_nonneg_ae]
+      · rw [Measure.restrict_apply' measurableSet_Ioc]
+        refine lt_of_lt_of_le hn (measure_mono fun t ht => ⟨?_, ht.2⟩)
+        simp only [Function.mem_support, ne_eq, neg_eq_zero]
+        exact ne_of_lt ht.1.2
+      · filter_upwards [ae_restrict_mem measurableSet_Ioc,
+          ae_restrict_of_ae (hS.ae_notMem volume)] with t ht hts
+        simp only [Pi.zero_apply]
+        linarith [hle t ht.1 hts]
+      · exact hI.1.neg
+    rw [integral_neg] at hpos'
+    linarith
+  refine ⟨_, hneg, ?_⟩
+  filter_upwards [eventually_ge_atTop T1] with T hT
+  rw [← intervalIntegral.integral_add_adjacent_intervals hI
+    ((hint T1 hT1le).symm.trans (hint T (hT1le.trans hT)))]
+  have := infHorizon_integral_nonpos hT hS fun t ht hts => hle t (by linarith) hts
+  linarith
+
+/-- A continuous-linear map on `ℝ × ℝ` in coordinates. -/
+theorem infHorizon_clm_apply_pair (L : ℝ × ℝ →L[ℝ] ℝ) (a b : ℝ) :
+    L (a, b) = a * L (1, 0) + b * L (0, 1) := by
+  have : ((a, b) : ℝ × ℝ) = a • ((1 : ℝ), (0 : ℝ)) + b • ((0 : ℝ), (1 : ℝ)) := by simp
+  rw [this, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+
+/-- Two continuous paths from the same initial value that differ only on a null set of dates
+coincide. -/
+theorem infHorizon_eq_of_null {x xh : ℝ → ℝ} (hx : ContinuousOn x (Ici t0))
+    (hxh : ContinuousOn xh (Ici t0)) (h0 : x t0 = xh t0)
+    (hnull : volume {t | t0 < t ∧ x t ≠ xh t} = 0) (t : ℝ) (ht : t0 ≤ t) : x t = xh t := by
+  rcases eq_or_lt_of_le ht with heq | hlt
+  · rw [← heq]
+    exact h0
+  by_contra hne
+  have hcx : ContinuousAt x t := hx.continuousAt (Ici_mem_nhds hlt)
+  have hcxh : ContinuousAt xh t := hxh.continuousAt (Ici_mem_nhds hlt)
+  have hev : ∀ᶠ s in 𝓝 t, x s - xh s ≠ 0 := (hcx.sub hcxh).eventually_ne (sub_ne_zero.2 hne)
+  have hmem : {s | t0 < s ∧ x s ≠ xh s} ∈ 𝓝 t := by
+    filter_upwards [hev, Ioi_mem_nhds hlt] with s hs1 hs2
+    exact ⟨hs2, sub_ne_zero.1 hs1⟩
+  have := Measure.measure_pos_of_mem_nhds (μ := volume) hmem
+  rw [hnull] at this
+  exact lt_irrefl 0 this
+
+/-- Acemoglu, Theorem 7.11 (Mangasarian's sufficient conditions for infinite horizon), MS p. 278,
+and Exercise 7.11. Let `(x̂, ŷ)` be admissible from `(t₀, x₀)` and `λ` a costate, continuous on
+`[t₀, ∞)`, such that for `t > t₀` the Hamiltonian `H(t, x, y) = f + λ(t) g` is jointly concave in
+`(x, y)` and differentiable at `(x̂(t), ŷ(t))` with derivative `L(t)`, `H_y = L(t)(0, 1) = 0`
+(7.34), and `λ̇ = −H_x = −L(t)(1, 0)` (7.35) off a countable set. Then every admissible competitor
+with `liminf λ(T)(x̂(T) − x̃(T)) ≤ 0` has a payoff at most the candidate's. -/
+theorem theorem_7_11 {xh yh lam : ℝ → ℝ} {L : ℝ → ℝ × ℝ →L[ℝ] ℝ}
+    (hh : InfHorizonAdmissible f g t0 x0 x1 xh yh)
+    (hconc : ∀ t, t0 < t →
+      ConcaveOn ℝ univ (fun p : ℝ × ℝ => f t p.1 p.2 + lam t * g t p.1 p.2))
+    (hdiff : ∀ t, t0 < t →
+      HasFDerivAt (fun p : ℝ × ℝ => f t p.1 p.2 + lam t * g t p.1 p.2) (L t) (xh t, yh t))
+    (h734 : ∀ t, t0 < t → L t (0, 1) = 0) (hlamc : ContinuousOn lam (Ici t0))
+    (h735 : ∃ S : Set ℝ, S.Countable ∧ ∀ t, t0 < t → t ∉ S → HasDerivAt lam (-(L t (1, 0))) t)
+    (hHx : ∀ T, IntervalIntegrable (fun t => L t (1, 0)) volume t0 T)
+    {x y : ℝ → ℝ} (hc : InfHorizonAdmissible f g t0 x0 x1 x y)
+    (htvc : ∀ ε > 0, ∃ᶠ T in atTop, lam T * (xh T - x T) ≤ ε) :
+    infHorizonPayoff f t0 x y ≤ infHorizonPayoff f t0 xh yh := by
+  have hle : ∀ t, t0 < t → infHorizonRemainder f g lam (fun t => L t (1, 0)) xh yh x y t ≤ 0 := by
+    intro t ht
+    have hg := infHorizon_concave_gradient (q := (x t, y t)) (hconc t ht) (hdiff t ht)
+    simp only [Prod.mk_sub_mk] at hg
+    rw [infHorizon_clm_apply_pair, h734 t ht] at hg
+    simp only [infHorizonRemainder]
+    linarith
+  have := infHorizon_payoff_le_of_remainder (c := 0) hh hc hlamc h735 hHx ?_ htvc
+  · linarith
+  filter_upwards [eventually_ge_atTop t0] with T hT
+  exact infHorizon_integral_nonpos hT countable_empty fun t ht _ => hle t ht
+
+/-- Acemoglu, Theorem 7.11, MS p. 278: when the transversality condition holds against every
+admissible competitor, the candidate is optimal. -/
+theorem theorem_7_11_optimal {xh yh lam : ℝ → ℝ} {L : ℝ → ℝ × ℝ →L[ℝ] ℝ}
+    (hh : InfHorizonAdmissible f g t0 x0 x1 xh yh)
+    (hconc : ∀ t, t0 < t →
+      ConcaveOn ℝ univ (fun p : ℝ × ℝ => f t p.1 p.2 + lam t * g t p.1 p.2))
+    (hdiff : ∀ t, t0 < t →
+      HasFDerivAt (fun p : ℝ × ℝ => f t p.1 p.2 + lam t * g t p.1 p.2) (L t) (xh t, yh t))
+    (h734 : ∀ t, t0 < t → L t (0, 1) = 0) (hlamc : ContinuousOn lam (Ici t0))
+    (h735 : ∃ S : Set ℝ, S.Countable ∧ ∀ t, t0 < t → t ∉ S → HasDerivAt lam (-(L t (1, 0))) t)
+    (hHx : ∀ T, IntervalIntegrable (fun t => L t (1, 0)) volume t0 T)
+    (htvc : ∀ x y, InfHorizonAdmissible f g t0 x0 x1 x y →
+      ∀ ε > 0, ∃ᶠ T in atTop, lam T * (xh T - x T) ≤ ε) :
+    InfHorizonOptimal f g t0 x0 x1 xh yh :=
+  ⟨hh, fun x y hc => theorem_7_11 hh hconc hdiff h734 hlamc h735 hHx hc (htvc x y hc)⟩
+
+/-- Acemoglu, Theorem 7.11, corrected uniqueness: if `H(t, ·, ·)` is strictly jointly concave,
+any admissible pair satisfying the transversality condition and doing at least as well as the
+candidate has the same state path on `[t₀, ∞)` and the same control at almost every date. -/
+theorem theorem_7_11_unique {xh yh lam : ℝ → ℝ} {L : ℝ → ℝ × ℝ →L[ℝ] ℝ}
+    (hh : InfHorizonAdmissible f g t0 x0 x1 xh yh)
+    (hconc : ∀ t, t0 < t →
+      StrictConcaveOn ℝ univ (fun p : ℝ × ℝ => f t p.1 p.2 + lam t * g t p.1 p.2))
+    (hdiff : ∀ t, t0 < t →
+      HasFDerivAt (fun p : ℝ × ℝ => f t p.1 p.2 + lam t * g t p.1 p.2) (L t) (xh t, yh t))
+    (h734 : ∀ t, t0 < t → L t (0, 1) = 0) (hlamc : ContinuousOn lam (Ici t0))
+    (h735 : ∃ S : Set ℝ, S.Countable ∧ ∀ t, t0 < t → t ∉ S → HasDerivAt lam (-(L t (1, 0))) t)
+    (hHx : ∀ T, IntervalIntegrable (fun t => L t (1, 0)) volume t0 T)
+    {x y : ℝ → ℝ} (hc : InfHorizonAdmissible f g t0 x0 x1 x y)
+    (htvc : ∀ ε > 0, ∃ᶠ T in atTop, lam T * (xh T - x T) ≤ ε)
+    (hge : infHorizonPayoff f t0 xh yh ≤ infHorizonPayoff f t0 x y) :
+    (∀ t, t0 ≤ t → x t = xh t) ∧ ∀ᵐ t ∂(volume.restrict (Ioi t0)), y t = yh t := by
+  set δ := infHorizonRemainder f g lam (fun t => L t (1, 0)) xh yh x y with hδ
+  have hlt : ∀ t, t0 < t → (x t, y t) ≠ (xh t, yh t) → δ t < 0 := by
+    intro t ht hne
+    have hg := infHorizon_strictConcave_gradient (hconc t ht) (hdiff t ht) hne
+    simp only [Prod.mk_sub_mk] at hg
+    rw [infHorizon_clm_apply_pair, h734 t ht] at hg
+    simp only [hδ, infHorizonRemainder]
+    linarith
+  have hle : ∀ t, t0 < t → t ∉ (∅ : Set ℝ) → δ t ≤ 0 := by
+    intro t ht _
+    by_cases hne : (x t, y t) = (xh t, yh t)
+    · simp only [hδ, infHorizonRemainder, Prod.mk.injEq] at hne ⊢
+      rw [hne.1, hne.2]
+      ring_nf
+      exact le_refl _
+    · exact le_of_lt (hlt t ht hne)
+  have hnull : volume {t | t0 < t ∧ δ t < 0} = 0 := by
+    by_contra hpos
+    obtain ⟨c, hc0, hcev⟩ := infHorizon_integral_neg_of_pos_measure
+      (fun T hT => infHorizonRemainder_intervalIntegrable hh hc hlamc hHx hT) countable_empty hle
+      (pos_iff_ne_zero.2 hpos)
+    have := infHorizon_payoff_le_of_remainder hh hc hlamc h735 hHx hcev htvc
+    linarith
+  have hsub1 : {t | t0 < t ∧ (x t, y t) ≠ (xh t, yh t)} ⊆ {t | t0 < t ∧ δ t < 0} :=
+    fun t ht => ⟨ht.1, hlt t ht.1 ht.2⟩
+  have hN : volume {t | t0 < t ∧ (x t, y t) ≠ (xh t, yh t)} = 0 := measure_mono_null hsub1 hnull
+  have hsub2 : {t | t0 < t ∧ x t ≠ xh t} ⊆ {t | t0 < t ∧ (x t, y t) ≠ (xh t, yh t)} :=
+    fun t ht => ⟨ht.1, fun h => ht.2 (by simp only [Prod.mk.injEq] at h; exact h.1)⟩
+  have hxeq := infHorizon_eq_of_null hc.cont hh.cont (by rw [hc.init, hh.init])
+    (measure_mono_null hsub2 hN)
+  refine ⟨hxeq, ?_⟩
+  rw [ae_restrict_iff' measurableSet_Ioi]
+  have hae : ∀ᵐ t ∂volume, t ∉ {t | t0 < t ∧ (x t, y t) ≠ (xh t, yh t)} :=
+    measure_eq_zero_iff_ae_notMem.1 hN
+  filter_upwards [hae] with t ht hti
+  simp only [not_and, not_not] at ht
+  exact (Prod.mk.injEq _ _ _ _ ▸ ht hti).2
+
+/-- Acemoglu, MS p. 278: Arrow's maximised Hamiltonian `M(t, x) = sup_y [f + λ(t) g](t, x, y)`. -/
+noncomputable def infHorizonArrowM (f g : ℝ → ℝ → ℝ → ℝ) (lam : ℝ → ℝ) (t z : ℝ) : ℝ :=
+  sSup (range fun y => f t z y + lam t * g t z y)
+
+/-- Arrow's pointwise inequality: `δ(t) ≤ 0`, and `< 0` where the states differ when `M(t, ·)` is
+strictly concave. -/
+theorem infHorizon_arrow_remainder {xh yh x y lam Hx : ℝ → ℝ} {t : ℝ}
+    (hbdd : ∀ z, BddAbove (range fun w => f t z w + lam t * g t z w))
+    (hmax : ∀ w, f t (xh t) w + lam t * g t (xh t) w ≤
+      f t (xh t) (yh t) + lam t * g t (xh t) (yh t))
+    (hM : ConcaveOn ℝ univ (infHorizonArrowM f g lam t))
+    (hHx : HasDerivAt (fun z => f t z (yh t) + lam t * g t z (yh t)) (Hx t) (xh t)) :
+    infHorizonRemainder f g lam Hx xh yh x y t ≤ 0 ∧
+      (StrictConcaveOn ℝ univ (infHorizonArrowM f g lam t) → x t ≠ xh t →
+        infHorizonRemainder f g lam Hx xh yh x y t < 0) := by
+  have hle : ∀ z w, f t z w + lam t * g t z w ≤ infHorizonArrowM f g lam t z :=
+    fun z w => le_csSup (hbdd z) ⟨w, rfl⟩
+  have heq : infHorizonArrowM f g lam t (xh t) =
+      f t (xh t) (yh t) + lam t * g t (xh t) (yh t) := by
+    apply IsGreatest.csSup_eq
+    refine ⟨⟨yh t, rfl⟩, ?_⟩
+    rintro _ ⟨w, rfl⟩
+    exact hmax w
+  have hsup := infHorizon_arrow_supergradient hM (fun z => hle z (yh t)) heq hHx (x t)
+  refine ⟨?_, fun hstrict hne => ?_⟩
+  · simp only [infHorizonRemainder]
+    linarith [hle (x t) (y t)]
+  · set m := (1 / 2 : ℝ) * xh t + (1 / 2 : ℝ) * x t with hm
+    have h1 := hstrict.2 (mem_univ (xh t)) (mem_univ (x t)) hne.symm
+      (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
+    simp only [smul_eq_mul] at h1
+    have h2 := infHorizon_arrow_supergradient hM (fun z => hle z (yh t)) heq hHx m
+    rw [← hm] at h1
+    simp only [infHorizonRemainder]
+    have : m - xh t = (1 / 2) * (x t - xh t) := by rw [hm]; ring
+    rw [this] at h2
+    linarith [hle (x t) (y t)]
+
+/-- Acemoglu, Theorem 7.12 (Arrow's sufficient conditions for infinite horizon), MS p. 278. Let
+`ŷ(t)` maximise `H(t, x̂(t), ·, λ(t))` (the maximum principle), let `M(t, ·)` (finite) be concave,
+`H(t, ·, ŷ(t))` have derivative `H_x(t)` at `x̂(t)` and `λ̇ = −H_x` off a countable set. Then every
+admissible competitor with `liminf λ(T)(x̂(T) − x̃(T)) ≤ 0` does no better. -/
+theorem theorem_7_12 {xh yh lam Hx : ℝ → ℝ} (hh : InfHorizonAdmissible f g t0 x0 x1 xh yh)
+    (hbdd : ∀ t, t0 < t → ∀ z, BddAbove (range fun w => f t z w + lam t * g t z w))
+    (hmax : ∀ t, t0 < t → ∀ w, f t (xh t) w + lam t * g t (xh t) w ≤
+      f t (xh t) (yh t) + lam t * g t (xh t) (yh t))
+    (hM : ∀ t, t0 < t → ConcaveOn ℝ univ (infHorizonArrowM f g lam t))
+    (hHxd : ∀ t, t0 < t →
+      HasDerivAt (fun z => f t z (yh t) + lam t * g t z (yh t)) (Hx t) (xh t))
+    (hlamc : ContinuousOn lam (Ici t0))
+    (h735 : ∃ S : Set ℝ, S.Countable ∧ ∀ t, t0 < t → t ∉ S → HasDerivAt lam (-Hx t) t)
+    (hHx : ∀ T, IntervalIntegrable Hx volume t0 T)
+    {x y : ℝ → ℝ} (hc : InfHorizonAdmissible f g t0 x0 x1 x y)
+    (htvc : ∀ ε > 0, ∃ᶠ T in atTop, lam T * (xh T - x T) ≤ ε) :
+    infHorizonPayoff f t0 x y ≤ infHorizonPayoff f t0 xh yh := by
+  have := infHorizon_payoff_le_of_remainder (c := 0) hh hc hlamc h735 hHx ?_ htvc
+  · linarith
+  filter_upwards [eventually_ge_atTop t0] with T hT
+  exact infHorizon_integral_nonpos hT countable_empty fun t ht _ =>
+    (infHorizon_arrow_remainder (hbdd t ht) (hmax t ht) (hM t ht) (hHxd t ht)).1
+
+/-- Acemoglu, Theorem 7.12, MS p. 278: optimality when the transversality condition holds against
+every admissible competitor. -/
+theorem theorem_7_12_optimal {xh yh lam Hx : ℝ → ℝ}
+    (hh : InfHorizonAdmissible f g t0 x0 x1 xh yh)
+    (hbdd : ∀ t, t0 < t → ∀ z, BddAbove (range fun w => f t z w + lam t * g t z w))
+    (hmax : ∀ t, t0 < t → ∀ w, f t (xh t) w + lam t * g t (xh t) w ≤
+      f t (xh t) (yh t) + lam t * g t (xh t) (yh t))
+    (hM : ∀ t, t0 < t → ConcaveOn ℝ univ (infHorizonArrowM f g lam t))
+    (hHxd : ∀ t, t0 < t →
+      HasDerivAt (fun z => f t z (yh t) + lam t * g t z (yh t)) (Hx t) (xh t))
+    (hlamc : ContinuousOn lam (Ici t0))
+    (h735 : ∃ S : Set ℝ, S.Countable ∧ ∀ t, t0 < t → t ∉ S → HasDerivAt lam (-Hx t) t)
+    (hHx : ∀ T, IntervalIntegrable Hx volume t0 T)
+    (htvc : ∀ x y, InfHorizonAdmissible f g t0 x0 x1 x y →
+      ∀ ε > 0, ∃ᶠ T in atTop, lam T * (xh T - x T) ≤ ε) :
+    InfHorizonOptimal f g t0 x0 x1 xh yh :=
+  ⟨hh, fun x y hc => theorem_7_12 hh hbdd hmax hM hHxd hlamc h735 hHx hc (htvc x y hc)⟩
+
+/-- Acemoglu, Theorem 7.12, corrected uniqueness: if `M(t, ·)` is strictly concave, any admissible
+pair satisfying the transversality condition and doing at least as well has the same state path
+on `[t₀, ∞)`. (The control need not be unique: `theorem_7_12_strict_control_not_unique`.) -/
+theorem theorem_7_12_unique_state {xh yh lam Hx : ℝ → ℝ}
+    (hh : InfHorizonAdmissible f g t0 x0 x1 xh yh)
+    (hbdd : ∀ t, t0 < t → ∀ z, BddAbove (range fun w => f t z w + lam t * g t z w))
+    (hmax : ∀ t, t0 < t → ∀ w, f t (xh t) w + lam t * g t (xh t) w ≤
+      f t (xh t) (yh t) + lam t * g t (xh t) (yh t))
+    (hM : ∀ t, t0 < t → StrictConcaveOn ℝ univ (infHorizonArrowM f g lam t))
+    (hHxd : ∀ t, t0 < t →
+      HasDerivAt (fun z => f t z (yh t) + lam t * g t z (yh t)) (Hx t) (xh t))
+    (hlamc : ContinuousOn lam (Ici t0))
+    (h735 : ∃ S : Set ℝ, S.Countable ∧ ∀ t, t0 < t → t ∉ S → HasDerivAt lam (-Hx t) t)
+    (hHx : ∀ T, IntervalIntegrable Hx volume t0 T)
+    {x y : ℝ → ℝ} (hc : InfHorizonAdmissible f g t0 x0 x1 x y)
+    (htvc : ∀ ε > 0, ∃ᶠ T in atTop, lam T * (xh T - x T) ≤ ε)
+    (hge : infHorizonPayoff f t0 xh yh ≤ infHorizonPayoff f t0 x y) :
+    ∀ t, t0 ≤ t → x t = xh t := by
+  have hrem := fun t (ht : t0 < t) => infHorizon_arrow_remainder (x := x) (y := y)
+    (hbdd t ht) (hmax t ht) (hM t ht).concaveOn (hHxd t ht)
+  have hnull : volume {t | t0 < t ∧ infHorizonRemainder f g lam Hx xh yh x y t < 0} = 0 := by
+    by_contra hpos
+    obtain ⟨c, hc0, hcev⟩ := infHorizon_integral_neg_of_pos_measure
+      (fun T hT => infHorizonRemainder_intervalIntegrable hh hc hlamc hHx hT) countable_empty
+      (fun t ht _ => (hrem t ht).1) (pos_iff_ne_zero.2 hpos)
+    have := infHorizon_payoff_le_of_remainder hh hc hlamc h735 hHx hcev htvc
+    linarith
+  have hsub : {t | t0 < t ∧ x t ≠ xh t} ⊆
+      {t | t0 < t ∧ infHorizonRemainder f g lam Hx xh yh x y t < 0} :=
+    fun t ht => ⟨ht.1, (hrem t ht.1).2 (hM t ht.1) ht.2⟩
+  exact infHorizon_eq_of_null hc.cont hh.cont (by rw [hc.init, hh.init])
+    (measure_mono_null hsub hnull)
+
+/-- With `f = 0` every admissible pair has payoff `0`. -/
+theorem infHorizonPayoff_zero_flow {t0 : ℝ} (x y : ℝ → ℝ) :
+    infHorizonPayoff (fun _ _ _ => (0 : ℝ)) t0 x y = 0 :=
+  infHorizonPayoff_eq_of_tendsto (by simp)
+
+/-- With `g = 0` the state of an admissible pair is constant. -/
+theorem infHorizon_state_const_of_g_zero {f : ℝ → ℝ → ℝ → ℝ} {x y : ℝ → ℝ}
+    (h : InfHorizonAdmissible f (fun _ _ _ => 0) t0 x0 x1 x y) (t : ℝ) (ht : t0 ≤ t) :
+    x t = x0 := by
+  obtain ⟨S, hS, hd⟩ := h.deriv
+  have hsub : uIcc t0 t ⊆ Ici t0 := by
+    rw [uIcc_of_le ht]
+    exact Icc_subset_Ici_self
+  have := integral_eq_of_hasDerivAt_off_countable x (fun _ => (0 : ℝ)) hS (h.cont.mono hsub)
+    (fun s hs => by
+      rw [min_eq_left ht, max_eq_right ht] at hs
+      exact hd s hs.1.1 hs.2) (by simp)
+  simp only [intervalIntegral.integral_zero] at this
+  linarith [h.init]
+
+/-- The constant pair `(c, y)` is admissible when `g = 0`, the flow is continuous and its payoff
+converges. -/
+theorem infHorizon_admissible_g_zero {f : ℝ → ℝ → ℝ → ℝ} {y : ℝ → ℝ}
+    (hf : Continuous fun t => f t x0 (y t))
+    (hconv : ∃ W, Tendsto (fun T => ∫ t in t0..T, f t x0 (y t)) atTop (𝓝 W)) (hx1 : x1 ≤ x0) :
+    InfHorizonAdmissible f (fun _ _ _ => 0) t0 x0 x1 (fun _ => x0) y :=
+  InfHorizonAdmissible.of_continuous rfl continuousOn_const
+    (fun _ _ => by simpa using hasDerivAt_const _ x0) hf continuous_const
+    (fun ε hε => Eventually.of_forall fun _ => by linarith) hconv
+
+/-- Acemoglu, Theorem 7.11 as printed, MS p. 278: the conditions make `(x̂, ŷ)` the **unique**
+global maximum (stated with the transversality condition `lim λ(x̂ − x̃) ≤ 0` against every
+admissible competitor, and with `f`, `g` continuously differentiable). -/
+def printedTheorem_7_11 : Prop :=
+  ∀ (f g : ℝ → ℝ → ℝ → ℝ) (t0 x0 x1 : ℝ) (xh yh lam : ℝ → ℝ) (L : ℝ → ℝ × ℝ →L[ℝ] ℝ),
+    ContDiff ℝ 1 (fun p : ℝ × ℝ × ℝ => f p.1 p.2.1 p.2.2) →
+    ContDiff ℝ 1 (fun p : ℝ × ℝ × ℝ => g p.1 p.2.1 p.2.2) →
+    InfHorizonAdmissible f g t0 x0 x1 xh yh →
+    (∀ t, t0 < t → ConcaveOn ℝ univ (fun p : ℝ × ℝ => f t p.1 p.2 + lam t * g t p.1 p.2)) →
+    (∀ t, t0 < t →
+      HasFDerivAt (fun p : ℝ × ℝ => f t p.1 p.2 + lam t * g t p.1 p.2) (L t) (xh t, yh t)) →
+    (∀ t, t0 < t → L t (0, 1) = 0) →
+    (∀ t, t0 ≤ t → HasDerivAt lam (-(L t (1, 0))) t) →
+    (∀ x y, InfHorizonAdmissible f g t0 x0 x1 x y →
+      ∀ ε > 0, ∀ᶠ T in atTop, lam T * (xh T - x T) ≤ ε) →
+    InfHorizonOptimal f g t0 x0 x1 xh yh ∧
+      ∀ x y, InfHorizonOptimal f g t0 x0 x1 x y → ∀ t, t0 ≤ t → x t = xh t ∧ y t = yh t
+
+/-- The zero problem `f = g = 0`: every admissible pair is optimal. -/
+theorem infHorizon_zero_problem_optimal (y : ℝ → ℝ) :
+    InfHorizonOptimal (fun _ _ _ => (0 : ℝ)) (fun _ _ _ => 0) 0 0 0 (fun _ => 0) y :=
+  ⟨infHorizon_admissible_g_zero (by fun_prop) ⟨0, by simp⟩ le_rfl, fun x' y' _ => by
+    rw [infHorizonPayoff_zero_flow, infHorizonPayoff_zero_flow]⟩
+
+/-- Acemoglu, Theorem 7.11, MS p. 278: the printed uniqueness claim is false. With `f = g = 0`,
+`λ = 0`, every hypothesis holds at `(x̂, ŷ) = (0, 0)`, but `(0, 1)` is optimal too. -/
+theorem theorem_7_11_printed_false : ¬ printedTheorem_7_11 := by
+  intro h
+  have := (h (fun _ _ _ => 0) (fun _ _ _ => 0) 0 0 0 (fun _ => 0) (fun _ => 0) (fun _ => 0)
+    (fun _ => 0) contDiff_const contDiff_const (infHorizon_zero_problem_optimal _).1
+    (fun _ _ => by simpa using concaveOn_const (𝕜 := ℝ) (0 : ℝ) convex_univ)
+    (fun _ _ => by simpa using hasFDerivAt_const (0 : ℝ) ((0 : ℝ), (0 : ℝ)))
+    (fun _ _ => rfl) (fun t _ => by simpa using hasDerivAt_const t (0 : ℝ))
+    (fun _ _ _ ε hε => Eventually.of_forall fun _ => by simp; linarith)).2 (fun _ => 0)
+    (fun _ => 1) (infHorizon_zero_problem_optimal _) 0 le_rfl
+  norm_num at this
+
+/-- Acemoglu, Theorem 7.12 as printed, MS p. 278: conditions (7.34)–(7.36), concavity of
+`M(t, ·)` and `lim λ(x̂ − x̃) ≤ 0` make `(x̂, ŷ)` the **unique** global maximum. -/
+def printedTheorem_7_12 : Prop :=
+  ∀ (f g : ℝ → ℝ → ℝ → ℝ) (t0 x0 x1 : ℝ) (xh yh lam : ℝ → ℝ) (L : ℝ → ℝ × ℝ →L[ℝ] ℝ),
+    ContDiff ℝ 1 (fun p : ℝ × ℝ × ℝ => f p.1 p.2.1 p.2.2) →
+    ContDiff ℝ 1 (fun p : ℝ × ℝ × ℝ => g p.1 p.2.1 p.2.2) →
+    InfHorizonAdmissible f g t0 x0 x1 xh yh →
+    (∀ t, t0 < t →
+      HasFDerivAt (fun p : ℝ × ℝ => f t p.1 p.2 + lam t * g t p.1 p.2) (L t) (xh t, yh t)) →
+    (∀ t, t0 < t → L t (0, 1) = 0) →
+    (∀ t, t0 ≤ t → HasDerivAt lam (-(L t (1, 0))) t) →
+    (∀ t, t0 < t → ConcaveOn ℝ univ (infHorizonArrowM f g lam t)) →
+    (∀ x y, InfHorizonAdmissible f g t0 x0 x1 x y →
+      ∀ ε > 0, ∀ᶠ T in atTop, lam T * (xh T - x T) ≤ ε) →
+    InfHorizonOptimal f g t0 x0 x1 xh yh ∧
+      ∀ x y, InfHorizonOptimal f g t0 x0 x1 x y → ∀ t, t0 ≤ t → x t = xh t ∧ y t = yh t
+
+/-- Acemoglu, Theorem 7.12, MS p. 278: the printed uniqueness claim is false (`f = g = 0`). -/
+theorem theorem_7_12_printed_false : ¬ printedTheorem_7_12 := by
+  intro h
+  have hM : ∀ t z, infHorizonArrowM (fun _ _ _ => (0 : ℝ)) (fun _ _ _ => 0) (fun _ => 0) t z = 0 :=
+    fun t z => by simp [infHorizonArrowM]
+  have := (h (fun _ _ _ => 0) (fun _ _ _ => 0) 0 0 0 (fun _ => 0) (fun _ => 0) (fun _ => 0)
+    (fun _ => 0) contDiff_const contDiff_const (infHorizon_zero_problem_optimal _).1
+    (fun _ _ => by simpa using hasFDerivAt_const (0 : ℝ) ((0 : ℝ), (0 : ℝ)))
+    (fun _ _ => rfl) (fun t _ => by simpa using hasDerivAt_const t (0 : ℝ))
+    (fun t _ => by
+      have : infHorizonArrowM (fun _ _ _ => (0 : ℝ)) (fun _ _ _ => 0) (fun _ => 0) t =
+          fun _ => 0 := funext (hM t)
+      rw [this]
+      exact concaveOn_const _ convex_univ)
+    (fun _ _ _ ε hε => Eventually.of_forall fun _ => by simp; linarith)).2 (fun _ => 0)
+    (fun _ => 1) (infHorizon_zero_problem_optimal _) 0 le_rfl
+  norm_num at this
+
+/-- Acemoglu, Theorems 7.5, 7.8, 7.12, 7.16 (survey error 6): strict concavity of `M` in `x` does
+not make the optimal control unique. For `f = −x²`, `g = 0`, `x₀ = 0`, `M(t, x) = −x²` is
+strictly concave, and both `y ≡ 0` and `y ≡ 1` are optimal. -/
+theorem theorem_7_12_strict_control_not_unique :
+    (∀ t, StrictConcaveOn ℝ univ (infHorizonArrowM (fun _ z _ => -z ^ 2) (fun _ _ _ => 0)
+      (fun _ => 0) t)) ∧
+    InfHorizonOptimal (fun _ z _ => -z ^ 2) (fun _ _ _ => 0) 0 0 0 (fun _ => 0) (fun _ => 0) ∧
+    InfHorizonOptimal (fun _ z _ => -z ^ 2) (fun _ _ _ => 0) 0 0 0 (fun _ => 0) (fun _ => 1) := by
+  have hM : ∀ t, infHorizonArrowM (fun _ z _ => -z ^ 2) (fun _ _ _ => 0) (fun _ => 0) t =
+      fun z => -z ^ 2 := fun t => funext fun z => by simp [infHorizonArrowM]
+  have hpay : ∀ x y, InfHorizonAdmissible (fun _ z _ => -z ^ 2) (fun _ _ _ => 0) 0 0 0 x y →
+      infHorizonPayoff (fun _ z _ => -z ^ 2) 0 x y = 0 := by
+    intro x y hxy
+    refine infHorizonPayoff_eq_of_tendsto (tendsto_const_nhds.congr' ?_)
+    filter_upwards [eventually_ge_atTop 0] with T hT
+    rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ)) (fun t ht => by
+      rw [uIcc_of_le hT] at ht
+      simp [infHorizon_state_const_of_g_zero hxy t ht.1])]
+    simp
+  have hadm : ∀ c : ℝ, InfHorizonAdmissible (fun _ z _ => -z ^ 2) (fun _ _ _ => 0) 0 0 0
+      (fun _ => 0) (fun _ => c) :=
+    fun c => infHorizon_admissible_g_zero (by fun_prop) ⟨0, by simp⟩ le_rfl
+  refine ⟨fun t => ?_, ⟨hadm 0, fun x y h => by rw [hpay x y h, hpay _ _ (hadm 0)]⟩,
+    ⟨hadm 1, fun x y h => by rw [hpay x y h, hpay _ _ (hadm 1)]⟩⟩
+  rw [hM t]
+  have := StrictConvexOn.neg (Even.strictConvexOn_pow (n := 2) (by decide) (by norm_num))
+  exact this
+
+end InfHorizonSufficiency
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Infinite-horizon necessity: Theorems 7.9 and 7.13, Example 7.2, Exercise 7.20
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.3.1 and §7.4, MS pp. 276–285, and
+Exercise 7.20 (MS p. 305).
+
+* Theorem 7.9 (infinite-horizon maximum principle) is false as printed: it omits the abnormal
+  multiplier `λ₀`. For `f = w(t) y`, `g = −y²`, `x₀ = 0`, `lim x ≥ 0` only `y = 0` is admissible
+  (`infHorizon_abnormal_payoff`, `infHorizon_abnormal_optimal`), and
+  `H_y = w(t) − 2λ·0 = w(t) ≠ 0`: `theorem_7_9_printed_false`. The corrected statement (Halkin
+  1974) carries `λ₀ ≥ 0`, `(λ₀, λ(t₀)) ≠ 0`: `InfHorizonMaxPrincipleMult`, with an abnormal
+  instance `theorem_7_9_abnormal_instance` (where necessarily `λ₀ = 0`,
+  `theorem_7_9_abnormal_lam0_zero`) and a normal one `theorem_7_9_normal_instance`. The general
+  proof (needle variations on `[0, ∞)`) is deferred (decision 6); §7.3.3 gives the book's sketch
+  under a twice differentiable value function (`InfiniteHorizon`).
+* Theorem 7.13 (`lim H = 0`) is false as printed: `theorem_7_13_printed_false`, with
+  `f = a(t) − y²`, `g = y`, `a(t) = sin(eᵗ)e⁻ᵗ − cos(eᵗ)`: `ŷ = 0`, `λ = 0`, `V(t, 0) → 0`, yet
+  `H(t) = a(t)` equals `−1` at `t = log(2πn)`. What the book's proof does show: along the path
+  `H(t) = −V_t(t, x̂(t))` whenever `V` is differentiable there (`theorem_7_13_hamiltonian_eq`), so
+  `H → 0` exactly when `V_t(t, x̂(t)) → 0` (`theorem_7_13_iff`); the existence of `lim V` does not
+  give that. For discounted problems see `theorem_7_14_tvc_7_55` (`Discounted`).
+* Example 7.2 and Exercise 7.20 (undiscounted growth): the golden rule maximises steady-state
+  consumption (`example_7_2_golden_rule`, reusing RamseyCassKoopmans), and along any path with
+  `c → c*`, `k → k*` and `λ = u'(c)`: `λ → u'(c*) > 0` (so `lim λ = 0`, (7.38), fails),
+  `λk → u'(c*)k* ≠ 0` (Exercise 7.20(3)) and `H → 0`: `exercise_7_20`, `example_7_2`. That the
+  optimal path has `c → c*` is asserted by the book and not formalised.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open MeasureTheory Filter Topology Set
+
+section InfHorizonNecessity
+
+/-- The abnormal problem `f = w(t) y`, `g = −y²`, `x(0) = 0`, `lim x ≥ 0`: every admissible pair
+has `x ≡ 0`, `y = 0` almost everywhere and payoff `0`. -/
+theorem infHorizon_abnormal_payoff {w : ℝ → ℝ} {x y : ℝ → ℝ}
+    (hc : InfHorizonAdmissible (fun t _ v => w t * v) (fun _ _ v => -v ^ 2) 0 0 0 x y) :
+    (∀ t, 0 ≤ t → x t = 0) ∧ infHorizonPayoff (fun t _ v => w t * v) 0 x y = 0 := by
+  obtain ⟨S, hS, hd⟩ := hc.deriv
+  have hanti : ∀ s t, 0 ≤ s → s ≤ t → x t ≤ x s := by
+    intro s t hs hst
+    have hsub : uIcc s t ⊆ Ici 0 := by
+      rw [uIcc_of_le hst]
+      exact fun u hu => le_trans hs hu.1
+    have hint : IntervalIntegrable (fun u => -y u ^ 2) volume s t :=
+      (hc.intg s).symm.trans (hc.intg t)
+    have hFTC := integral_eq_of_hasDerivAt_off_countable x (fun u => -y u ^ 2) hS
+      (hc.cont.mono hsub) (fun u hu => by
+        rw [min_eq_left hst, max_eq_right hst] at hu
+        exact hd u (lt_of_le_of_lt hs hu.1.1) hu.2) hint
+    have := infHorizon_integral_nonpos (δ := fun u => -y u ^ 2) hst countable_empty
+      fun u _ _ => by
+        have := sq_nonneg (y u)
+        linarith
+    linarith
+  have hzero : ∀ t, 0 ≤ t → x t = 0 := by
+    intro t ht
+    have hle : x t ≤ 0 := by have := hanti 0 t le_rfl ht; rwa [hc.init] at this
+    by_contra hne
+    have hlt : x t < 0 := lt_of_le_of_ne hle hne
+    obtain ⟨u, hu1, hu2⟩ := ((hc.limGe (-x t / 2) (by linarith)).and
+      (eventually_ge_atTop t)).exists
+    have := hanti t u ht hu2
+    linarith
+  refine ⟨hzero, infHorizonPayoff_eq_of_tendsto (tendsto_const_nhds.congr' ?_)⟩
+  filter_upwards [eventually_ge_atTop 0] with T hT
+  have hy : ∀ t, 0 < t → t ∉ S → y t = 0 := by
+    intro t ht hts
+    have hev : x =ᶠ[𝓝 t] fun _ => 0 :=
+      Filter.eventually_of_mem (Ioi_mem_nhds ht) fun s hs => hzero s (le_of_lt hs)
+    have h1 := (hd t ht hts).congr_of_eventuallyEq hev.symm
+    have h2 := (hasDerivAt_const t (0 : ℝ)).unique h1
+    have : y t ^ 2 = 0 := by linarith
+    exact pow_eq_zero_iff (n := 2) (by norm_num) |>.1 this
+  rw [intervalIntegral.integral_congr_ae (g := fun _ => (0 : ℝ)) ?_]
+  · simp
+  filter_upwards [hS.ae_notMem volume] with t hts ht
+  rw [uIoc_of_le hT] at ht
+  simp [hy t ht.1 hts]
+
+/-- The abnormal problem: `(x̂, ŷ) = (0, 0)` is optimal. -/
+theorem infHorizon_abnormal_optimal {w : ℝ → ℝ} (hw : Continuous w) :
+    InfHorizonOptimal (fun t _ v => w t * v) (fun _ _ v => -v ^ 2) 0 0 0 (fun _ => 0)
+      (fun _ => 0) := by
+  have hadm : InfHorizonAdmissible (fun t _ v => w t * v) (fun _ _ v => -v ^ 2) 0 0 0
+      (fun _ => 0) (fun _ => 0) :=
+    InfHorizonAdmissible.of_continuous rfl continuousOn_const
+      (fun t _ => by simpa using hasDerivAt_const t (0 : ℝ)) (by fun_prop) (by fun_prop)
+      (fun ε hε => Eventually.of_forall fun _ => by linarith) ⟨0, by simp⟩
+  refine ⟨hadm, fun x y hc => ?_⟩
+  rw [(infHorizon_abnormal_payoff hc).2, (infHorizon_abnormal_payoff hadm).2]
+
+/-- Acemoglu, Theorem 7.9 (infinite-horizon maximum principle) as printed, MS p. 276: for `C¹`
+`f`, `g` (with partial derivatives `fx`, `fy`, `gx`, `gy`), an optimal pair from `(0, x₀)` with
+continuous control admits a costate with the maximum principle, (7.34) and (7.35). -/
+def printedTheorem_7_9 : Prop :=
+  ∀ (f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ) (x0 x1 : ℝ) (xh yh : ℝ → ℝ),
+    ContDiff ℝ 1 (fun p : ℝ × ℝ × ℝ => f p.1 p.2.1 p.2.2) →
+    ContDiff ℝ 1 (fun p : ℝ × ℝ × ℝ => g p.1 p.2.1 p.2.2) →
+    (∀ t z v, HasDerivAt (fun z => f t z v) (fx t z v) z) →
+    (∀ t z v, HasDerivAt (fun v => f t z v) (fy t z v) v) →
+    (∀ t z v, HasDerivAt (fun z => g t z v) (gx t z v) z) →
+    (∀ t z v, HasDerivAt (fun v => g t z v) (gy t z v) v) →
+    InfHorizonOptimal f g 0 x0 x1 xh yh → Continuous yh →
+    ∃ lam : ℝ → ℝ,
+      (∀ t, 0 ≤ t → ∀ v, f t (xh t) v + lam t * g t (xh t) v ≤
+        f t (xh t) (yh t) + lam t * g t (xh t) (yh t)) ∧
+      (∀ t, 0 ≤ t → fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0) ∧
+      (∀ t, 0 ≤ t → HasDerivAt lam (-(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) t)
+
+/-- `−v²` has derivative `−2v`. -/
+theorem infHorizon_hasDerivAt_neg_sq (v : ℝ) : HasDerivAt (fun v : ℝ => -v ^ 2) (-(2 * v)) v := by
+  convert (hasDerivAt_pow 2 v).fun_neg using 1
+  ring
+
+/-- Acemoglu, Theorem 7.9, MS p. 276: false as printed (the abnormal case). For `f = y`,
+`g = −y²`, `x(0) = 0`, `lim x ≥ 0`, the only admissible control is `0`, which is optimal, but
+`H_y = 1 − 2λ·0 = 1 ≠ 0` for every costate. -/
+theorem theorem_7_9_printed_false : ¬ printedTheorem_7_9 := by
+  intro h
+  obtain ⟨lam, -, h734, -⟩ := h (fun _ _ v => v) (fun _ _ v => -v ^ 2) (fun _ _ _ => 0)
+    (fun _ _ _ => 1) (fun _ _ _ => 0) (fun _ _ v => -(2 * v)) 0 0 (fun _ => 0) (fun _ => 0)
+    (by fun_prop) (by fun_prop) (fun _ z _ => hasDerivAt_const z _)
+    (fun _ _ v => hasDerivAt_id' v) (fun _ z _ => hasDerivAt_const z _)
+    (fun _ _ v => infHorizon_hasDerivAt_neg_sq v)
+    (by simpa using infHorizon_abnormal_optimal (w := fun _ => 1) continuous_const)
+    continuous_const
+  have := h734 0 le_rfl
+  norm_num at this
+
+/-- Acemoglu, Theorem 7.9 corrected (Halkin 1974): the maximum principle with a multiplier
+`λ₀ ≥ 0` on the payoff, `(λ₀, λ(t₀)) ≠ 0`, the maximum condition, `λ₀f_y + λg_y = 0` and
+`λ̇ = −(λ₀f_x + λg_x)` along `(x̂, ŷ)`. The general theorem (every optimal pair with continuous
+control satisfies it) is deferred (decision 6). -/
+def InfHorizonMaxPrincipleMult (f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ) (t0 : ℝ) (xh yh : ℝ → ℝ) :
+    Prop :=
+  ∃ (lam0 : ℝ) (lam : ℝ → ℝ), 0 ≤ lam0 ∧ (lam0 ≠ 0 ∨ lam t0 ≠ 0) ∧
+    (∀ t, t0 ≤ t → ∀ v, lam0 * f t (xh t) v + lam t * g t (xh t) v ≤
+      lam0 * f t (xh t) (yh t) + lam t * g t (xh t) (yh t)) ∧
+    (∀ t, t0 ≤ t → lam0 * fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0) ∧
+    (∀ t, t0 ≤ t →
+      HasDerivAt lam (-(lam0 * fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) t)
+
+/-- Theorem 7.9 corrected, abnormal instance: the counterexample satisfies the multiplier form
+with `λ₀ = 0`, `λ = 1`. -/
+theorem theorem_7_9_abnormal_instance :
+    InfHorizonMaxPrincipleMult (fun _ _ v => v) (fun _ _ v => -v ^ 2) (fun _ _ _ => 0)
+      (fun _ _ _ => 1) (fun _ _ _ => 0) (fun _ _ v => -(2 * v)) 0 (fun _ => 0) (fun _ => 0) :=
+  ⟨0, fun _ => 1, le_rfl, Or.inr one_ne_zero, fun _ _ v => by nlinarith [sq_nonneg v],
+    fun _ _ => by norm_num, fun t _ => by simpa using hasDerivAt_const t (1 : ℝ)⟩
+
+/-- In the abnormal counterexample every multiplier pair has `λ₀ = 0`. -/
+theorem theorem_7_9_abnormal_lam0_zero {lam0 : ℝ} {lam : ℝ → ℝ}
+    (h734 : ∀ t, 0 ≤ t → lam0 * (1 : ℝ) + lam t * (-(2 * 0)) = 0) : lam0 = 0 := by
+  have := h734 0 le_rfl
+  linarith
+
+/-- Theorem 7.9 corrected, normal instance: `f = −y²`, `g = y`, `x₀ = 0`, `lim x ≥ 0`, with
+`(x̂, ŷ) = (0, 0)` optimal, `λ₀ = 1`, `λ = 0`. -/
+theorem theorem_7_9_normal_instance :
+    InfHorizonOptimal (fun _ _ v => -v ^ 2) (fun _ _ v => v) 0 0 0 (fun _ => 0) (fun _ => 0) ∧
+    InfHorizonMaxPrincipleMult (fun _ _ v => -v ^ 2) (fun _ _ v => v) (fun _ _ _ => 0)
+      (fun _ _ v => -(2 * v)) (fun _ _ _ => 0) (fun _ _ _ => 1) 0 (fun _ => 0) (fun _ => 0) := by
+  refine ⟨⟨InfHorizonAdmissible.of_continuous rfl continuousOn_const
+      (fun t _ => by simpa using hasDerivAt_const t (0 : ℝ)) (by fun_prop) (by fun_prop)
+      (fun ε hε => Eventually.of_forall fun _ => by linarith) ⟨0, by simp⟩, fun x y hc => ?_⟩,
+    ⟨1, fun _ => 0, zero_le_one, Or.inl one_ne_zero, fun _ _ v => by nlinarith [sq_nonneg v],
+      fun _ _ => by norm_num, fun t _ => by simpa using hasDerivAt_const t (0 : ℝ)⟩⟩
+  have h0 : infHorizonPayoff (fun _ _ v => -v ^ 2) 0 (fun _ => (0 : ℝ)) (fun _ => 0) = 0 :=
+    infHorizonPayoff_eq_of_tendsto (by simp)
+  rw [h0]
+  refine le_of_tendsto hc.tendsto_payoff ?_
+  filter_upwards [eventually_ge_atTop 0] with T hT
+  have := infHorizon_integral_nonpos (δ := fun t => -y t ^ 2) hT countable_empty
+    fun t _ _ => by nlinarith [sq_nonneg (y t)]
+  exact this
+
+/-- The flow of the Theorem 7.13 counterexample: `a(t) = sin(eᵗ)e⁻ᵗ − cos(eᵗ)`. -/
+noncomputable def infHorizonSpike (t : ℝ) : ℝ :=
+  Real.sin (Real.exp t) * Real.exp (-t) - Real.cos (Real.exp t)
+
+/-- `b(t) = sin(eᵗ)e⁻ᵗ` has derivative `−a(t)`. -/
+theorem infHorizonSpike_antideriv (t : ℝ) :
+    HasDerivAt (fun s => Real.sin (Real.exp s) * Real.exp (-s)) (-infHorizonSpike t) t := by
+  have h1 := ((Real.hasDerivAt_exp t).sin).mul ((hasDerivAt_neg t).exp)
+  convert h1 using 1
+  simp only [infHorizonSpike]
+  have : Real.exp t * Real.exp (-t) = 1 := by rw [← Real.exp_add]; simp
+  linear_combination -(Real.cos (Real.exp t)) * this
+
+/-- `∫_s^T a = b(s) − b(T)`. -/
+theorem infHorizonSpike_integral (s T : ℝ) :
+    ∫ t in s..T, infHorizonSpike t =
+      Real.sin (Real.exp s) * Real.exp (-s) - Real.sin (Real.exp T) * Real.exp (-T) := by
+  have hc : Continuous infHorizonSpike := by unfold infHorizonSpike; fun_prop
+  have := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => infHorizonSpike_antideriv t)
+    (hc.neg.intervalIntegrable s T)
+  rw [intervalIntegral.integral_neg] at this
+  linarith
+
+/-- `b(T) = sin(e^T)e^{−T} → 0`. -/
+theorem infHorizonSpike_tail_tendsto :
+    Tendsto (fun T => Real.sin (Real.exp T) * Real.exp (-T)) atTop (𝓝 0) := by
+  have he : Tendsto (fun T : ℝ => Real.exp (-T)) atTop (𝓝 0) :=
+    Real.tendsto_exp_neg_atTop_nhds_zero
+  refine squeeze_zero_norm (fun T => ?_) he
+  rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  exact mul_le_of_le_one_left (Real.exp_pos _).le (Real.abs_sin_le_one _)
+
+/-- `a(t)` does not tend to `0`: it equals `−1` at `t = log(2πn)`. -/
+theorem infHorizonSpike_not_tendsto : ¬ Tendsto infHorizonSpike atTop (𝓝 0) := by
+  intro h
+  obtain ⟨T, -, hT⟩ := (atTop_basis.tendsto_iff Metric.nhds_basis_ball).1 h (1 / 2)
+    (by norm_num)
+  obtain ⟨n, hn⟩ := exists_nat_gt (Real.exp T)
+  have hpi := Real.pi_gt_three
+  have hpos : 0 < 2 * Real.pi * n := by
+    have : (0 : ℝ) < n := lt_of_le_of_lt (Real.exp_pos T).le hn
+    positivity
+  have hge : T ≤ Real.log (2 * Real.pi * n) := by
+    rw [Real.le_log_iff_exp_le hpos]
+    have : (1 : ℝ) ≤ 2 * Real.pi := by linarith
+    nlinarith [Real.exp_pos T]
+  have := hT _ hge
+  rw [Metric.mem_ball, dist_zero_right, infHorizonSpike, Real.exp_log hpos] at this
+  have hs : Real.sin (2 * Real.pi * n) = 0 := by
+    have := Real.sin_nat_mul_pi (2 * n)
+    rw [← this]
+    push_cast
+    ring_nf
+  have hc : Real.cos (2 * Real.pi * n) = 1 := by
+    rw [← Real.cos_nat_mul_two_pi n]
+    ring_nf
+  rw [hs, hc] at this
+  norm_num at this
+
+/-- Acemoglu, Theorem 7.13 as printed, MS p. 284: under the hypotheses of Theorem 7.9 and the
+existence of `lim V(t, x̂(t))`, there is a costate with (7.34)–(7.35) and `lim H = 0` (7.45). -/
+def printedTheorem_7_13 : Prop :=
+  ∀ (f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ) (x0 x1 : ℝ) (xh yh : ℝ → ℝ),
+    ContDiff ℝ 1 (fun p : ℝ × ℝ × ℝ => f p.1 p.2.1 p.2.2) →
+    ContDiff ℝ 1 (fun p : ℝ × ℝ × ℝ => g p.1 p.2.1 p.2.2) →
+    (∀ t z v, HasDerivAt (fun z => f t z v) (fx t z v) z) →
+    (∀ t z v, HasDerivAt (fun v => f t z v) (fy t z v) v) →
+    (∀ t z v, HasDerivAt (fun z => g t z v) (gx t z v) z) →
+    (∀ t z v, HasDerivAt (fun v => g t z v) (gy t z v) v) →
+    InfHorizonOptimal f g 0 x0 x1 xh yh → Continuous yh →
+    (∃ l, Tendsto (fun t => infHorizonValue f g x1 t (xh t)) atTop (𝓝 l)) →
+    ∃ lam : ℝ → ℝ,
+      (∀ t, 0 ≤ t → fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0) ∧
+      (∀ t, 0 ≤ t → HasDerivAt lam (-(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) t) ∧
+      Tendsto (fun t => f t (xh t) (yh t) + lam t * g t (xh t) (yh t)) atTop (𝓝 0)
+
+/-- The Theorem 7.13 counterexample: `(0, 0)` is optimal for `f = a(t) − y²`, `g = y`,
+`x(0) = 0`, `lim x ≥ 0`. -/
+theorem theorem_7_13_counterexample_optimal :
+    InfHorizonOptimal (fun t _ v => infHorizonSpike t - v ^ 2) (fun _ _ v => v) 0 0 0
+      (fun _ => 0) (fun _ => 0) := by
+  have hc : Continuous infHorizonSpike := by unfold infHorizonSpike; fun_prop
+  have hlimA : Tendsto (fun T => ∫ t in (0 : ℝ)..T, infHorizonSpike t) atTop
+      (𝓝 (Real.sin 1)) := by
+    simp_rw [infHorizonSpike_integral]
+    simpa using infHorizonSpike_tail_tendsto.const_sub (Real.sin (Real.exp 0) * Real.exp (-0))
+  have hadm : InfHorizonAdmissible (fun t _ v => infHorizonSpike t - v ^ 2) (fun _ _ v => v) 0 0 0
+      (fun _ => 0) (fun _ => 0) :=
+    InfHorizonAdmissible.of_continuous rfl continuousOn_const
+      (fun t _ => by simpa using hasDerivAt_const t (0 : ℝ)) (by simpa using hc)
+      continuous_const (fun ε hε => Eventually.of_forall fun _ => by linarith)
+      ⟨_, by simpa using hlimA⟩
+  refine ⟨hadm, fun x y hxy => ?_⟩
+  rw [infHorizonPayoff_eq_of_tendsto (f := fun t _ v => infHorizonSpike t - v ^ 2)
+    (x := fun _ => 0) (y := fun _ => 0) (by simpa using hlimA)]
+  refine le_of_tendsto_of_tendsto hxy.tendsto_payoff hlimA ?_
+  filter_upwards [eventually_ge_atTop 0] with T hT
+  have hi := hxy.intf T
+  have hsq : IntervalIntegrable (fun t => y t ^ 2) volume 0 T := by
+    have := (hc.intervalIntegrable 0 T).sub hi
+    simpa using this
+  rw [intervalIntegral.integral_sub (hc.intervalIntegrable 0 T) hsq]
+  have : 0 ≤ ∫ t in (0 : ℝ)..T, y t ^ 2 :=
+    intervalIntegral.integral_nonneg hT fun t _ => sq_nonneg (y t)
+  linarith
+
+/-- Acemoglu, Theorem 7.13, MS p. 284: false as printed. In the counterexample `λ` is forced to
+be `0` by (7.34), and `H(t) = a(t)` does not tend to `0`, although `lim V(t, x̂(t))` exists. -/
+theorem theorem_7_13_printed_false : ¬ printedTheorem_7_13 := by
+  intro h
+  have hopt := theorem_7_13_counterexample_optimal
+  obtain ⟨lam, h734, -, hlim⟩ := h (fun t _ v => infHorizonSpike t - v ^ 2) (fun _ _ v => v)
+    (fun _ _ _ => 0) (fun _ _ v => -(2 * v)) (fun _ _ _ => 0) (fun _ _ _ => 1) 0 0
+    (fun _ => 0) (fun _ => 0) (by unfold infHorizonSpike; fun_prop) (by fun_prop)
+    (fun _ z _ => hasDerivAt_const z _)
+    (fun t _ v => by
+      have := (infHorizon_hasDerivAt_neg_sq v).const_add (infHorizonSpike t)
+      simp only [← sub_eq_add_neg] at this
+      exact this)
+    (fun _ z _ => hasDerivAt_const z _) (fun _ _ v => hasDerivAt_id' v) hopt continuous_const
+    ⟨0, infHorizonValue_along_tendsto_zero hopt⟩
+  have hlam : ∀ t, 0 ≤ t → lam t = 0 := fun t ht => by
+    have := h734 t ht
+    simpa using this
+  apply infHorizonSpike_not_tendsto
+  refine hlim.congr' ?_
+  filter_upwards [eventually_ge_atTop 0] with t ht
+  simp [hlam t ht]
+
+/-- What the proof of Theorem 7.13 does show (MS pp. 284–285): where `V` is differentiable at
+`(t, x̂(t))` (and the conditions of Theorem 7.10 hold), with `λ(t) = V_x` (7.44), the Hamiltonian
+along the optimal path is `H(t) = −V_t(t, x̂(t))` (7.46). -/
+theorem theorem_7_13_hamiltonian_eq {f g : ℝ → ℝ → ℝ → ℝ} {t0 x0 x1 : ℝ} {x y : ℝ → ℝ}
+    (h : InfHorizonOptimal f g t0 x0 x1 x y) {t : ℝ} (ht : t0 < t)
+    (hx : HasDerivAt x (g t (x t) (y t)) t)
+    (hfc : ContinuousAt (fun s => f s (x s) (y s)) t) {L : ℝ × ℝ →L[ℝ] ℝ}
+    (hV : HasFDerivAt (fun p : ℝ × ℝ => infHorizonValue f g x1 p.1 p.2) L (t, x t)) :
+    f t (x t) (y t) + L (0, 1) * g t (x t) (y t) = -L (1, 0) := by
+  have := theorem_7_10 h ht hx hfc hV
+  linarith
+
+/-- Theorem 7.13 corrected: if the HJB conditions hold at all large dates, then `lim H = 0`
+(7.45) holds exactly when `V_t(t, x̂(t)) → 0`; the existence of `lim V(t, x̂(t))` (which always
+holds, `infHorizonValue_along_tendsto_zero`) is not enough (`theorem_7_13_printed_false`). -/
+theorem theorem_7_13_iff {f g : ℝ → ℝ → ℝ → ℝ} {t0 x0 x1 : ℝ} {x y : ℝ → ℝ}
+    (h : InfHorizonOptimal f g t0 x0 x1 x y) {L : ℝ → ℝ × ℝ →L[ℝ] ℝ}
+    (hall : ∀ᶠ t in atTop, HasDerivAt x (g t (x t) (y t)) t ∧
+      ContinuousAt (fun s => f s (x s) (y s)) t ∧
+      HasFDerivAt (fun p : ℝ × ℝ => infHorizonValue f g x1 p.1 p.2) (L t) (t, x t)) :
+    Tendsto (fun t => f t (x t) (y t) + L t (0, 1) * g t (x t) (y t)) atTop (𝓝 0) ↔
+      Tendsto (fun t => L t (1, 0)) atTop (𝓝 0) := by
+  have hev : (fun t => f t (x t) (y t) + L t (0, 1) * g t (x t) (y t)) =ᶠ[atTop]
+      fun t => -L t (1, 0) := by
+    filter_upwards [hall, eventually_gt_atTop t0] with t ht ht0
+    exact theorem_7_13_hamiltonian_eq h ht0 ht.1 ht.2.1 ht.2.2
+  rw [tendsto_congr' hev]
+  constructor
+  · intro h1
+    simpa using h1.neg
+  · intro h1
+    simpa using h1.neg
+
+/-- Acemoglu, Exercise 7.20 (undiscounted optimal growth), MS p. 305, parts (1) and (3), and the
+claims of Example 7.2 (MS pp. 283–284). The Hamiltonian is
+`H = u(c) − u(c*) + λ(f(k) − c − δk)` with `c* = f(k*) − δk*`. Along any path with `c → c* > 0`,
+`k → k* > 0`, `u'` continuous at `c*` with `u'(c*) > 0`, and the first-order condition
+`λ = u'(c)`: `λ → u'(c*) > 0`, `λk → u'(c*)k* ≠ 0` (so the standard transversality condition
+fails) and, if `u` and `f` are continuous at `c*` and `k*`, `H → 0`. -/
+theorem exercise_7_20 {u u' F : ℝ → ℝ} {δ kstar : ℝ} {k c : ℝ → ℝ}
+    (hk : Tendsto k atTop (𝓝 kstar)) (hkpos : 0 < kstar)
+    (hc : Tendsto c atTop (𝓝 (F kstar - δ * kstar)))
+    (hu' : ContinuousAt u' (F kstar - δ * kstar)) (hu'pos : 0 < u' (F kstar - δ * kstar))
+    (hu : ContinuousAt u (F kstar - δ * kstar)) (hF : ContinuousAt F kstar) :
+    Tendsto (fun t => u' (c t)) atTop (𝓝 (u' (F kstar - δ * kstar))) ∧
+      0 < u' (F kstar - δ * kstar) ∧
+      Tendsto (fun t => u' (c t) * k t) atTop (𝓝 (u' (F kstar - δ * kstar) * kstar)) ∧
+      u' (F kstar - δ * kstar) * kstar ≠ 0 ∧
+      Tendsto (fun t => u (c t) - u (F kstar - δ * kstar) +
+        u' (c t) * (F (k t) - c t - δ * k t)) atTop (𝓝 0) := by
+  have hl : Tendsto (fun t => u' (c t)) atTop (𝓝 (u' (F kstar - δ * kstar))) := hu'.tendsto.comp hc
+  refine ⟨hl, hu'pos, hl.mul hk, (mul_pos hu'pos hkpos).ne', ?_⟩
+  have h1 : Tendsto (fun t => u (c t) - u (F kstar - δ * kstar)) atTop (𝓝 0) := by
+    simpa using (hu.tendsto.comp hc).sub_const (u (F kstar - δ * kstar))
+  have h2 : Tendsto (fun t => F (k t) - c t - δ * k t) atTop
+      (𝓝 (F kstar - (F kstar - δ * kstar) - δ * kstar)) :=
+    ((hF.tendsto.comp hk).sub hc).sub (hk.const_mul δ)
+  have h3 := h1.add (hl.mul h2)
+  simpa using h3
+
+/-- Acemoglu, Example 7.2, MS pp. 283–284: the golden-rule capital stock
+`k* = (α/δ)^{1/(1−α)}` satisfies `αk*^{α−1} = δ` and strictly maximises steady-state consumption
+`k^α − δk` over `k ≥ 0` (reusing
+`RamseyCassKoopmans.golden_rule_strictly_maximizes_consumption`). -/
+theorem example_7_2_golden_rule {α δ : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hδ : 0 < δ) {k : ℝ}
+    (hk : 0 ≤ k) (hne : k ≠ (α / δ) ^ (1 / (1 - α))) :
+    α * ((α / δ) ^ (1 / (1 - α))) ^ (α - 1) = δ ∧
+      k ^ α - δ * k < ((α / δ) ^ (1 / (1 - α))) ^ α - δ * (α / δ) ^ (1 / (1 - α)) := by
+  set ks := (α / δ) ^ (1 / (1 - α)) with hks
+  have had : 0 < α / δ := div_pos hα0 hδ
+  have hkspos : 0 < ks := Real.rpow_pos_of_pos had _
+  have hpow : ks ^ (α - 1) = δ / α := by
+    rw [hks, ← Real.rpow_mul had.le]
+    have h1a : 1 - α ≠ 0 := by linarith
+    have : 1 / (1 - α) * (α - 1) = -1 := by
+      rw [div_mul_eq_mul_div, one_mul, div_eq_iff h1a]
+      ring
+    rw [this, Real.rpow_neg_one, inv_div]
+  have hfoc : α * ks ^ (α - 1) = δ := by
+    rw [hpow]
+    field_simp
+  refine ⟨hfoc, ?_⟩
+  have hd : HasDerivAt (fun x => x ^ α) (α * ks ^ (α - 1)) ks :=
+    Real.hasDerivAt_rpow_const (Or.inl hkspos.ne')
+  have := RamseyCassKoopmans.golden_rule_strictly_maximizes_consumption (fun x => x ^ α) ks k δ
+    (Real.strictConcaveOn_rpow hα0 hα1) hkspos hk hne hd.differentiableAt
+    (by rw [hd.deriv, hfoc])
+  simpa [mul_comm] using this
+
+/-- Acemoglu, Example 7.2, MS p. 284: with `u = log`, `λ = 1/c`, along any path with `c → c*`
+and `k → k*`: `lim λ = 1/c* > 0` (so (7.38) fails) and `lim H = 0` (7.39). -/
+theorem example_7_2 {α δ : ℝ} (hα0 : 0 < α) (hδ : 0 < δ) {k c : ℝ → ℝ}
+    (hcs : 0 < ((α / δ) ^ (1 / (1 - α))) ^ α - δ * (α / δ) ^ (1 / (1 - α)))
+    (hk : Tendsto k atTop (𝓝 ((α / δ) ^ (1 / (1 - α)))))
+    (hc : Tendsto c atTop
+      (𝓝 (((α / δ) ^ (1 / (1 - α))) ^ α - δ * (α / δ) ^ (1 / (1 - α))))) :
+    Tendsto (fun t => (c t)⁻¹) atTop
+        (𝓝 (((α / δ) ^ (1 / (1 - α))) ^ α - δ * (α / δ) ^ (1 / (1 - α)))⁻¹) ∧
+      0 < (((α / δ) ^ (1 / (1 - α))) ^ α - δ * (α / δ) ^ (1 / (1 - α)))⁻¹ ∧
+      Tendsto (fun t => Real.log (c t) -
+        Real.log (((α / δ) ^ (1 / (1 - α))) ^ α - δ * (α / δ) ^ (1 / (1 - α))) +
+        (c t)⁻¹ * (k t ^ α - c t - δ * k t)) atTop (𝓝 0) := by
+  have hkspos : 0 < (α / δ) ^ (1 / (1 - α)) := Real.rpow_pos_of_pos (div_pos hα0 hδ) _
+  have := exercise_7_20 (u := Real.log) (u' := fun c => c⁻¹) (F := fun x => x ^ α) (δ := δ) hk
+    hkspos hc (continuousAt_inv₀ hcs.ne') (inv_pos.2 hcs) (Real.continuousAt_log hcs.ne')
+    (Real.continuousAt_rpow_const _ _ (Or.inl hkspos.ne'))
+  exact ⟨this.1, this.2.1, this.2.2.2.2⟩
+
+end InfHorizonNecessity
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Discounted infinite-horizon problems (Acemoglu, §7.5 and §7.3.2)
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.3.2 (MS pp. 279–281), §7.5
+(MS pp. 285–288) and Exercises 7.12, 7.13, 7.15, 7.16, 7.21(1).
+
+The problem (7.47)–(7.49): `f(t, x, y) = e^{−ρt}F(x, y)` (`discountedF`), `g(t, x, y) = G(x, y)`
+(`autonomousG`).
+
+* Current-value form (7.50)–(7.54): `equation_7_51` (`H = e^{−ρt}Ĥ` with `μ = e^{ρt}λ`),
+  `equation_7_52_iff` (`H_y = 0 ↔ Ĥ_y = 0`), `equation_7_53_iff` (`λ̇ = −H_x ↔ μ̇ = ρμ − Ĥ_x`), and
+  for a general discount factor `β(t)` (Exercise 7.21(1)): `exercise_7_21_costate_iff`.
+* Exercise 7.13 (necessity of (7.52)–(7.54)) is false as printed (abnormal case,
+  `exercise_7_13_printed_false`); what holds is that the normal conditions (7.34)–(7.35) for
+  `λ` give (7.52)–(7.53) for `μ = e^{ρt}λ`: `exercise_7_13`.
+* Exercise 7.15 (time shifts): `discounted_shift` (shifting a pair by `c` multiplies its payoff
+  by `e^{ρc}`), `discounted_value_shift` (`V(t, x) = e^{−ρt}V(0, x)`), `exercise_7_15`
+  (the shifted optimal pair is optimal from `(s, x₀)`).
+* (7.41), stationary HJB, and Exercise 7.16: `exercise_7_16` (the identity
+  `V(x₀) = ∫_0^Δ e^{−ρt}F + e^{−ρΔ}V(x̂(Δ))`) and `equation_7_41`
+  (`ρV(x̂(t)) = F(x̂, ŷ) + V'(x̂(t)) ẋ̂(t)` wherever `V` is differentiable at `x̂(t)`).
+* Theorem 7.14, (7.55) under the book's assumption that the value function is differentiable
+  along the path with `μ = V'(x̂)` ((7.44)): `theorem_7_14_tvc_7_55`.
+* Theorems 7.15–7.16 (Exercise 7.12), corrected with the sign hypotheses the book omits
+  (`μ ≥ 0` and `x̃ ≥ 0` eventually) and without "unique": `theorem_7_15`, `theorem_7_16`
+  (from Theorems 7.11–7.12 with `λ = e^{−ρt}μ`). Counterexamples to the printed statements are in
+  `DiscountedExamples`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open MeasureTheory Filter Topology Set
+
+section Discounted
+
+/-- Acemoglu, (7.47), MS p. 285: the discounted payoff flow `e^{−ρt}F(x, y)`. -/
+noncomputable def discountedF (ρ : ℝ) (F : ℝ → ℝ → ℝ) : ℝ → ℝ → ℝ → ℝ :=
+  fun t z v => Real.exp (-ρ * t) * F z v
+
+/-- Acemoglu, (7.48), MS p. 285: the autonomous law of motion `G(x, y)`. -/
+def autonomousG (G : ℝ → ℝ → ℝ) : ℝ → ℝ → ℝ → ℝ := fun _ z v => G z v
+
+/-- Acemoglu, (7.50)–(7.51), MS p. 285: with `μ = e^{ρt}λ`, the Hamiltonian is `e^{−ρt}` times the
+current-value Hamiltonian `Ĥ = F + μG`. -/
+theorem equation_7_51 (ρ t lam z v : ℝ) (F G : ℝ → ℝ → ℝ) :
+    discountedF ρ F t z v + lam * autonomousG G t z v =
+      Real.exp (-ρ * t) * (F z v + Real.exp (ρ * t) * lam * G z v) := by
+  simp only [discountedF, autonomousG]
+  have : Real.exp (-ρ * t) * Real.exp (ρ * t) = 1 := by rw [← Real.exp_add]; simp
+  linear_combination (-(lam * G z v)) * this
+
+/-- Acemoglu, (7.52), MS p. 286: with `λ = e^{−ρt}μ`, `H_y = 0` iff `Ĥ_y = 0`. -/
+theorem equation_7_52_iff (ρ t μ Fy Gy : ℝ) :
+    Real.exp (-ρ * t) * Fy + Real.exp (-ρ * t) * μ * Gy = 0 ↔ Fy + μ * Gy = 0 := by
+  constructor
+  · intro h
+    have hpos := Real.exp_pos (-ρ * t)
+    have : Real.exp (-ρ * t) * (Fy + μ * Gy) = 0 := by linear_combination h
+    rcases mul_eq_zero.1 this with h1 | h1
+    · exact absurd h1 hpos.ne'
+    · exact h1
+  · intro h
+    linear_combination Real.exp (-ρ * t) * h
+
+/-- Acemoglu, Exercise 7.21(1), MS p. 305: with a discount factor `β(t) ≠ 0` and `λ = βμ`, the
+costate equation `λ̇ = −(βF_x + λG_x)` holds iff `μ̇ = −(β̇/β)μ − (F_x + μG_x)`. -/
+theorem exercise_7_21_costate_iff {β μ : ℝ → ℝ} {t β' Fx Gx : ℝ} (hβ : ∀ s, β s ≠ 0)
+    (hβd : HasDerivAt β β' t) :
+    HasDerivAt (fun s => β s * μ s) (-(β t * Fx + β t * μ t * Gx)) t ↔
+      HasDerivAt μ (-(β' / β t) * μ t - (Fx + μ t * Gx)) t := by
+  constructor
+  · intro h
+    have hq := h.div hβd (hβ t)
+    have heq : (fun s => β s * μ s) / β = μ := funext fun s => by
+      simp only [Pi.div_apply]
+      field_simp [hβ s]
+    rw [heq] at hq
+    convert hq using 1
+    field_simp [hβ t]
+    ring
+  · intro h
+    convert hβd.mul h using 1
+    field_simp [hβ t]
+    ring
+
+/-- Acemoglu, (7.53), MS p. 286: with `λ = e^{−ρt}μ`, `λ̇ = −H_x = −e^{−ρt}(F_x + μG_x)` iff
+`ρμ − μ̇ = Ĥ_x = F_x + μG_x`. -/
+theorem equation_7_53_iff {ρ t Fx Gx : ℝ} {μ : ℝ → ℝ} :
+    HasDerivAt (fun s => Real.exp (-ρ * s) * μ s)
+        (-(Real.exp (-ρ * t) * Fx + Real.exp (-ρ * t) * μ t * Gx)) t ↔
+      HasDerivAt μ (ρ * μ t - (Fx + μ t * Gx)) t := by
+  have hβd : HasDerivAt (fun s => Real.exp (-ρ * s)) (Real.exp (-ρ * t) * (-ρ)) t := by
+    simpa using ((hasDerivAt_id t).const_mul (-ρ)).exp
+  rw [exercise_7_21_costate_iff (fun s => (Real.exp_pos _).ne') hβd]
+  have : -(Real.exp (-ρ * t) * -ρ / Real.exp (-ρ * t)) * μ t - (Fx + μ t * Gx) =
+      ρ * μ t - (Fx + μ t * Gx) := by
+    field_simp [(Real.exp_pos (-ρ * t)).ne']
+  rw [this]
+
+/-- Acemoglu, Exercise 7.13, MS p. 302, corrected (normal case): if `λ` satisfies (7.34)–(7.35)
+for the discounted problem, then `μ = e^{ρt}λ` satisfies (7.52)–(7.53). -/
+theorem exercise_7_13 {ρ : ℝ} {Fx Fy Gx Gy : ℝ → ℝ} {lam : ℝ → ℝ} {t : ℝ}
+    (h734 : Real.exp (-ρ * t) * Fy t + lam t * Gy t = 0)
+    (h735 : HasDerivAt lam (-(Real.exp (-ρ * t) * Fx t + lam t * Gx t)) t) :
+    Fy t + Real.exp (ρ * t) * lam t * Gy t = 0 ∧
+      HasDerivAt (fun s => Real.exp (ρ * s) * lam s)
+        (ρ * (Real.exp (ρ * t) * lam t) - (Fx t + Real.exp (ρ * t) * lam t * Gx t)) t := by
+  have hinv : ∀ s, Real.exp (-ρ * s) * Real.exp (ρ * s) = 1 := fun s => by
+    rw [← Real.exp_add]; simp
+  refine ⟨?_, ?_⟩
+  · linear_combination Real.exp (ρ * t) * h734 - Fy t * hinv t
+  · rw [← equation_7_53_iff]
+    have heq : (fun s => Real.exp (-ρ * s) * (Real.exp (ρ * s) * lam s)) = lam :=
+      funext fun s => by rw [← mul_assoc, hinv s, one_mul]
+    rw [heq]
+    convert h735 using 2
+    rw [← mul_assoc, hinv t, one_mul]
+
+variable {ρ : ℝ} {F G : ℝ → ℝ → ℝ} {x0 x1 : ℝ}
+
+/-- Acemoglu, Exercise 7.15, MS p. 303 (the shift step): shifting an admissible pair of a
+discounted autonomous problem by `c` (`t ↦ (x(t + c), y(t + c))`, starting at `t₀ − c`) gives an
+admissible pair whose payoff is `e^{ρc}` times the original payoff. -/
+theorem discounted_shift {t0 : ℝ} {x y : ℝ → ℝ}
+    (h : InfHorizonAdmissible (discountedF ρ F) (autonomousG G) t0 x0 x1 x y) (c : ℝ) :
+    InfHorizonAdmissible (discountedF ρ F) (autonomousG G) (t0 - c) x0 x1 (fun t => x (t + c))
+        (fun t => y (t + c)) ∧
+      infHorizonPayoff (discountedF ρ F) (t0 - c) (fun t => x (t + c)) (fun t => y (t + c)) =
+        Real.exp (ρ * c) * infHorizonPayoff (discountedF ρ F) t0 x y := by
+  have hfun : (fun t => discountedF ρ F t (x (t + c)) (y (t + c))) =
+      fun t => Real.exp (ρ * c) * discountedF ρ F (t + c) (x (t + c)) (y (t + c)) := by
+    funext t
+    simp only [discountedF]
+    rw [← mul_assoc, ← Real.exp_add]
+    ring_nf
+  have hint : ∀ T, IntervalIntegrable (fun t => discountedF ρ F t (x (t + c)) (y (t + c)))
+      volume (t0 - c) T := by
+    intro T
+    rw [hfun]
+    have := (h.intf (T + c)).comp_add_right c
+    simp only [add_sub_cancel_right] at this
+    exact this.const_mul _
+  have hintg : ∀ T, IntervalIntegrable (fun t => autonomousG G t (x (t + c)) (y (t + c)))
+      volume (t0 - c) T := by
+    intro T
+    have := (h.intg (T + c)).comp_add_right c
+    simp only [add_sub_cancel_right] at this
+    exact this
+  have hval : ∀ T, ∫ t in (t0 - c)..T, discountedF ρ F t (x (t + c)) (y (t + c)) =
+      Real.exp (ρ * c) * ∫ t in t0..(T + c), discountedF ρ F t (x t) (y t) := by
+    intro T
+    rw [hfun, intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_comp_add_right (fun t => discountedF ρ F t (x t) (y t)) c,
+      sub_add_cancel]
+  have hlim : Tendsto (fun T => ∫ t in (t0 - c)..T, discountedF ρ F t (x (t + c)) (y (t + c)))
+      atTop (𝓝 (Real.exp (ρ * c) * infHorizonPayoff (discountedF ρ F) t0 x y)) := by
+    simp_rw [hval]
+    exact (h.tendsto_payoff.comp (tendsto_atTop_add_const_right atTop c tendsto_id)).const_mul _
+  obtain ⟨S, hS, hd⟩ := h.deriv
+  refine ⟨⟨by simp [h.init], ?_, ⟨(· + c) ⁻¹' S, hS.preimage (add_left_injective c),
+    fun t ht hts => ?_⟩, fun ε hε => ?_, hint, hintg, ⟨_, hlim⟩⟩,
+    infHorizonPayoff_eq_of_tendsto hlim⟩
+  · exact h.cont.comp (continuous_id.add continuous_const).continuousOn fun t ht => by
+      simp only [mem_Ici] at ht ⊢; linarith
+  · exact (hd (t + c) (by linarith) hts).comp_add_const t c
+  · exact (tendsto_atTop_add_const_right atTop c tendsto_id).eventually (h.limGe ε hε)
+
+/-- Acemoglu, MS p. 280: in a discounted autonomous problem `V(t, x) = e^{−ρt}V(0, x)`. -/
+theorem discounted_value_shift (t z : ℝ) :
+    infHorizonValue (discountedF ρ F) (autonomousG G) x1 t z =
+      Real.exp (-ρ * t) * infHorizonValue (discountedF ρ F) (autonomousG G) x1 0 z := by
+  unfold infHorizonValue
+  rw [← smul_eq_mul, ← Real.sSup_smul_of_nonneg (Real.exp_pos _).le]
+  congr 1
+  ext W
+  simp only [Set.mem_smul_set, smul_eq_mul]
+  constructor
+  · rintro ⟨x, y, hxy, rfl⟩
+    obtain ⟨h1, h2⟩ := discounted_shift hxy t
+    rw [sub_self] at h1 h2
+    refine ⟨_, ⟨_, _, h1, h2⟩, ?_⟩
+    rw [← mul_assoc, ← Real.exp_add]
+    simp
+  · rintro ⟨W', ⟨x, y, hxy, rfl⟩, rfl⟩
+    obtain ⟨h1, h2⟩ := discounted_shift hxy (-t)
+    rw [zero_sub, neg_neg] at h1 h2
+    exact ⟨_, _, h1, by rw [h2]; ring_nf⟩
+
+/-- Acemoglu, Exercise 7.15, MS p. 303 (as intended: the printed "optimal for the problem
+starting at `t = s` with initial condition `x(s) = x₀`" holds for the time-shifted pair): if
+`(x̂, ŷ)` is optimal from `(0, x₀)`, then `t ↦ (x̂(t − s), ŷ(t − s))` is optimal from `(s, x₀)`.
+(For the tail of `(x̂, ŷ)` itself, from `(s, x̂(s))`, see `lemma_7_1_tail_optimal`.) -/
+theorem exercise_7_15 {xh yh : ℝ → ℝ}
+    (h : InfHorizonOptimal (discountedF ρ F) (autonomousG G) 0 x0 x1 xh yh) (s : ℝ) :
+    InfHorizonOptimal (discountedF ρ F) (autonomousG G) s x0 x1 (fun t => xh (t + -s))
+      (fun t => yh (t + -s)) := by
+  obtain ⟨h1, h2⟩ := discounted_shift h.1 (-s)
+  rw [zero_sub, neg_neg] at h1 h2
+  refine ⟨h1, fun x y hxy => ?_⟩
+  obtain ⟨k1, k2⟩ := discounted_shift hxy s
+  rw [sub_self] at k1 k2
+  have := h.2 _ _ k1
+  rw [k2] at this
+  rw [h2]
+  have hpos := Real.exp_pos (ρ * s)
+  have e : Real.exp (ρ * -s) = (Real.exp (ρ * s))⁻¹ := by rw [← Real.exp_neg]; ring_nf
+  rw [e, inv_mul_eq_div, le_div_iff₀ hpos]
+  linarith
+
+/-- Acemoglu, Exercise 7.16, MS pp. 303–304 (the identity): along an optimal path of a discounted
+problem, `V(x₀) = ∫_0^Δ e^{−ρt}F(x̂, ŷ) dt + e^{−ρΔ}V(x̂(Δ))` with `V(x) = V(0, x)`. -/
+theorem exercise_7_16 {xh yh : ℝ → ℝ}
+    (h : InfHorizonOptimal (discountedF ρ F) (autonomousG G) 0 x0 x1 xh yh) {Δ : ℝ}
+    (hΔ : 0 ≤ Δ) :
+    infHorizonValue (discountedF ρ F) (autonomousG G) x1 0 x0 =
+      (∫ t in (0 : ℝ)..Δ, Real.exp (-ρ * t) * F (xh t) (yh t)) +
+        Real.exp (-ρ * Δ) * infHorizonValue (discountedF ρ F) (autonomousG G) x1 0 (xh Δ) := by
+  rw [lemma_7_1 h hΔ, discounted_value_shift]
+  rfl
+
+/-- Acemoglu, (7.41), MS p. 280, and Exercise 7.16: the stationary HJB equation
+`ρV(x̂(t)) = F(x̂(t), ŷ(t)) + V'(x̂(t)) ẋ̂(t)` at every `t > 0` where `V = V(0, ·)` is
+differentiable at `x̂(t)`, `x̂` has derivative `G(x̂, ŷ)` and the flow is continuous. -/
+theorem equation_7_41 {xh yh : ℝ → ℝ}
+    (h : InfHorizonOptimal (discountedF ρ F) (autonomousG G) 0 x0 x1 xh yh) {t V' : ℝ}
+    (ht : 0 < t) (hx : HasDerivAt xh (G (xh t) (yh t)) t)
+    (hfc : ContinuousAt (fun s => F (xh s) (yh s)) t)
+    (hV : HasDerivAt (infHorizonValue (discountedF ρ F) (autonomousG G) x1 0) V' (xh t)) :
+    ρ * infHorizonValue (discountedF ρ F) (autonomousG G) x1 0 (xh t) =
+      F (xh t) (yh t) + V' * G (xh t) (yh t) := by
+  set V := infHorizonValue (discountedF ρ F) (autonomousG G) x1 0 with hVdef
+  have hE : HasDerivAt (fun s => Real.exp (-ρ * s)) (Real.exp (-ρ * t) * (-ρ)) t := by
+    simpa using ((hasDerivAt_id t).const_mul (-ρ)).exp
+  have hVx : HasDerivAt (fun s => V (xh s)) (V' * G (xh t) (yh t)) t := hV.comp t hx
+  have hL : HasDerivAt (fun s => Real.exp (-ρ * s) * V (xh s))
+      (Real.exp (-ρ * t) * (-ρ) * V (xh t) + Real.exp (-ρ * t) * (V' * G (xh t) (yh t))) t :=
+    hE.mul hVx
+  have hfc' : ContinuousAt (fun s => discountedF ρ F s (xh s) (yh s)) t :=
+    (Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousAt.mul hfc
+  have hI : HasDerivAt (fun s => ∫ r in (0 : ℝ)..s, discountedF ρ F r (xh r) (yh r))
+      (discountedF ρ F t (xh t) (yh t)) t :=
+    intervalIntegral.integral_hasDerivAt_right (h.1.intf t)
+      (infHorizon_stronglyMeasurableAtFilter h.1.intf t) hfc'
+  have hR : HasDerivAt (fun s => V x0 - ∫ r in (0 : ℝ)..s, discountedF ρ F r (xh r) (yh r))
+      (-discountedF ρ F t (xh t) (yh t)) t := by
+    simpa using hI.const_sub (V x0)
+  have hev : (fun s => Real.exp (-ρ * s) * V (xh s)) =ᶠ[𝓝 t]
+      fun s => V x0 - ∫ r in (0 : ℝ)..s, discountedF ρ F r (xh r) (yh r) := by
+    filter_upwards [Ioi_mem_nhds ht] with s hs
+    have := exercise_7_16 h (le_of_lt hs)
+    simp only [discountedF] at this ⊢
+    linarith
+  have huniq := hL.unique (hR.congr_of_eventuallyEq hev)
+  simp only [discountedF] at huniq
+  have hpos := Real.exp_pos (-ρ * t)
+  have : Real.exp (-ρ * t) * (ρ * V (xh t) - F (xh t) (yh t) - V' * G (xh t) (yh t)) = 0 := by
+    linear_combination -huniq
+  rcases mul_eq_zero.1 this with h1 | h1
+  · exact absurd h1 hpos.ne'
+  · linarith
+
+/-- Acemoglu, Theorem 7.14, (7.55), MS p. 286, under the book's standing assumption that the
+value function is differentiable along the optimal path with the current-value costate equal to
+its derivative, `μ(t) = V'(x̂(t))` ((7.44) in current value): then
+`e^{−ρt}Ĥ(x̂(t), ŷ(t), μ(t)) = ρV(t, x̂(t)) → 0`. -/
+theorem theorem_7_14_tvc_7_55 {xh yh μ : ℝ → ℝ}
+    (h : InfHorizonOptimal (discountedF ρ F) (autonomousG G) 0 x0 x1 xh yh)
+    (hall : ∀ᶠ t in atTop, HasDerivAt xh (G (xh t) (yh t)) t ∧
+      ContinuousAt (fun s => F (xh s) (yh s)) t ∧
+      HasDerivAt (infHorizonValue (discountedF ρ F) (autonomousG G) x1 0) (μ t) (xh t)) :
+    Tendsto (fun t => Real.exp (-ρ * t) * (F (xh t) (yh t) + μ t * G (xh t) (yh t))) atTop
+      (𝓝 0) := by
+  have hV := infHorizonValue_along_tendsto_zero h
+  have hlim : Tendsto (fun t => ρ * infHorizonValue (discountedF ρ F) (autonomousG G) x1 t (xh t))
+      atTop (𝓝 0) := by simpa using hV.const_mul ρ
+  refine hlim.congr' ?_
+  filter_upwards [hall, eventually_gt_atTop 0] with t ht ht0
+  rw [discounted_value_shift, ← equation_7_41 h ht0 ht.1 ht.2.1 ht.2.2]
+  ring
+
+/-- Acemoglu, Theorem 7.15 (Mangasarian sufficient conditions for discounted infinite-horizon
+problems), MS p. 288, and Exercise 7.12, corrected. Let `(x̂, ŷ)` be admissible from `(0, x₀)`,
+`μ` satisfy (7.53) `μ̇ = ρμ − Ĥ_x` for `t ≥ 0`, (7.52) `Ĥ_y = 0`, `Ĥ(·, ·, μ(t))` be jointly
+concave and differentiable at `(x̂, ŷ)` with derivative `L(t)`, and (7.56)
+`e^{−ρt}μ(t)x̂(t) → 0`. If moreover `μ ≥ 0` eventually (a hypothesis the book omits), every
+admissible competitor that is eventually nonnegative does no better. -/
+theorem theorem_7_15 {xh yh μ : ℝ → ℝ} {L : ℝ → ℝ × ℝ →L[ℝ] ℝ}
+    (hh : InfHorizonAdmissible (discountedF ρ F) (autonomousG G) 0 x0 x1 xh yh)
+    (hconc : ∀ t, 0 < t → ConcaveOn ℝ univ (fun p : ℝ × ℝ => F p.1 p.2 + μ t * G p.1 p.2))
+    (hdiff : ∀ t, 0 < t →
+      HasFDerivAt (fun p : ℝ × ℝ => F p.1 p.2 + μ t * G p.1 p.2) (L t) (xh t, yh t))
+    (h752 : ∀ t, 0 < t → L t (0, 1) = 0)
+    (h753 : ∀ t, 0 ≤ t → HasDerivAt μ (ρ * μ t - L t (1, 0)) t)
+    (hHx : ∀ T, IntervalIntegrable (fun t => L t (1, 0)) volume 0 T)
+    (h756 : Tendsto (fun t => Real.exp (-ρ * t) * μ t * xh t) atTop (𝓝 0))
+    (hμ : ∀ᶠ t in atTop, 0 ≤ μ t)
+    {x y : ℝ → ℝ} (hc : InfHorizonAdmissible (discountedF ρ F) (autonomousG G) 0 x0 x1 x y)
+    (hx : ∀ᶠ t in atTop, 0 ≤ x t) :
+    infHorizonPayoff (discountedF ρ F) 0 x y ≤ infHorizonPayoff (discountedF ρ F) 0 xh yh := by
+  set lam : ℝ → ℝ := fun s => Real.exp (-ρ * s) * μ s with hlam
+  set L' : ℝ → ℝ × ℝ →L[ℝ] ℝ := fun t => Real.exp (-ρ * t) • L t with hL'
+  have hfun : ∀ t, (fun p : ℝ × ℝ => discountedF ρ F t p.1 p.2 + lam t * autonomousG G t p.1 p.2)
+      = fun p => Real.exp (-ρ * t) * (F p.1 p.2 + μ t * G p.1 p.2) := fun t => by
+    funext p
+    simp only [discountedF, autonomousG, hlam]
+    ring
+  have hlamd : ∀ t, 0 ≤ t → HasDerivAt lam (-(L' t (1, 0))) t := by
+    intro t ht
+    have hE : HasDerivAt (fun s => Real.exp (-ρ * s)) (Real.exp (-ρ * t) * (-ρ)) t := by
+      simpa using ((hasDerivAt_id t).const_mul (-ρ)).exp
+    convert hE.mul (h753 t ht) using 1
+    simp [hL']
+    ring
+  refine theorem_7_11 (L := L') hh (fun t ht => ?_) (fun t ht => ?_) (fun t ht => ?_)
+    (fun t ht => (hlamd t ht).continuousAt.continuousWithinAt)
+    ⟨∅, countable_empty, fun t ht _ => hlamd t (le_of_lt ht)⟩ (fun T => ?_) hc (fun ε hε => ?_)
+  · rw [hfun]
+    exact (hconc t ht).smul (Real.exp_pos _).le
+  · rw [hfun]
+    exact (hdiff t ht).const_smul (Real.exp (-ρ * t))
+  · simp [hL', h752 t ht]
+  · have : (fun t => L' t (1, 0)) = fun t => Real.exp (-ρ * t) * L t (1, 0) := by
+      funext t; simp [hL']
+    rw [this]
+    exact (hHx T).continuousOn_mul (by fun_prop)
+  · refine Eventually.frequently ?_
+    filter_upwards [h756.eventually (gt_mem_nhds hε), hμ, hx] with t h1 h2 h3
+    have : 0 ≤ lam t * x t := mul_nonneg (mul_nonneg (Real.exp_pos _).le h2) h3
+    simp only [hlam] at this ⊢
+    nlinarith
+
+/-- Acemoglu, Theorem 7.16 (Arrow sufficient conditions for discounted infinite-horizon problems),
+MS p. 288, corrected as Theorem 7.15: `ŷ` maximises `Ĥ(x̂, ·, μ)`, the maximised current-value
+Hamiltonian `M̂(t, x) = sup_y [F + μ(t)G]` is concave in `x`, (7.53), (7.56), `μ ≥ 0` eventually,
+and the competitor is eventually nonnegative. -/
+theorem theorem_7_16 {xh yh μ Hx : ℝ → ℝ}
+    (hh : InfHorizonAdmissible (discountedF ρ F) (autonomousG G) 0 x0 x1 xh yh)
+    (hbdd : ∀ t, 0 < t → ∀ z, BddAbove (range fun v => F z v + μ t * G z v))
+    (hmax : ∀ t, 0 < t → ∀ v, F (xh t) v + μ t * G (xh t) v ≤
+      F (xh t) (yh t) + μ t * G (xh t) (yh t))
+    (hM : ∀ t, 0 < t →
+      ConcaveOn ℝ univ (infHorizonArrowM (fun _ z v => F z v) (autonomousG G) μ t))
+    (hHxd : ∀ t, 0 < t → HasDerivAt (fun z => F z (yh t) + μ t * G z (yh t)) (Hx t) (xh t))
+    (h753 : ∀ t, 0 ≤ t → HasDerivAt μ (ρ * μ t - Hx t) t)
+    (hHx : ∀ T, IntervalIntegrable Hx volume 0 T)
+    (h756 : Tendsto (fun t => Real.exp (-ρ * t) * μ t * xh t) atTop (𝓝 0))
+    (hμ : ∀ᶠ t in atTop, 0 ≤ μ t)
+    {x y : ℝ → ℝ} (hc : InfHorizonAdmissible (discountedF ρ F) (autonomousG G) 0 x0 x1 x y)
+    (hx : ∀ᶠ t in atTop, 0 ≤ x t) :
+    infHorizonPayoff (discountedF ρ F) 0 x y ≤ infHorizonPayoff (discountedF ρ F) 0 xh yh := by
+  set lam : ℝ → ℝ := fun s => Real.exp (-ρ * s) * μ s with hlam
+  have hfun : ∀ t z v, discountedF ρ F t z v + lam t * autonomousG G t z v =
+      Real.exp (-ρ * t) * (F z v + μ t * G z v) := fun t z v => by
+    simp only [discountedF, autonomousG, hlam]
+    ring
+  have hMeq : ∀ t, infHorizonArrowM (discountedF ρ F) (autonomousG G) lam t =
+      fun z => Real.exp (-ρ * t) * infHorizonArrowM (fun _ z v => F z v) (autonomousG G) μ t z := by
+    intro t
+    funext z
+    simp only [infHorizonArrowM, hfun]
+    exact (Real.mul_iSup_of_nonneg (Real.exp_pos (-ρ * t)).le fun v => F z v + μ t * G z v).symm
+  have hlamd : ∀ t, 0 ≤ t → HasDerivAt lam (-(Real.exp (-ρ * t) * Hx t)) t := by
+    intro t ht
+    have hE : HasDerivAt (fun s => Real.exp (-ρ * s)) (Real.exp (-ρ * t) * (-ρ)) t := by
+      simpa using ((hasDerivAt_id t).const_mul (-ρ)).exp
+    convert hE.mul (h753 t ht) using 1
+    ring
+  refine theorem_7_12 (Hx := fun t => Real.exp (-ρ * t) * Hx t) hh (fun t ht z => ?_)
+    (fun t ht v => ?_) (fun t ht => ?_) (fun t ht => ?_)
+    (fun t ht => (hlamd t ht).continuousAt.continuousWithinAt)
+    ⟨∅, countable_empty, fun t ht _ => hlamd t (le_of_lt ht)⟩
+    (fun T => (hHx T).continuousOn_mul (by fun_prop)) hc (fun ε hε => ?_)
+  · obtain ⟨B, hB⟩ := hbdd t ht z
+    refine ⟨Real.exp (-ρ * t) * B, ?_⟩
+    rintro _ ⟨v, rfl⟩
+    simp only [hfun]
+    exact mul_le_mul_of_nonneg_left (hB ⟨v, rfl⟩) (Real.exp_pos _).le
+  · simp only [hfun]
+    exact mul_le_mul_of_nonneg_left (hmax t ht v) (Real.exp_pos _).le
+  · rw [hMeq]
+    exact (hM t ht).smul (Real.exp_pos _).le
+  · simp only [hfun]
+    exact (hHxd t ht).const_mul _
+  · refine Eventually.frequently ?_
+    filter_upwards [h756.eventually (gt_mem_nhds hε), hμ, hx] with t h1 h2 h3
+    have : 0 ≤ lam t * x t := mul_nonneg (mul_nonneg (Real.exp_pos _).le h2) h3
+    simp only [hlam] at this ⊢
+    nlinarith
+
+end Discounted
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Discounted problems: counterexamples, Hotelling (Example 7.3), Exercises 7.13, 7.19, 7.22
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.5, MS pp. 285–290, and Exercises 7.13,
+7.19 and 7.22 (MS pp. 302–305).
+
+* The exhaustion problem `max ∫ e^{−t} y` subject to `ẋ = −e^y`, `x(0) = x₀`, `lim x ≥ a`
+  (`F = y`, `G = −e^y`: weakly monotone, `C¹`, `Ĥ` concave): the path `ŷ = log(x₀ − a) − t`,
+  `x̂ = a + (x₀ − a)e^{−t}` is admissible with payoff `log(x₀ − a) − 1`
+  (`exhaust_admissible`) and optimal (`exhaust_optimal`); `V(t, z) = e^{−t}(log(z − a) − 1)`
+  (`exhaust_value`).
+* Theorem 7.14, strong transversality (7.56), is false as printed: with `x₀ = 1`, `x₁ = 1/2` the
+  unique multiplier is `μ = 2eᵗ` and `e^{−t}μx̂ → 1` (`theorem_7_14_printed_false`). The
+  transversality condition that holds is `e^{−ρt}μ(x̂ − x₁) → 0`
+  (`theorem_7_14_corrected_tvc_instance`). Conditions (7.52)–(7.54) also fail in the abnormal case
+  (`exercise_7_13_printed_false`, also refuting Theorem 7.14's first part).
+* Theorems 7.15 and 7.16 are false as printed: (i) without a sign condition, the candidate that
+  exhausts to `0` when `x₁ = −1/2` satisfies (7.52)–(7.54), (7.56), concavity, weak monotonicity,
+  and `lim V` exists, but is beaten by exhausting to `−1/2` (`theorem_7_15_printed_false`,
+  `theorem_7_16_printed_false`); (ii) "unique" fails for `F = G = 0`
+  (`theorem_7_15_printed_false_unique`).
+* Example 7.3 (Hotelling): `example_7_3` (optimality of the path with `u'(ŷ) = μ₀e^{ρt}` and
+  `x̂ → 0` against admissible competitors with positive consumption), `example_7_3_decreasing`
+  (consumption decreases), `example_7_3_resource` (`x̂(t) = 1 − ∫_0^t ŷ`, so `∫_0^∞ ŷ = 1`),
+  `exercise_7_22` ((7.56) holds), and the instance `u = log`, `ρ = 1`: `example_7_3_log`.
+* Exercise 7.19: the claimed solution violates (7.52) unless `ρ = 1`
+  (`exercise_7_19_claimed_violates_7_52`), the problem has no optimum at all (payoffs unbounded,
+  `exercise_7_19_no_optimum`), and part (4) (`exercise_7_19_part4`).
+-/
+
+namespace Acemoglu.OptimalControl
+
+open MeasureTheory Filter Topology Set
+
+section DiscountedExamples
+
+/-- Acemoglu, MS p. 286: `F` is weakly monotone if it is monotone in each argument. -/
+def DiscountedWeaklyMonotone (F : ℝ → ℝ → ℝ) : Prop :=
+  ((∀ v, Monotone fun z => F z v) ∨ ∀ v, Antitone fun z => F z v) ∧
+    ((∀ z, Monotone (F z)) ∨ ∀ z, Antitone (F z))
+
+/-- `∫_0^T e^{−t}(L − t) dt = (T + 1 − L)e^{−T} − (1 − L)`. -/
+theorem discounted_integral_lin (L T : ℝ) :
+    ∫ t in (0 : ℝ)..T, Real.exp (-1 * t) * (L - t) = (T + 1 - L) * Real.exp (-T) - (1 - L) := by
+  have hd : ∀ t ∈ uIcc (0 : ℝ) T, HasDerivAt (fun s => (s + 1 - L) * Real.exp (-s))
+      (Real.exp (-1 * t) * (L - t)) t := by
+    intro t _
+    have h1 : HasDerivAt (fun s => (s + 1 - L) * Real.exp (-s))
+        (1 * Real.exp (-t) + (t + 1 - L) * (Real.exp (-t) * -1)) t :=
+      (((hasDerivAt_id' t).add_const 1).sub_const L).mul (hasDerivAt_neg t).exp
+    have : Real.exp (-1 * t) * (L - t) =
+        1 * Real.exp (-t) + (t + 1 - L) * (Real.exp (-t) * -1) := by
+      rw [show -1 * t = -t by ring]
+      ring
+    rw [this]
+    exact h1
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+    (Continuous.intervalIntegrable (by fun_prop) _ _)]
+  simp
+
+/-- The truncated integrals `∫_0^T e^{−t}(L − t)` converge to `L − 1`. -/
+theorem discounted_integral_lin_tendsto (L : ℝ) :
+    Tendsto (fun T => ∫ t in (0 : ℝ)..T, Real.exp (-1 * t) * (L - t)) atTop (𝓝 (L - 1)) := by
+  simp_rw [discounted_integral_lin]
+  have h1 : Tendsto (fun T : ℝ => T * Real.exp (-T)) atTop (𝓝 0) := by
+    simpa using Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1
+  have h2 : Tendsto (fun T : ℝ => Real.exp (-T)) atTop (𝓝 0) :=
+    Real.tendsto_exp_neg_atTop_nhds_zero
+  have h3 : Tendsto (fun T : ℝ => (T + 1 - L) * Real.exp (-T)) atTop (𝓝 0) := by
+    have := h1.add (h2.const_mul (1 - L))
+    simp only [mul_zero, add_zero] at this
+    refine this.congr fun T => ?_
+    ring
+  simpa using h3.sub_const (1 - L)
+
+/-- The exhaustion problem's payoff flow `F(x, y) = y`. -/
+def exhaustF : ℝ → ℝ → ℝ := fun _ v => v
+
+/-- The exhaustion problem's law of motion `G(x, y) = −e^y`. -/
+noncomputable def exhaustG : ℝ → ℝ → ℝ := fun _ v => -Real.exp v
+
+/-- The exhaustion path's state `a + (x₀ − a)e^{−t}`. -/
+noncomputable def exhaustX (x0 a t : ℝ) : ℝ := a + (x0 - a) * Real.exp (-t)
+
+/-- The exhaustion path's control `log(x₀ − a) − t`. -/
+noncomputable def exhaustY (x0 a t : ℝ) : ℝ := Real.log (x0 - a) - t
+
+/-- The exhaustion path is admissible (for any `x₁ ≤ a`) with payoff `log(x₀ − a) − 1`. -/
+theorem exhaust_admissible {x0 a x1 : ℝ} (ha : a < x0) (hx1 : x1 ≤ a) :
+    InfHorizonAdmissible (discountedF 1 exhaustF) (autonomousG exhaustG) 0 x0 x1 (exhaustX x0 a)
+        (exhaustY x0 a) ∧
+      infHorizonPayoff (discountedF 1 exhaustF) 0 (exhaustX x0 a) (exhaustY x0 a) =
+        Real.log (x0 - a) - 1 := by
+  have hc : 0 < x0 - a := by linarith
+  have hlim : Tendsto (fun T => ∫ t in (0 : ℝ)..T,
+      discountedF 1 exhaustF t (exhaustX x0 a t) (exhaustY x0 a t)) atTop
+      (𝓝 (Real.log (x0 - a) - 1)) := by
+    simpa [discountedF, exhaustF, exhaustY] using
+      discounted_integral_lin_tendsto (Real.log (x0 - a))
+  refine ⟨InfHorizonAdmissible.of_continuous (by simp [exhaustX]) (by unfold exhaustX; fun_prop)
+    (fun t _ => ?_) (by simp only [discountedF, exhaustF, exhaustY]; fun_prop)
+    (by simp only [autonomousG, exhaustG, exhaustY]; fun_prop) (fun ε hε => ?_) ⟨_, hlim⟩,
+    infHorizonPayoff_eq_of_tendsto hlim⟩
+  · have h2 : HasDerivAt (fun t => a + (x0 - a) * Real.exp (-t))
+        ((x0 - a) * (Real.exp (-t) * -1)) t :=
+      (((hasDerivAt_neg t).exp).const_mul (x0 - a)).const_add a
+    have hval : autonomousG exhaustG t (exhaustX x0 a t) (exhaustY x0 a t) =
+        (x0 - a) * (Real.exp (-t) * -1) := by
+      simp only [autonomousG, exhaustG, exhaustY, Real.exp_sub, Real.exp_log hc, Real.exp_neg]
+      field_simp
+    rw [hval]
+    exact h2
+  · refine Eventually.of_forall fun t => ?_
+    have : 0 ≤ (x0 - a) * Real.exp (-t) := mul_nonneg hc.le (Real.exp_pos _).le
+    simp only [exhaustX]
+    linarith
+
+/-- The exhaustion path to `a = x₁` is optimal (Theorem 7.11's argument with `λ = 1/(x₀ − a)`). -/
+theorem exhaust_optimal {x0 a : ℝ} (ha : a < x0) :
+    InfHorizonOptimal (discountedF 1 exhaustF) (autonomousG exhaustG) 0 x0 a (exhaustX x0 a)
+      (exhaustY x0 a) := by
+  have hc : 0 < x0 - a := by linarith
+  obtain ⟨hh, -⟩ := exhaust_admissible ha le_rfl
+  refine ⟨hh, fun x y hxy => ?_⟩
+  have key := infHorizon_payoff_le_of_remainder (c := 0) (lam := fun _ => (x0 - a)⁻¹)
+    (Hx := fun _ => 0) hh hxy continuousOn_const
+    ⟨∅, countable_empty, fun t _ _ => by simpa using hasDerivAt_const t (x0 - a)⁻¹⟩
+    (fun _ => intervalIntegrable_const) ?_ ?_
+  · linarith
+  · filter_upwards [eventually_ge_atTop 0] with T hT
+    refine infHorizon_integral_nonpos hT countable_empty fun t _ _ => ?_
+    have hrem : infHorizonRemainder (discountedF 1 exhaustF) (autonomousG exhaustG)
+        (fun _ => (x0 - a)⁻¹) (fun _ => 0) (exhaustX x0 a) (exhaustY x0 a) x y t =
+        Real.exp (-t) * ((y t - (Real.log (x0 - a) - t)) + 1 -
+          Real.exp (y t - (Real.log (x0 - a) - t))) := by
+      simp only [infHorizonRemainder, discountedF, autonomousG, exhaustF, exhaustG, exhaustY,
+        neg_mul, one_mul, zero_mul, sub_zero, Real.exp_sub, Real.exp_log hc, Real.exp_neg]
+      field_simp
+      ring
+    rw [hrem]
+    exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le
+      (by linarith [Real.add_one_le_exp (y t - (Real.log (x0 - a) - t))])
+  · intro ε hε
+    refine Eventually.frequently ?_
+    have hx : Tendsto (exhaustX x0 a) atTop (𝓝 a) := by
+      change Tendsto (fun t => a + (x0 - a) * Real.exp (-t)) atTop (𝓝 a)
+      have := (Real.tendsto_exp_neg_atTop_nhds_zero.const_mul (x0 - a)).const_add a
+      simpa [exhaustX] using this
+    filter_upwards [hx.eventually (gt_mem_nhds (show a < a + (x0 - a) * ε / 2 by
+      have := mul_pos hc hε; linarith)), hxy.limGe ((x0 - a) * ε / 2) (by positivity)]
+      with t h1 h2
+    rw [inv_mul_le_iff₀ hc]
+    linarith
+
+/-- The value of the exhaustion problem: `V(t, z) = e^{−t}(log(z − a) − 1)` for `z > a`. -/
+theorem exhaust_value {a z : ℝ} (hz : a < z) (t : ℝ) :
+    infHorizonValue (discountedF 1 exhaustF) (autonomousG exhaustG) a t z =
+      Real.exp (-t) * (Real.log (z - a) - 1) := by
+  rw [discounted_value_shift, infHorizonValue_eq_of_optimal (exhaust_optimal hz),
+    (exhaust_admissible hz le_rfl).2]
+  ring_nf
+
+/-- Acemoglu, Theorem 7.14 (strong transversality (7.56)) as printed, MS p. 286: for weakly
+monotone `C¹` `F`, `G`, an optimal pair with continuous control and `lim V(t, x̂(t))` existing
+admits `μ` with (7.52)–(7.53) and `lim e^{−ρt}μ(t)x̂(t) = 0`. -/
+def printedTheorem_7_14_strongTVC : Prop :=
+  ∀ (ρ : ℝ) (F G Fx Fy Gx Gy : ℝ → ℝ → ℝ) (x0 x1 : ℝ) (xh yh : ℝ → ℝ), 0 < ρ →
+    ContDiff ℝ 1 (fun p : ℝ × ℝ => F p.1 p.2) → ContDiff ℝ 1 (fun p : ℝ × ℝ => G p.1 p.2) →
+    (∀ z v, HasDerivAt (fun z => F z v) (Fx z v) z) →
+    (∀ z v, HasDerivAt (fun v => F z v) (Fy z v) v) →
+    (∀ z v, HasDerivAt (fun z => G z v) (Gx z v) z) →
+    (∀ z v, HasDerivAt (fun v => G z v) (Gy z v) v) →
+    DiscountedWeaklyMonotone F → DiscountedWeaklyMonotone G →
+    InfHorizonOptimal (discountedF ρ F) (autonomousG G) 0 x0 x1 xh yh → Continuous yh →
+    (∃ l, Tendsto (fun t => infHorizonValue (discountedF ρ F) (autonomousG G) x1 t (xh t))
+      atTop (𝓝 l)) →
+    ∃ μ : ℝ → ℝ, (∀ t, 0 ≤ t → Fy (xh t) (yh t) + μ t * Gy (xh t) (yh t) = 0) ∧
+      (∀ t, 0 ≤ t → HasDerivAt μ (ρ * μ t - (Fx (xh t) (yh t) + μ t * Gx (xh t) (yh t))) t) ∧
+      Tendsto (fun t => Real.exp (-ρ * t) * μ t * xh t) atTop (𝓝 0)
+
+/-- The exhaustion problem's data are weakly monotone and `C¹`, with partial derivatives
+`F_x = 0`, `F_y = 1`, `G_x = 0`, `G_y = −e^y`. -/
+theorem exhaust_data :
+    DiscountedWeaklyMonotone exhaustF ∧ DiscountedWeaklyMonotone exhaustG ∧
+      ContDiff ℝ 1 (fun p : ℝ × ℝ => exhaustF p.1 p.2) ∧
+      ContDiff ℝ 1 (fun p : ℝ × ℝ => exhaustG p.1 p.2) ∧
+      (∀ z v, HasDerivAt (fun z => exhaustF z v) 0 z) ∧
+      (∀ z v, HasDerivAt (fun v => exhaustF z v) 1 v) ∧
+      (∀ z v, HasDerivAt (fun z => exhaustG z v) 0 z) ∧
+      (∀ z v, HasDerivAt (fun v => exhaustG z v) (-Real.exp v) v) := by
+  refine ⟨⟨Or.inl fun v => monotone_const, Or.inl fun z => monotone_id⟩,
+    ⟨Or.inl fun v => monotone_const, Or.inr fun z => fun a b hab => by
+      simp only [exhaustG, neg_le_neg_iff]; exact Real.exp_le_exp.2 hab⟩,
+    by unfold exhaustF; fun_prop, by unfold exhaustG; fun_prop,
+    fun z v => hasDerivAt_const z v, fun z v => hasDerivAt_id' v,
+    fun z v => hasDerivAt_const z _, fun z v => (Real.hasDerivAt_exp v).neg⟩
+
+/-- Acemoglu, Theorem 7.14, MS p. 286: the strong transversality condition (7.56) is false as
+printed. In the exhaustion problem with `x₀ = 1`, `x₁ = 1/2`, (7.52) forces `μ = e^{−ŷ} = 2eᵗ`,
+and `e^{−t}μ(t)x̂(t) = 1 + e^{−t} → 1`. (The book's proof assumes `λ(t)x̂(t) → 0` from
+`λ → κ` without using `x₁ = 0`.) -/
+theorem theorem_7_14_printed_false : ¬ printedTheorem_7_14_strongTVC := by
+  intro h
+  obtain ⟨hF, hG, hFc, hGc, hFx, hFy, hGx, hGy⟩ := exhaust_data
+  have hopt := exhaust_optimal (x0 := 1) (a := 1 / 2) (by norm_num)
+  obtain ⟨μ, h752, -, h756⟩ := h 1 exhaustF exhaustG (fun _ _ => 0) (fun _ _ => 1)
+    (fun _ _ => 0) (fun _ v => -Real.exp v) 1 (1 / 2) (exhaustX 1 (1 / 2)) (exhaustY 1 (1 / 2))
+    one_pos hFc hGc hFx hFy hGx hGy hF hG hopt (by unfold exhaustY; fun_prop)
+    ⟨0, infHorizonValue_along_tendsto_zero hopt⟩
+  have hμ : ∀ t, 0 ≤ t → μ t = 2 * Real.exp t := by
+    intro t ht
+    have := h752 t ht
+    simp only [exhaustY] at this
+    rw [Real.exp_sub, Real.exp_log (by norm_num)] at this
+    have hpos := Real.exp_pos t
+    field_simp at this
+    linarith
+  have hlim : Tendsto (fun t => Real.exp (-1 * t) * μ t * exhaustX 1 (1 / 2) t) atTop (𝓝 1) := by
+    have h2 : Tendsto (fun t : ℝ => 1 + Real.exp (-t)) atTop (𝓝 (1 + 0)) :=
+      Real.tendsto_exp_neg_atTop_nhds_zero.const_add 1
+    rw [add_zero] at h2
+    refine h2.congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    rw [hμ t ht, exhaustX, neg_mul, one_mul, Real.exp_neg]
+    field_simp
+    ring
+  have := tendsto_nhds_unique hlim h756
+  norm_num at this
+
+/-- Theorem 7.14 corrected transversality, instance: in the same problem
+`e^{−ρt}μ(t)(x̂(t) − x₁) → 0`. (Kamihigashi 2001 gives conditions for this form in general;
+the general proof is deferred.) -/
+theorem theorem_7_14_corrected_tvc_instance :
+    Tendsto (fun t => Real.exp (-1 * t) * (2 * Real.exp t) * (exhaustX 1 (1 / 2) t - 1 / 2))
+      atTop (𝓝 0) := by
+  refine Real.tendsto_exp_neg_atTop_nhds_zero.congr fun t => ?_
+  rw [exhaustX, neg_mul, one_mul, Real.exp_neg]
+  field_simp
+  ring
+
+/-- Acemoglu, Exercise 7.13 and Theorem 7.14 (first part), MS pp. 286 and 302, as printed:
+conditions (7.52)–(7.53) are necessary for every `C¹` discounted problem. -/
+def printedExercise_7_13 : Prop :=
+  ∀ (ρ : ℝ) (F G Fx Fy Gx Gy : ℝ → ℝ → ℝ) (x0 x1 : ℝ) (xh yh : ℝ → ℝ), 0 < ρ →
+    ContDiff ℝ 1 (fun p : ℝ × ℝ => F p.1 p.2) → ContDiff ℝ 1 (fun p : ℝ × ℝ => G p.1 p.2) →
+    (∀ z v, HasDerivAt (fun z => F z v) (Fx z v) z) →
+    (∀ z v, HasDerivAt (fun v => F z v) (Fy z v) v) →
+    (∀ z v, HasDerivAt (fun z => G z v) (Gx z v) z) →
+    (∀ z v, HasDerivAt (fun v => G z v) (Gy z v) v) →
+    InfHorizonOptimal (discountedF ρ F) (autonomousG G) 0 x0 x1 xh yh → Continuous yh →
+    ∃ μ : ℝ → ℝ, (∀ t, 0 ≤ t → Fy (xh t) (yh t) + μ t * Gy (xh t) (yh t) = 0) ∧
+      (∀ t, 0 ≤ t → HasDerivAt μ (ρ * μ t - (Fx (xh t) (yh t) + μ t * Gx (xh t) (yh t))) t)
+
+/-- Acemoglu, Exercise 7.13 and Theorem 7.14, MS pp. 286 and 302: false as printed (abnormal
+case). For `F = y`, `G = −y²`, `x₀ = x₁ = 0`, only `y = 0` is admissible, and
+`Ĥ_y = 1 − 2μ·0 = 1 ≠ 0`. -/
+theorem exercise_7_13_printed_false : ¬ printedExercise_7_13 := by
+  intro h
+  have hopt := infHorizon_abnormal_optimal (w := fun t => Real.exp (-1 * t)) (by fun_prop)
+  obtain ⟨μ, h752, -⟩ := h 1 (fun _ v => v) (fun _ v => -v ^ 2) (fun _ _ => 0) (fun _ _ => 1)
+    (fun _ _ => 0) (fun _ v => -(2 * v)) 0 0 (fun _ => 0) (fun _ => 0) one_pos (by fun_prop)
+    (by fun_prop) (fun z _ => hasDerivAt_const z _) (fun _ v => hasDerivAt_id' v)
+    (fun z _ => hasDerivAt_const z _) (fun _ v => infHorizon_hasDerivAt_neg_sq v)
+    hopt continuous_const
+  have := h752 0 le_rfl
+  norm_num at this
+
+/-- Acemoglu, Theorem 7.15 as printed, MS p. 288: for weakly monotone `C¹` `F`, `G`, a pair
+satisfying (7.52)–(7.54) and (7.56), with `lim V(t, x̂(t))` existing and `Ĥ(·, ·, μ(t))` jointly
+concave, achieves the **unique** global maximum. -/
+def printedTheorem_7_15 : Prop :=
+  ∀ (ρ : ℝ) (F G Fx Fy Gx Gy : ℝ → ℝ → ℝ) (x0 x1 : ℝ) (xh yh μ : ℝ → ℝ), 0 < ρ →
+    ContDiff ℝ 1 (fun p : ℝ × ℝ => F p.1 p.2) → ContDiff ℝ 1 (fun p : ℝ × ℝ => G p.1 p.2) →
+    (∀ z v, HasDerivAt (fun z => F z v) (Fx z v) z) →
+    (∀ z v, HasDerivAt (fun v => F z v) (Fy z v) v) →
+    (∀ z v, HasDerivAt (fun z => G z v) (Gx z v) z) →
+    (∀ z v, HasDerivAt (fun v => G z v) (Gy z v) v) →
+    DiscountedWeaklyMonotone F → DiscountedWeaklyMonotone G →
+    InfHorizonAdmissible (discountedF ρ F) (autonomousG G) 0 x0 x1 xh yh →
+    (∀ t, 0 ≤ t → Fy (xh t) (yh t) + μ t * Gy (xh t) (yh t) = 0) →
+    (∀ t, 0 ≤ t → HasDerivAt μ (ρ * μ t - (Fx (xh t) (yh t) + μ t * Gx (xh t) (yh t))) t) →
+    Tendsto (fun t => Real.exp (-ρ * t) * μ t * xh t) atTop (𝓝 0) →
+    (∃ l, Tendsto (fun t => infHorizonValue (discountedF ρ F) (autonomousG G) x1 t (xh t))
+      atTop (𝓝 l)) →
+    (∀ t, 0 ≤ t → ConcaveOn ℝ univ (fun p : ℝ × ℝ => F p.1 p.2 + μ t * G p.1 p.2)) →
+    InfHorizonOptimal (discountedF ρ F) (autonomousG G) 0 x0 x1 xh yh ∧
+      ∀ x y, InfHorizonOptimal (discountedF ρ F) (autonomousG G) 0 x0 x1 x y →
+        ∀ t, 0 ≤ t → x t = xh t ∧ y t = yh t
+
+/-- `Ĥ = y − μe^y` is jointly concave for `μ ≥ 0`. -/
+theorem exhaust_concave {μ : ℝ} (hμ : 0 ≤ μ) :
+    ConcaveOn ℝ univ (fun p : ℝ × ℝ => exhaustF p.1 p.2 + μ * exhaustG p.1 p.2) := by
+  have h1 : ConvexOn ℝ univ (Real.exp ∘ (LinearMap.snd ℝ ℝ ℝ)) := by
+    simpa using convexOn_exp.comp_linearMap (LinearMap.snd ℝ ℝ ℝ)
+  have h3 : ConcaveOn ℝ univ (fun p : ℝ × ℝ => p.2) := (LinearMap.snd ℝ ℝ ℝ).concaveOn convex_univ
+  convert h3.add (h1.smul hμ).neg using 1
+  funext p
+  simp [exhaustF, exhaustG]
+
+/-- Acemoglu, Theorem 7.15, MS p. 288: false as printed (missing sign hypothesis). With
+`x₀ = 1`, `x₁ = −1/2`, the candidate exhausting to `0` (`x̂ = e^{−t}`, `ŷ = −t`, `μ = eᵗ`)
+satisfies every printed hypothesis, but exhausting to `−1/2` gives the larger payoff
+`log(3/2) − 1 > −1`. -/
+theorem theorem_7_15_printed_false : ¬ printedTheorem_7_15 := by
+  intro h
+  obtain ⟨hF, hG, hFc, hGc, hFx, hFy, hGx, hGy⟩ := exhaust_data
+  obtain ⟨hh, hpay⟩ := exhaust_admissible (x0 := 1) (a := 0) (x1 := -1 / 2) (by norm_num)
+    (by norm_num)
+  have hyh : ∀ t, exhaustY 1 0 t = -t := fun t => by simp [exhaustY]
+  have hxh : ∀ t, exhaustX 1 0 t = Real.exp (-t) := fun t => by simp [exhaustX]
+  have hopt := (h 1 exhaustF exhaustG (fun _ _ => 0) (fun _ _ => 1) (fun _ _ => 0)
+    (fun _ v => -Real.exp v) 1 (-1 / 2) (exhaustX 1 0) (exhaustY 1 0) Real.exp one_pos hFc hGc
+    hFx hFy hGx hGy hF hG hh (fun t _ => by
+      rw [hyh, Real.exp_neg]; field_simp; ring)
+    (fun t _ => by simpa using Real.hasDerivAt_exp t)
+    (Real.tendsto_exp_neg_atTop_nhds_zero.congr fun t => by
+      rw [hxh, neg_mul, one_mul, ← Real.exp_add, ← Real.exp_add]; ring_nf)
+    ⟨0, ?_⟩ (fun t _ => exhaust_concave (Real.exp_pos t).le)).1
+  · obtain ⟨hh2, hpay2⟩ := exhaust_admissible (x0 := 1) (a := -1 / 2) (x1 := -1 / 2)
+      (by norm_num) le_rfl
+    have := hopt.2 _ _ hh2
+    rw [hpay, hpay2, sub_zero, Real.log_one] at this
+    have hlog : Real.log 1 < Real.log (1 - -1 / 2) := Real.log_lt_log one_pos (by norm_num)
+    rw [Real.log_one] at hlog
+    linarith
+  · have hval : ∀ t, infHorizonValue (discountedF 1 exhaustF) (autonomousG exhaustG) (-1 / 2) t
+        (exhaustX 1 0 t) = Real.exp (-t) * (Real.log (Real.exp (-t) + 1 / 2) - 1) := by
+      intro t
+      rw [exhaust_value (by rw [hxh]; linarith [Real.exp_pos (-t)]), hxh]
+      ring_nf
+    simp_rw [hval]
+    have h1 : Tendsto (fun t : ℝ => Real.log (Real.exp (-t) + 1 / 2) - 1) atTop
+        (𝓝 (Real.log (0 + 1 / 2) - 1)) :=
+      ((Real.continuousAt_log (by norm_num)).tendsto.comp
+        (Real.tendsto_exp_neg_atTop_nhds_zero.add_const _)).sub_const 1
+    simpa using Real.tendsto_exp_neg_atTop_nhds_zero.mul h1
+
+/-- Acemoglu, Theorem 7.15, MS p. 288: the printed uniqueness claim is false (`F = G = 0`,
+`μ = 0`: every control is optimal). -/
+theorem theorem_7_15_printed_false_unique : ¬ printedTheorem_7_15 := by
+  intro h
+  have hpay : ∀ x y, infHorizonPayoff (discountedF 1 fun _ _ => 0) 0 x y = 0 := fun x y =>
+    infHorizonPayoff_eq_of_tendsto (by simp [discountedF])
+  have hadm : ∀ c : ℝ, InfHorizonAdmissible (discountedF 1 fun _ _ => 0)
+      (autonomousG fun _ _ => 0) 0 0 0 (fun _ => 0) (fun _ => c) := fun c =>
+    InfHorizonAdmissible.of_continuous rfl continuousOn_const
+      (fun t _ => by simpa [autonomousG] using hasDerivAt_const t (0 : ℝ))
+      (by simpa [discountedF] using continuous_const)
+      (by simpa [autonomousG] using continuous_const)
+      (fun ε hε => Eventually.of_forall fun _ => by linarith) ⟨0, by simp [discountedF]⟩
+  have hopt : ∀ c : ℝ, InfHorizonOptimal (discountedF 1 fun _ _ => 0)
+      (autonomousG fun _ _ => 0) 0 0 0 (fun _ => 0) (fun _ => c) :=
+    fun c => ⟨hadm c, fun x y _ => by rw [hpay, hpay]⟩
+  have := (h 1 (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0)
+    (fun _ _ => 0) 0 0 (fun _ => 0) (fun _ => 0) (fun _ => 0) one_pos contDiff_const
+    contDiff_const (fun z _ => hasDerivAt_const z _) (fun _ v => hasDerivAt_const v _)
+    (fun z _ => hasDerivAt_const z _) (fun _ v => hasDerivAt_const v _)
+    ⟨Or.inl fun _ => monotone_const, Or.inl fun _ => monotone_const⟩
+    ⟨Or.inl fun _ => monotone_const, Or.inl fun _ => monotone_const⟩ (hadm 0)
+    (fun _ _ => by ring) (fun t _ => by simpa using hasDerivAt_const t (0 : ℝ))
+    (by simp) ⟨0, infHorizonValue_along_tendsto_zero (hopt 0)⟩
+    (fun _ _ => by simpa using concaveOn_const (𝕜 := ℝ) (0 : ℝ) convex_univ)).2 _ _ (hopt 1)
+    0 le_rfl
+  norm_num at this
+
+/-- Acemoglu, Theorem 7.16 as printed, MS p. 288: as Theorem 7.15 with concavity of the maximised
+current-value Hamiltonian `M̂(t, x) = sup_y Ĥ(x, y, μ(t))` in `x` in place of joint concavity. -/
+def printedTheorem_7_16 : Prop :=
+  ∀ (ρ : ℝ) (F G Fx Fy Gx Gy : ℝ → ℝ → ℝ) (x0 x1 : ℝ) (xh yh μ : ℝ → ℝ), 0 < ρ →
+    ContDiff ℝ 1 (fun p : ℝ × ℝ => F p.1 p.2) → ContDiff ℝ 1 (fun p : ℝ × ℝ => G p.1 p.2) →
+    (∀ z v, HasDerivAt (fun z => F z v) (Fx z v) z) →
+    (∀ z v, HasDerivAt (fun v => F z v) (Fy z v) v) →
+    (∀ z v, HasDerivAt (fun z => G z v) (Gx z v) z) →
+    (∀ z v, HasDerivAt (fun v => G z v) (Gy z v) v) →
+    DiscountedWeaklyMonotone F → DiscountedWeaklyMonotone G →
+    InfHorizonAdmissible (discountedF ρ F) (autonomousG G) 0 x0 x1 xh yh →
+    (∀ t, 0 ≤ t → Fy (xh t) (yh t) + μ t * Gy (xh t) (yh t) = 0) →
+    (∀ t, 0 ≤ t → HasDerivAt μ (ρ * μ t - (Fx (xh t) (yh t) + μ t * Gx (xh t) (yh t))) t) →
+    Tendsto (fun t => Real.exp (-ρ * t) * μ t * xh t) atTop (𝓝 0) →
+    (∃ l, Tendsto (fun t => infHorizonValue (discountedF ρ F) (autonomousG G) x1 t (xh t))
+      atTop (𝓝 l)) →
+    (∀ t, 0 ≤ t → ConcaveOn ℝ univ (infHorizonArrowM (fun _ z v => F z v) (autonomousG G) μ t)) →
+    InfHorizonOptimal (discountedF ρ F) (autonomousG G) 0 x0 x1 xh yh ∧
+      ∀ x y, InfHorizonOptimal (discountedF ρ F) (autonomousG G) 0 x0 x1 x y →
+        ∀ t, 0 ≤ t → x t = xh t ∧ y t = yh t
+
+/-- Acemoglu, Theorem 7.16, MS p. 288: false as printed (same counterexample as
+`theorem_7_15_printed_false`; `M̂` does not depend on `x`, so it is concave). -/
+theorem theorem_7_16_printed_false : ¬ printedTheorem_7_16 := by
+  intro h
+  obtain ⟨hF, hG, hFc, hGc, hFx, hFy, hGx, hGy⟩ := exhaust_data
+  obtain ⟨hh, hpay⟩ := exhaust_admissible (x0 := 1) (a := 0) (x1 := -1 / 2) (by norm_num)
+    (by norm_num)
+  have hyh : ∀ t, exhaustY 1 0 t = -t := fun t => by simp [exhaustY]
+  have hxh : ∀ t, exhaustX 1 0 t = Real.exp (-t) := fun t => by simp [exhaustX]
+  have hopt := (h 1 exhaustF exhaustG (fun _ _ => 0) (fun _ _ => 1) (fun _ _ => 0)
+    (fun _ v => -Real.exp v) 1 (-1 / 2) (exhaustX 1 0) (exhaustY 1 0) Real.exp one_pos hFc hGc
+    hFx hFy hGx hGy hF hG hh (fun t _ => by
+      rw [hyh, Real.exp_neg]; field_simp; ring)
+    (fun t _ => by simpa using Real.hasDerivAt_exp t)
+    (Real.tendsto_exp_neg_atTop_nhds_zero.congr fun t => by
+      rw [hxh, neg_mul, one_mul, ← Real.exp_add, ← Real.exp_add]; ring_nf)
+    ⟨0, ?_⟩ (fun t _ => by
+      change ConcaveOn ℝ univ fun _ => sSup (range fun v => v + Real.exp t * -Real.exp v)
+      exact concaveOn_const _ convex_univ)).1
+  · obtain ⟨hh2, hpay2⟩ := exhaust_admissible (x0 := 1) (a := -1 / 2) (x1 := -1 / 2)
+      (by norm_num) le_rfl
+    have := hopt.2 _ _ hh2
+    rw [hpay, hpay2, sub_zero, Real.log_one] at this
+    have hlog : Real.log 1 < Real.log (1 - -1 / 2) := Real.log_lt_log one_pos (by norm_num)
+    rw [Real.log_one] at hlog
+    linarith
+  · have hval : ∀ t, infHorizonValue (discountedF 1 exhaustF) (autonomousG exhaustG) (-1 / 2) t
+        (exhaustX 1 0 t) = Real.exp (-t) * (Real.log (Real.exp (-t) + 1 / 2) - 1) := by
+      intro t
+      rw [exhaust_value (by rw [hxh]; linarith [Real.exp_pos (-t)]), hxh]
+      ring_nf
+    simp_rw [hval]
+    have h1 : Tendsto (fun t : ℝ => Real.log (Real.exp (-t) + 1 / 2) - 1) atTop
+        (𝓝 (Real.log (0 + 1 / 2) - 1)) :=
+      ((Real.continuousAt_log (by norm_num)).tendsto.comp
+        (Real.tendsto_exp_neg_atTop_nhds_zero.add_const _)).sub_const 1
+    simpa using Real.tendsto_exp_neg_atTop_nhds_zero.mul h1
+
+
+end DiscountedExamples
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Hotelling (Example 7.3) and Exercises 7.19, 7.22
+
+Acemoglu, *Introduction to Modern Economic Growth*, Example 7.3 (MS pp. 288–290) and
+Exercises 7.19, 7.22 (MS pp. 304–305).
+
+* Example 7.3: `max ∫ e^{−ρt}u(y)` subject to `ẋ = −y`, `x(0) = 1`, `lim x ≥ 0`. If `u` is
+  concave on `(0, ∞)` with derivative `u'`, `ŷ > 0` satisfies `u'(ŷ(t)) = μ₀e^{ρt}` (the
+  Hotelling rule `μ̇ = ρμ` with (7.52)) and `x̂ → 0` (the whole resource is used), then the path
+  is optimal against every admissible competitor with positive consumption: `example_7_3`.
+  Consumption decreases (`example_7_3_decreasing`), `x̂(t) = 1 − ∫_0^t ŷ` and `∫_0^∞ ŷ = 1`
+  (`example_7_3_resource`). Exercise 7.22 ((7.56) holds): `exercise_7_22`. Instance with
+  `u = log`, `ρ = 1`: `ŷ = x̂ = e^{−t}`, `μ = eᵗ` (`example_7_3_log`).
+* Exercise 7.19: `max ∫ e^{−ρt}[2y^{1/2} + x²/2]` subject to `ẋ = −ρxy`, `x(0) = 1`. The claimed
+  solution `y = 1`, `x = e^{−ρt}`, `μ = e^{ρt}` violates (7.52) unless `ρ = 1`
+  (`exercise_7_19_claimed_violates_7_52`); constant controls give payoffs at least `2√c/ρ`, so the
+  problem has no optimum (`exercise_7_19_no_optimum`); part (4): `e^{−ρt}μ = 1 ↛ 0` while
+  `e^{−ρt}μx = e^{−ρt} → 0` (`exercise_7_19_part4`).
+-/
+
+namespace Acemoglu.OptimalControl
+
+open MeasureTheory Filter Topology Set
+
+section Hotelling
+
+variable {ρ μ0 : ℝ} {u u' : ℝ → ℝ}
+
+/-- Acemoglu, Example 7.3 (Hotelling), MS pp. 288–290: the path with `u'(ŷ(t)) = μ₀e^{ρt}`,
+`μ₀ > 0`, that uses up the resource is optimal against every admissible competitor with positive
+consumption (the book's `u` is defined on nonnegative consumption). The costate `λ = e^{−ρt}μ`
+is the constant `μ₀`. -/
+theorem example_7_3 (hμ0 : 0 < μ0) (hu : ConcaveOn ℝ (Ioi 0) u)
+    (hu' : ∀ v, 0 < v → HasDerivAt u (u' v) v) {xh yh : ℝ → ℝ}
+    (hh : InfHorizonAdmissible (discountedF ρ fun _ v => u v) (autonomousG fun _ v => -v) 0 1 0
+      xh yh)
+    (hyh : ∀ t, 0 < t → 0 < yh t) (hfoc : ∀ t, 0 < t → u' (yh t) = μ0 * Real.exp (ρ * t))
+    (hx0 : Tendsto xh atTop (𝓝 0)) {x y : ℝ → ℝ}
+    (hc : InfHorizonAdmissible (discountedF ρ fun _ v => u v) (autonomousG fun _ v => -v) 0 1 0
+      x y) (hy : ∀ t, 0 < t → 0 < y t) :
+    infHorizonPayoff (discountedF ρ fun _ v => u v) 0 x y ≤
+      infHorizonPayoff (discountedF ρ fun _ v => u v) 0 xh yh := by
+  have key := infHorizon_payoff_le_of_remainder (c := 0) (lam := fun _ => μ0) (Hx := fun _ => 0)
+    hh hc continuousOn_const ⟨∅, countable_empty, fun t _ _ => by simpa using hasDerivAt_const t μ0⟩
+    (fun _ => intervalIntegrable_const) ?_ ?_
+  · linarith
+  · filter_upwards [eventually_ge_atTop 0] with T hT
+    refine infHorizon_integral_nonpos hT countable_empty fun t ht _ => ?_
+    have hs := RamseyCassKoopmans.concave_support hu (hyh t ht) (hy t ht) (hu' _ (hyh t ht))
+    rw [hfoc t ht] at hs
+    have he : Real.exp (-ρ * t) * Real.exp (ρ * t) = 1 := by rw [← Real.exp_add]; simp
+    have hE := Real.exp_pos (-ρ * t)
+    simp only [infHorizonRemainder, discountedF, autonomousG, zero_mul, sub_zero]
+    have h2 := mul_le_mul_of_nonneg_left hs hE.le
+    have h3 : Real.exp (-ρ * t) * (μ0 * Real.exp (ρ * t) * (y t - yh t)) = μ0 * (y t - yh t) := by
+      linear_combination (μ0 * (y t - yh t)) * he
+    nlinarith [h2, h3]
+  · intro ε hε
+    refine Eventually.frequently ?_
+    have hδ : 0 < ε / (2 * μ0) := by positivity
+    filter_upwards [hx0.eventually (gt_mem_nhds hδ), hc.limGe _ hδ] with t h1 h2
+    have : μ0 * (xh t - x t) ≤ μ0 * (2 * (ε / (2 * μ0))) :=
+      mul_le_mul_of_nonneg_left (by linarith) hμ0.le
+    have h3 : μ0 * (2 * (ε / (2 * μ0))) = ε := by field_simp
+    linarith
+
+/-- Acemoglu, Example 7.3, MS p. 289: consumption decreases over time (`u'` strictly decreasing,
+`ρ > 0`). -/
+theorem example_7_3_decreasing (hρ : 0 < ρ) (hμ0 : 0 < μ0) (hanti : StrictAntiOn u' (Ioi 0))
+    {yh : ℝ → ℝ} (hyh : ∀ t, 0 < t → 0 < yh t)
+    (hfoc : ∀ t, 0 < t → u' (yh t) = μ0 * Real.exp (ρ * t)) {s t : ℝ} (hs : 0 < s)
+    (hst : s < t) : yh t < yh s := by
+  by_contra hle
+  push Not at hle
+  have := hanti.antitoneOn (hyh s hs) (hyh t (hs.trans hst)) hle
+  rw [hfoc s hs, hfoc t (hs.trans hst)] at this
+  have h1 : Real.exp (ρ * t) ≤ Real.exp (ρ * s) := le_of_mul_le_mul_left this hμ0
+  rw [Real.exp_le_exp] at h1
+  nlinarith
+
+/-- Acemoglu, Example 7.3, MS pp. 289–290: `x̂(t) = 1 − ∫_0^t ŷ` and, since `x̂ → 0`,
+`∫_0^∞ ŷ = 1` (the condition that pins down `μ₀`). -/
+theorem example_7_3_resource {F : ℝ → ℝ → ℝ} {xh yh : ℝ → ℝ}
+    (hh : InfHorizonAdmissible (discountedF ρ F) (autonomousG fun _ v => -v) 0 1 0 xh yh)
+    (hx0 : Tendsto xh atTop (𝓝 0)) :
+    (∀ t, 0 ≤ t → xh t = 1 - ∫ s in (0 : ℝ)..t, yh s) ∧
+      Tendsto (fun t => ∫ s in (0 : ℝ)..t, yh s) atTop (𝓝 1) := by
+  obtain ⟨S, hS, hd⟩ := hh.deriv
+  have hx : ∀ t, 0 ≤ t → xh t = 1 - ∫ s in (0 : ℝ)..t, yh s := by
+    intro t ht
+    have hsub : uIcc 0 t ⊆ Ici 0 := by
+      rw [uIcc_of_le ht]
+      exact Icc_subset_Ici_self
+    have := integral_eq_of_hasDerivAt_off_countable xh (fun s => -yh s) hS (hh.cont.mono hsub)
+      (fun s hs => by
+        rw [min_eq_left ht, max_eq_right ht] at hs
+        exact hd s hs.1.1 hs.2) (hh.intg t)
+    rw [intervalIntegral.integral_neg, hh.init] at this
+    linarith
+  refine ⟨hx, ?_⟩
+  have : Tendsto (fun t => 1 - xh t) atTop (𝓝 (1 - 0)) := hx0.const_sub 1
+  rw [sub_zero] at this
+  refine this.congr' ?_
+  filter_upwards [eventually_ge_atTop 0] with t ht
+  rw [hx t ht]
+  ring
+
+/-- Acemoglu, Exercise 7.22, MS p. 305: the Hotelling path satisfies the strong transversality
+condition (7.56): `e^{−ρt}μ(t)x̂(t) = μ₀x̂(t) → 0`. -/
+theorem exercise_7_22 {xh : ℝ → ℝ} (hx0 : Tendsto xh atTop (𝓝 0)) :
+    Tendsto (fun t => Real.exp (-ρ * t) * (μ0 * Real.exp (ρ * t)) * xh t) atTop (𝓝 0) := by
+  have := hx0.const_mul μ0
+  rw [mul_zero] at this
+  refine this.congr fun t => ?_
+  have he : Real.exp (-ρ * t) * Real.exp (ρ * t) = 1 := by rw [← Real.exp_add]; simp
+  linear_combination (-(μ0 * xh t)) * he
+
+/-- Acemoglu, Example 7.3 with `u = log`, `ρ = 1`: `ŷ = x̂ = e^{−t}`, `μ = eᵗ` is admissible
+(payoff `−1`), optimal against admissible competitors with positive consumption, decreasing,
+uses up the resource and satisfies (7.56). -/
+theorem example_7_3_log :
+    InfHorizonAdmissible (discountedF 1 fun _ v => Real.log v) (autonomousG fun _ v => -v) 0 1 0
+        (fun t => Real.exp (-t)) (fun t => Real.exp (-t)) ∧
+      (∀ x y, InfHorizonAdmissible (discountedF 1 fun _ v => Real.log v)
+          (autonomousG fun _ v => -v) 0 1 0 x y → (∀ t, 0 < t → 0 < y t) →
+        infHorizonPayoff (discountedF 1 fun _ v => Real.log v) 0 x y ≤
+          infHorizonPayoff (discountedF 1 fun _ v => Real.log v) 0 (fun t => Real.exp (-t))
+            (fun t => Real.exp (-t))) ∧
+      Tendsto (fun t => Real.exp (-1 * t) * (1 * Real.exp (1 * t)) * Real.exp (-t)) atTop
+        (𝓝 0) := by
+  have hx0 : Tendsto (fun t : ℝ => Real.exp (-t)) atTop (𝓝 0) :=
+    Real.tendsto_exp_neg_atTop_nhds_zero
+  have hlim : Tendsto (fun T => ∫ t in (0 : ℝ)..T,
+      discountedF 1 (fun _ v => Real.log v) t (Real.exp (-t)) (Real.exp (-t))) atTop
+      (𝓝 (0 - 1)) := by
+    simpa [discountedF] using discounted_integral_lin_tendsto 0
+  have hh : InfHorizonAdmissible (discountedF 1 fun _ v => Real.log v) (autonomousG fun _ v => -v)
+      0 1 0 (fun t => Real.exp (-t)) (fun t => Real.exp (-t)) :=
+    InfHorizonAdmissible.of_continuous (by simp) (by fun_prop)
+      (fun t _ => by simpa [autonomousG] using (hasDerivAt_neg t).exp)
+      (by simp only [discountedF, Real.log_exp]; fun_prop)
+      (by simp only [autonomousG]; fun_prop)
+      (fun ε hε => Eventually.of_forall fun t => by linarith [Real.exp_pos (-t)]) ⟨_, hlim⟩
+  refine ⟨hh, fun x y hc hy => example_7_3 (μ0 := 1) (u' := fun v => v⁻¹) one_pos
+    (strictConcaveOn_log_Ioi.concaveOn) (fun v hv => Real.hasDerivAt_log hv.ne') hh
+    (fun t _ => Real.exp_pos _) (fun t _ => by simp [Real.exp_neg]) hx0 hc hy,
+    exercise_7_22 hx0⟩
+
+end Hotelling
+
+section Exercise719
+
+/-- Exercise 7.19's payoff flow `2y^{1/2} + x²/2`. -/
+noncomputable def ex719F : ℝ → ℝ → ℝ := fun z v => 2 * Real.sqrt v + z ^ 2 / 2
+
+/-- Exercise 7.19's law of motion `−ρxy`. -/
+def ex719G (ρ : ℝ) : ℝ → ℝ → ℝ := fun z v => -ρ * z * v
+
+/-- Acemoglu, Exercise 7.19(3), MS p. 304: at the claimed solution (`y = 1`, `x = e^{−ρt}`,
+`μ = e^{ρt}`), `Ĥ_y = F_y + μG_y = 1 − ρ`, so (7.52) fails unless `ρ = 1`. -/
+theorem exercise_7_19_claimed_violates_7_52 (ρ t : ℝ) :
+    HasDerivAt (fun v => ex719F (Real.exp (-ρ * t)) v) 1 1 ∧
+      HasDerivAt (fun v => ex719G ρ (Real.exp (-ρ * t)) v) (-ρ * Real.exp (-ρ * t)) 1 ∧
+      1 + Real.exp (ρ * t) * (-ρ * Real.exp (-ρ * t)) = 1 - ρ := by
+  refine ⟨?_, ?_, ?_⟩
+  · change HasDerivAt (fun v => 2 * Real.sqrt v + Real.exp (-ρ * t) ^ 2 / 2) 1 1
+    have h := ((Real.hasDerivAt_sqrt one_ne_zero).const_mul 2).add_const
+      (Real.exp (-ρ * t) ^ 2 / 2)
+    convert h using 1
+    norm_num
+  · simpa [ex719G] using (hasDerivAt_id' (1 : ℝ)).const_mul (-ρ * Real.exp (-ρ * t))
+  · have : Real.exp (ρ * t) * Real.exp (-ρ * t) = 1 := by rw [← Real.exp_add]; simp
+    linear_combination (-ρ) * this
+
+/-- Acemoglu, Exercise 7.19(4), MS p. 305: `e^{−ρt}μ(t) = 1` does not tend to `0`, while
+`e^{−ρt}μ(t)x(t) = e^{−ρt} → 0` (`ρ > 0`). -/
+theorem exercise_7_19_part4 {ρ : ℝ} (hρ : 0 < ρ) :
+    ¬ Tendsto (fun t => Real.exp (-ρ * t) * Real.exp (ρ * t)) atTop (𝓝 0) ∧
+      Tendsto (fun t => Real.exp (-ρ * t) * Real.exp (ρ * t) * Real.exp (-ρ * t)) atTop
+        (𝓝 0) := by
+  have he : ∀ t, Real.exp (-ρ * t) * Real.exp (ρ * t) = 1 := fun t => by
+    rw [← Real.exp_add]; simp
+  simp_rw [he, one_mul]
+  refine ⟨fun h => ?_, ?_⟩
+  · have := tendsto_nhds_unique h tendsto_const_nhds
+    norm_num at this
+  · have := Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hρ)
+    simpa [Function.comp_def, neg_mul] using this
+
+/-- `∫_0^T e^{−kt} = (1 − e^{−kT})/k` for `k ≠ 0`. -/
+theorem ex719_integral_exp {k : ℝ} (hk : k ≠ 0) (T : ℝ) :
+    ∫ t in (0 : ℝ)..T, Real.exp (-k * t) = (1 - Real.exp (-k * T)) / k := by
+  have hd : ∀ t ∈ uIcc (0 : ℝ) T, HasDerivAt (fun s => -Real.exp (-k * s) / k)
+      (Real.exp (-k * t)) t := by
+    intro t _
+    have h0 : HasDerivAt (fun s => -k * s) (-k) t := by
+      simpa using (hasDerivAt_id t).const_mul (-k)
+    have h : HasDerivAt (fun s => -Real.exp (-k * s) / k) (-(Real.exp (-k * t) * (-k)) / k) t :=
+      (h0.exp.neg).div_const k
+    convert h using 1
+    field_simp
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+    (Continuous.intervalIntegrable (by fun_prop) _ _)]
+  field_simp
+  simp
+  ring
+
+/-- Acemoglu, Exercise 7.19, MS pp. 304–305: a constant control `c > 0` (with
+`x(t) = e^{−ρct}`) is admissible with payoff `2√c/ρ + 1/(2ρ(1 + 2c))`. -/
+theorem exercise_7_19_constant {ρ c : ℝ} (hρ : 0 < ρ) (hc : 0 < c) :
+    InfHorizonAdmissible (discountedF ρ ex719F) (autonomousG (ex719G ρ)) 0 1 0
+        (fun t => Real.exp (-(ρ * c) * t)) (fun _ => c) ∧
+      infHorizonPayoff (discountedF ρ ex719F) 0 (fun t => Real.exp (-(ρ * c) * t)) (fun _ => c) =
+        2 * Real.sqrt c / ρ + 1 / (2 * (ρ + 2 * ρ * c)) := by
+  have hk : ρ + 2 * ρ * c ≠ 0 := by positivity
+  have hflow : ∀ t, discountedF ρ ex719F t (Real.exp (-(ρ * c) * t)) c =
+      2 * Real.sqrt c * Real.exp (-ρ * t) + 1 / 2 * Real.exp (-(ρ + 2 * ρ * c) * t) := by
+    intro t
+    simp only [discountedF, ex719F]
+    rw [← Real.exp_nat_mul]
+    push_cast
+    rw [mul_add, ← mul_assoc, mul_comm (Real.exp (-ρ * t)) 2, mul_div_assoc', ← Real.exp_add]
+    ring_nf
+  have hint : ∀ T, ∫ t in (0 : ℝ)..T, discountedF ρ ex719F t (Real.exp (-(ρ * c) * t)) c =
+      2 * Real.sqrt c * ((1 - Real.exp (-ρ * T)) / ρ) +
+        1 / 2 * ((1 - Real.exp (-(ρ + 2 * ρ * c) * T)) / (ρ + 2 * ρ * c)) := by
+    intro T
+    simp_rw [hflow]
+    rw [intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) _ _)
+      (Continuous.intervalIntegrable (by fun_prop) _ _),
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+      ex719_integral_exp hρ.ne', ex719_integral_exp hk]
+  have he : ∀ k : ℝ, 0 < k → Tendsto (fun T : ℝ => Real.exp (-k * T)) atTop (𝓝 0) := by
+    intro k hk
+    have := Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hk)
+    simpa [Function.comp_def, neg_mul] using this
+  have hlim : Tendsto (fun T => ∫ t in (0 : ℝ)..T,
+      discountedF ρ ex719F t (Real.exp (-(ρ * c) * t)) c) atTop
+      (𝓝 (2 * Real.sqrt c / ρ + 1 / (2 * (ρ + 2 * ρ * c)))) := by
+    simp_rw [hint]
+    have h1 := ((((he ρ hρ).const_sub 1).div_const ρ).const_mul (2 * Real.sqrt c)).add
+      ((((he (ρ + 2 * ρ * c) (by positivity)).const_sub 1).div_const (ρ + 2 * ρ * c)).const_mul
+        (1 / 2))
+    have hv : 2 * Real.sqrt c * ((1 - 0) / ρ) + 1 / 2 * ((1 - 0) / (ρ + 2 * ρ * c)) =
+        2 * Real.sqrt c / ρ + 1 / (2 * (ρ + 2 * ρ * c)) := by
+      simp only [sub_zero]
+      field_simp
+    rw [hv] at h1
+    exact h1
+  refine ⟨InfHorizonAdmissible.of_continuous (by simp) (by fun_prop) (fun t _ => ?_)
+    (by simp only [discountedF, ex719F]; fun_prop) (by simp only [autonomousG, ex719G]; fun_prop)
+    (fun ε hε => Eventually.of_forall fun t => by linarith [Real.exp_pos (-(ρ * c) * t)])
+    ⟨_, hlim⟩, infHorizonPayoff_eq_of_tendsto hlim⟩
+  have h0 : HasDerivAt (fun s => -(ρ * c) * s) (-(ρ * c)) t := by
+    simpa using (hasDerivAt_id t).const_mul (-(ρ * c))
+  have hval : autonomousG (ex719G ρ) t (Real.exp (-(ρ * c) * t)) c =
+      Real.exp (-(ρ * c) * t) * (-(ρ * c)) := by
+    simp only [autonomousG, ex719G]
+    ring
+  rw [hval]
+  exact h0.exp
+
+/-- Acemoglu, Exercise 7.19(3), MS p. 304: false as printed. The problem has no optimal pair at
+all: constant controls give payoffs at least `2√c/ρ`, which is unbounded. -/
+theorem exercise_7_19_no_optimum {ρ : ℝ} (hρ : 0 < ρ) :
+    ¬ ∃ x y, InfHorizonOptimal (discountedF ρ ex719F) (autonomousG (ex719G ρ)) 0 1 0 x y := by
+  rintro ⟨x, y, hopt⟩
+  set P := infHorizonPayoff (discountedF ρ ex719F) 0 x y
+  set c := (ρ * (|P| + 1) / 2) ^ 2 with hcdef
+  have hc : 0 < c := by positivity
+  obtain ⟨hadm, hpay⟩ := exercise_7_19_constant hρ hc
+  have := hopt.2 _ _ hadm
+  rw [hpay] at this
+  have hsq : Real.sqrt c = ρ * (|P| + 1) / 2 := Real.sqrt_sq (by positivity)
+  rw [hsq] at this
+  have h1 : 2 * (ρ * (|P| + 1) / 2) / ρ = |P| + 1 := by field_simp
+  have h2 : 0 < 1 / (2 * (ρ + 2 * ρ * c)) := by positivity
+  have h3 := le_abs_self P
+  linarith
+
+end Exercise719
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Time consistency and exponential discounting (Acemoglu, Exercise 7.21(2))
+
+Acemoglu, *Introduction to Modern Economic Growth*, Exercise 7.21, MS p. 305. With payoff
+`β(t)f(x, y)` and autonomous `g`, the self at date `s` evaluates the continuation with weights
+`β(t − s)` on dates `t ≥ s`, the date-0 self with weights `β(t)`. Both rank every continuation
+plan in the same way for every payoff stream exactly when the weights are proportional:
+`TimeConsistentDiscount β` (for each `s ≥ 0` there is `k > 0` with `β(t − s) = kβ(t)` for
+`t ≥ s`). (That proportionality is necessary for agreement on all streams is the economic step
+of the exercise and is taken as the definition here.)
+
+* `exercise_7_21_exp_consistent`: exponential discounting `β(t) = e^{−ρt}` is time consistent.
+* `exercise_7_21_consistent_exp`: a positive, continuous, time-consistent `β` with `β(0) = 1` is
+  exponential on `[0, ∞)` (via the multiplicative Cauchy equation `β(a + b) = β(a)β(b)`,
+  `exercise_7_21_cauchy`, and continuity of additive maps); `ρ ≥ 0` iff `β(1) ≤ 1`
+  (`exercise_7_21_rho_nonneg`).
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set
+
+section TimeConsistency
+
+/-- Acemoglu, Exercise 7.21(2), MS p. 305: the date-`s` weights `β(t − s)` on dates `t ≥ s` are
+proportional to the date-0 weights `β(t)`. -/
+def TimeConsistentDiscount (β : ℝ → ℝ) : Prop :=
+  ∀ s, 0 ≤ s → ∃ k > 0, ∀ t, s ≤ t → β (t - s) = k * β t
+
+/-- Exercise 7.21(2), "if": exponential discounting is time consistent. -/
+theorem exercise_7_21_exp_consistent (ρ : ℝ) :
+    TimeConsistentDiscount fun t => Real.exp (-ρ * t) := fun s _ =>
+  ⟨Real.exp (ρ * s), Real.exp_pos _, fun t _ => by rw [← Real.exp_add]; ring_nf⟩
+
+/-- Exercise 7.21(2): time consistency with `β(0) = 1` and `β > 0` gives the multiplicative
+Cauchy equation `β(a + b) = β(a)β(b)` for `a, b ≥ 0`. -/
+theorem exercise_7_21_cauchy {β : ℝ → ℝ} (h0 : β 0 = 1) (hpos : ∀ t, 0 ≤ t → 0 < β t)
+    (h : TimeConsistentDiscount β) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    β (a + b) = β a * β b := by
+  obtain ⟨k, -, hk⟩ := h a ha
+  have h1 := hk a le_rfl
+  rw [sub_self, h0] at h1
+  have h2 := hk (a + b) (by linarith)
+  rw [add_sub_cancel_left] at h2
+  have hka : k = (β a)⁻¹ := eq_inv_of_mul_eq_one_left h1.symm
+  rw [hka] at h2
+  field_simp [(hpos a ha).ne'] at h2
+  linarith
+
+/-- Exercise 7.21(2), "only if": a positive, continuous, time-consistent discount factor with
+`β(0) = 1` is exponential on `[0, ∞)`. -/
+theorem exercise_7_21_consistent_exp {β : ℝ → ℝ} (h0 : β 0 = 1)
+    (hpos : ∀ t, 0 ≤ t → 0 < β t) (hc : ContinuousOn β (Ici 0)) (h : TimeConsistentDiscount β) :
+    ∀ t, 0 ≤ t → β t = Real.exp (-(-Real.log (β 1)) * t) := by
+  set g : ℝ → ℝ := fun t => Real.log (β t) with hg
+  have hadd : ∀ a b, 0 ≤ a → 0 ≤ b → g (a + b) = g a + g b := fun a b ha hb => by
+    simp only [hg, exercise_7_21_cauchy h0 hpos h ha hb]
+    exact Real.log_mul (hpos a ha).ne' (hpos b hb).ne'
+  have hg0 : g 0 = 0 := by simp [hg, h0]
+  have hgc : Continuous fun t => g (max t 0) := by
+    have : ContinuousOn g (Ici 0) := fun t ht =>
+      (Real.continuousAt_log (hpos t ht).ne').comp_continuousWithinAt (hc t ht)
+    exact this.comp_continuous (continuous_id.max continuous_const) fun t => le_max_right t 0
+  set G : ℝ → ℝ := fun t => if 0 ≤ t then g (max t 0) else -g (max (-t) 0) with hG
+  have hGpos : ∀ t, 0 ≤ t → G t = g t := fun t ht => by simp [hG, ht]
+  have hGneg : ∀ t, t < 0 → G t = -g (-t) := fun t ht => by
+    simp [hG, not_le.2 ht, max_eq_left (by linarith : (0 : ℝ) ≤ -t)]
+  have hGadd : ∀ a b, G (a + b) = G a + G b := by
+    intro a b
+    rcases le_or_gt 0 a with ha | ha <;> rcases le_or_gt 0 b with hb | hb
+    · rw [hGpos _ (by linarith), hGpos a ha, hGpos b hb, hadd a b ha hb]
+    · rw [hGpos a ha, hGneg b hb]
+      rcases le_or_gt 0 (a + b) with hab | hab
+      · rw [hGpos _ hab]
+        have := hadd (a + b) (-b) hab (by linarith)
+        rw [show a + b + -b = a by ring] at this
+        linarith
+      · rw [hGneg _ hab]
+        have := hadd a (-(a + b)) ha (by linarith)
+        rw [show a + -(a + b) = -b by ring] at this
+        linarith
+    · rw [hGneg a ha, hGpos b hb]
+      rcases le_or_gt 0 (a + b) with hab | hab
+      · rw [hGpos _ hab]
+        have := hadd (a + b) (-a) hab (by linarith)
+        rw [show a + b + -a = b by ring] at this
+        linarith
+      · rw [hGneg _ hab]
+        have := hadd b (-(a + b)) hb (by linarith)
+        rw [show b + -(a + b) = -a by ring] at this
+        linarith
+    · rw [hGneg _ (by linarith), hGneg a ha, hGneg b hb]
+      have := hadd (-a) (-b) (by linarith) (by linarith)
+      rw [show -a + -b = -(a + b) by ring] at this
+      linarith
+  have hGc : Continuous G := by
+    refine Continuous.if_le hgc ?_ continuous_const continuous_id fun t ht => ?_
+    · exact (hgc.comp continuous_neg).neg
+    · rw [← ht]
+      simp [hg0]
+  set Φ : ℝ →+ ℝ := ⟨⟨G, by simp [hGpos 0 le_rfl, hg0]⟩, hGadd⟩ with hΦ
+  have hlin : ∀ t, G t = t * G 1 := fun t => by
+    have := map_real_smul Φ hGc t 1
+    simpa [hΦ] using this
+  intro t ht
+  have hβ : β t = Real.exp (g t) := (Real.exp_log (hpos t ht)).symm
+  rw [hβ, ← hGpos t ht, hlin t, hGpos 1 zero_le_one]
+  congr 1
+  simp only [hg]
+  ring
+
+/-- Exercise 7.21(2): the discount rate `ρ = −log β(1)` is nonnegative iff `β(1) ≤ 1`. -/
+theorem exercise_7_21_rho_nonneg {β : ℝ → ℝ} (h1 : 0 < β 1) :
+    0 ≤ -Real.log (β 1) ↔ β 1 ≤ 1 := by
+  rw [neg_nonneg]
+  exact Real.log_nonpos_iff h1.le |>.trans (by constructor <;> intro h <;> linarith)
+
+end TimeConsistency
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Existence of solutions (Acemoglu, §7.6, Theorem 7.17)
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.6, MS p. 290.
+
+(7.59) defines the feasible controls as the Lebesgue integrable `y : ℝ₊ → Y` whose state
+`x(t) = x₀ + ∫_0^t g(x, y)` satisfies the constraints; Theorem 7.17 claims a maximiser of
+`∫_0^∞ e^{−ρt}f(x, y)` exists when `f`, `g` are continuous, `ρ > 0`, `Y`, `X` are compact and the
+feasible set is nonempty.
+
+* `ExistenceFeasible` is (7.59) as printed (controls integrable on `ℝ₊`), `existenceObjective` is
+  (7.47) as a Lebesgue integral over `(0, ∞)`.
+* Theorem 7.17 is false as printed: `theorem_7_17_printed_false`. With `f = y`, `g = 0`,
+  `Y = {0, 1}`, `X = {0}`, the objective of every feasible control is `< 1` (an integrable
+  `{0, 1}`-valued control is `0` on a set of infinite measure), while `y = 1_{[0, T]}` gives
+  `1 − e^{−T} → 1`. The book's proof uses a compactness in the product topology that the space
+  of integrable controls does not have.
+* The survey's counterexample (`Y = {−1, 1}`, `f = −x²`, `ẋ = y`: chattering) needs controls that
+  are only locally integrable (under the printed (7.59) it has no feasible control at all); it
+  refutes the theorem for measurable controls (`ExistenceFeasibleLocal`,
+  `theorem_7_17_printed_false_nonconvex` in `ExistenceChattering`). Both
+  defects are removed by the Filippov–Cesari conditions with measurable controls (`Y` convex,
+  `g` affine and `f` concave in `y`): `ExistenceFilippovCesari` (statement of the corrected
+  theorem; its proof, by weak compactness, is deferred, decision 6) with the conditions holding in
+  `existence_filippovCesari_instance_hyp` and the conclusion in
+  `existence_filippovCesari_instance`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open MeasureTheory Filter Topology Set
+
+section Existence
+
+/-- Acemoglu, (7.59), MS p. 290, as printed: `y` is Lebesgue integrable on `ℝ₊` with values in
+`Y`, the state solves `x(t) = x₀ + ∫_0^t g(x, y)`, stays in `X`, and `lim x ≥ x₁`. -/
+def ExistenceFeasible (g : ℝ → ℝ → ℝ) (Y X : Set ℝ) (x0 x1 : ℝ) (x y : ℝ → ℝ) : Prop :=
+  IntegrableOn y (Ioi 0) ∧ Measurable y ∧ (∀ t, 0 ≤ t → y t ∈ Y) ∧
+    (∀ T, IntervalIntegrable (fun s => g (x s) (y s)) volume 0 T) ∧
+    (∀ t, 0 ≤ t → x t = x0 + ∫ s in (0 : ℝ)..t, g (x s) (y s)) ∧ (∀ t, 0 ≤ t → x t ∈ X) ∧
+    infHorizon_LimGe x x1
+
+/-- Acemoglu, (7.47), MS p. 285: the objective `∫_0^∞ e^{−ρt}f(x(t), y(t)) dt` (Lebesgue). -/
+noncomputable def existenceObjective (ρ : ℝ) (f : ℝ → ℝ → ℝ) (x y : ℝ → ℝ) : ℝ :=
+  ∫ t in Ioi 0, Real.exp (-ρ * t) * f (x t) (y t)
+
+/-- Acemoglu, Theorem 7.17 (existence of solutions) as printed, MS p. 290. -/
+def printedTheorem_7_17 : Prop :=
+  ∀ (ρ : ℝ) (f g : ℝ → ℝ → ℝ) (Y X : Set ℝ) (x0 x1 : ℝ), 0 < ρ →
+    Continuous (fun p : ℝ × ℝ => f p.1 p.2) → Continuous (fun p : ℝ × ℝ => g p.1 p.2) →
+    IsCompact Y → IsCompact X → (∃ x y, ExistenceFeasible g Y X x0 x1 x y) →
+    ∃ x y, ExistenceFeasible g Y X x0 x1 x y ∧
+      ∀ x' y', ExistenceFeasible g Y X x0 x1 x' y' →
+        existenceObjective ρ f x' y' ≤ existenceObjective ρ f x y
+
+/-- The counterexample's controls `y_T = 1_{(−∞, T]}` are feasible with objective `1 − e^{−T}`. -/
+theorem existence_counterexample_family {T : ℝ} (hT : 0 ≤ T) :
+    ExistenceFeasible (fun _ _ => 0) {0, 1} {0} 0 0 (fun _ => 0) ((Iic T).indicator fun _ => 1) ∧
+      existenceObjective 1 (fun _ v => v) (fun _ => 0) ((Iic T).indicator fun _ => 1) =
+        1 - Real.exp (-T) := by
+  refine ⟨⟨?_, measurable_const.indicator measurableSet_Iic, fun t _ => ?_, fun _ => by simp,
+    fun t _ => by simp, fun t _ => rfl, fun ε hε => Eventually.of_forall fun _ => by linarith⟩, ?_⟩
+  · rw [IntegrableOn, integrable_indicator_iff measurableSet_Iic, IntegrableOn,
+      Measure.restrict_restrict measurableSet_Iic]
+    refine (integrableOn_const_iff (C := (1 : ℝ))).2 (Or.inr ?_)
+    refine lt_of_le_of_lt (measure_mono (t := Icc 0 T) fun s hs => ⟨le_of_lt hs.2, hs.1⟩) ?_
+    simp
+  · by_cases h : t ≤ T <;> simp [indicator, h]
+  · unfold existenceObjective
+    have : (fun t => Real.exp (-1 * t) * (Iic T).indicator (fun _ => (1 : ℝ)) t) =
+        (Iic T).indicator fun t => Real.exp (-t) := by
+      funext t
+      by_cases h : t ∈ Iic T <;> simp [indicator, h]
+    have hd : ∀ t ∈ uIcc (0 : ℝ) T, HasDerivAt (fun s => -Real.exp (-s)) (Real.exp (-t)) t :=
+      fun t _ => by convert ((hasDerivAt_neg t).exp).fun_neg using 1; ring
+    rw [this, setIntegral_indicator measurableSet_Iic, Ioi_inter_Iic,
+      ← intervalIntegral.integral_of_le hT,
+      intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+        (Continuous.intervalIntegrable (by fun_prop) _ _)]
+    simp
+    ring
+
+/-- In the counterexample every feasible control has objective `< 1`. -/
+theorem existence_counterexample_lt_one {x y : ℝ → ℝ}
+    (h : ExistenceFeasible (fun _ _ => 0) {0, 1} {0} 0 0 x y) :
+    existenceObjective 1 (fun _ v => v) x y < 1 := by
+  obtain ⟨hint, hmeas, hY, -⟩ := h
+  have hE : IntegrableOn (fun t => Real.exp (-1 * t)) (Ioi 0) := exp_neg_integrableOn_Ioi 0 one_pos
+  have hEy : IntegrableOn (fun t => Real.exp (-1 * t) * y t) (Ioi 0) := by
+    refine Integrable.bdd_mul (c := 1) hint (by fun_prop) ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    rw [Real.exp_le_one_iff]
+    simp only [mem_Ioi] at ht
+    linarith
+  have h1 : ∫ t in Ioi (0 : ℝ), Real.exp (-1 * t) = 1 := by simpa using integral_exp_neg_Ioi_zero
+  have hdiff : 1 - existenceObjective 1 (fun _ v => v) x y =
+      ∫ t in Ioi (0 : ℝ), Real.exp (-1 * t) * (1 - y t) := by
+    have : ∫ t in Ioi (0 : ℝ), Real.exp (-1 * t) * (1 - y t) =
+        (∫ t in Ioi (0 : ℝ), Real.exp (-1 * t)) - ∫ t in Ioi (0 : ℝ), Real.exp (-1 * t) * y t := by
+      rw [← integral_sub hE hEy]
+      congr 1
+      funext t
+      ring
+    rw [this, h1]
+    rfl
+  have hnn : 0 ≤ᵐ[volume.restrict (Ioi 0)] fun t => Real.exp (-1 * t) * (1 - y t) := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    have := hY t (le_of_lt ht)
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at this
+    rcases this with h0 | h0 <;> simp [h0, (Real.exp_pos _).le]
+  have hi : Integrable (fun t => Real.exp (-1 * t) * (1 - y t)) (volume.restrict (Ioi 0)) := by
+    have := hE.sub hEy
+    refine this.congr (Eventually.of_forall fun t => ?_)
+    simp only [Pi.sub_apply]
+    ring
+  suffices hpos : 0 < ∫ t in Ioi (0 : ℝ), Real.exp (-1 * t) * (1 - y t) by linarith
+  rcases (integral_nonneg_of_ae hnn).lt_or_eq with hlt | heq
+  · exact hlt
+  exfalso
+  have hz := (integral_eq_zero_iff_of_nonneg_ae hnn hi).1 heq.symm
+  have hy1 : y =ᵐ[volume.restrict (Ioi 0)] fun _ => 1 := by
+    filter_upwards [hz] with t ht
+    simp only [Pi.zero_apply, mul_eq_zero, (Real.exp_pos _).ne', false_or] at ht
+    linarith
+  have hc : IntegrableOn (fun _ : ℝ => (1 : ℝ)) (Ioi 0) := hint.congr_fun_ae hy1
+  rw [integrableOn_const_iff] at hc
+  simp at hc
+
+/-- Acemoglu, Theorem 7.17, MS p. 290: false as printed. With `f = y`, `g = 0`, `Y = {0, 1}`,
+`X = {0}`, `x₀ = x₁ = 0`, `ρ = 1`, every feasible control has objective `< 1` and
+`1_{[0, T]}` has objective `1 − e^{−T}`: the supremum `1` is not attained. -/
+theorem theorem_7_17_printed_false : ¬ printedTheorem_7_17 := by
+  intro h
+  obtain ⟨x, y, hxy, hmax⟩ := h 1 (fun _ v => v) (fun _ _ => 0) {0, 1} {0} 0 0 one_pos
+    (by fun_prop) continuous_const (Set.toFinite _).isCompact isCompact_singleton
+    ⟨_, _, (existence_counterexample_family le_rfl).1⟩
+  have hlt := existence_counterexample_lt_one hxy
+  obtain ⟨T, hT, hTe⟩ : ∃ T : ℝ, 0 ≤ T ∧ Real.exp (-T) <
+      1 - existenceObjective 1 (fun _ v => v) x y := by
+    have := (Real.tendsto_exp_neg_atTop_nhds_zero.eventually (gt_mem_nhds (sub_pos.2 hlt))).and
+      (eventually_ge_atTop 0)
+    obtain ⟨T, h1, h2⟩ := this.exists
+    exact ⟨T, h2, h1⟩
+  obtain ⟨hf, hv⟩ := existence_counterexample_family hT
+  have := hmax _ _ hf
+  rw [hv] at this
+  linarith
+
+/-- The local reading of (7.59): measurable `Y`-valued controls (locally integrable), with no
+integrability over `ℝ₊`. -/
+def ExistenceFeasibleLocal (g : ℝ → ℝ → ℝ) (Y X : Set ℝ) (x0 x1 : ℝ) (x y : ℝ → ℝ) : Prop :=
+  Measurable y ∧ (∀ t, 0 ≤ t → y t ∈ Y) ∧
+    (∀ T, IntervalIntegrable (fun s => g (x s) (y s)) volume 0 T) ∧
+    (∀ t, 0 ≤ t → x t = x0 + ∫ s in (0 : ℝ)..t, g (x s) (y s)) ∧ (∀ t, 0 ≤ t → x t ∈ X) ∧
+    infHorizon_LimGe x x1
+
+/-- Theorem 7.17 corrected (Filippov–Cesari, measurable controls): with `f`, `g` continuous,
+`ρ > 0`, `Y` compact and convex, `X` compact, `g` affine in `y` (`g(x, y) = a(x) + b(x) y`) and
+`f` concave in `y`, and a feasible control, an optimum exists. This is the statement; the general
+proof (weak compactness of controls) is deferred (decision 6). -/
+def ExistenceFilippovCesari (ρ : ℝ) (f : ℝ → ℝ → ℝ) (a b : ℝ → ℝ) (Y X : Set ℝ)
+    (x0 x1 : ℝ) : Prop :=
+  0 < ρ → Continuous (fun p : ℝ × ℝ => f p.1 p.2) → Continuous a → Continuous b →
+    IsCompact Y → Convex ℝ Y → IsCompact X → (∀ z, ConcaveOn ℝ Y (f z)) →
+    (∃ x y, ExistenceFeasibleLocal (fun z v => a z + b z * v) Y X x0 x1 x y) →
+    ∃ x y, ExistenceFeasibleLocal (fun z v => a z + b z * v) Y X x0 x1 x y ∧
+      ∀ x' y', ExistenceFeasibleLocal (fun z v => a z + b z * v) Y X x0 x1 x' y' →
+        existenceObjective ρ f x' y' ≤ existenceObjective ρ f x y
+
+/-- The corrected existence statement, instance: `f = −x²`, `ẋ = y`, `Y = X = [−1, 1]`,
+`x₀ = 0`, `x₁ = −1`, `ρ = 1`: the conclusion holds (`y = 0` is optimal with objective `0`). -/
+theorem existence_filippovCesari_instance :
+    ExistenceFilippovCesari 1 (fun z _ => -z ^ 2) (fun _ => 0) (fun _ => 1) (Icc (-1) 1)
+      (Icc (-1) 1) 0 (-1) := by
+  intro _ _ _ _ _ _ _ _ _
+  refine ⟨fun _ => 0, fun _ => 0, ⟨measurable_const, fun _ _ => by simp, fun _ => by simp,
+    fun t _ => by simp, fun _ _ => by simp, fun ε hε => Eventually.of_forall fun _ => by linarith⟩,
+    fun x' y' _ => ?_⟩
+  have h0 : existenceObjective 1 (fun z _ => -z ^ 2) (fun _ => 0) (fun _ => 0) = 0 := by
+    simp [existenceObjective]
+  rw [h0, existenceObjective]
+  refine integral_nonpos fun t => ?_
+  change Real.exp (-1 * t) * -x' t ^ 2 ≤ 0
+  have := sq_nonneg (x' t)
+  have := (Real.exp_pos (-1 * t)).le
+  nlinarith
+
+/-- The hypotheses of the corrected statement hold in the instance (so the instance is not
+vacuous). -/
+theorem existence_filippovCesari_instance_hyp :
+    Continuous (fun p : ℝ × ℝ => -p.1 ^ 2) ∧ IsCompact (Icc (-1 : ℝ) 1) ∧
+      Convex ℝ (Icc (-1 : ℝ) 1) ∧ (∀ z : ℝ, ConcaveOn ℝ (Icc (-1 : ℝ) 1) fun _ => -z ^ 2) ∧
+      ExistenceFeasibleLocal (fun z v => (fun _ => (0 : ℝ)) z + (fun _ => (1 : ℝ)) z * v)
+        (Icc (-1) 1) (Icc (-1) 1) 0 (-1) (fun _ => 0) (fun _ => 0) :=
+  ⟨by fun_prop, isCompact_Icc, convex_Icc _ _, fun z => concaveOn_const _ (convex_Icc _ _),
+    measurable_const, fun _ _ => by simp, fun _ => by simp, fun t _ => by simp,
+    fun _ _ => by simp, fun ε hε => Eventually.of_forall fun _ => by linarith⟩
+
+end Existence
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Theorem 7.17 without convexity: chattering (Acemoglu, §7.6)
+
+Acemoglu, *Introduction to Modern Economic Growth*, Theorem 7.17, MS p. 290, under the local
+reading of (7.59) (measurable controls, `ExistenceFeasibleLocal`). The survey's counterexample:
+`max ∫_0^∞ e^{−t}(−x²)` subject to `ẋ = y`, `y(t) ∈ Y = {−1, 1}`, `x(t) ∈ X = [−1, 1]`,
+`x(0) = 0`.
+
+* `chatter_feasible`, `chatter_objective_ge`: the square-wave controls `y_c(t) = sq(t/c)`
+  (period `c`) keep `|x| ≤ c`, so their objective is at least `−c²`.
+* `chatter_objective_neg`: every feasible control has objective `< 0` (objective `0` forces
+  `x ≡ 0`, hence `y = ẋ = 0` almost everywhere by the Lebesgue differentiation theorem,
+  impossible with `y ∈ {−1, 1}`).
+* `theorem_7_17_printed_false_nonconvex`: hence no maximiser exists: Theorem 7.17 also fails with
+  measurable controls, because the velocity set `{g(x, y) : y ∈ Y}` is not convex.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open MeasureTheory Filter Topology Set
+
+section ExistenceChattering
+
+/-- The square wave `sq(t) = 1` if `frac(t) < 1/2`, `−1` otherwise. -/
+noncomputable def chatterSq (t : ℝ) : ℝ := if Int.fract t < 1 / 2 then 1 else -1
+
+theorem chatterSq_measurable : Measurable chatterSq :=
+  Measurable.ite (measurableSet_lt measurable_fract measurable_const) measurable_const
+    measurable_const
+
+theorem chatterSq_abs (t : ℝ) : |chatterSq t| = 1 := by
+  unfold chatterSq
+  split_ifs <;> simp
+
+theorem chatterSq_intervalIntegrable (a b : ℝ) : IntervalIntegrable chatterSq volume a b := by
+  refine IntervalIntegrable.mono_fun (f := fun _ => (1 : ℝ)) intervalIntegrable_const
+    chatterSq_measurable.aestronglyMeasurable (Eventually.of_forall fun t => ?_)
+  simp [chatterSq_abs]
+
+theorem chatterSq_periodic : Function.Periodic chatterSq 1 := fun t => by
+  simp [chatterSq, Int.fract_add_one]
+
+theorem chatterSq_integral_one : ∫ t in (0 : ℝ)..1, chatterSq t = 0 := by
+  have h1 : ∫ t in (0 : ℝ)..(1 / 2), chatterSq t = ∫ t in (0 : ℝ)..(1 / 2), (1 : ℝ) := by
+    refine intervalIntegral.integral_congr_ae ?_
+    filter_upwards [(countable_singleton (1 / 2 : ℝ)).ae_notMem volume] with t ht htt
+    rw [uIoc_of_le (by norm_num)] at htt
+    have hlt : t < 1 / 2 := lt_of_le_of_ne htt.2 ht
+    rw [chatterSq, Int.fract_eq_self.2 ⟨htt.1.le, by linarith⟩]
+    simp only [hlt, ↓reduceIte]
+  have h2 : ∫ t in (1 / 2 : ℝ)..1, chatterSq t = ∫ t in (1 / 2 : ℝ)..1, (-1 : ℝ) := by
+    refine intervalIntegral.integral_congr_ae ?_
+    filter_upwards [(countable_singleton (1 : ℝ)).ae_notMem volume] with t ht htt
+    rw [uIoc_of_le (by norm_num)] at htt
+    have hlt : t < 1 := lt_of_le_of_ne htt.2 ht
+    rw [chatterSq, Int.fract_eq_self.2 ⟨by linarith [htt.1], hlt⟩]
+    simp only [not_lt.2 htt.1.le, ↓reduceIte]
+  rw [← intervalIntegral.integral_add_adjacent_intervals (chatterSq_intervalIntegrable 0 (1 / 2))
+    (chatterSq_intervalIntegrable (1 / 2) 1), h1, h2]
+  simp
+  norm_num
+
+theorem chatterSq_primitive_bound {t : ℝ} (ht : 0 ≤ t) : |∫ s in (0 : ℝ)..t, chatterSq s| ≤ 1 := by
+  set n := ⌊t⌋₊ with hn
+  have hn0 : ∫ s in (0 : ℝ)..(n : ℝ), chatterSq s = 0 := by
+    have := chatterSq_periodic.intervalIntegral_add_zsmul_eq (n : ℤ) 0
+      chatterSq_intervalIntegrable
+    simp only [zero_add, zsmul_eq_mul, Int.cast_natCast, mul_one] at this
+    rw [this, chatterSq_integral_one, mul_zero]
+  rw [← intervalIntegral.integral_add_adjacent_intervals (chatterSq_intervalIntegrable 0 n)
+    (chatterSq_intervalIntegrable n t), hn0, zero_add]
+  have hle := intervalIntegral.norm_integral_le_of_norm_le_const (a := (n : ℝ)) (b := t)
+    (C := 1) (f := chatterSq) fun s _ => by rw [Real.norm_eq_abs, chatterSq_abs]
+  rw [Real.norm_eq_abs, one_mul] at hle
+  have h1 : (n : ℝ) ≤ t := Nat.floor_le ht
+  have h2 : t < n + 1 := Nat.lt_floor_add_one t
+  rw [abs_of_nonneg (by linarith : (0 : ℝ) ≤ t - n)] at hle
+  linarith
+
+/-- The chattering state `x_c(t) = ∫_0^t sq(s/c) ds`. -/
+noncomputable def chatterX (c t : ℝ) : ℝ := ∫ s in (0 : ℝ)..t, chatterSq (s / c)
+
+theorem chatterX_bound {c t : ℝ} (hc : 0 < c) (ht : 0 ≤ t) : |chatterX c t| ≤ c := by
+  rw [chatterX, intervalIntegral.integral_comp_div _ hc.ne', zero_div, smul_eq_mul, abs_mul,
+    abs_of_pos hc]
+  have := chatterSq_primitive_bound (div_nonneg ht hc.le)
+  nlinarith
+
+theorem chatterX_continuous (c : ℝ) : Continuous (chatterX c) :=
+  intervalIntegral.continuous_primitive (fun a b => by
+    refine IntervalIntegrable.mono_fun (f := fun _ => (1 : ℝ)) intervalIntegrable_const
+      (chatterSq_measurable.comp (measurable_id.div_const c)).aestronglyMeasurable
+      (Eventually.of_forall fun t => ?_)
+    simp [chatterSq_abs]) 0
+
+/-- The chattering pair is feasible (local reading) for `c ∈ (0, 1]`. -/
+theorem chatter_feasible {c : ℝ} (hc : 0 < c) (hc1 : c ≤ 1) :
+    ExistenceFeasibleLocal (fun _ v => v) {-1, 1} (Icc (-1) 1) 0 (-1) (chatterX c)
+      (fun t => chatterSq (t / c)) := by
+  refine ⟨chatterSq_measurable.comp (measurable_id.div_const c), fun t _ => ?_, fun T => ?_,
+    fun t _ => by simp [chatterX], fun t ht => ?_, fun ε hε => ?_⟩
+  · change (if Int.fract (t / c) < 1 / 2 then (1 : ℝ) else -1) ∈ ({-1, 1} : Set ℝ)
+    split_ifs <;> simp
+  · refine IntervalIntegrable.mono_fun (f := fun _ => (1 : ℝ)) intervalIntegrable_const
+      (chatterSq_measurable.comp (measurable_id.div_const c)).aestronglyMeasurable
+      (Eventually.of_forall fun t => ?_)
+    simp [chatterSq_abs]
+  · have := abs_le.1 ((chatterX_bound hc ht).trans hc1)
+    exact ⟨this.1, this.2⟩
+  · filter_upwards [eventually_ge_atTop 0] with t ht
+    have := abs_le.1 ((chatterX_bound hc ht).trans hc1)
+    linarith [this.1]
+
+/-- The chattering controls have objective at least `−c²`. -/
+theorem chatter_objective_ge {c : ℝ} (hc : 0 < c) :
+    -c ^ 2 ≤ existenceObjective 1 (fun z _ => -z ^ 2) (chatterX c) fun t => chatterSq (t / c) := by
+  have hE : IntegrableOn (fun t => Real.exp (-1 * t)) (Ioi 0) := exp_neg_integrableOn_Ioi 0 one_pos
+  have hint : IntegrableOn (fun t => Real.exp (-1 * t) * -chatterX c t ^ 2) (Ioi 0) := by
+    refine Integrable.mono' (hE.const_mul (c ^ 2)) ((by
+      have := chatterX_continuous c
+      fun_prop : Continuous fun t => Real.exp (-1 * t) * -chatterX c t ^ 2).aestronglyMeasurable)
+      ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    have hb := chatterX_bound hc (le_of_lt ht)
+    have hsq : chatterX c t ^ 2 ≤ c ^ 2 := by
+      rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hb 2
+    rw [Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos _), abs_neg,
+      abs_of_nonneg (sq_nonneg _)]
+    nlinarith [Real.exp_pos (-1 * t)]
+  have h1 : ∫ t in Ioi (0 : ℝ), Real.exp (-1 * t) = 1 := by simpa using integral_exp_neg_Ioi_zero
+  have hle : ∫ t in Ioi (0 : ℝ), -c ^ 2 * Real.exp (-1 * t) ≤
+      ∫ t in Ioi (0 : ℝ), Real.exp (-1 * t) * -chatterX c t ^ 2 := by
+    refine setIntegral_mono_on (hE.const_mul _) hint measurableSet_Ioi fun t ht => ?_
+    have hb := chatterX_bound hc (le_of_lt ht)
+    have hsq : chatterX c t ^ 2 ≤ c ^ 2 := by
+      rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hb 2
+    nlinarith [Real.exp_pos (-1 * t)]
+  rw [integral_const_mul, h1, mul_one] at hle
+  exact hle
+
+/-- Every feasible control of the chattering problem has objective `< 0`. -/
+theorem chatter_objective_neg {x y : ℝ → ℝ}
+    (h : ExistenceFeasibleLocal (fun _ v => v) {-1, 1} (Icc (-1) 1) 0 (-1) x y) :
+    existenceObjective 1 (fun z _ => -z ^ 2) x y < 0 := by
+  obtain ⟨hmeas, hY, hint, heq, hX, -⟩ := h
+  have hint' : ∀ a b, IntervalIntegrable y volume a b := fun a b => (hint a).symm.trans (hint b)
+  have hP : Continuous fun t => ∫ s in (0 : ℝ)..t, y s :=
+    intervalIntegral.continuous_primitive hint' 0
+  have hxc : ContinuousOn x (Ici 0) :=
+    hP.continuousOn.congr fun t ht => by simpa using heq t ht
+  have hE : IntegrableOn (fun t => Real.exp (-1 * t)) (Ioi 0) := exp_neg_integrableOn_Ioi 0 one_pos
+  have hint2 : IntegrableOn (fun t => Real.exp (-1 * t) * -x t ^ 2) (Ioi 0) := by
+    refine Integrable.mono' hE ?_ ?_
+    · have : ContinuousOn (fun t => Real.exp (-1 * t) * -x t ^ 2) (Ioi 0) :=
+        (by fun_prop : Continuous fun t : ℝ => Real.exp (-1 * t)).continuousOn.mul
+          ((hxc.mono Ioi_subset_Ici_self).pow 2).neg
+      exact this.aestronglyMeasurable measurableSet_Ioi
+    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+      have hb := hX t (le_of_lt ht)
+      have hsq : x t ^ 2 ≤ 1 := by nlinarith [hb.1, hb.2]
+      rw [Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos _), abs_neg,
+        abs_of_nonneg (sq_nonneg _)]
+      nlinarith [Real.exp_pos (-1 * t)]
+  have hnp : 0 ≤ᵐ[volume.restrict (Ioi 0)] fun t => -(Real.exp (-1 * t) * -x t ^ 2) :=
+    Eventually.of_forall fun t => by
+      simp only [Pi.zero_apply, mul_neg, neg_neg]
+      exact mul_nonneg (Real.exp_pos _).le (sq_nonneg _)
+  have hle : existenceObjective 1 (fun z _ => -z ^ 2) x y ≤ 0 := by
+    have := integral_nonneg_of_ae hnp
+    rw [integral_neg] at this
+    exact neg_nonneg.1 this
+  rcases hle.lt_or_eq with hlt | hzero
+  · exact hlt
+  exfalso
+  have hz : (∫ t in Ioi (0 : ℝ), -(Real.exp (-1 * t) * -x t ^ 2)) = 0 := by
+    rw [integral_neg]
+    exact neg_eq_zero.2 hzero
+  have hae := (integral_eq_zero_iff_of_nonneg_ae hnp hint2.neg).1 hz
+  have hnull : volume {t | 0 < t ∧ x t ≠ (fun _ => (0 : ℝ)) t} = 0 := by
+    have hae' : ∀ᵐ t ∂(volume.restrict (Ioi 0)), -(Real.exp (-1 * t) * -x t ^ 2) = 0 := hae
+    rw [ae_restrict_iff' measurableSet_Ioi] at hae'
+    refine measure_eq_zero_iff_ae_notMem.2 ?_
+    filter_upwards [hae'] with t ht hmem
+    have := ht hmem.1
+    simp only [mul_neg, neg_neg, mul_eq_zero, (Real.exp_pos _).ne', false_or,
+      pow_eq_zero_iff (two_ne_zero)] at this
+    exact hmem.2 this
+  have hx0 : ∀ t, 0 ≤ t → x t = 0 := infHorizon_eq_of_null hxc continuousOn_const
+    (by rw [heq 0 le_rfl]; simp) hnull
+  have hLDT := (hint 2).ae_hasDerivAt_integral
+  have hbad : volume (Ioo (0 : ℝ) 2) = 0 := by
+    refine measure_eq_zero_iff_ae_notMem.2 ?_
+    filter_upwards [hLDT] with t ht hmem
+    have h02 : uIcc (0 : ℝ) 2 = Icc 0 2 := uIcc_of_le (by norm_num)
+    have hd := ht (by rw [h02]; exact Ioo_subset_Icc_self hmem) 0
+      (by rw [h02]; exact ⟨le_rfl, by norm_num⟩)
+    have hev : (fun s => ∫ r in (0 : ℝ)..s, y r) =ᶠ[𝓝 t] fun _ => 0 :=
+      Filter.eventually_of_mem (Ioi_mem_nhds hmem.1) fun s hs => by
+        have h1 := heq s (le_of_lt hs)
+        rw [hx0 s (le_of_lt hs)] at h1
+        simpa using h1.symm
+    have h0 := (hasDerivAt_const t (0 : ℝ)).unique (hd.congr_of_eventuallyEq hev.symm)
+    have := hY t (le_of_lt hmem.1)
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at this
+    rcases this with h | h <;> simp only [h] at h0 <;> norm_num at h0
+  simp at hbad
+
+/-- Acemoglu, Theorem 7.17 under the local reading of (7.59) (measurable controls). -/
+def printedTheorem_7_17_local : Prop :=
+  ∀ (ρ : ℝ) (f g : ℝ → ℝ → ℝ) (Y X : Set ℝ) (x0 x1 : ℝ), 0 < ρ →
+    Continuous (fun p : ℝ × ℝ => f p.1 p.2) → Continuous (fun p : ℝ × ℝ => g p.1 p.2) →
+    IsCompact Y → IsCompact X → (∃ x y, ExistenceFeasibleLocal g Y X x0 x1 x y) →
+    ∃ x y, ExistenceFeasibleLocal g Y X x0 x1 x y ∧
+      ∀ x' y', ExistenceFeasibleLocal g Y X x0 x1 x' y' →
+        existenceObjective ρ f x' y' ≤ existenceObjective ρ f x y
+
+/-- Acemoglu, Theorem 7.17, MS p. 290: false also with measurable controls, for lack of convexity
+(survey's counterexample): with `f = −x²`, `ẋ = y ∈ {−1, 1}`, `X = [−1, 1]`, every feasible
+objective is `< 0` but chattering makes it `≥ −c²` for every `c ∈ (0, 1]`. -/
+theorem theorem_7_17_printed_false_nonconvex : ¬ printedTheorem_7_17_local := by
+  intro h
+  obtain ⟨x, y, hxy, hmax⟩ := h 1 (fun z _ => -z ^ 2) (fun _ v => v) {-1, 1} (Icc (-1) 1) 0 (-1)
+    one_pos (by fun_prop) (by fun_prop) (Set.toFinite _).isCompact isCompact_Icc
+    ⟨_, _, chatter_feasible one_pos le_rfl⟩
+  have hneg := chatter_objective_neg hxy
+  set J := existenceObjective 1 (fun z _ => -z ^ 2) x y
+  set c := min 1 (Real.sqrt (-J) / 2) with hc
+  have hsq : 0 < Real.sqrt (-J) := Real.sqrt_pos.2 (by linarith)
+  have hcpos : 0 < c := lt_min one_pos (by positivity)
+  have hc2 : c ^ 2 < -J := by
+    have h1 : c ≤ Real.sqrt (-J) / 2 := min_le_right _ _
+    have h2 : Real.sqrt (-J) ^ 2 = -J := Real.sq_sqrt (by linarith)
+    nlinarith
+  have := hmax _ _ (chatter_feasible hcpos (min_le_left _ _))
+  have := chatter_objective_ge hcpos
+  linarith
+
+end ExistenceChattering
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Exercises 7.14(1), 7.17 and 7.18 (finite horizon)
+
+Acemoglu, *Introduction to Modern Economic Growth*, Exercises 7.14, 7.17 and 7.18,
+MS pp. 302–304.
+
+* Exercise 7.14(1): integration by parts,
+  `W = ∫_0^{t₁}[H + λ̇x] − λ(t₁)x(t₁) + λ(0)x₀`: `exercise_7_14_1`.
+* Exercise 7.17 (`max ∫_0^1 f(x, y)`, `ẋ = y²`, `x(0) = 0`, `x(1) = 1`) is false as printed: for
+  `f = 0`, both `y ≡ 1` and `y ≡ −1` are optimal (no uniqueness), and `y ≡ 1`, `λ ≡ 0` satisfies
+  the conditions of Theorem 7.2 (`exercise_7_17_printed_false`). With the probably intended
+  endpoint `x(1) = 0`, only `y = 0` is feasible (`exercise_7_17_corrected_feasible`) and the
+  conditions fail whenever `f_y(0, 0) ≠ 0` (`exercise_7_17_corrected`): the problem is abnormal.
+* Exercise 7.18 (`max −∫_0^1 x²`, `ẋ = y²`, `x(0) = 0`, `x(1) = 1`): every feasible payoff is
+  negative, but `x = tⁿ` gives `−1/(2n + 1)`, so no solution exists at all
+  (`exercise_7_18`).
+-/
+
+namespace Acemoglu.OptimalControl
+
+open MeasureTheory Filter Topology Set
+
+section FiniteHorizonExercises
+
+/-- Acemoglu, Exercise 7.14(1), MS p. 302: with `ẋ = g` and any differentiable `λ`,
+`∫_0^{t₁} f = ∫_0^{t₁}[f + λg + λ̇x] − λ(t₁)x(t₁) + λ(0)x(0)`. -/
+theorem exercise_7_14_1 {f g : ℝ → ℝ → ℝ → ℝ} {x y lam lam' : ℝ → ℝ} {t1 : ℝ}
+    (hx : ∀ t ∈ uIcc 0 t1, HasDerivAt x (g t (x t) (y t)) t)
+    (hl : ∀ t ∈ uIcc 0 t1, HasDerivAt lam (lam' t) t)
+    (hf : IntervalIntegrable (fun t => f t (x t) (y t)) volume 0 t1)
+    (hg : IntervalIntegrable (fun t => g t (x t) (y t)) volume 0 t1)
+    (hl' : IntervalIntegrable lam' volume 0 t1) :
+    ∫ t in (0 : ℝ)..t1, f t (x t) (y t) =
+      (∫ t in (0 : ℝ)..t1, (f t (x t) (y t) + lam t * g t (x t) (y t) + lam' t * x t)) -
+        lam t1 * x t1 + lam 0 * x 0 := by
+  have hlc : ContinuousOn lam (uIcc 0 t1) := fun t ht => (hl t ht).continuousAt.continuousWithinAt
+  have hxc : ContinuousOn x (uIcc 0 t1) := fun t ht => (hx t ht).continuousAt.continuousWithinAt
+  have hibp := intervalIntegral.integral_mul_deriv_eq_deriv_mul hl hx hl' hg
+  have h1 : IntervalIntegrable (fun t => lam t * g t (x t) (y t)) volume 0 t1 :=
+    hg.continuousOn_mul hlc
+  have h2 : IntervalIntegrable (fun t => lam' t * x t) volume 0 t1 := hl'.mul_continuousOn hxc
+  rw [intervalIntegral.integral_add (hf.add h1) h2, intervalIntegral.integral_add hf h1, hibp]
+  ring
+
+/-- Exercises 7.17–7.18: feasibility for `ẋ = y²` on `[0, 1]` with `x(0) = 0`, `x(1) = x₁`
+(continuous control). -/
+def SquareControlFeasible (x1 : ℝ) (x y : ℝ → ℝ) : Prop :=
+  Continuous y ∧ (∀ t ∈ Icc (0 : ℝ) 1, HasDerivAt x (y t ^ 2) t) ∧ x 0 = 0 ∧ x 1 = x1
+
+/-- Acemoglu, Exercise 7.17 as printed, MS p. 304: for every `C¹` `f`, the problem has a solution,
+unique on `[0, 1]`, and it violates the conditions of Theorem 7.2 (no `C¹` costate with
+`f_y + λ·2y = 0` and `λ̇ = −f_x` on `[0, 1]`). -/
+def printedExercise_7_17 : Prop :=
+  ∀ (f fx fy : ℝ → ℝ → ℝ), ContDiff ℝ 1 (fun p : ℝ × ℝ => f p.1 p.2) →
+    (∀ z v, HasDerivAt (fun z => f z v) (fx z v) z) →
+    (∀ z v, HasDerivAt (fun v => f z v) (fy z v) v) →
+    ∃ x y, SquareControlFeasible 1 x y ∧
+      (∀ x' y', SquareControlFeasible 1 x' y' →
+        ∫ t in (0 : ℝ)..1, f (x' t) (y' t) ≤ ∫ t in (0 : ℝ)..1, f (x t) (y t)) ∧
+      (∀ x' y', SquareControlFeasible 1 x' y' →
+        (∫ t in (0 : ℝ)..1, f (x t) (y t)) ≤ ∫ t in (0 : ℝ)..1, f (x' t) (y' t) →
+        ∀ t ∈ Icc (0 : ℝ) 1, x' t = x t ∧ y' t = y t) ∧
+      ¬ ∃ lam : ℝ → ℝ, ∀ t ∈ Icc (0 : ℝ) 1, fy (x t) (y t) + lam t * (2 * y t) = 0 ∧
+        HasDerivAt lam (-(fx (x t) (y t) + lam t * 0)) t
+
+/-- `x = t`, `y ≡ c` with `c² = 1` is feasible. -/
+theorem squareControl_linear {c : ℝ} (hc : c ^ 2 = 1) :
+    SquareControlFeasible 1 (fun t => t) (fun _ => c) :=
+  ⟨continuous_const, fun t _ => by rw [hc]; exact hasDerivAt_id' t, rfl, rfl⟩
+
+/-- Acemoglu, Exercise 7.17, MS p. 304: false as printed. For `f = 0` every feasible pair is
+optimal; `y ≡ 1` and `y ≡ −1` are distinct solutions, and every solution together with `λ ≡ 0`
+satisfies the conditions of Theorem 7.2. -/
+theorem exercise_7_17_printed_false : ¬ printedExercise_7_17 := by
+  intro h
+  obtain ⟨x, y, hxy, -, huniq, hviol⟩ := h (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0)
+    contDiff_const (fun z _ => hasDerivAt_const z _) (fun _ v => hasDerivAt_const v _)
+  apply hviol
+  exact ⟨fun _ => 0, fun t _ => ⟨by ring, by simpa using hasDerivAt_const t (0 : ℝ)⟩⟩
+
+/-- Exercise 7.17 (non-uniqueness): for `f = 0`, the two feasible pairs `y ≡ 1`, `y ≡ −1` have
+the same (maximal) payoff and differ. -/
+theorem exercise_7_17_not_unique :
+    SquareControlFeasible 1 (fun t => t) (fun _ => 1) ∧
+      SquareControlFeasible 1 (fun t => t) (fun _ => -1) ∧ (fun _ : ℝ => (1 : ℝ)) 0 ≠ -1 :=
+  ⟨squareControl_linear (by norm_num), squareControl_linear (by norm_num), by norm_num⟩
+
+/-- Exercise 7.17 corrected (endpoint `x(1) = 0`): the only feasible control is `0` on `(0, 1)`
+(and the state is `0` on `[0, 1]`). -/
+theorem exercise_7_17_corrected_feasible {x y : ℝ → ℝ} (h : SquareControlFeasible 0 x y) :
+    (∀ t ∈ Icc (0 : ℝ) 1, x t = 0) ∧ ∀ t ∈ Ioo (0 : ℝ) 1, y t = 0 := by
+  obtain ⟨-, hd, h0, h1⟩ := h
+  have hmono : MonotoneOn x (Icc 0 1) := by
+    refine monotoneOn_of_hasDerivWithinAt_nonneg (f' := fun t => y t ^ 2) (convex_Icc 0 1)
+      (fun t ht => (hd t ht).continuousAt.continuousWithinAt) (fun t ht => ?_)
+      (fun t _ => sq_nonneg (y t))
+    rw [interior_Icc] at ht
+    exact (hd t (Ioo_subset_Icc_self ht)).hasDerivWithinAt
+  have hx : ∀ t ∈ Icc (0 : ℝ) 1, x t = 0 := by
+    intro t ht
+    have a := hmono ⟨le_rfl, zero_le_one⟩ ht ht.1
+    have b := hmono ht ⟨zero_le_one, le_rfl⟩ ht.2
+    rw [h0] at a
+    rw [h1] at b
+    linarith
+  refine ⟨hx, fun t ht => ?_⟩
+  have hev : x =ᶠ[𝓝 t] fun _ => 0 :=
+    Filter.eventually_of_mem (Ioo_mem_nhds ht.1 ht.2) fun s hs => hx s (Ioo_subset_Icc_self hs)
+  have := (hasDerivAt_const t (0 : ℝ)).unique
+    ((hd t (Ioo_subset_Icc_self ht)).congr_of_eventuallyEq hev.symm)
+  exact pow_eq_zero_iff (n := 2) (by norm_num) |>.1 this.symm
+
+/-- Exercise 7.17 corrected: with `x(1) = 0` and `f_y(0, 0) ≠ 0`, no costate satisfies
+`f_y + λ·2y = 0` at the (only) feasible pair: the problem is abnormal, so Theorem 7.2 as
+printed (without `λ₀`) fails. -/
+theorem exercise_7_17_corrected {fy : ℝ → ℝ → ℝ} (hfy : fy 0 0 ≠ 0) {x y : ℝ → ℝ}
+    (h : SquareControlFeasible 0 x y) :
+    ¬ ∃ lam : ℝ → ℝ, ∀ t ∈ Ioo (0 : ℝ) 1, fy (x t) (y t) + lam t * (2 * y t) = 0 := by
+  rintro ⟨lam, hlam⟩
+  obtain ⟨hx, hy⟩ := exercise_7_17_corrected_feasible h
+  have ht : (1 / 2 : ℝ) ∈ Ioo (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  have := hlam _ ht
+  rw [hx _ (Ioo_subset_Icc_self ht), hy _ ht, mul_zero, mul_zero, add_zero] at this
+  exact hfy this
+
+/-- Acemoglu, Exercise 7.18, MS p. 304: `max −∫_0^1 x²` subject to `ẋ = y²`, `x(0) = 0`,
+`x(1) = 1` has no solution (with continuous control, a fortiori no continuously differentiable
+one): every feasible payoff is negative, while `x = tⁿ` gives `−1/(2n + 1) → 0`. -/
+theorem exercise_7_18 :
+    ¬ ∃ x y, SquareControlFeasible 1 x y ∧ ∀ x' y', SquareControlFeasible 1 x' y' →
+      -(∫ t in (0 : ℝ)..1, x' t ^ 2) ≤ -(∫ t in (0 : ℝ)..1, x t ^ 2) := by
+  rintro ⟨x, y, ⟨-, hd, -, h1⟩, hmax⟩
+  have hxc : ContinuousOn x (Icc 0 1) := fun t ht => (hd t ht).continuousAt.continuousWithinAt
+  have hpos : 0 < ∫ t in (0 : ℝ)..1, x t ^ 2 :=
+    intervalIntegral.integral_pos zero_lt_one (hxc.pow 2) (fun t _ => sq_nonneg _)
+      ⟨1, ⟨zero_le_one, le_rfl⟩, by rw [h1]; norm_num⟩
+  obtain ⟨n, hn⟩ := exists_nat_gt (1 / (∫ t in (0 : ℝ)..1, x t ^ 2))
+  set m := n + 2 with hm
+  have hfeas : SquareControlFeasible 1 (fun t => t ^ m) (fun t => Real.sqrt (m * t ^ (m - 1))) := by
+    refine ⟨by fun_prop, fun t ht => ?_, by simp [hm], by simp⟩
+    rw [Real.sq_sqrt (by have := pow_nonneg ht.1 (m - 1); positivity)]
+    exact hasDerivAt_pow m t
+  have := hmax _ _ hfeas
+  have hint : ∫ t in (0 : ℝ)..1, (t ^ m) ^ 2 = 1 / (2 * m + 1) := by
+    simp_rw [← pow_mul]
+    rw [integral_pow]
+    push_cast
+    ring_nf
+  rw [hint] at this
+  have hm' : (n : ℝ) + 1 ≤ 2 * (m : ℝ) + 1 := by rw [hm]; push_cast; linarith
+  have h2 : 1 / (2 * (m : ℝ) + 1) < ∫ t in (0 : ℝ)..1, x t ^ 2 := by
+    rw [div_lt_iff₀ (by positivity)]
+    rw [div_lt_iff₀ hpos] at hn
+    nlinarith
+  linarith
+
+end FiniteHorizonExercises
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Optimal growth in continuous time (Acemoglu §7.7, Exercise 7.23)
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.7, MS pp. 291–292, and Exercise 7.23,
+MS pp. 305–306. The planner maximises `∫ e^{-ρt} u(c) dt` subject to
+`k̇ = f(k) - δk - c`. Paths are `RamseyCassKoopmans.FeasiblePath f δ` (continuous controls,
+positive consumption, nonnegative capital; investment of either sign).
+
+* (7.60) and the necessary conditions: `optimalGrowthHamiltonian` (equal to the
+  RamseyCassKoopmans `currentHamiltonian`, `equation_7_60_eq_currentHamiltonian`), its partial
+  derivatives `equation_7_60_hasDerivAt_c`, `equation_7_60_hasDerivAt_k`, positivity of the costate
+  (`section_7_7_costate_pos`) and joint concavity of `Ĥ` in `(k, c)` (`section_7_7_concave`).
+* Sufficiency (the application of Theorem 7.15): a feasible path with `μ = u'(c)`, the costate
+  equation `μ(f'(k) - δ) = ρμ - μ̇` and `lim e^{-ρt} μ k = 0` is optimal against every feasible
+  path with finite welfare (`section_7_7_sufficiency`, from RamseyCassKoopmans'
+  `cassSupportingPrices` and `finite_horizon_comparison`); instance
+  `section_7_7_sufficiency_instance`.
+* Existence and characterisation from any `k(0) > 0` (`section_7_7_existence`, RamseyCassKoopmans'
+  `cass_general_dynamic`).
+* The restriction to `k ≤ k̄` "without loss of generality" is impossible when `k(0) > k̄`
+  (`section_7_7_restriction_printed_false`).
+* Exercise 7.23: Euler equation (`exercise_7_23_1`), sufficiency of Euler + transversality
+  (`exercise_7_23_2`, the case `δ = 0` of `section_7_7_sufficiency`), the unique steady state
+  `g'(x*) = ρ` (`exercise_7_23_3_steady_state`) and optimality of the stationary path from
+  `x(0) = x*` (`exercise_7_23_3_stationary`).
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Filter Topology Set
+open RamseyCassKoopmans
+
+section OptimalGrowthHamiltonian
+
+/-- Acemoglu, (7.60), MS p. 291: the current-value Hamiltonian
+`Ĥ(k, c, μ) = u(c) + μ (f(k) - δk - c)`. -/
+def optimalGrowthHamiltonian (u f : ℝ → ℝ) (δ k c μ : ℝ) : ℝ := u c + μ * (f k - δ * k - c)
+
+/-- (7.60) is RamseyCassKoopmans' `currentHamiltonian` with `g(k) = f(k) - δk`. -/
+theorem equation_7_60_eq_currentHamiltonian (u f : ℝ → ℝ) (δ : ℝ) (k c μ : ℝ → ℝ) (t : ℝ) :
+    optimalGrowthHamiltonian u f δ (k t) (c t) (μ t) =
+      currentHamiltonian u (fun x => f x - δ * x) k c μ t := rfl
+
+/-- Acemoglu, §7.7, MS p. 291: `Ĥ_c = u'(c) - μ`. -/
+theorem equation_7_60_hasDerivAt_c {u f : ℝ → ℝ} {u'c δ k c μ : ℝ} (hu : HasDerivAt u u'c c) :
+    HasDerivAt (fun c => optimalGrowthHamiltonian u f δ k c μ) (u'c - μ) c := by
+  have := hu.add (((hasDerivAt_id c).const_sub (f k - δ * k)).const_mul μ)
+  refine this.congr_deriv ?_
+  ring
+
+/-- Acemoglu, §7.7, MS p. 291: `Ĥ_k = μ (f'(k) - δ)`. -/
+theorem equation_7_60_hasDerivAt_k {u f : ℝ → ℝ} {f'k δ k c μ : ℝ} (hf : HasDerivAt f f'k k) :
+    HasDerivAt (fun k => optimalGrowthHamiltonian u f δ k c μ) (μ * (f'k - δ)) k := by
+  have := (((hf.sub ((hasDerivAt_id k).const_mul δ)).sub_const c).const_mul μ).const_add (u c)
+  refine this.congr_deriv ?_
+  ring
+
+/-- Acemoglu, §7.7, MS p. 292: `Ĥ_c = 0` and `u' > 0` give `μ > 0`. -/
+theorem section_7_7_costate_pos {u'c μ : ℝ} (hfoc : u'c - μ = 0) (hu' : 0 < u'c) : 0 < μ := by
+  linarith
+
+/-- Acemoglu, §7.7, MS p. 292: for `μ ≥ 0`, concave `u` and concave `f`, the Hamiltonian is
+jointly concave in `(k, c)` (the text says strictly concave; concavity is what Theorem 7.15
+uses). -/
+theorem section_7_7_concave {u f : ℝ → ℝ} {δ μ : ℝ} (hμ : 0 ≤ μ) (hu : ConcaveOn ℝ (Ioi 0) u)
+    (hf : ConcaveOn ℝ (Ici 0) f) :
+    ConcaveOn ℝ (Ici 0 ×ˢ Ioi 0) (fun p : ℝ × ℝ => optimalGrowthHamiltonian u f δ p.1 p.2 μ) := by
+  have h1 : ConcaveOn ℝ (Ici 0 ×ˢ Ioi 0) (fun p : ℝ × ℝ => u p.2) :=
+    (hu.comp_linearMap (LinearMap.snd ℝ ℝ ℝ)).subset (fun p hp => hp.2)
+      ((convex_Ici 0).prod (convex_Ioi 0))
+  have h2 : ConcaveOn ℝ (Ici 0 ×ˢ Ioi 0) (fun p : ℝ × ℝ => f p.1) :=
+    (hf.comp_linearMap (LinearMap.fst ℝ ℝ ℝ)).subset (fun p hp => hp.1)
+      ((convex_Ici 0).prod (convex_Ioi 0))
+  have h3 : ConcaveOn ℝ (Ici 0 ×ˢ Ioi 0) (fun p : ℝ × ℝ => -(δ * p.1) - p.2) :=
+    (LinearMap.concaveOn (-(δ • LinearMap.fst ℝ ℝ ℝ) - LinearMap.snd ℝ ℝ ℝ)
+      ((convex_Ici 0).prod (convex_Ioi 0)))
+  have := h1.add ((h2.add h3).smul hμ)
+  refine this.congr fun p _ => ?_
+  simp only [optimalGrowthHamiltonian, Pi.add_apply, smul_eq_mul]
+  ring
+
+end OptimalGrowthHamiltonian
+
+section OptimalGrowthSufficiency
+
+/-- Acemoglu, §7.7, MS pp. 291–292 (the application of Theorem 7.15): a feasible path with
+positive capital, a current-value costate `μ = u'(c)` (`Ĥ_c = 0`) obeying
+`Ĥ_k = μ(f'(k) - δ) = ρμ - μ̇`, and the transversality condition `lim e^{-ρt} μ(t) k(t) = 0`,
+attains at least the welfare of every feasible path from the same initial capital whose welfare
+is finite. Here `u` and `f` are concave and differentiable with continuous derivatives on
+`(0, ∞)` and `u' > 0`; competitors may disinvest. -/
+theorem section_7_7_sufficiency (f U μ μd : ℝ → ℝ) (ρ δ Ja : ℝ) (a : FeasiblePath f δ)
+    (hfconc : ConcaveOn ℝ (Ici 0) f) (hUconc : ConcaveOn ℝ (Ioi 0) U)
+    (hUcont : ContinuousOn U (Ioi 0)) (hfderiv : ∀ k, 0 < k → DifferentiableAt ℝ f k)
+    (hUderiv : ∀ c, 0 < c → DifferentiableAt ℝ U c) (hfprime : ContinuousOn (deriv f) (Ioi 0))
+    (hUprime : ContinuousOn (deriv U) (Ioi 0)) (hUpos : ∀ c, 0 < c → 0 < deriv U c)
+    (hak : ∀ t, 0 ≤ t → 0 < a.capital t)
+    (hfoc : ∀ t, 0 ≤ t → deriv U (a.consumption t) - μ t = 0)
+    (hμd : ∀ t, 0 ≤ t → HasDerivAt μ (μd t) t)
+    (hcostate : ∀ t, 0 ≤ t → μ t * (deriv f (a.capital t) - δ) = ρ * μ t - μd t)
+    (htvc : Tendsto (fun t => Real.exp (-ρ * t) * μ t * a.capital t) atTop (𝓝 0))
+    (ha : HasWelfare U (discount ρ) a.consumption Ja) :
+    ∀ (b : FeasiblePath f δ) (Jb : ℝ), b.capital 0 = a.capital 0 →
+      HasWelfare U (discount ρ) b.consumption Jb → Jb ≤ Ja := by
+  intro b Jb hinit hb
+  have hμ : ∀ t, 0 ≤ t → μ t = deriv U (a.consumption t) := fun t ht => by
+    linarith [hfoc t ht]
+  have hq : ∀ t, 0 ≤ t → HasDerivAt μ
+      ((ρ + δ) * μ t - deriv U (a.consumption t) * deriv f (a.capital t)) t := by
+    intro t ht
+    refine (hμd t ht).congr_deriv ?_
+    rw [← hμ t ht]
+    linarith [hcostate t ht]
+  have hmu : ∀ t, 0 ≤ t → 0 ≤ deriv U (a.consumption t) :=
+    fun t ht => (hUpos _ (a.consumption_pos t ht)).le
+  let v := cassSupportingPrices f U μ ρ δ a hfconc hUconc hUcont hfderiv hUderiv hfprime hUprime
+    hak hmu hq
+  have halloc : AllocationComparison v b := by
+    refine allocation_of_interior v fun t ht => ?_
+    change discount ρ t * μ t = discount ρ t * deriv U (a.consumption t)
+    rw [hμ t ht]
+  have hbound : ∀ T, 0 ≤ T → welfare U (discount ρ) b.consumption T -
+      welfare U (discount ρ) a.consumption T ≤ Real.exp (-ρ * T) * μ T * a.capital T := by
+    intro T hT
+    have h1 := finite_horizon_comparison v b halloc hinit.symm hT
+    have h2 : boundary v.price a.capital b.capital T =
+        Real.exp (-ρ * T) * μ T * (a.capital T - b.capital T) := rfl
+    have hμT : 0 ≤ μ T := by rw [hμ T hT]; exact hmu T hT
+    have hp : 0 ≤ Real.exp (-ρ * T) * μ T := mul_nonneg (Real.exp_pos _).le hμT
+    have hbk := b.capital_nonneg T hT
+    rw [h2] at h1
+    nlinarith
+  have := le_of_tendsto_of_tendsto (hb.sub ha) htvc (eventually_atTop.2 ⟨0, hbound⟩)
+  linarith
+
+/-- Non-vacuity of `section_7_7_sufficiency`: with `f(k) = 2k`, `u = log`, `ρ = δ = 1`, the
+stationary path `k = c = 1`, `μ = 1` satisfies every hypothesis, so it is optimal. -/
+theorem section_7_7_sufficiency_instance :
+    ∃ a : FeasiblePath (fun k => 2 * k) 1, a.capital 0 = 1 ∧
+      HasWelfare Real.log (discount 1) a.consumption 0 ∧
+      ∀ (b : FeasiblePath (fun k => 2 * k) 1) (Jb : ℝ), b.capital 0 = a.capital 0 →
+        HasWelfare Real.log (discount 1) b.consumption Jb → Jb ≤ 0 := by
+  have hres : (1 : ℝ) + 1 * 1 = (fun k : ℝ => 2 * k) 1 := by norm_num
+  set a := stationaryPath (fun k : ℝ => 2 * k) 1 1 1 zero_le_one one_pos hres
+  have hW : HasWelfare Real.log (discount 1) a.consumption 0 := by
+    have := stationaryPath_hasWelfare (fun k : ℝ => 2 * k) Real.log 1 1 1 1 zero_le_one one_pos
+      hres one_pos
+    simp only [Real.log_one, zero_div] at this
+    exact this
+  have hdf : ∀ k, deriv (fun k : ℝ => 2 * k) k = 2 := fun k => by
+    simp
+  have hdlog : deriv Real.log = fun x => x⁻¹ := funext Real.deriv_log
+  refine ⟨a, rfl, hW, section_7_7_sufficiency (fun k => 2 * k) Real.log (fun _ => 1) (fun _ => 0)
+    1 1 0 a ?_ (strictConcaveOn_log_Ioi.concaveOn)
+    (Real.continuousOn_log.mono fun x hx => ne_of_gt hx) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ hW⟩
+  · refine ⟨convex_Ici 0, fun x _ y _ p q _ _ _ => le_of_eq ?_⟩
+    simp only [smul_eq_mul]
+    ring
+  · exact fun k _ => ((hasDerivAt_id k).const_mul (2 : ℝ)).differentiableAt
+  · exact fun c hc => Real.differentiableAt_log (ne_of_gt hc)
+  · rw [funext hdf]
+    exact continuousOn_const
+  · rw [hdlog]
+    exact continuousOn_inv₀.mono fun x hx => ne_of_gt hx
+  · intro c hc
+    rw [hdlog]
+    exact inv_pos.2 hc
+  · intro t _
+    exact one_pos
+  · intro t _
+    change deriv Real.log 1 - 1 = 0
+    rw [hdlog]
+    norm_num
+  · intro t _
+    exact hasDerivAt_const t 1
+  · intro t _
+    change 1 * (deriv (fun k : ℝ => 2 * k) 1 - 1) = 1 * 1 - 0
+    rw [hdf]
+    norm_num
+  · change Tendsto (fun t => Real.exp (-1 * t) * 1 * 1) atTop (𝓝 0)
+    simpa using Real.tendsto_exp_neg_atTop_nhds_zero
+
+/-- Acemoglu, §7.7, MS p. 292: "characterizing the solution of these necessary conditions also
+establishes the existence of a solution". With `ρ, δ > 0`, strictly concave `f` with `f(0) = 0`
+and Inada conditions, and strictly concave `u` with `u'' < 0` and `u'(0+) = ∞` (all `C²`), from
+every `k(0) > 0` there is an optimal path (within the Cass class: continuous controls,
+nonnegative investment) converging monotonically to the modified golden rule `f'(k*) = ρ + δ`.
+This is RamseyCassKoopmans' `cass_general_dynamic`. -/
+theorem section_7_7_existence (f U : ℝ → ℝ) (ρ δ k0 : ℝ) (hρ : 0 < ρ) (hδ : 0 < δ) (hk0 : 0 < k0)
+    (hfconc : StrictConcaveOn ℝ (Ici 0) f) (hfzero : f 0 = 0)
+    (hfdiff : ∀ k, 0 < k → DifferentiableAt ℝ f k) (hfprime : ContinuousOn (deriv f) (Ioi 0))
+    (hfprimepos : ∀ k, 0 < k → 0 < deriv f k)
+    (hfsecond : ∀ k, 0 < k → DifferentiableAt ℝ (deriv f) k)
+    (hfsecondcont : ContinuousOn (deriv (deriv f)) (Ioi 0))
+    (hfInada0 : Tendsto (deriv f) (𝓝[>] (0 : ℝ)) atTop)
+    (hfInadaTop : Tendsto (deriv f) atTop (𝓝 (0 : ℝ)))
+    (hUconc : StrictConcaveOn ℝ (Ioi 0) U) (hUdiff : ∀ c, 0 < c → DifferentiableAt ℝ U c)
+    (hUprimepos : ∀ c, 0 < c → 0 < deriv U c)
+    (hUsecond : ∀ c, 0 < c → DifferentiableAt ℝ (deriv U) c)
+    (hUsecondcont : ContinuousOn (deriv (deriv U)) (Ioi 0))
+    (hUsecondneg : ∀ c, 0 < c → deriv (deriv U) c < 0)
+    (hUInada0 : Tendsto (deriv U) (𝓝[>] (0 : ℝ)) atTop) :
+    ∃ ks : ℝ, 0 < ks ∧ deriv f ks = ρ + δ ∧
+      ∃ a : FeasiblePath f δ, ∃ J : ℝ, a.capital 0 = k0 ∧ IsCassOptimal U ρ a J ∧
+        Tendsto a.capital atTop (𝓝 ks) ∧ Tendsto a.consumption atTop (𝓝 (f ks - δ * ks)) ∧
+        (k0 < ks → StrictMonoOn a.capital (Ici 0)) ∧ (ks < k0 → StrictAntiOn a.capital (Ici 0)) ∧
+        (k0 < ks → StrictMonoOn a.consumption (Ici 0)) ∧
+        (ks < k0 → StrictAntiOn a.consumption (Ici 0)) := by
+  obtain ⟨ks, hks, hst, a, J, ha0, hopt, hk, hc, h1, h2, h3, h4, -⟩ :=
+    cass_general_dynamic f U ρ δ k0 hρ hδ hk0 hfconc hfzero hfdiff hfprime hfprimepos hfsecond
+      hfsecondcont hfInada0 hfInadaTop hUconc hUdiff hUprimepos hUsecond hUsecondcont
+      hUsecondneg hUInada0
+  exact ⟨ks, hks, hst, a, J, ha0, hopt, hk, hc, h1, h2, h3, h4⟩
+
+/-- Acemoglu, §7.7, MS p. 291, as printed: one may restrict attention "without loss of
+generality" to `k(t) ∈ [0, k̄]` (`f'(k̄) = δ`). When `k(0) > k̄` no feasible path satisfies the
+restriction, since it already fails at `t = 0`; the restriction is harmless only for
+`k(0) ≤ k̄` (or eventually, after the capital stock has fallen below `k̄`). -/
+theorem section_7_7_restriction_printed_false {f : ℝ → ℝ} {δ kbar k0 : ℝ} (h : kbar < k0) :
+    ¬ ∃ a : FeasiblePath f δ, a.capital 0 = k0 ∧ ∀ t, 0 ≤ t → a.capital t ≤ kbar := by
+  rintro ⟨a, ha0, hle⟩
+  have := hle 0 le_rfl
+  linarith
+
+end OptimalGrowthSufficiency
+
+section Exercise723
+
+/-- Acemoglu, Exercise 7.23(1), MS p. 306: with `Ĥ = u(c) + μ(g(x) - c)`, the conditions
+`μ = u'(c)` and `Ĥ_x = μ g'(x) = ρμ - μ̇` give the Euler equation
+`ċ = -(u'(c)/u''(c)) (g'(x) - ρ)`. -/
+theorem exercise_7_23_1 {u' c μ : ℝ → ℝ} {u''c cd μd g'x ρ t : ℝ}
+    (hμ : ∀ s, μ s = u' (c s)) (hu' : HasDerivAt u' u''c (c t)) (hu'' : u''c ≠ 0)
+    (hc : HasDerivAt c cd t) (hμd : HasDerivAt μ μd t) (hcostate : μ t * g'x = ρ * μ t - μd) :
+    cd = -(u' (c t) / u''c) * (g'x - ρ) := by
+  have hfun : μ = fun s => u' (c s) := funext hμ
+  have h1 : HasDerivAt μ (u''c * cd) t := by rw [hfun]; exact hu'.comp t hc
+  have h2 := hμd.unique h1
+  rw [hμ t] at hcostate
+  field_simp
+  linarith
+
+/-- Acemoglu, Exercise 7.23(2), MS p. 306, sufficiency: for `ẋ = g(x) - c` (paths
+`FeasiblePath g 0`), the Euler conditions (`μ = u'(c)`, `μ g'(x) = ρμ - μ̇`) and the
+transversality condition `lim e^{-ρt} μ x = 0` imply optimality against every feasible path
+with finite welfare. (Necessity of the transversality condition is not formalised.) -/
+theorem exercise_7_23_2 (g U μ μd : ℝ → ℝ) (ρ Ja : ℝ) (a : FeasiblePath g 0)
+    (hgconc : ConcaveOn ℝ (Ici 0) g) (hUconc : ConcaveOn ℝ (Ioi 0) U)
+    (hUcont : ContinuousOn U (Ioi 0)) (hgderiv : ∀ x, 0 < x → DifferentiableAt ℝ g x)
+    (hUderiv : ∀ c, 0 < c → DifferentiableAt ℝ U c) (hgprime : ContinuousOn (deriv g) (Ioi 0))
+    (hUprime : ContinuousOn (deriv U) (Ioi 0)) (hUpos : ∀ c, 0 < c → 0 < deriv U c)
+    (hax : ∀ t, 0 ≤ t → 0 < a.capital t)
+    (hfoc : ∀ t, 0 ≤ t → deriv U (a.consumption t) - μ t = 0)
+    (hμd : ∀ t, 0 ≤ t → HasDerivAt μ (μd t) t)
+    (hcostate : ∀ t, 0 ≤ t → μ t * deriv g (a.capital t) = ρ * μ t - μd t)
+    (htvc : Tendsto (fun t => Real.exp (-ρ * t) * μ t * a.capital t) atTop (𝓝 0))
+    (ha : HasWelfare U (discount ρ) a.consumption Ja) :
+    ∀ (b : FeasiblePath g 0) (Jb : ℝ), b.capital 0 = a.capital 0 →
+      HasWelfare U (discount ρ) b.consumption Jb → Jb ≤ Ja :=
+  section_7_7_sufficiency g U μ μd ρ 0 Ja a hgconc hUconc hUcont hgderiv hUderiv hgprime hUprime
+    hUpos hax hfoc hμd (fun t ht => by rw [sub_zero]; exact hcostate t ht) htvc ha
+
+/-- Acemoglu, Exercise 7.23(3), MS p. 306: under the Inada conditions on `g` there is exactly
+one steady state `x* > 0`, with `g'(x*) = ρ`. -/
+theorem exercise_7_23_3_steady_state (g' : ℝ → ℝ) {ρ : ℝ} (hρ : 0 < ρ)
+    (hcont : ContinuousOn g' (Ioi 0)) (hanti : StrictAntiOn g' (Ioi 0))
+    (h0 : Tendsto g' (𝓝[>] (0 : ℝ)) atTop) (htop : Tendsto g' atTop (𝓝 0)) :
+    ∃! xs : ℝ, 0 < xs ∧ g' xs = ρ :=
+  existsUnique_positive_root_of_inada g' ρ hρ hcont hanti h0 htop
+
+/-- Acemoglu, Exercise 7.23(3), MS p. 306: starting at the steady state (`g'(x*) = ρ`,
+`g(x*) > 0`), the stationary path `x = x*`, `c = g(x*)` is optimal against every feasible path
+with finite welfare. -/
+theorem exercise_7_23_3_stationary (g U : ℝ → ℝ) {ρ xs : ℝ} (hρ : 0 < ρ) (hxs : 0 < xs)
+    (hg : deriv g xs = ρ) (hgpos : 0 < g xs)
+    (hgconc : ConcaveOn ℝ (Ici 0) g) (hUconc : ConcaveOn ℝ (Ioi 0) U)
+    (hUcont : ContinuousOn U (Ioi 0)) (hgderiv : ∀ x, 0 < x → DifferentiableAt ℝ g x)
+    (hUderiv : ∀ c, 0 < c → DifferentiableAt ℝ U c) (hgprime : ContinuousOn (deriv g) (Ioi 0))
+    (hUprime : ContinuousOn (deriv U) (Ioi 0)) (hUpos : ∀ c, 0 < c → 0 < deriv U c) :
+    ∃ a : FeasiblePath g 0, a.capital 0 = xs ∧ (∀ t, a.consumption t = g xs) ∧
+      HasWelfare U (discount ρ) a.consumption (U (g xs) / ρ) ∧
+      ∀ (b : FeasiblePath g 0) (Jb : ℝ), b.capital 0 = xs →
+        HasWelfare U (discount ρ) b.consumption Jb → Jb ≤ U (g xs) / ρ := by
+  have hres : g xs + 0 * xs = g xs := by ring
+  set a := stationaryPath g 0 xs (g xs) hxs.le hgpos hres
+  have hW := stationaryPath_hasWelfare g U 0 xs (g xs) ρ hxs.le hgpos hres hρ
+  refine ⟨a, rfl, fun _ => rfl, hW, fun b Jb hb hJb => ?_⟩
+  refine exercise_7_23_2 g U (fun _ => deriv U (g xs)) (fun _ => 0) ρ _ a hgconc hUconc hUcont
+    hgderiv hUderiv hgprime hUprime hUpos (fun _ _ => hxs) (fun _ _ => sub_self _)
+    (fun t _ => hasDerivAt_const t _) (fun _ _ => ?_) ?_ hW b Jb hb hJb
+  · change deriv U (g xs) * deriv g xs = ρ * deriv U (g xs) - 0
+    rw [hg]
+    ring
+  · change Tendsto (fun t => Real.exp (-ρ * t) * deriv U (g xs) * xs) atTop (𝓝 0)
+    have := ((Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg
+      (neg_neg_of_pos hρ))).mul_const (deriv U (g xs))).mul_const xs
+    simpa using this
+
+end Exercise723
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Linear saddle paths and stable manifolds (Acemoglu §7.8, Theorems 7.18–7.19)
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.8, MS pp. 294–295.
+
+* `stableEigenCount A`: the number of eigenvalues of `A` with negative real part, counted with
+  algebraic multiplicity (complex roots of the characteristic polynomial).
+* `saddleStableSpace A`: the real stable subspace, the real points of the sum of the generalised
+  eigenspaces of eigenvalues with negative real part. Its dimension is `stableEigenCount A`
+  (`saddle_finrank_real`, `saddle_finrank_complex`: the complex subspace is closed under
+  conjugation, and `LinearMap.finrank_maxGenEigenspace_eq` gives the algebraic multiplicities).
+* Theorem 7.18: `theorem_7_18` (an `m`-dimensional invariant subspace `E` such that from every
+  `x(0) ∈ x* + E` the unique solution of `ẋ = Ax + b` converges to `x*`), the affine form
+  `theorem_7_18_affine`, and the hyperbolic case `theorem_7_18_hyperbolic` (a solution converges
+  if and only if `x(0) - x* ∈ E`; via `saddle_decomposition` and `saddle_unstable_eq_zero`).
+  As printed the stable set is a linear subspace: `theorem_7_18_printed_false`.
+* Theorem 7.19: the conclusion `StableManifoldConclusion` (an `m`-dimensional graph over a
+  subspace, inside an open neighbourhood, of initial values with unique convergent solutions) and
+  the statement `StableManifoldStatement` (programme decision 6: not proved in general). Proved for
+  linear systems (`theorem_7_19_linear`, `theorem_7_19_affine_instance`) and for the nonlinear
+  system `ẋ₀ = -x₀`, `ẋ₁ = x₁ + x₀²` with the curved stable manifold `x₁ = -x₀²/3`
+  (`theorem_7_19_example`, `theorem_7_19_example_instance`, hypotheses checked).
+* `2 × 2` saddles: a real `2 × 2` matrix with negative determinant has real eigenvalues
+  `l₁ < 0 < l₂` (`saddle2_eigen`), one stable eigenvalue (`saddle2_stableEigenCount`) and is
+  hyperbolic (`saddle2_hyperbolic`); used for Exercise 7.24(3).
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Filter Topology Set NormedSpace Matrix Module
+open Acemoglu.DifferentialEquations Acemoglu.Solow
+
+section LinearSaddle
+
+variable {n : ℕ}
+
+/-- The complexification of `A`, acting on `ℂⁿ`. -/
+noncomputable abbrev saddleEnd (A : Matrix (Fin n) (Fin n) ℝ) : Module.End ℂ (Fin n → ℂ) :=
+  Matrix.toLin' (A.map (algebraMap ℝ ℂ))
+
+noncomputable def saddleStableSpaceC (A : Matrix (Fin n) (Fin n) ℝ) : Submodule ℂ (Fin n → ℂ) :=
+  ⨆ μ : {μ : ℂ // μ.re < 0}, (saddleEnd A).maxGenEigenspace μ.1
+
+theorem saddle_mem_maxGen_iff (M : Matrix (Fin n) (Fin n) ℂ) (μ : ℂ) (w : Fin n → ℂ) :
+    w ∈ Module.End.maxGenEigenspace (Matrix.toLin' M) μ ↔ ∃ k : ℕ, ((M - μ • 1) ^ k) *ᵥ w = 0 := by
+  rw [Module.End.mem_maxGenEigenspace]
+  have e : ∀ k : ℕ, (Matrix.toLin' M - μ • 1) ^ k = Matrix.toLin' ((M - μ • 1) ^ k) := by
+    intro k
+    rw [Matrix.toLin'_pow, map_sub, map_smul, Matrix.toLin'_one]
+    rfl
+  simp only [e, Matrix.toLin'_apply]
+
+theorem saddle_conj_maxGen (A : Matrix (Fin n) (Fin n) ℝ) (μ : ℂ) (w : Fin n → ℂ)
+    (hw : w ∈ (saddleEnd A).maxGenEigenspace μ) :
+    star w ∈ (saddleEnd A).maxGenEigenspace (star μ) := by
+  rw [saddle_mem_maxGen_iff] at hw ⊢
+  obtain ⟨k, hk⟩ := hw
+  refine ⟨k, ?_⟩
+  have hM : (A.map (algebraMap ℝ ℂ)).map (starRingEnd ℂ) = A.map (algebraMap ℝ ℂ) := by
+    ext i j
+    simp
+  have hmap : ((A.map (algebraMap ℝ ℂ) - μ • 1) ^ k).map (starRingEnd ℂ) =
+      (A.map (algebraMap ℝ ℂ) - star μ • 1) ^ k := by
+    change (starRingEnd ℂ).mapMatrix ((A.map (algebraMap ℝ ℂ) - μ • 1) ^ k) = _
+    rw [map_pow, map_sub, RingHom.mapMatrix_apply, hM]
+    congr 2
+    ext i j
+    simp [Matrix.one_apply]
+    split_ifs <;> simp
+  funext i
+  have := RingHom.map_mulVec (starRingEnd ℂ) ((A.map (algebraMap ℝ ℂ) - μ • 1) ^ k) w i
+  rw [hk, hmap] at this
+  have hs : star w = (starRingEnd ℂ) ∘ w := rfl
+  rw [hs]
+  simpa using this.symm
+
+noncomputable def saddleStableSpace (A : Matrix (Fin n) (Fin n) ℝ) : Submodule ℝ (Fin n → ℝ) :=
+  ((saddleStableSpaceC A).restrictScalars ℝ).comap
+    (hurwitzComplexify : (Fin n → ℝ) →L[ℝ] (Fin n → ℂ)).toLinearMap
+
+theorem saddle_star_mem (A : Matrix (Fin n) (Fin n) ℝ) {w : Fin n → ℂ}
+    (hw : w ∈ saddleStableSpaceC A) : star w ∈ saddleStableSpaceC A := by
+  unfold saddleStableSpaceC at *
+  refine Submodule.iSup_induction _ (motive := fun w => star w ∈ _) hw ?_ ?_ ?_
+  · intro μ v hv
+    exact Submodule.mem_iSup_of_mem ⟨star μ.1, by simpa using μ.2⟩ (saddle_conj_maxGen A μ.1 v hv)
+  · simp
+  · intro x y hx hy
+    rw [star_add]
+    exact add_mem hx hy
+
+theorem saddle_mem_iff (A : Matrix (Fin n) (Fin n) ℝ) (v : Fin n → ℝ) :
+    v ∈ saddleStableSpace A ↔ hurwitzComplexify v ∈ saddleStableSpaceC A := Iff.rfl
+
+theorem saddle_finrank_real (A : Matrix (Fin n) (Fin n) ℝ) :
+    finrank ℝ (saddleStableSpace A) = finrank ℂ (saddleStableSpaceC A) := by
+  set W := saddleStableSpaceC A
+  set E := saddleStableSpace A
+  set C : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℂ) :=
+    (hurwitzComplexify : (Fin n → ℝ) →L[ℝ] (Fin n → ℂ)).toLinearMap with hCdef
+  have hC : ∀ u : Fin n → ℝ, C u = hurwitzComplexify u := fun _ => rfl
+  set g : (E × E) →ₗ[ℝ] (Fin n → ℂ) :=
+    C ∘ₗ E.subtype ∘ₗ LinearMap.fst ℝ E E + Complex.I • (C ∘ₗ E.subtype ∘ₗ LinearMap.snd ℝ E E)
+    with hgdef
+  have hg : ∀ p : E × E, g p = hurwitzComplexify (p.1 : Fin n → ℝ) +
+      Complex.I • hurwitzComplexify (p.2 : Fin n → ℝ) := fun _ => rfl
+  have hgmem : ∀ p, g p ∈ W.restrictScalars ℝ := by
+    intro p
+    rw [hg]
+    exact add_mem p.1.2 (W.smul_mem Complex.I p.2.2)
+  set Φ := g.codRestrict (W.restrictScalars ℝ) hgmem
+  have hinj : Function.Injective Φ := by
+    intro p q hpq
+    have h1 : g p = g q := congrArg Subtype.val hpq
+    rw [hg, hg] at h1
+    have hre : ∀ i, (p.1 : Fin n → ℝ) i = (q.1 : Fin n → ℝ) i := by
+      intro i
+      have := congrArg (fun w : Fin n → ℂ => (w i).re) h1
+      simpa [hurwitzComplexify_apply] using this
+    have him : ∀ i, (p.2 : Fin n → ℝ) i = (q.2 : Fin n → ℝ) i := by
+      intro i
+      have := congrArg (fun w : Fin n → ℂ => (w i).im) h1
+      simpa [hurwitzComplexify_apply] using this
+    exact Prod.ext (Subtype.ext (funext hre)) (Subtype.ext (funext him))
+  have hsurj : Function.Surjective Φ := by
+    rintro ⟨w, hw⟩
+    have hw' : w ∈ W := hw
+    have hs := saddle_star_mem A hw'
+    have hu : hurwitzComplexify (fun i => (w i).re) = (1 / 2 : ℂ) • (w + star w) := by
+      funext i
+      apply Complex.ext <;> simp [hurwitzComplexify_apply]
+      ring
+    have hv : hurwitzComplexify (fun i => (w i).im) = (-(Complex.I / 2)) • (w - star w) := by
+      funext i
+      apply Complex.ext <;> simp [hurwitzComplexify_apply]
+      ring
+    have huE : (fun i => (w i).re) ∈ E := by
+      change hurwitzComplexify _ ∈ W
+      rw [hu]
+      exact W.smul_mem _ (add_mem hw' hs)
+    have hvE : (fun i => (w i).im) ∈ E := by
+      change hurwitzComplexify _ ∈ W
+      rw [hv]
+      exact W.smul_mem _ (sub_mem hw' hs)
+    refine ⟨(⟨_, huE⟩, ⟨_, hvE⟩), Subtype.ext ?_⟩
+    change g _ = w
+    rw [hg]
+    funext i
+    apply Complex.ext <;> simp [hurwitzComplexify_apply]
+  have e1 := (LinearEquiv.ofBijective Φ ⟨hinj, hsurj⟩).finrank_eq
+  have e2 := ((Submodule.restrictScalarsEquiv ℝ ℂ (Fin n → ℂ) W).restrictScalars ℝ).finrank_eq
+  have e3 := Module.finrank_mul_finrank ℝ ℂ W
+  rw [Module.finrank_prod, e2, ← e3, Complex.finrank_real_complex] at e1
+  omega
+
+/-- The number of eigenvalues of `A` (complex roots of its characteristic polynomial, counted with
+algebraic multiplicity) with negative real part. -/
+noncomputable def stableEigenCount (A : Matrix (Fin n) (Fin n) ℝ) : ℕ :=
+  ((A.charpoly.map (algebraMap ℝ ℂ)).roots.filter (fun μ => μ.re < 0)).card
+
+theorem saddle_finrank_biSup {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
+    (f : Module.End ℂ V) (T : Finset ℂ) :
+    finrank ℂ (⨆ μ ∈ T, f.maxGenEigenspace μ : Submodule ℂ V) =
+      ∑ μ ∈ T, finrank ℂ (f.maxGenEigenspace μ) := by
+  classical
+  induction T using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.iSup_insert, Finset.sum_insert ha, ← ih]
+    have hdisj : Disjoint (f.maxGenEigenspace a) (⨆ μ ∈ s, f.maxGenEigenspace μ) := by
+      have := (Module.End.independent_maxGenEigenspace f).disjoint_biSup (y := (s : Set ℂ))
+        (by simpa using ha)
+      simpa using this
+    have h := Submodule.finrank_sup_add_finrank_inf_eq (f.maxGenEigenspace a)
+      (⨆ μ ∈ s, f.maxGenEigenspace μ)
+    rw [hdisj.eq_bot, finrank_bot, add_zero] at h
+    exact h
+
+theorem saddle_finrank_complex (A : Matrix (Fin n) (Fin n) ℝ) :
+    finrank ℂ (saddleStableSpaceC A) = stableEigenCount A := by
+  classical
+  set M := A.map (algebraMap ℝ ℂ)
+  set f : Module.End ℂ (Fin n → ℂ) := Matrix.toLin' M
+  set P := A.charpoly.map (algebraMap ℝ ℂ) with hPdef
+  have hP : f.charpoly = P := by
+    rw [Matrix.charpoly_toLin', hPdef, Matrix.charpoly_map]
+  set T := (P.roots.filter (fun μ => μ.re < 0)).toFinset
+  have hfin : ∀ μ, finrank ℂ (f.maxGenEigenspace μ) = P.roots.count μ := by
+    intro μ
+    rw [LinearMap.finrank_maxGenEigenspace_eq, hP, Polynomial.count_roots]
+  have hW : saddleStableSpaceC A = ⨆ μ ∈ T, f.maxGenEigenspace μ := by
+    apply le_antisymm
+    · refine iSup_le fun μ => ?_
+      by_cases hμ : μ.1 ∈ T
+      · exact le_iSup₂_of_le (f := fun μ (_ : μ ∈ T) => f.maxGenEigenspace μ) μ.1 hμ le_rfl
+      · have h0 : f.maxGenEigenspace μ.1 = ⊥ := by
+          rw [← Submodule.finrank_eq_zero, hfin, Multiset.count_eq_zero]
+          intro hr
+          exact hμ (Multiset.mem_toFinset.2 (Multiset.mem_filter.2 ⟨hr, μ.2⟩))
+        change f.maxGenEigenspace μ.1 ≤ _
+        rw [h0]
+        exact bot_le
+    · refine iSup₂_le fun μ hμ => ?_
+      exact le_iSup_of_le (f := fun μ : {μ : ℂ // μ.re < 0} => f.maxGenEigenspace μ.1)
+        ⟨μ, (Multiset.mem_filter.1 (Multiset.mem_toFinset.1 hμ)).2⟩ le_rfl
+  rw [hW, saddle_finrank_biSup, stableEigenCount, ← hPdef,
+    ← Multiset.toFinset_sum_count_eq]
+  refine Finset.sum_congr rfl fun μ hμ => ?_
+  rw [hfin, Multiset.count_filter_of_pos (p := fun μ : ℂ => μ.re < 0)
+    (Multiset.mem_filter.1 (Multiset.mem_toFinset.1 hμ)).2]
+
+/-- The real and complex flows agree: `C (exp(tA) v) = exp(t A_ℂ) (C v)`. -/
+theorem saddle_complexify_exp (A : Matrix (Fin n) (Fin n) ℝ) (v : Fin n → ℝ) (t : ℝ) :
+    hurwitzComplexify (exp (t • matrixCLM A) v) =
+      exp ((t : ℂ) • hurwitzCLMc (A.map (algebraMap ℝ ℂ))) (hurwitzComplexify v) := by
+  set M := A.map (algebraMap ℝ ℂ)
+  set C := (hurwitzComplexify : (Fin n → ℝ) →L[ℝ] (Fin n → ℂ))
+  have hC : ∀ u, C (A *ᵥ u) = M *ᵥ C u := by
+    intro u
+    funext i
+    exact RingHom.map_mulVec (algebraMap ℝ ℂ) A u i
+  set Lc := (hurwitzCLMc M).restrictScalars ℝ
+  set z := fun t : ℝ => C (exp (t • matrixCLM A) v) with hzdef
+  set Z := fun t : ℝ => exp ((t : ℂ) • hurwitzCLMc M) (C v) with hZdef
+  have hz : ∀ t, HasDerivAt z (Lc (z t)) t := by
+    intro t
+    have h1 := (hasDerivAt_exp_smul_const' (𝕂 := ℝ) (matrixCLM A) t).clm_apply
+      (hasDerivAt_const t v)
+    have h2 := C.hasFDerivAt.comp_hasDerivAt t h1
+    refine h2.congr_deriv ?_
+    simp [Lc, z, matrixCLM_apply, hC, hurwitzCLMc_apply]
+  have hZ : ∀ t, HasDerivAt Z (Lc (Z t)) t := by
+    intro t
+    have h1 := (hasDerivAt_exp_smul_const' (𝕂 := ℂ) (hurwitzCLMc M) (t : ℂ)).clm_apply
+      (hasDerivAt_const (t : ℂ) (C v))
+    have h2 := h1.scomp t (Complex.ofRealCLM.hasDerivAt (x := t))
+    have hcs : ((t : ℂ) • hurwitzCLMc M) = (t • hurwitzCLMc M) := by
+      ext u i
+      simp
+    refine h2.congr_deriv ?_
+    simp [Lc, Z, hcs]
+  have heq : z = Z :=
+    linearODE_unique (fun _ => Lc) continuous_const hz hZ (t₀ := 0) (by
+      have h0 : ((0 : ℝ) : ℂ) • hurwitzCLMc M = 0 := by
+        ext u i
+        simp
+      simp only [z, Z, zero_smul, NormedSpace.exp_zero, h0]
+      rfl)
+  exact congrFun heq t
+
+theorem saddle_tendsto_complex (A : Matrix (Fin n) (Fin n) ℝ) {w : Fin n → ℂ}
+    (hw : w ∈ saddleStableSpaceC A) :
+    Tendsto (fun t : ℝ => exp ((t : ℂ) • hurwitzCLMc (A.map (algebraMap ℝ ℂ))) w) atTop
+      (𝓝 0) := by
+  unfold saddleStableSpaceC at hw
+  refine Submodule.iSup_induction _ (motive := fun w => Tendsto (fun t : ℝ =>
+    exp ((t : ℂ) • hurwitzCLMc (A.map (algebraMap ℝ ℂ))) w) atTop (𝓝 0)) hw ?_ ?_ ?_
+  · intro μ v hv
+    obtain ⟨k, hk⟩ := (saddle_mem_maxGen_iff _ _ _).1 hv
+    exact hurwitz_genEigen_tendsto _ μ.2 k v hk
+  · simp
+  · intro x y hx hy
+    simpa using hx.add hy
+
+/-- On the stable subspace the linear flow decays: `exp(tA) v → 0`. -/
+theorem saddle_tendsto (A : Matrix (Fin n) (Fin n) ℝ) {v : Fin n → ℝ}
+    (hv : v ∈ saddleStableSpace A) :
+    Tendsto (fun t : ℝ => exp (t • matrixCLM A) v) atTop (𝓝 0) := by
+  have hR : Continuous (fun w : Fin n → ℂ => fun i => (w i).re) := by fun_prop
+  have hlim := (hR.tendsto 0).comp (saddle_tendsto_complex A hv)
+  have hRC : ∀ u : Fin n → ℝ, (fun i => (hurwitzComplexify u i).re) = u := by
+    intro u
+    funext i
+    simp [hurwitzComplexify_apply]
+  refine (hlim.congr fun t => ?_).trans (le_of_eq (congrArg 𝓝 (funext fun i => by simp)))
+  change (fun i => (exp ((t : ℂ) • hurwitzCLMc (A.map (algebraMap ℝ ℂ)))
+    (hurwitzComplexify v) i).re) = _
+  rw [← saddle_complexify_exp]
+  exact hRC _
+
+/-- The stable subspace is invariant under `A`. -/
+theorem saddle_mulVec_mem (A : Matrix (Fin n) (Fin n) ℝ) {v : Fin n → ℝ}
+    (hv : v ∈ saddleStableSpace A) : A *ᵥ v ∈ saddleStableSpace A := by
+  set M := A.map (algebraMap ℝ ℂ)
+  set f : Module.End ℂ (Fin n → ℂ) := Matrix.toLin' M
+  have hC : hurwitzComplexify (A *ᵥ v) = f (hurwitzComplexify v) := by
+    funext i
+    exact RingHom.map_mulVec (algebraMap ℝ ℂ) A v i
+  have hle : saddleStableSpaceC A ≤ (saddleStableSpaceC A).comap f := by
+    refine iSup_le fun μ => ?_
+    intro w hw
+    have := Module.End.mapsTo_maxGenEigenspace_of_comm (Commute.refl f) μ.1 hw
+    exact Submodule.mem_iSup_of_mem μ this
+  change hurwitzComplexify (A *ᵥ v) ∈ saddleStableSpaceC A
+  rw [hC]
+  exact hle hv
+
+/-- The stable subspace is invariant under the flow `exp(tA)`. -/
+theorem saddle_exp_mem (A : Matrix (Fin n) (Fin n) ℝ) {v : Fin n → ℝ}
+    (hv : v ∈ saddleStableSpace A) (t : ℝ) : exp (t • matrixCLM A) v ∈ saddleStableSpace A := by
+  set E := saddleStableSpace A
+  set L := t • matrixCLM A
+  have hL : ∀ w ∈ E, L w ∈ E := by
+    intro w hw
+    change t • (A *ᵥ w) ∈ E
+    exact E.smul_mem t (saddle_mulVec_mem A hw)
+  have hpow : ∀ k : ℕ, (L ^ k) v ∈ E := by
+    intro k
+    induction k with
+    | zero => simpa using hv
+    | succ k ih =>
+      rw [pow_succ']
+      exact hL _ ih
+  have hsum := ((exp_series_hasSum_exp' (𝕂 := ℝ) L).mapL
+    (ContinuousLinearMap.apply ℝ (Fin n → ℝ) v)).tendsto_sum_nat
+  refine (Submodule.closed_of_finiteDimensional E).mem_of_tendsto hsum
+    (Eventually.of_forall fun N => ?_)
+  refine E.sum_mem fun k _ => ?_
+  simpa using E.smul_mem _ (hpow k)
+
+/-- Solutions of `ẋ = Ax + b` on `[0, ∞)` are `x(t) = x* + exp(tA)(x(0) - x*)`. -/
+theorem saddle_solution_eq (A : Matrix (Fin n) (Fin n) ℝ) {b xs : Fin n → ℝ}
+    (hxs : A *ᵥ xs + b = 0) {y : ℝ → Fin n → ℝ}
+    (hy : ∀ t, 0 ≤ t → HasDerivAt y (A *ᵥ y t + b) t) {t : ℝ} (ht : 0 ≤ t) :
+    y t = xs + exp (t • matrixCLM A) (y 0 - xs) := by
+  have hz : ∀ s, 0 ≤ s → HasDerivAt (fun s => y s - xs) (matrixCLM A (y s - xs)) s := by
+    intro s hs
+    refine ((hy s hs).sub_const xs).congr_deriv ?_
+    rw [matrixCLM_apply, Matrix.mulVec_sub, eq_neg_of_add_eq_zero_right hxs]
+    abel
+  have := hurwitz_solution_eq_exp (matrixCLM A) hz ht
+  rw [← this]
+  abel
+
+/-- The explicit solution `x(t) = x* + exp(tA)(x(0) - x*)` of `ẋ = Ax + b`. -/
+theorem saddle_solution_hasDerivAt (A : Matrix (Fin n) (Fin n) ℝ) {b xs : Fin n → ℝ}
+    (hxs : A *ᵥ xs + b = 0) (v : Fin n → ℝ) (t : ℝ) :
+    HasDerivAt (fun s => xs + exp (s • matrixCLM A) v)
+      (A *ᵥ (xs + exp (t • matrixCLM A) v) + b) t := by
+  have h1 := (hasDerivAt_exp_smul_const' (𝕂 := ℝ) (matrixCLM A) t).clm_apply
+    (hasDerivAt_const t v)
+  refine (h1.const_add xs).congr_deriv ?_
+  rw [Matrix.mulVec_add, add_right_comm, hxs, zero_add]
+  simp [matrixCLM_apply]
+
+/-- Acemoglu, Theorem 7.18, MS p. 294 (linear saddle-path theorem), with the stable set as the
+affine subspace `x* + E` (as printed, a linear "subspace `M`"; see
+`theorem_7_18_printed_false`). For `ẋ = Ax + b` with steady state `Ax* + b = 0`, let `m` be the
+number of eigenvalues of `A` with negative real part, counted with algebraic multiplicity
+(`stableEigenCount A`). Then there is an `m`-dimensional subspace `E` of `ℝⁿ`, invariant under
+`A`, such that from every `x(0) ∈ x* + E` the system has a solution that stays in `x* + E` and
+converges to `x*`, and every solution on `[0, ∞)` from `x(0)` coincides with it. `E` is the
+real part of the sum of the generalised eigenspaces of eigenvalues with negative real part. -/
+theorem theorem_7_18 (A : Matrix (Fin n) (Fin n) ℝ) (b xs : Fin n → ℝ)
+    (hxs : A *ᵥ xs + b = 0) :
+    ∃ E : Submodule ℝ (Fin n → ℝ), finrank ℝ E = stableEigenCount A ∧
+      (∀ v ∈ E, A *ᵥ v ∈ E) ∧
+      ∀ x0, x0 - xs ∈ E → ∃ x : ℝ → Fin n → ℝ, x 0 = x0 ∧
+        (∀ t, HasDerivAt x (A *ᵥ x t + b) t) ∧ (∀ t, x t - xs ∈ E) ∧
+        Tendsto x atTop (𝓝 xs) ∧
+        ∀ y : ℝ → Fin n → ℝ, y 0 = x0 → (∀ t, 0 ≤ t → HasDerivAt y (A *ᵥ y t + b) t) →
+          ∀ t, 0 ≤ t → y t = x t := by
+  refine ⟨saddleStableSpace A, by rw [saddle_finrank_real, saddle_finrank_complex],
+    fun v hv => saddle_mulVec_mem A hv, fun x0 hx0 => ?_⟩
+  refine ⟨fun t => xs + exp (t • matrixCLM A) (x0 - xs), by simp,
+    saddle_solution_hasDerivAt A hxs _, fun t => by simpa using saddle_exp_mem A hx0 t, ?_, ?_⟩
+  · simpa using (saddle_tendsto A hx0).const_add xs
+  · intro y hy0 hy t ht
+    rw [saddle_solution_eq A hxs hy ht, hy0]
+
+/-- Acemoglu, Theorem 7.18, MS p. 294, in the book's affine form: the set of convergent initial
+conditions contains an affine subspace through `x*` whose direction has dimension `m`. -/
+theorem theorem_7_18_affine (A : Matrix (Fin n) (Fin n) ℝ) (b xs : Fin n → ℝ)
+    (hxs : A *ᵥ xs + b = 0) :
+    ∃ S : AffineSubspace ℝ (Fin n → ℝ), xs ∈ S ∧ finrank ℝ S.direction = stableEigenCount A ∧
+      ∀ x0 ∈ S, ∃ x : ℝ → Fin n → ℝ, x 0 = x0 ∧ (∀ t, HasDerivAt x (A *ᵥ x t + b) t) ∧
+        (∀ t, x t ∈ S) ∧ Tendsto x atTop (𝓝 xs) := by
+  obtain ⟨E, hE, -, hconv⟩ := theorem_7_18 A b xs hxs
+  refine ⟨AffineSubspace.mk' xs E, AffineSubspace.self_mem_mk' xs E, by
+    rw [AffineSubspace.direction_mk']; exact hE, fun x0 hx0 => ?_⟩
+  rw [AffineSubspace.mem_mk'] at hx0
+  obtain ⟨x, h0, hd, hmem, hlim, -⟩ := hconv x0 hx0
+  refine ⟨x, h0, hd, fun t => ?_, hlim⟩
+  rw [AffineSubspace.mem_mk']
+  exact hmem t
+
+/-- The identity `1 × 1` matrix has no eigenvalue with negative real part. -/
+theorem saddle_stableEigenCount_one : stableEigenCount (1 : Matrix (Fin 1) (Fin 1) ℝ) = 0 := by
+  rw [stableEigenCount, Matrix.charpoly_one, Fintype.card_fin, pow_one, Polynomial.map_sub,
+    Polynomial.map_X, Polynomial.map_one, ← Polynomial.C_1, Polynomial.roots_X_sub_C]
+  simp
+
+/-- Acemoglu, Theorem 7.18, MS p. 294, as printed: the set of convergent initial values is claimed
+to be an `m`-dimensional (linear) subspace `M`. False when `x* ≠ 0`: for `ẋ = x - 1` (`n = 1`,
+`A = 1`, `b = -1`, `x* = 1`) no eigenvalue is stable, so `M = {0}`, but the solution from
+`x(0) = 0` is `1 - e^t`, which diverges. The correct set is the affine subspace `x* + E`
+(`theorem_7_18`, `theorem_7_18_affine`). -/
+theorem theorem_7_18_printed_false :
+    ¬ ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (b xs : Fin n → ℝ), A *ᵥ xs + b = 0 →
+      ∃ M : Submodule ℝ (Fin n → ℝ), finrank ℝ M = stableEigenCount A ∧
+        ∀ x0 ∈ M, ∃ x : ℝ → Fin n → ℝ, x 0 = x0 ∧ (∀ t, HasDerivAt x (A *ᵥ x t + b) t) ∧
+          Tendsto x atTop (𝓝 xs) := by
+  intro h
+  obtain ⟨M, hM, hconv⟩ := h 1 1 (fun _ => -1) (fun _ => 1) (by funext i; simp)
+  rw [saddle_stableEigenCount_one, Submodule.finrank_eq_zero] at hM
+  obtain ⟨x, hx0, hx, hlim⟩ := hconv 0 (by rw [hM]; exact Submodule.zero_mem _)
+  set u : ℝ → ℝ := fun t => x t 0 - 1
+  have hu : ∀ t, HasDerivAt u (1 * u t) t := by
+    intro t
+    have := (hasDerivAt_pi.1 (hx t) 0).sub_const 1
+    refine this.congr_deriv ?_
+    simp [u, sub_eq_add_neg]
+  have hsol : ∀ t, u t = -Real.exp t := by
+    intro t
+    rw [equation_B_6_unique 1 u hu t]
+    simp [u, hx0]
+  have hulim : Tendsto u atTop (𝓝 0) := by
+    have := ((continuous_apply 0).tendsto _).comp hlim
+    simpa [u] using this.sub_const 1
+  have hneg : Tendsto u atTop atBot := by
+    have he : u = fun t => -Real.exp t := funext hsol
+    rw [he]
+    exact tendsto_neg_atTop_atBot.comp Real.tendsto_exp_atTop
+  exact not_tendsto_nhds_of_tendsto_atBot hneg 0 hulim
+
+theorem saddle_matrixCLM_neg (A : Matrix (Fin n) (Fin n) ℝ) :
+    matrixCLM (-A) = -matrixCLM A := by
+  ext v i
+  simp [matrixCLM_apply, Matrix.neg_mulVec]
+
+/-- Uniform decay on the stable subspace: there is `s(t) → 0` with
+`‖exp(tA) w‖ ≤ s(t) ‖w‖` for every `w` in it (expand `w` in a basis). -/
+theorem saddle_uniform_decay (A : Matrix (Fin n) (Fin n) ℝ) :
+    ∃ s : ℝ → ℝ, Tendsto s atTop (𝓝 0) ∧ ∀ t, ∀ w ∈ saddleStableSpace A,
+      ‖exp (t • matrixCLM A) w‖ ≤ s t * ‖w‖ := by
+  set F := saddleStableSpace A
+  set bF := Module.finBasis ℝ F
+  set K : Fin (finrank ℝ F) → ℝ := fun j => ‖LinearMap.toContinuousLinearMap (bF.coord j)‖
+  refine ⟨fun t => ∑ j, K j * ‖exp (t • matrixCLM A) (bF j : Fin n → ℝ)‖, ?_, ?_⟩
+  · have := tendsto_finsetSum (Finset.univ : Finset (Fin (finrank ℝ F))) fun j _ =>
+      ((saddle_tendsto A (bF j).2).norm).const_mul (K j)
+    simpa using this
+  · intro t w hw
+    have hsum : w = ∑ j, (bF.coord j ⟨w, hw⟩) • (bF j : Fin n → ℝ) := by
+      have h2 := congrArg Subtype.val (bF.sum_repr ⟨w, hw⟩)
+      simp only [Submodule.coe_sum, Submodule.coe_smul] at h2
+      simp only [Module.Basis.coord_apply]
+      exact h2.symm
+    have hcoord : ∀ j, |bF.coord j ⟨w, hw⟩| ≤ K j * ‖w‖ := by
+      intro j
+      have := (LinearMap.toContinuousLinearMap (bF.coord j)).le_opNorm ⟨w, hw⟩
+      simpa [Real.norm_eq_abs] using this
+    calc ‖exp (t • matrixCLM A) w‖
+        = ‖∑ j, (bF.coord j ⟨w, hw⟩) • exp (t • matrixCLM A) (bF j : Fin n → ℝ)‖ := by
+          conv_lhs => rw [hsum]
+          simp [map_sum, map_smul]
+      _ ≤ ∑ j, ‖(bF.coord j ⟨w, hw⟩) • exp (t • matrixCLM A) (bF j : Fin n → ℝ)‖ :=
+          norm_sum_le _ _
+      _ ≤ ∑ j, (K j * ‖w‖) * ‖exp (t • matrixCLM A) (bF j : Fin n → ℝ)‖ := by
+          refine Finset.sum_le_sum fun j _ => ?_
+          rw [norm_smul, Real.norm_eq_abs]
+          exact mul_le_mul_of_nonneg_right (hcoord j) (norm_nonneg _)
+      _ = (∑ j, K j * ‖exp (t • matrixCLM A) (bF j : Fin n → ℝ)‖) * ‖w‖ := by
+          rw [Finset.sum_mul]
+          exact Finset.sum_congr rfl fun j _ => by ring
+
+/-- On the unstable subspace (the stable subspace of `-A`) no nonzero vector decays under
+`exp(tA)`. -/
+theorem saddle_unstable_eq_zero (A : Matrix (Fin n) (Fin n) ℝ) {u : Fin n → ℝ}
+    (hu : u ∈ saddleStableSpace (-A))
+    (hlim : Tendsto (fun t : ℝ => exp (t • matrixCLM A) u) atTop (𝓝 0)) : u = 0 := by
+  let : NormedAlgebra ℚ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) :=
+    NormedAlgebra.restrictScalars ℚ ℝ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))
+  obtain ⟨s, hs, hbound⟩ := saddle_uniform_decay (-A)
+  have hkey : ∀ t, ‖u‖ ≤ s t * ‖exp (t • matrixCLM A) u‖ := by
+    intro t
+    have hw := saddle_exp_mem (-A) hu (-t)
+    have hneg : (-t) • matrixCLM (-A) = t • matrixCLM A := by
+      rw [saddle_matrixCLM_neg, smul_neg, neg_smul, neg_neg]
+    rw [hneg] at hw
+    have hinv : exp (t • matrixCLM (-A)) * exp (t • matrixCLM A) = 1 := by
+      rw [saddle_matrixCLM_neg, smul_neg, ← NormedSpace.exp_add_of_commute
+        ((Commute.refl (t • matrixCLM A)).neg_left), neg_add_cancel, NormedSpace.exp_zero]
+    have h := hbound t _ hw
+    have he : exp (t • matrixCLM (-A)) (exp (t • matrixCLM A) u) = u := by
+      change (exp (t • matrixCLM (-A)) * exp (t • matrixCLM A)) u = u
+      rw [hinv]
+      rfl
+    rwa [he] at h
+  have hprod : Tendsto (fun t => s t * ‖exp (t • matrixCLM A) u‖) atTop (𝓝 0) := by
+    simpa using hs.mul hlim.norm
+  have : ‖u‖ ≤ 0 := ge_of_tendsto hprod (Eventually.of_forall hkey)
+  exact norm_le_zero_iff.mp this
+
+theorem saddle_re_mem (A : Matrix (Fin n) (Fin n) ℝ) {w : Fin n → ℂ}
+    (hw : w ∈ saddleStableSpaceC A) : (fun i => (w i).re) ∈ saddleStableSpace A := by
+  have hu : hurwitzComplexify (fun i => (w i).re) = (1 / 2 : ℂ) • (w + star w) := by
+    funext i
+    apply Complex.ext <;> simp [hurwitzComplexify_apply]
+    ring
+  change hurwitzComplexify _ ∈ saddleStableSpaceC A
+  rw [hu]
+  exact Submodule.smul_mem _ _ (add_mem hw (saddle_star_mem A hw))
+
+theorem saddle_maxGen_neg (A : Matrix (Fin n) (Fin n) ℝ) (μ : ℂ) :
+    (saddleEnd A).maxGenEigenspace μ ≤
+      (saddleEnd (-A)).maxGenEigenspace (-μ) := by
+  intro w hw
+  rw [saddle_mem_maxGen_iff] at hw ⊢
+  obtain ⟨k, hk⟩ := hw
+  refine ⟨k, ?_⟩
+  have e : (-A).map (algebraMap ℝ ℂ) - (-μ) • 1 = -(A.map (algebraMap ℝ ℂ) - μ • 1) := by
+    rw [Matrix.map_neg _ (fun a => map_neg _ a), neg_smul, neg_sub, sub_neg_eq_add,
+      neg_add_eq_sub]
+  rw [e, neg_pow, ← Matrix.mulVec_mulVec, hk, Matrix.mulVec_zero]
+
+/-- With no eigenvalue on the imaginary axis, `ℝⁿ` is the sum of the stable subspace of `A` and
+the stable subspace of `-A` (the unstable subspace of `A`). -/
+theorem saddle_decomposition (A : Matrix (Fin n) (Fin n) ℝ)
+    (hA : DifferentialEquations.IsHyperbolic A)
+    (v : Fin n → ℝ) :
+    ∃ e ∈ saddleStableSpace A, ∃ u ∈ saddleStableSpace (-A), v = e + u := by
+  set f : Module.End ℂ (Fin n → ℂ) := Matrix.toLin' (A.map (algebraMap ℝ ℂ))
+  have htop : (⊤ : Submodule ℂ (Fin n → ℂ)) ≤
+      saddleStableSpaceC A ⊔ saddleStableSpaceC (-A) := by
+    rw [← Module.End.iSup_maxGenEigenspace_eq_top f]
+    refine iSup_le fun μ => ?_
+    by_cases h0 : f.maxGenEigenspace μ = ⊥
+    · rw [h0]
+      exact bot_le
+    obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h0
+    obtain ⟨k, hk⟩ := (saddle_mem_maxGen_iff _ _ _).1 hw
+    have hdet : (A.map (algebraMap ℝ ℂ) - μ • 1).det = 0 := by
+      have h1 := Matrix.exists_mulVec_eq_zero_iff.mp ⟨w, hw0, hk⟩
+      rw [Matrix.det_pow] at h1
+      exact pow_eq_zero_iff'.mp h1 |>.1
+    rcases lt_or_gt_of_ne (hA μ hdet) with hlt | hgt
+    · exact (le_iSup_of_le (f := fun μ : {μ : ℂ // μ.re < 0} => f.maxGenEigenspace μ.1)
+        ⟨μ, hlt⟩ le_rfl).trans le_sup_left
+    · refine (saddle_maxGen_neg A μ).trans ?_
+      exact (le_iSup_of_le (f := fun μ : {μ : ℂ // μ.re < 0} =>
+        (saddleEnd (-A)).maxGenEigenspace μ.1)
+        ⟨-μ, by simpa using hgt⟩ le_rfl).trans le_sup_right
+  obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.1 (htop (Submodule.mem_top
+    (x := hurwitzComplexify v)))
+  refine ⟨_, saddle_re_mem A hy, _, saddle_re_mem (-A) hz, ?_⟩
+  funext i
+  have := congrArg (fun w : Fin n → ℂ => (w i).re) hyz
+  simpa [hurwitzComplexify_apply] using this.symm
+
+/-- Acemoglu, Theorem 7.18, MS p. 294, with the remaining eigenvalues off the imaginary axis (the
+saddle case used in §7.8): a solution of `ẋ = Ax + b` on `[0, ∞)` converges to `x*` if and only
+if `x(0) - x*` lies in the stable subspace of `theorem_7_18`; every other initial value gives a
+divergent (non-convergent) solution. -/
+theorem theorem_7_18_hyperbolic (A : Matrix (Fin n) (Fin n) ℝ)
+    (hA : DifferentialEquations.IsHyperbolic A)
+    {b xs : Fin n → ℝ} (hxs : A *ᵥ xs + b = 0) {y : ℝ → Fin n → ℝ}
+    (hy : ∀ t, 0 ≤ t → HasDerivAt y (A *ᵥ y t + b) t) :
+    Tendsto y atTop (𝓝 xs) ↔ y 0 - xs ∈ saddleStableSpace A := by
+  constructor
+  · intro hlim
+    obtain ⟨e, he, u, hu, hv⟩ := saddle_decomposition A hA (y 0 - xs)
+    have hdiff : Tendsto (fun t : ℝ => (y t - xs) - exp (t • matrixCLM A) e) atTop (𝓝 0) := by
+      simpa using (hlim.sub_const xs).sub (saddle_tendsto A he)
+    have hu0 : Tendsto (fun t : ℝ => exp (t • matrixCLM A) u) atTop (𝓝 0) := by
+      refine hdiff.congr' ?_
+      filter_upwards [eventually_ge_atTop 0] with t ht
+      rw [saddle_solution_eq A hxs hy ht, hv, map_add]
+      abel
+    have := saddle_unstable_eq_zero A hu hu0
+    rw [hv, this, add_zero]
+    exact he
+  · intro hmem
+    have := (saddle_tendsto A hmem).const_add xs
+    simp only [add_zero] at this
+    refine this.congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    rw [saddle_solution_eq A hxs hy ht]
+
+/-- A real eigenvector of a negative real eigenvalue lies in the stable subspace. -/
+theorem saddle_eigenvector_mem (A : Matrix (Fin n) (Fin n) ℝ) {l : ℝ} (hl : l < 0)
+    {v : Fin n → ℝ} (hv : A *ᵥ v = l • v) : v ∈ saddleStableSpace A := by
+  change hurwitzComplexify v ∈ saddleStableSpaceC A
+  refine Submodule.mem_iSup_of_mem (⟨(l : ℂ), by simpa using hl⟩ : {μ : ℂ // μ.re < 0}) ?_
+  rw [saddle_mem_maxGen_iff]
+  refine ⟨1, ?_⟩
+  rw [pow_one, Matrix.sub_mulVec]
+  funext i
+  have := RingHom.map_mulVec (algebraMap ℝ ℂ) A v i
+  have h2 := congrFun hv i
+  simp only [Pi.smul_apply, smul_eq_mul] at h2
+  simp only [Pi.sub_apply, Matrix.smul_mulVec, Matrix.one_mulVec, Pi.smul_apply, smul_eq_mul,
+    Pi.zero_apply]
+  change (A.map (algebraMap ℝ ℂ) *ᵥ ((algebraMap ℝ ℂ) ∘ v)) i - (l : ℂ) * (v i : ℂ) = 0
+  rw [← this, h2]
+  simp
+
+end LinearSaddle
+
+section SaddleTwo
+
+/-- A real `2 × 2` matrix with negative determinant has two real eigenvalues of opposite sign:
+`charpoly = (X - l₁)(X - l₂)` with `l₁ < 0 < l₂`. -/
+theorem saddle2_eigen (J : Matrix (Fin 2) (Fin 2) ℝ) (hdet : J.det < 0) :
+    ∃ l1 l2 : ℝ, l1 < 0 ∧ 0 < l2 ∧ l1 + l2 = J.trace ∧ l1 * l2 = J.det ∧
+      J.charpoly = (Polynomial.X - Polynomial.C l1) * (Polynomial.X - Polynomial.C l2) := by
+  set τ := J.trace
+  set D := J.det
+  have hdisc : 0 ≤ τ ^ 2 - 4 * D := by nlinarith [sq_nonneg τ]
+  set s := Real.sqrt (τ ^ 2 - 4 * D)
+  have hs : s ^ 2 = τ ^ 2 - 4 * D := Real.sq_sqrt hdisc
+  have hs0 : 0 ≤ s := Real.sqrt_nonneg _
+  have hsτ : |τ| < s := by
+    rw [← Real.sqrt_sq_eq_abs]
+    exact Real.sqrt_lt_sqrt (sq_nonneg _) (by linarith)
+  refine ⟨(τ - s) / 2, (τ + s) / 2, ?_, ?_, by ring, ?_, ?_⟩
+  · linarith [le_abs_self τ]
+  · linarith [neg_abs_le τ]
+  · nlinarith
+  · rw [Matrix.charpoly_fin_two]
+    have ht : Polynomial.C J.trace = Polynomial.C ((τ - s) / 2) + Polynomial.C ((τ + s) / 2) := by
+      rw [← map_add]; congr 1; ring
+    have hd : Polynomial.C J.det = Polynomial.C ((τ - s) / 2) * Polynomial.C ((τ + s) / 2) := by
+      rw [← map_mul]; congr 1; nlinarith
+    rw [ht, hd]
+    ring
+
+/-- A real `2 × 2` matrix with negative determinant has exactly one stable eigenvalue. -/
+theorem saddle2_stableEigenCount (J : Matrix (Fin 2) (Fin 2) ℝ) (hdet : J.det < 0) :
+    stableEigenCount J = 1 := by
+  obtain ⟨l1, l2, h1, h2, -, -, hJ⟩ := saddle2_eigen J hdet
+  rw [stableEigenCount, hJ, Polynomial.map_mul, Polynomial.map_sub, Polynomial.map_sub,
+    Polynomial.map_X, Polynomial.map_C, Polynomial.map_C,
+    Polynomial.roots_mul (mul_ne_zero (Polynomial.X_sub_C_ne_zero _)
+      (Polynomial.X_sub_C_ne_zero _)), Polynomial.roots_X_sub_C, Polynomial.roots_X_sub_C]
+  simp [h1, h2.le]
+
+/-- A real `2 × 2` matrix with negative determinant is hyperbolic. -/
+theorem saddle2_hyperbolic (J : Matrix (Fin 2) (Fin 2) ℝ) (hdet : J.det < 0) :
+    DifferentialEquations.IsHyperbolic J := by
+  obtain ⟨l1, l2, h1, h2, hsum, hprod, -⟩ := saddle2_eigen J hdet
+  intro μ hμ
+  have e : (J.map (algebraMap ℝ ℂ) - μ • 1).det = (μ - l1) * (μ - l2) := by
+    rw [Matrix.det_fin_two]
+    have hs : (l1 : ℂ) + l2 = J 0 0 + J 1 1 := by
+      have := hsum
+      rw [Matrix.trace_fin_two] at this
+      exact_mod_cast this
+    have hp : (l1 : ℂ) * l2 = J 0 0 * J 1 1 - J 0 1 * J 1 0 := by
+      have := hprod
+      rw [Matrix.det_fin_two] at this
+      exact_mod_cast this
+    simp
+    linear_combination μ * hs - hp
+  rw [e] at hμ
+  rcases mul_eq_zero.1 hμ with h | h
+  · rw [sub_eq_zero.1 h]; simp; linarith
+  · rw [sub_eq_zero.1 h]; simp; linarith
+
+end SaddleTwo
+
+section StableManifold
+
+variable {n : ℕ}
+
+/-- Acemoglu, Theorem 7.19, MS p. 295, conclusion made precise. There are an open neighbourhood
+`B` of `x*`, an `m`-dimensional subspace `E`, a subspace `F` with `E ∩ F = 0` and a continuous
+`h : ℝⁿ → F` with `h 0 = 0`, such that from every point `x* + e + h(e)` (`e ∈ E`) of the
+`m`-dimensional manifold `M = {x* + e + h(e) : e ∈ E} ∩ B` (the graph of `h` over `E`, an open
+piece of it) the system `ẋ = G(x)` has a solution converging to `x*`, and every solution on
+`[0, ∞)` from that point coincides with it. -/
+def StableManifoldConclusion {n : ℕ} (G : (Fin n → ℝ) → Fin n → ℝ) (xs : Fin n → ℝ) (m : ℕ) :
+    Prop :=
+  ∃ (B : Set (Fin n → ℝ)) (E F : Submodule ℝ (Fin n → ℝ)) (h : (Fin n → ℝ) → Fin n → ℝ),
+    IsOpen B ∧ xs ∈ B ∧ finrank ℝ E = m ∧ Disjoint E F ∧ Continuous h ∧ h 0 = 0 ∧
+    (∀ e, h e ∈ F) ∧
+    ∀ e ∈ E, xs + e + h e ∈ B → ∃ x : ℝ → Fin n → ℝ, x 0 = xs + e + h e ∧
+      (∀ t, 0 ≤ t → HasDerivAt x (G (x t)) t) ∧ Tendsto x atTop (𝓝 xs) ∧
+      ∀ y : ℝ → Fin n → ℝ, y 0 = xs + e + h e → (∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t) →
+        ∀ t, 0 ≤ t → y t = x t
+
+/-- Acemoglu, Theorem 7.19, MS p. 295 (local stable manifold theorem for flows), as a statement
+on `ℝⁿ`: for `C¹` `G` with `G(x*) = 0` whose Jacobian `A = DG(x*)` has `m` eigenvalues with
+negative real part and the rest with positive real part, the conclusion
+`StableManifoldConclusion G x* m` holds. (Printed "`F(x*) = 0`" means `G(x*) = 0`.) Not proved
+here in general (programme decision 6); proved for linear systems (`theorem_7_19_linear`,
+`theorem_7_19_affine_instance`) and for a nonlinear example (`theorem_7_19_example`). -/
+def StableManifoldStatement (n : ℕ) : Prop :=
+  ∀ (G : (Fin n → ℝ) → Fin n → ℝ) (DG : (Fin n → ℝ) → (Fin n → ℝ) →L[ℝ] (Fin n → ℝ))
+    (xs : Fin n → ℝ), (∀ x, HasFDerivAt G (DG x) x) → Continuous DG → G xs = 0 →
+    DifferentialEquations.IsHyperbolic
+      (LinearMap.toMatrix' (DG xs : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))) →
+    StableManifoldConclusion G xs
+      (stableEigenCount (LinearMap.toMatrix' (DG xs : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))))
+
+/-- Acemoglu, Theorem 7.19, MS p. 295, linear case (from Theorem 7.18): for `G(x) = A(x - x*)`
+the conclusion holds with `B = ℝⁿ`, `E` the stable subspace and `h = 0` (no hyperbolicity
+needed). -/
+theorem theorem_7_19_linear (A : Matrix (Fin n) (Fin n) ℝ) (xs : Fin n → ℝ) :
+    StableManifoldConclusion (fun x => A *ᵥ (x - xs)) xs (stableEigenCount A) := by
+  obtain ⟨F, hF⟩ := (saddleStableSpace A).exists_isCompl
+  have hxs : A *ᵥ xs + -(A *ᵥ xs) = 0 := add_neg_cancel _
+  have hG : ∀ x, A *ᵥ (x - xs) = A *ᵥ x + -(A *ᵥ xs) := by
+    intro x
+    rw [Matrix.mulVec_sub, sub_eq_add_neg]
+  refine ⟨univ, saddleStableSpace A, F, 0, isOpen_univ, trivial,
+    by rw [saddle_finrank_real, saddle_finrank_complex], hF.disjoint, continuous_const, rfl,
+    fun _ => F.zero_mem, fun e he _ => ?_⟩
+  have hmem : xs + e + (0 : (Fin n → ℝ) → Fin n → ℝ) e - xs ∈ saddleStableSpace A := by
+    simpa using he
+  refine ⟨fun t => xs + exp (t • matrixCLM A) (xs + e + (0 : (Fin n → ℝ) → Fin n → ℝ) e - xs),
+    by simp, fun t _ => ?_, by simpa using (saddle_tendsto A hmem).const_add xs, ?_⟩
+  · simp only [hG]
+    exact saddle_solution_hasDerivAt A hxs _ t
+  · intro y hy0 hy t ht
+    have hy' : ∀ t, 0 ≤ t → HasDerivAt y (A *ᵥ y t + -(A *ᵥ xs)) t := fun t ht => by
+      rw [← hG]; exact hy t ht
+    rw [saddle_solution_eq A hxs hy' ht, hy0]
+
+/-- `x(0)`-uniqueness for the scalar linear equation `ḋ = c d` on `[0, ∞)`. -/
+theorem stableManifold_scalar_unique {c : ℝ} {d : ℝ → ℝ}
+    (hd : ∀ t, 0 ≤ t → HasDerivAt d (c * d t) t) (h0 : d 0 = 0) {t : ℝ} (ht : 0 ≤ t) :
+    d t = 0 := by
+  set g := fun s => Real.exp (-c * s) * d s
+  have hg : ∀ s, 0 ≤ s → HasDerivAt g 0 s := by
+    intro s hs
+    have h1 := ((hasDerivAt_id s).const_mul (-c)).exp.mul (hd s hs)
+    refine h1.congr_deriv ?_
+    simp only [id]
+    ring
+  have hconst := constant_of_has_deriv_right_zero (f := g) (a := 0) (b := t)
+    (HasDerivAt.continuousOn fun s hs => hg s hs.1)
+    (fun s hs => (hg s hs.1).hasDerivWithinAt) t ⟨ht, le_rfl⟩
+  have : g t = 0 := by rw [hconst]; simp [g, h0]
+  simpa [g, (Real.exp_pos _).ne'] using this
+
+/-- The nonlinear system `ẋ₀ = -x₀`, `ẋ₁ = x₁ + x₀²` (steady state `0`, Jacobian
+`diag(-1, 1)`); its stable manifold is the parabola `x₁ = -x₀²/3`. -/
+def stableManifoldExampleG (x : Fin 2 → ℝ) : Fin 2 → ℝ := ![-x 0, x 1 + x 0 ^ 2]
+
+/-- Acemoglu, Theorem 7.19, MS p. 295, a genuinely nonlinear instance: for
+`stableManifoldExampleG` the conclusion holds with `m = 1`, `E = span{e₀}`, `F = span{e₁}` and the
+curved graph `h(e) = (0, -e₀²/3)`; from `(a, -a²/3)` the solution is
+`(a e^{-t}, -(a²/3) e^{-2t})`. -/
+theorem theorem_7_19_example : StableManifoldConclusion stableManifoldExampleG 0 1 := by
+  set e0 : Fin 2 → ℝ := Pi.single 0 1
+  set e1 : Fin 2 → ℝ := Pi.single 1 1
+  have he0 : e0 ≠ 0 := by
+    intro h
+    have := congrFun h 0
+    simp [e0] at this
+  refine ⟨univ, Submodule.span ℝ {e0}, Submodule.span ℝ {e1},
+    fun e => ![0, -(e 0) ^ 2 / 3], isOpen_univ, trivial, finrank_span_singleton he0, ?_, ?_,
+    ?_, ?_, ?_⟩
+  · rw [Submodule.disjoint_def]
+    intro v hv0 hv1
+    obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.1 hv0
+    obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.1 hv1
+    have h0 := congrFun hb 0
+    have h1 := congrFun hb 1
+    simp [e0, e1] at h0 h1
+    funext i
+    fin_cases i <;> simp [e0, ← h0]
+  · refine continuous_pi fun i => ?_
+    fin_cases i
+    · exact continuous_const
+    · exact ((continuous_apply 0).pow 2).neg.div_const 3
+  · funext i
+    fin_cases i <;> simp
+  · intro e
+    refine Submodule.mem_span_singleton.2 ⟨-(e 0) ^ 2 / 3, ?_⟩
+    funext i
+    fin_cases i <;> simp [e1]
+  · intro e he _
+    obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.1 he
+    set x : ℝ → Fin 2 → ℝ := fun t => ![a * Real.exp (-t), -(a ^ 2 / 3) * Real.exp (-t) ^ 2]
+    have hx0 : x 0 = 0 + a • e0 + ![0, -((a • e0) 0) ^ 2 / 3] := by
+      funext i
+      fin_cases i
+      · simp [x, e0]
+      · simp [x, e0]
+        ring
+    have hx : ∀ t, HasDerivAt x (stableManifoldExampleG (x t)) t := by
+      intro t
+      have hE : HasDerivAt (fun t => Real.exp (-t)) (-Real.exp (-t)) t := by
+        simpa using (hasDerivAt_neg t).exp
+      refine hasDerivAt_pi.2 fun i => ?_
+      fin_cases i
+      · simpa [x, stableManifoldExampleG] using hE.const_mul a
+      · refine ((hE.pow 2).const_mul (-(a ^ 2 / 3))).congr_deriv ?_
+        simp [x, stableManifoldExampleG]
+        ring
+    refine ⟨x, hx0, fun t _ => hx t, ?_, ?_⟩
+    · refine tendsto_pi_nhds.2 fun i => ?_
+      have hE := Real.tendsto_exp_neg_atTop_nhds_zero
+      fin_cases i
+      · simpa [x] using hE.const_mul a
+      · simpa [x] using (hE.pow 2).const_mul (-(a ^ 2 / 3))
+    · intro y hy0 hy t ht
+      have hy0' : y 0 = x 0 := by rw [hy0, hx0]
+      have hd0 : ∀ s, 0 ≤ s → y s 0 = x s 0 := by
+        intro s hs
+        have := stableManifold_scalar_unique (c := -1) (d := fun s => y s 0 - x s 0)
+          (fun s hs => by
+            refine ((hasDerivAt_pi.1 (hy s hs) 0).sub (hasDerivAt_pi.1 (hx s) 0)).congr_deriv ?_
+            simp [stableManifoldExampleG]
+            ring)
+          (by simp [hy0']) hs
+        linarith
+      have hd1 : y t 1 = x t 1 := by
+        have := stableManifold_scalar_unique (c := 1) (d := fun s => y s 1 - x s 1)
+          (fun s hs => by
+            refine ((hasDerivAt_pi.1 (hy s hs) 1).sub (hasDerivAt_pi.1 (hx s) 1)).congr_deriv ?_
+            simp only [stableManifoldExampleG, Matrix.cons_val_one, Matrix.cons_val_zero]
+            rw [hd0 s hs]
+            ring)
+          (by simp [hy0']) ht
+        linarith
+      funext i
+      fin_cases i
+      · exact hd0 t ht
+      · exact hd1
+
+theorem saddle_toMatrix'_matrixCLM (A : Matrix (Fin n) (Fin n) ℝ) :
+    LinearMap.toMatrix' (matrixCLM A : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)) = A :=
+  LinearMap.toMatrix'_toLin' A
+
+/-- Acemoglu, Theorem 7.19, MS p. 295, for affine `G(x) = A(x - x*)`: whatever derivative `DG`
+is supplied, `DG(x*) = A`, and the conclusion of `StableManifoldStatement` holds. -/
+theorem theorem_7_19_affine_instance (A : Matrix (Fin n) (Fin n) ℝ) (xs : Fin n → ℝ)
+    (DG : (Fin n → ℝ) → (Fin n → ℝ) →L[ℝ] (Fin n → ℝ))
+    (hDG : ∀ x, HasFDerivAt (fun x => A *ᵥ (x - xs)) (DG x) x) :
+    StableManifoldConclusion (fun x => A *ᵥ (x - xs)) xs
+      (stableEigenCount (LinearMap.toMatrix' (DG xs : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)))) := by
+  have h1 : HasFDerivAt (fun x => A *ᵥ (x - xs)) (matrixCLM A) xs := by
+    have := (matrixCLM A).hasFDerivAt.comp xs ((hasFDerivAt_id xs).sub_const xs)
+    simpa [Function.comp_def, matrixCLM_apply] using this
+  rw [(hDG xs).unique h1, saddle_toMatrix'_matrixCLM]
+  exact theorem_7_19_linear A xs
+
+/-- The derivative of `stableManifoldExampleG`: the matrix `[[-1, 0], [2x₀, 1]]`. -/
+noncomputable def stableManifoldExampleDG (x : Fin 2 → ℝ) : (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) :=
+  matrixCLM !![-1, 0; 0, 1] + (2 * x 0) • matrixCLM !![0, 0; 1, 0]
+
+theorem stableManifold_example_hasFDerivAt (x : Fin 2 → ℝ) :
+    HasFDerivAt stableManifoldExampleG (stableManifoldExampleDG x) x := by
+  refine hasFDerivAt_pi'.2 fun i => ?_
+  fin_cases i
+  · refine (hasFDerivAt_apply (𝕜 := ℝ) 0 x).neg.congr_fderiv ?_
+    ext v
+    simp [stableManifoldExampleDG, matrixCLM_apply, dotProduct, Fin.sum_univ_two]
+  · have h := (hasFDerivAt_apply (𝕜 := ℝ) 1 x).add ((hasFDerivAt_apply (𝕜 := ℝ) 0 x).pow 2)
+    refine h.congr_fderiv ?_
+    ext v
+    simp [stableManifoldExampleDG, matrixCLM_apply, dotProduct, Fin.sum_univ_two]
+
+theorem stableManifold_example_stableEigenCount :
+    stableEigenCount !![(-1 : ℝ), 0; 0, 1] = 1 :=
+  saddle2_stableEigenCount _ (by rw [Matrix.det_fin_two]; norm_num)
+
+theorem stableManifold_example_hyperbolic :
+    DifferentialEquations.IsHyperbolic !![(-1 : ℝ), 0; 0, 1] :=
+  saddle2_hyperbolic _ (by rw [Matrix.det_fin_two]; norm_num)
+
+/-- Acemoglu, Theorem 7.19, MS p. 295, nonlinear instance with the hypotheses checked: for
+`stableManifoldExampleG` the derivative exists everywhere and is continuous, `G(0) = 0`, the
+Jacobian `diag(-1, 1)` is hyperbolic with one stable eigenvalue, and for every derivative `DG`
+the conclusion of `StableManifoldStatement` holds. -/
+theorem theorem_7_19_example_instance :
+    (∀ x, HasFDerivAt stableManifoldExampleG (stableManifoldExampleDG x) x) ∧
+      Continuous stableManifoldExampleDG ∧ stableManifoldExampleG 0 = 0 ∧
+      DifferentialEquations.IsHyperbolic (LinearMap.toMatrix'
+        (stableManifoldExampleDG 0 : (Fin 2 → ℝ) →ₗ[ℝ] (Fin 2 → ℝ))) ∧
+      ∀ DG : (Fin 2 → ℝ) → (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ),
+        (∀ x, HasFDerivAt stableManifoldExampleG (DG x) x) →
+        StableManifoldConclusion stableManifoldExampleG 0
+          (stableEigenCount (LinearMap.toMatrix' (DG 0 : (Fin 2 → ℝ) →ₗ[ℝ] (Fin 2 → ℝ)))) := by
+  have h0 : stableManifoldExampleDG 0 = matrixCLM !![-1, 0; 0, 1] := by
+    simp [stableManifoldExampleDG]
+  refine ⟨stableManifold_example_hasFDerivAt, ?_, ?_, ?_, fun DG hDG => ?_⟩
+  · unfold stableManifoldExampleDG
+    exact continuous_const.add (((continuous_const.mul (continuous_apply 0))).smul
+      continuous_const)
+  · funext i
+    fin_cases i <;> simp [stableManifoldExampleG]
+  · rw [h0, saddle_toMatrix'_matrixCLM]
+    exact stableManifold_example_hyperbolic
+  · rw [(hDG 0).unique (stableManifold_example_hasFDerivAt 0), h0, saddle_toMatrix'_matrixCLM,
+      stableManifold_example_stableEigenCount]
+    exact theorem_7_19_example
+
+end StableManifold
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# The q-theory of investment (Acemoglu §7.8, Exercise 7.24)
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.8, MS pp. 292–297, and Exercise 7.24,
+MS p. 306. The firm maximises `∫ e^{-rt} [f(k) - i - φ(i)] dt` subject to `k̇ = i - δk` (7.61).
+
+* Hamiltonian and necessary conditions: `qTheoryHamiltonian`,
+  `qTheory_hamiltonian_hasDerivAt_i`, `qTheory_hamiltonian_hasDerivAt_k`; (7.62) `equation_7_62`,
+  (7.63) `equation_7_63`, (7.64) `equation_7_64`.
+* Steady state (`QTheoryModel`, instance `qTheoryExample`): a unique `k* > 0` with
+  `f'(k*) = (r + δ)(1 + φ'(δk*))` (`qTheory_steady_state`), the only rest point
+  (`qTheory_rest_point`), Tobin's `q* = f'(k*)/(r + δ) > 1` (`qTheory_tobin_q`).
+* Exercise 7.24(2): the `i̇ = 0` locus is strictly decreasing everywhere (`exercise_7_24_2`) with
+  slope `f''/((r + δ)φ'') < 0` at the steady state (`exercise_7_24_2_slope`).
+* Exercise 7.24(3): the Jacobian (`exercise_7_24_3_jacobian`), one negative and one positive
+  eigenvalue with a downward-sloping stable arm spanning the stable subspace (`exercise_7_24_3`),
+  and convergence of the linearisation exactly on the arm (`exercise_7_24_3_saddle`, from
+  `theorem_7_18_hyperbolic`).
+* Exercise 7.24(4) (nonlinear): along a convergent solution with `k(0) < k*`, `i(0) > i*`,
+  `i(t) ↓ i*` and `k(t) ↑ k*` (`exercise_7_24_4`; hypotheses bundled in `QTheoryPath`, instance
+  `exercise_7_24_4_instance`). Proof: `k̇` and `φ''(i) i̇` solve a linear cooperative system
+  (`QTheoryPath.hasDerivAt_h`, `QTheoryPath.hasDerivAt_g`), whose positive cone is forward
+  invariant (`qTheory_cone_invariant`, barrier `qTheory_pair_barrier`); a convergent path enters
+  either cone only at the steady state (`QTheoryPath.steady_of_cone`).
+* Paths off the arm: above it the transversality condition fails (`qTheory_tvc_violation`,
+  instance `qTheory_tvc_violation_instance`); below it a spell of zero investment contradicts the
+  costate equation (`qTheory_below_arm`).
+* Exercise 7.24(1): with `φ' = 0` the necessary conditions force `k(t) = k̂` for all `t ≥ 0`, so
+  no admissible path exists from `k(0) ≠ k̂` (`exercise_7_24_1`, `exercise_7_24_1_no_path`).
+* Exercise 7.24(5): `φ(i/k)` adjustment costs (`exercise_7_24_5_hamiltonian`,
+  `exercise_7_24_5`: `f'(k*) = r + δ + rφ'(δ)/k*`).
+* Exercise 7.24(6) (read as `i ≥ 0`): the constrained maximiser of the Hamiltonian
+  (`exercise_7_24_6`).
+* Printed inconsistency: `φ` strictly increasing with `φ'(0) = 0` and strictly convex
+  (`qTheory_phi_strictMono_printed_false`).
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Filter Topology Set Matrix Module
+
+section QTheoryBarrier
+
+/-- Two-function barrier on `[a, b]`: if `f, g ≤ B` at `a` and, at a first contact of either
+with `B` (the other still below), it crosses `B` strictly downwards, then `f, g ≤ B` on
+`[a, b]`. Derivatives are needed only on `[a, b]`. -/
+theorem qTheory_pair_barrier {f g df dg B dB : ℝ → ℝ} {a b : ℝ}
+    (hf : ∀ t ∈ Icc a b, HasDerivAt f (df t) t) (hg : ∀ t ∈ Icc a b, HasDerivAt g (dg t) t)
+    (hB : ∀ t ∈ Icc a b, HasDerivAt B (dB t) t) (hf0 : f a ≤ B a) (hg0 : g a ≤ B a)
+    (hb1 : ∀ t ∈ Ico a b, f t = B t → g t ≤ B t → df t < dB t)
+    (hb2 : ∀ t ∈ Ico a b, g t = B t → f t ≤ B t → dg t < dB t) :
+    ∀ t ∈ Icc a b, f t ≤ B t ∧ g t ≤ B t := by
+  let S : Set ℝ := {t | f t ≤ B t ∧ g t ≤ B t}
+  have hcont : ContinuousOn (fun t => (f t - B t, g t - B t)) (Icc a b) := by
+    intro t ht
+    exact (((hf t ht).continuousAt.sub (hB t ht).continuousAt).prodMk
+      ((hg t ht).continuousAt.sub (hB t ht).continuousAt)).continuousWithinAt
+  have hclosed : IsClosed (S ∩ Icc a b) := by
+    have hC : IsClosed {p : ℝ × ℝ | p.1 ≤ 0 ∧ p.2 ≤ 0} :=
+      (isClosed_le continuous_fst continuous_const).inter
+        (isClosed_le continuous_snd continuous_const)
+    have := hcont.preimage_isClosed_of_isClosed isClosed_Icc hC
+    convert this using 1
+    ext t
+    simp only [S, mem_inter_iff, mem_preimage]
+    change (f t ≤ B t ∧ g t ≤ B t) ∧ t ∈ Icc a b ↔ t ∈ Icc a b ∧ (f t - B t ≤ 0 ∧ g t - B t ≤ 0)
+    rw [sub_nonpos, sub_nonpos]
+    tauto
+  have hsub := hclosed.Icc_subset_of_forall_exists_gt (a := a) (b := b) ⟨hf0, hg0⟩ ?_
+  · exact fun t ht => hsub ht
+  rintro t ⟨htS, ht⟩ y hy
+  have htI : t ∈ Icc a b := Ico_subset_Icc_self ht
+  have h1 := RamseyCassKoopmans.ODE.eventually_below_right (hf t htI) (hB t htI) htS.1
+    (fun heq => hb1 t ht heq htS.2)
+  have h2 := RamseyCassKoopmans.ODE.eventually_below_right (hg t htI) (hB t htI) htS.2
+    (fun heq => hb2 t ht heq htS.1)
+  obtain ⟨u, hu1, hu2, huy⟩ := (h1.and (h2.and (Ioc_mem_nhdsGT hy))).exists
+  exact ⟨u, ⟨hu1, hu2⟩, huy⟩
+
+/-- The positive cone is forward invariant for the linear cooperative system
+`ḣ = a(t) g - δ h`, `ġ = ρ g + c(t) h` with `a, c ≥ 0` continuous. -/
+theorem qTheory_cone_invariant {h g a c : ℝ → ℝ} {δ ρ t0 : ℝ}
+    (ha : ∀ t, t0 ≤ t → 0 ≤ a t) (hc : ∀ t, t0 ≤ t → 0 ≤ c t)
+    (hac : ContinuousOn a (Ici t0)) (hcc : ContinuousOn c (Ici t0))
+    (hh : ∀ t, t0 ≤ t → HasDerivAt h (a t * g t - δ * h t) t)
+    (hg : ∀ t, t0 ≤ t → HasDerivAt g (ρ * g t + c t * h t) t)
+    (hh0 : 0 ≤ h t0) (hg0 : 0 ≤ g t0) : ∀ t, t0 ≤ t → 0 ≤ h t ∧ 0 ≤ g t := by
+  intro T hT
+  obtain ⟨Ka, hKa⟩ := isCompact_Icc.exists_bound_of_continuousOn (hac.mono
+    (Icc_subset_Ici_self : Icc t0 T ⊆ Ici t0))
+  obtain ⟨Kc, hKc⟩ := isCompact_Icc.exists_bound_of_continuousOn (hcc.mono
+    (Icc_subset_Ici_self : Icc t0 T ⊆ Ici t0))
+  set L := |δ| + |ρ| + |Ka| + |Kc| + 1 with hLdef
+  have hbar : ∀ ε > 0, -h T ≤ ε * Real.exp (L * (T - t0)) ∧ -g T ≤ ε * Real.exp (L * (T - t0)) := by
+    intro ε hε
+    set B := fun t => ε * Real.exp (L * (t - t0))
+    have hBd : ∀ t, HasDerivAt B (L * B t) t := by
+      intro t
+      have := (((hasDerivAt_id t).sub_const t0).const_mul L).exp.const_mul ε
+      refine this.congr_deriv ?_
+      simp only [B, id]
+      ring
+    have hBpos : ∀ t, 0 < B t := fun t => mul_pos hε (Real.exp_pos _)
+    have hres := qTheory_pair_barrier (a := t0) (b := T) (f := fun t => -h t)
+      (g := fun t => -g t) (fun t ht => (hh t ht.1).neg) (fun t ht => (hg t ht.1).neg)
+      (fun t _ => hBd t) (by simp [B]; linarith) (by simp [B]; linarith) ?_ ?_ T ⟨hT, le_rfl⟩
+    · exact hres
+    · intro t ht h1 h2
+      have hat := ha t ht.1
+      have hKat : a t ≤ |Ka| := (le_abs_self _).trans ((hKa t (Ico_subset_Icc_self ht)).trans
+        (le_abs_self _))
+      have hB := hBpos t
+      have e1 : -(a t * g t - δ * h t) = a t * (-g t) - δ * (-h t) := by ring
+      rw [e1, h1]
+      have i1 : a t * (-g t) ≤ a t * B t := mul_le_mul_of_nonneg_left h2 hat
+      have i2 : a t * B t ≤ |Ka| * B t := mul_le_mul_of_nonneg_right hKat hB.le
+      have i3 : -δ * B t ≤ |δ| * B t := mul_le_mul_of_nonneg_right (by
+        have := neg_abs_le δ; linarith) hB.le
+      have i4 : (|δ| + |Ka|) * B t < L * B t := by
+        apply mul_lt_mul_of_pos_right _ hB
+        have := abs_nonneg ρ
+        have := abs_nonneg Kc
+        linarith
+      nlinarith
+    · intro t ht h1 h2
+      have hct := hc t ht.1
+      have hKct : c t ≤ |Kc| := (le_abs_self _).trans ((hKc t (Ico_subset_Icc_self ht)).trans
+        (le_abs_self _))
+      have hB := hBpos t
+      have e1 : -(ρ * g t + c t * h t) = ρ * (-g t) + c t * (-h t) := by ring
+      rw [e1, h1]
+      have i1 : c t * (-h t) ≤ c t * B t := mul_le_mul_of_nonneg_left h2 hct
+      have i2 : c t * B t ≤ |Kc| * B t := mul_le_mul_of_nonneg_right hKct hB.le
+      have i3 : ρ * B t ≤ |ρ| * B t := mul_le_mul_of_nonneg_right (le_abs_self ρ) hB.le
+      have i4 : (|ρ| + |Kc|) * B t < L * B t := by
+        apply mul_lt_mul_of_pos_right _ hB
+        have := abs_nonneg δ
+        have := abs_nonneg Ka
+        linarith
+      nlinarith
+  constructor
+  · by_contra hneg
+    have hpos : 0 < -h T := by linarith [not_le.mp hneg]
+    have := (hbar (-h T / (2 * Real.exp (L * (T - t0)))) (by positivity)).1
+    rw [div_mul_eq_mul_div, mul_comm 2, ← div_div,
+      mul_div_cancel_right₀ _ (Real.exp_pos _).ne'] at this
+    linarith
+  · by_contra hneg
+    have hpos : 0 < -g T := by linarith [not_le.mp hneg]
+    have := (hbar (-g T / (2 * Real.exp (L * (T - t0)))) (by positivity)).2
+    rw [div_mul_eq_mul_div, mul_comm 2, ← div_div,
+      mul_div_cancel_right₀ _ (Real.exp_pos _).ne'] at this
+    linarith
+
+end QTheoryBarrier
+
+section QTheoryPathDef
+
+/-- A solution `(k, i)` on `[0, ∞)` of the q-theory dynamics (7.61), (7.64),
+`k̇ = i - δk`, `i̇ = [(r + δ)(1 + φ'(i)) - f'(k)] / φ''(i)`, with the regularity used in
+Exercise 7.24: `f'' < 0` and `φ'' > 0` continuous, `r + δ > 0`, `k > 0`. -/
+structure QTheoryPath (r δ : ℝ) (f' f'' φ' φ'' k i : ℝ → ℝ) : Prop where
+  hf' : ∀ x, 0 < x → HasDerivAt f' (f'' x) x
+  hf'' : ∀ x, 0 < x → f'' x < 0
+  hf''c : ContinuousOn f'' (Ioi 0)
+  hφ' : ∀ x, HasDerivAt φ' (φ'' x) x
+  hφ'' : ∀ x, 0 < φ'' x
+  hφ''c : Continuous φ''
+  hrδ : 0 < r + δ
+  hkpos : ∀ t, 0 ≤ t → 0 < k t
+  hk : ∀ t, 0 ≤ t → HasDerivAt k (i t - δ * k t) t
+  hi : ∀ t, 0 ≤ t → HasDerivAt i (((r + δ) * (1 + φ' (i t)) - f' (k t)) / φ'' (i t)) t
+
+end QTheoryPathDef
+
+section QTheoryPathLemmas
+
+variable {r δ : ℝ} {f' f'' φ' φ'' k i : ℝ → ℝ}
+
+/-- `ḣ` for `h = i - δk` (the `k̇ = 0` locus is `h = 0`). -/
+theorem QTheoryPath.hasDerivAt_h (P : QTheoryPath r δ f' f'' φ' φ'' k i) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivAt (fun s => i s - δ * k s)
+      ((1 / φ'' (i t)) * ((r + δ) * (1 + φ' (i t)) - f' (k t)) - δ * (i t - δ * k t)) t := by
+  refine ((P.hi t ht).sub ((P.hk t ht).const_mul δ)).congr_deriv ?_
+  rw [div_eq_inv_mul, one_div]
+
+/-- `ġ` for `g = (r + δ)(1 + φ'(i)) - f'(k)` (the `i̇ = 0` locus is `g = 0`). -/
+theorem QTheoryPath.hasDerivAt_g (P : QTheoryPath r δ f' f'' φ' φ'' k i) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivAt (fun s => (r + δ) * (1 + φ' (i s)) - f' (k s))
+      ((r + δ) * ((r + δ) * (1 + φ' (i t)) - f' (k t)) + (-f'' (k t)) * (i t - δ * k t)) t := by
+  have h1 := (((P.hφ' (i t)).comp t (P.hi t ht)).const_add 1).const_mul (r + δ)
+  have h2 := (P.hf' (k t) (P.hkpos t ht)).comp t (P.hk t ht)
+  refine (h1.sub h2).congr_deriv ?_
+  have := (P.hφ'' (i t)).ne'
+  field_simp
+  ring
+
+theorem QTheoryPath.i_continuousOn (P : QTheoryPath r δ f' f'' φ' φ'' k i) :
+    ContinuousOn i (Ici 0) :=
+  fun t ht => (P.hi t ht).continuousAt.continuousWithinAt
+
+theorem QTheoryPath.k_continuousOn (P : QTheoryPath r δ f' f'' φ' φ'' k i) :
+    ContinuousOn k (Ici 0) :=
+  fun t ht => (P.hk t ht).continuousAt.continuousWithinAt
+
+theorem QTheoryPath.f'_strictAntiOn (P : QTheoryPath r δ f' f'' φ' φ'' k i) :
+    StrictAntiOn f' (Ioi 0) := by
+  refine strictAntiOn_of_hasDerivWithinAt_neg (f' := f'') (convex_Ioi 0)
+    (fun x hx => (P.hf' x hx).continuousAt.continuousWithinAt) (fun x hx => ?_) (fun x hx => ?_)
+  · rw [interior_Ioi] at hx
+    exact (P.hf' x hx).hasDerivWithinAt
+  · rw [interior_Ioi] at hx
+    exact P.hf'' x hx
+
+/-- Forward invariance of `{h ≥ 0, g ≥ 0}` and of `{h ≤ 0, g ≤ 0}` along the path. -/
+theorem QTheoryPath.cone (P : QTheoryPath r δ f' f'' φ' φ'' k i) {t0 : ℝ} (ht0 : 0 ≤ t0)
+    (σ : ℝ) (h0 : 0 ≤ σ * (i t0 - δ * k t0))
+    (g0 : 0 ≤ σ * ((r + δ) * (1 + φ' (i t0)) - f' (k t0))) :
+    ∀ t, t0 ≤ t → 0 ≤ σ * (i t - δ * k t) ∧
+      0 ≤ σ * ((r + δ) * (1 + φ' (i t)) - f' (k t)) := by
+  refine qTheory_cone_invariant (a := fun t => 1 / φ'' (i t)) (c := fun t => -f'' (k t))
+    (δ := δ) (ρ := r + δ) (fun t _ => (one_div_pos.2 (P.hφ'' _)).le)
+    (fun t ht => by linarith [P.hf'' (k t) (P.hkpos t (ht0.trans ht))]) ?_ ?_ ?_ ?_ h0 g0
+  · refine ContinuousOn.div continuousOn_const
+      (P.hφ''c.comp_continuousOn (P.i_continuousOn.mono (Ici_subset_Ici.2 ht0)))
+      fun t _ => (P.hφ'' _).ne'
+  · refine (P.hf''c.comp (P.k_continuousOn.mono (Ici_subset_Ici.2 ht0))
+      fun t ht => P.hkpos t (ht0.trans ht)).neg
+  · intro t ht
+    refine ((P.hasDerivAt_h (ht0.trans ht)).const_mul σ).congr_deriv ?_
+    ring
+  · intro t ht
+    refine ((P.hasDerivAt_g (ht0.trans ht)).const_mul σ).congr_deriv ?_
+    ring
+
+/-- A convergent path that enters a closed cone `{h, g ≥ 0}` or `{h, g ≤ 0}` is at the steady
+state at that moment. -/
+theorem QTheoryPath.steady_of_cone (P : QTheoryPath r δ f' f'' φ' φ'' k i) {ks : ℝ}
+    (hks : 0 < ks) (hss : f' ks = (r + δ) * (1 + φ' (δ * ks)))
+    (hklim : Tendsto k atTop (𝓝 ks)) (hilim : Tendsto i atTop (𝓝 (δ * ks)))
+    {t0 : ℝ} (ht0 : 0 ≤ t0) (σ : ℝ) (hσ : σ = 1 ∨ σ = -1)
+    (h0 : 0 ≤ σ * (i t0 - δ * k t0)) (g0 : 0 ≤ σ * ((r + δ) * (1 + φ' (i t0)) - f' (k t0))) :
+    k t0 = ks ∧ i t0 = δ * ks := by
+  have hcone := P.cone ht0 σ h0 g0
+  have hφmono : StrictMono φ' := strictMono_of_hasDerivAt_pos P.hφ' P.hφ''
+  have hfanti : StrictAntiOn f' (Ioi 0) := P.f'_strictAntiOn
+  have hderivk : ∀ t, t0 < t → HasDerivWithinAt k (i t - δ * k t) (Ioi t0) t :=
+    fun t ht => (P.hk t (ht0.trans ht.le)).hasDerivWithinAt
+  have hderivi : ∀ t, t0 < t → HasDerivWithinAt i
+      (((r + δ) * (1 + φ' (i t)) - f' (k t)) / φ'' (i t)) (Ioi t0) t :=
+    fun t ht => (P.hi t (ht0.trans ht.le)).hasDerivWithinAt
+  have hkc : ContinuousOn k (Ici t0) := P.k_continuousOn.mono (Ici_subset_Ici.2 ht0)
+  have hic : ContinuousOn i (Ici t0) := P.i_continuousOn.mono (Ici_subset_Ici.2 ht0)
+  rcases hσ with rfl | rfl
+  · have hkm : MonotoneOn k (Ici t0) :=
+      monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici t0) hkc
+        (by rw [interior_Ici]; exact hderivk)
+        (by rw [interior_Ici]; intro t ht; simpa using (hcone t ht.le).1)
+    have him : MonotoneOn i (Ici t0) :=
+      monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici t0) hic
+        (by rw [interior_Ici]; exact hderivi)
+        (by rw [interior_Ici]; intro t ht
+            exact div_nonneg (by simpa using (hcone t ht.le).2) (P.hφ'' _).le)
+    have hk1 : k t0 ≤ ks := ge_of_tendsto hklim (eventually_atTop.2 ⟨t0, fun s hs =>
+      hkm self_mem_Ici hs hs⟩)
+    have hi1 : i t0 ≤ δ * ks := ge_of_tendsto hilim (eventually_atTop.2 ⟨t0, fun s hs =>
+      him self_mem_Ici hs hs⟩)
+    have hg := g0
+    simp only [one_mul] at hg
+    have hf1 : f' ks ≤ f' (k t0) := hfanti.antitoneOn (P.hkpos t0 ht0) hks hk1
+    have hφ1 : φ' (δ * ks) ≤ φ' (i t0) := by
+      have := P.hrδ
+      nlinarith
+    have hi2 : i t0 = δ * ks := le_antisymm hi1 (hφmono.le_iff_le.1 hφ1)
+    refine ⟨le_antisymm hk1 ?_, hi2⟩
+    by_contra hlt
+    have := hfanti (P.hkpos t0 ht0) hks (not_le.1 hlt)
+    rw [hi2] at hg
+    linarith
+  · have hka : AntitoneOn k (Ici t0) :=
+      antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici t0) hkc
+        (by rw [interior_Ici]; exact hderivk)
+        (by rw [interior_Ici]; intro t ht; linarith [(hcone t ht.le).1])
+    have hia : AntitoneOn i (Ici t0) :=
+      antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici t0) hic
+        (by rw [interior_Ici]; exact hderivi)
+        (by rw [interior_Ici]; intro t ht
+            exact div_nonpos_of_nonpos_of_nonneg (by linarith [(hcone t ht.le).2])
+              (P.hφ'' _).le)
+    have hk1 : ks ≤ k t0 := le_of_tendsto hklim (eventually_atTop.2 ⟨t0, fun s hs =>
+      hka self_mem_Ici hs hs⟩)
+    have hi1 : δ * ks ≤ i t0 := le_of_tendsto hilim (eventually_atTop.2 ⟨t0, fun s hs =>
+      hia self_mem_Ici hs hs⟩)
+    have hg : (r + δ) * (1 + φ' (i t0)) ≤ f' (k t0) := by linarith
+    have hf1 : f' (k t0) ≤ f' ks := hfanti.antitoneOn hks (P.hkpos t0 ht0) hk1
+    have hφ1 : φ' (i t0) ≤ φ' (δ * ks) := by
+      have := P.hrδ
+      nlinarith
+    have hi2 : i t0 = δ * ks := le_antisymm (hφmono.le_iff_le.1 hφ1) hi1
+    refine ⟨le_antisymm ?_ hk1, hi2⟩
+    by_contra hlt
+    have := hfanti hks (P.hkpos t0 ht0) (not_le.1 hlt)
+    rw [hi2] at hg
+    linarith
+
+
+/-- Acemoglu, Exercise 7.24(4), MS p. 306 (and the claim on p. 296): along a solution of the
+q-theory dynamics converging to the steady state `(k*, i* = δk*)`, if `k(0) < k*` then
+`i(0) > i*`, investment falls monotonically towards `i*` (`i(t) ↓ i*`), and capital rises
+monotonically towards `k*`. Proof: `h = k̇` and `g = φ''(i) i̇` satisfy a linear cooperative
+system, so the cones `{h, g ≥ 0}` and `{h, g ≤ 0}` are forward invariant; a convergent path can
+enter them only at the steady state, so `h g < 0` until the steady state is reached. -/
+theorem exercise_7_24_4 (P : QTheoryPath r δ f' f'' φ' φ'' k i) {ks : ℝ}
+    (hks : 0 < ks) (hss : f' ks = (r + δ) * (1 + φ' (δ * ks)))
+    (hklim : Tendsto k atTop (𝓝 ks)) (hilim : Tendsto i atTop (𝓝 (δ * ks)))
+    (hk0 : k 0 < ks) :
+    δ * ks < i 0 ∧ AntitoneOn i (Ici 0) ∧ MonotoneOn k (Ici 0) ∧
+      ∀ t, 0 ≤ t → δ * ks ≤ i t ∧ k t ≤ ks := by
+  set H := fun s => i s - δ * k s with hHdef
+  set G := fun s => (r + δ) * (1 + φ' (i s)) - f' (k s) with hGdef
+  have hHc : ∀ t, 0 ≤ t → ContinuousAt H t := fun t ht => (P.hasDerivAt_h ht).continuousAt
+  have hGc : ∀ t, 0 ≤ t → ContinuousAt G t := fun t ht => (P.hasDerivAt_g ht).continuousAt
+  have hss' : ∀ t, 0 ≤ t → (0 ≤ H t ∧ 0 ≤ G t ∨ H t ≤ 0 ∧ G t ≤ 0) → k t = ks ∧ i t = δ * ks := by
+    intro t ht hc
+    rcases hc with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact P.steady_of_cone hks hss hklim hilim ht 1 (Or.inl rfl)
+        (by rw [one_mul]; exact h1) (by rw [one_mul]; exact h2)
+    · exact P.steady_of_cone hks hss hklim hilim ht (-1) (Or.inr rfl)
+        (by rw [neg_one_mul, neg_nonneg]; exact h1) (by rw [neg_one_mul, neg_nonneg]; exact h2)
+  have hnot0 : ¬ (0 ≤ H 0 ∧ 0 ≤ G 0 ∨ H 0 ≤ 0 ∧ G 0 ≤ 0) := by
+    intro hc
+    have := (hss' 0 le_rfl hc).1
+    linarith
+  -- the derivative of `i` has the sign of `G`
+  have hdi : ∀ t, 0 ≤ t → HasDerivAt i (G t / φ'' (i t)) t := fun t ht => P.hi t ht
+  have hdk : ∀ t, 0 ≤ t → HasDerivAt k (H t) t := fun t ht => P.hk t ht
+  -- at a steady-state moment both cones apply, so `H = G = 0` afterwards
+  have hafter : ∀ T, 0 ≤ T → k T = ks → i T = δ * ks → ∀ t, T ≤ t → H t = 0 ∧ G t = 0 := by
+    intro T hT hkT hiT t ht
+    have hH0 : H T = 0 := by simp [H, hkT, hiT]
+    have hG0 : G T = 0 := by simp [G, hkT, hiT, hss]
+    have h1 := P.cone hT 1 (by rw [one_mul]; exact hH0.ge) (by rw [one_mul]; exact hG0.ge) t ht
+    have h2 := P.cone hT (-1) (by rw [neg_one_mul, neg_nonneg]; exact hH0.le)
+      (by rw [neg_one_mul, neg_nonneg]; exact hG0.le) t ht
+    simp only [one_mul, neg_one_mul, neg_nonneg] at h1 h2
+    exact ⟨le_antisymm h2.1 h1.1, le_antisymm h2.2 h1.2⟩
+  -- monotonicity on an interval from the sign of the derivative
+  have hmonoIcc : ∀ a b, 0 ≤ a → (∀ t ∈ Icc a b, 0 ≤ H t) → MonotoneOn k (Icc a b) := by
+    intro a b ha hpos
+    exact monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc a b)
+      (fun t ht => (hdk t (ha.trans ht.1)).continuousAt.continuousWithinAt)
+      (fun t ht => (hdk t (ha.trans (interior_subset ht).1)).hasDerivWithinAt)
+      (fun t ht => hpos t (interior_subset ht))
+  have hantiI : ∀ a b, 0 ≤ a → (∀ t ∈ Icc a b, G t ≤ 0) → AntitoneOn i (Icc a b) := by
+    intro a b ha hneg
+    exact antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc a b)
+      (fun t ht => (hdi t (ha.trans ht.1)).continuousAt.continuousWithinAt)
+      (fun t ht => (hdi t (ha.trans (interior_subset ht).1)).hasDerivWithinAt)
+      (fun t ht => div_nonpos_of_nonpos_of_nonneg (hneg t (interior_subset ht))
+        (P.hφ'' _).le)
+  rcases lt_trichotomy (H 0) 0 with hH0 | hH0 | hH0
+  · -- `k̇(0) < 0` is impossible
+    exfalso
+    set Z := Ici (0 : ℝ) ∩ H ⁻¹' Ici 0
+    have hZc : IsClosed Z := ContinuousOn.preimage_isClosed_of_isClosed
+      (fun t ht => (hHc t ht).continuousWithinAt) isClosed_Ici isClosed_Ici
+    by_cases hZ : Z.Nonempty
+    · set T := sInf Z
+      have hTZ : T ∈ Z := hZc.csInf_mem hZ ⟨0, fun t ht => ht.1⟩
+      have hbefore : ∀ t, 0 ≤ t → t < T → H t < 0 := by
+        intro t ht htT
+        by_contra hc
+        have hmem : t ∈ Z := ⟨ht, not_lt.1 hc⟩
+        have hbdd : BddBelow Z := ⟨0, fun s hs => hs.1⟩
+        exact absurd (csInf_le hbdd hmem) (not_le.2 htT)
+      have hT0 : 0 < T := by
+        rcases (show (0 : ℝ) ≤ T from hTZ.1).lt_or_eq with h | h
+        · exact h
+        · have := hTZ.2
+          rw [← h] at this
+          exact absurd (this : 0 ≤ H 0) (not_le.2 hH0)
+      have hHT : H T ≤ 0 := by
+        refine le_of_tendsto ((hHc T hTZ.1).tendsto.mono_left
+          (nhdsWithin_le_nhds (s := Iio T))) ?_
+        filter_upwards [Ioo_mem_nhdsLT hT0] with t ht
+        exact (hbefore t ht.1.le ht.2).le
+      have hHT0 : H T = 0 := le_antisymm hHT hTZ.2
+      have hkT := (hss' T hTZ.1 ((le_total 0 (G T)).elim (fun h => Or.inl ⟨hHT0.ge, h⟩)
+        (fun h => Or.inr ⟨hHT0.le, h⟩))).1
+      have hanti : AntitoneOn k (Icc 0 T) := by
+        refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 T)
+          (fun t ht => (hdk t ht.1).continuousAt.continuousWithinAt)
+          (fun t ht => (hdk t (interior_subset ht).1).hasDerivWithinAt) (fun t ht => ?_)
+        rw [interior_Icc] at ht
+        exact (hbefore t ht.1.le ht.2).le
+      have := hanti ⟨le_rfl, hT0.le⟩ ⟨hT0.le, le_rfl⟩ hT0.le
+      linarith
+    · have hneg : ∀ t, 0 ≤ t → H t < 0 := fun t ht => not_le.1 fun h => hZ ⟨t, ht, h⟩
+      have hanti : AntitoneOn k (Ici 0) :=
+        antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0)
+          (fun t ht => (hdk t ht).continuousAt.continuousWithinAt)
+          (fun t ht => (hdk t (interior_subset ht)).hasDerivWithinAt)
+          (fun t ht => (hneg t (interior_subset ht)).le)
+      have : ks ≤ k 0 := le_of_tendsto hklim (eventually_atTop.2 ⟨0, fun s hs =>
+        hanti self_mem_Ici hs hs⟩)
+      linarith
+  · exact absurd (le_total 0 (G 0) |>.elim (fun h => Or.inl ⟨hH0.ge, h⟩)
+      (fun h => Or.inr ⟨hH0.le, h⟩)) hnot0
+  · have hG0 : G 0 < 0 := not_le.1 fun h => hnot0 (Or.inl ⟨hH0.le, h⟩)
+    -- it suffices to prove the monotonicity and `i(0) > i*`
+    suffices hsuff : δ * ks < i 0 ∧ AntitoneOn i (Ici 0) ∧ MonotoneOn k (Ici 0) by
+      refine ⟨hsuff.1, hsuff.2.1, hsuff.2.2, fun t ht => ⟨?_, ?_⟩⟩
+      · exact le_of_tendsto hilim (eventually_atTop.2 ⟨t, fun s hs =>
+          hsuff.2.1 (show (0 : ℝ) ≤ t from ht) (show (0 : ℝ) ≤ s from ht.trans hs) hs⟩)
+      · exact ge_of_tendsto hklim (eventually_atTop.2 ⟨t, fun s hs =>
+          hsuff.2.2 (show (0 : ℝ) ≤ t from ht) (show (0 : ℝ) ≤ s from ht.trans hs) hs⟩)
+    have hstrictI : ∀ a b, 0 ≤ a → (∀ t ∈ Ioo a b, G t < 0) → StrictAntiOn i (Icc a b) := by
+      intro a b ha hneg
+      refine strictAntiOn_of_hasDerivWithinAt_neg (convex_Icc a b)
+        (fun t ht => (hdi t (ha.trans ht.1)).continuousAt.continuousWithinAt)
+        (fun t ht => (hdi t (ha.trans (interior_subset ht).1)).hasDerivWithinAt) (fun t ht => ?_)
+      rw [interior_Icc] at ht
+      exact div_neg_of_neg_of_pos (hneg t ht) (P.hφ'' _)
+    set Z := Ici (0 : ℝ) ∩ ((H ⁻¹' Iic 0) ∪ (G ⁻¹' Ici 0))
+    have hZc : IsClosed Z := by
+      change IsClosed (Ici (0 : ℝ) ∩ ((H ⁻¹' Iic 0) ∪ (G ⁻¹' Ici 0)))
+      rw [inter_union_distrib_left]
+      exact (ContinuousOn.preimage_isClosed_of_isClosed
+        (fun t ht => (hHc t ht).continuousWithinAt) isClosed_Ici isClosed_Iic).union
+        (ContinuousOn.preimage_isClosed_of_isClosed
+        (fun t ht => (hGc t ht).continuousWithinAt) isClosed_Ici isClosed_Ici)
+    by_cases hZ : Z.Nonempty
+    · set T := sInf Z
+      have hbdd : BddBelow Z := ⟨0, fun s hs => hs.1⟩
+      have hTZ : T ∈ Z := hZc.csInf_mem hZ hbdd
+      have hT0' : (0 : ℝ) ≤ T := hTZ.1
+      have hbefore : ∀ t, 0 ≤ t → t < T → 0 < H t ∧ G t < 0 := by
+        intro t ht htT
+        by_contra hc
+        have hmem : t ∈ Z := ⟨ht, by
+          rcases not_and_or.1 hc with h | h
+          · exact Or.inl (not_lt.1 h)
+          · exact Or.inr (not_lt.1 h)⟩
+        exact absurd (csInf_le hbdd hmem) (not_le.2 htT)
+      have hT0 : 0 < T := by
+        rcases hT0'.lt_or_eq with h | h
+        · exact h
+        · have := hTZ.2
+          rw [← h] at this
+          rcases this with h1 | h1
+          · exact absurd (h1 : H 0 ≤ 0) (not_le.2 hH0)
+          · exact absurd (h1 : 0 ≤ G 0) (not_le.2 hG0)
+      have hHT : 0 ≤ H T := by
+        refine ge_of_tendsto ((hHc T hT0').tendsto.mono_left
+          (nhdsWithin_le_nhds (s := Iio T))) ?_
+        filter_upwards [Ioo_mem_nhdsLT hT0] with t ht
+        exact (hbefore t ht.1.le ht.2).1.le
+      have hGT : G T ≤ 0 := by
+        refine le_of_tendsto ((hGc T hT0').tendsto.mono_left
+          (nhdsWithin_le_nhds (s := Iio T))) ?_
+        filter_upwards [Ioo_mem_nhdsLT hT0] with t ht
+        exact (hbefore t ht.1.le ht.2).2.le
+      have hTss : k T = ks ∧ i T = δ * ks := by
+        refine hss' T hT0' ?_
+        rcases hTZ.2 with h | h
+        · exact Or.inr ⟨h, hGT⟩
+        · exact Or.inl ⟨hHT, h⟩
+      have haft := hafter T hT0' hTss.1 hTss.2
+      have hiconst : ∀ t, T ≤ t → i t = δ * ks := by
+        intro t ht
+        have h1 := hantiI T t hT0' (fun s hs => (haft s hs.1).2.le) ⟨le_rfl, ht⟩ ⟨ht, le_rfl⟩ ht
+        have h2 : MonotoneOn i (Icc T t) :=
+          monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc T t)
+            (fun s hs => (hdi s (hT0'.trans hs.1)).continuousAt.continuousWithinAt)
+            (fun s hs => (hdi s (hT0'.trans (interior_subset hs).1)).hasDerivWithinAt)
+            (fun s hs => by rw [(haft s (interior_subset hs).1).2, zero_div])
+        have h3 := h2 ⟨le_rfl, ht⟩ ⟨ht, le_rfl⟩ ht
+        rw [← hTss.2]
+        exact le_antisymm h1 h3
+      have hkconst : ∀ t, T ≤ t → k t = ks := by
+        intro t ht
+        have h1 := hmonoIcc T t hT0' (fun s hs => (haft s hs.1).1.ge) ⟨le_rfl, ht⟩ ⟨ht, le_rfl⟩ ht
+        have h2 : AntitoneOn k (Icc T t) :=
+          antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc T t)
+            (fun s hs => (hdk s (hT0'.trans hs.1)).continuousAt.continuousWithinAt)
+            (fun s hs => (hdk s (hT0'.trans (interior_subset hs).1)).hasDerivWithinAt)
+            (fun s hs => (haft s (interior_subset hs).1).1.le)
+        have h3 := h2 ⟨le_rfl, ht⟩ ⟨ht, le_rfl⟩ ht
+        rw [← hTss.1]
+        exact le_antisymm h3 h1
+      have hGle : ∀ t ∈ Icc 0 T, G t ≤ 0 := by
+        intro t ht
+        rcases ht.2.lt_or_eq with h | h
+        · exact (hbefore t ht.1 h).2.le
+        · rw [h]; exact hGT
+      have hHge : ∀ t ∈ Icc 0 T, 0 ≤ H t := by
+        intro t ht
+        rcases ht.2.lt_or_eq with h | h
+        · exact (hbefore t ht.1 h).1.le
+        · rw [h]; exact hHT
+      have hA0 := hantiI 0 T le_rfl hGle
+      have hM0 := hmonoIcc 0 T le_rfl hHge
+      refine ⟨?_, ?_, ?_⟩
+      · have := hstrictI 0 T le_rfl (fun t ht => (hbefore t ht.1.le ht.2).2)
+          ⟨le_rfl, hT0'⟩ ⟨hT0', le_rfl⟩ hT0
+        rw [hTss.2] at this
+        exact this
+      · intro s (hs : (0 : ℝ) ≤ s) t (ht : (0 : ℝ) ≤ t) hst
+        rcases le_or_gt t T with htT | htT
+        · exact hA0 ⟨hs, hst.trans htT⟩ ⟨ht, htT⟩ hst
+        · rw [hiconst t htT.le]
+          rcases le_or_gt T s with hsT | hsT
+          · rw [hiconst s hsT]
+          · rw [← hTss.2]
+            exact hA0 ⟨hs, hsT.le⟩ ⟨hT0', le_rfl⟩ hsT.le
+      · intro s (hs : (0 : ℝ) ≤ s) t (ht : (0 : ℝ) ≤ t) hst
+        rcases le_or_gt t T with htT | htT
+        · exact hM0 ⟨hs, hst.trans htT⟩ ⟨ht, htT⟩ hst
+        · rw [hkconst t htT.le]
+          rcases le_or_gt T s with hsT | hsT
+          · rw [hkconst s hsT]
+          · rw [← hTss.1]
+            exact hM0 ⟨hs, hsT.le⟩ ⟨hT0', le_rfl⟩ hsT.le
+    · have hall : ∀ t, 0 ≤ t → 0 < H t ∧ G t < 0 := by
+        intro t ht
+        by_contra hc
+        refine hZ ⟨t, ht, ?_⟩
+        rcases not_and_or.1 hc with h | h
+        · exact Or.inl (not_lt.1 h)
+        · exact Or.inr (not_lt.1 h)
+      have hSA : StrictAntiOn i (Ici 0) := by
+        refine strictAntiOn_of_hasDerivWithinAt_neg (convex_Ici 0)
+          (fun t ht => (hdi t ht).continuousAt.continuousWithinAt)
+          (fun t ht => (hdi t (interior_subset ht)).hasDerivWithinAt) (fun t ht => ?_)
+        exact div_neg_of_neg_of_pos (hall t (interior_subset ht)).2 (P.hφ'' _)
+      have hM : MonotoneOn k (Ici 0) :=
+        monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
+          (fun t ht => (hdk t ht).continuousAt.continuousWithinAt)
+          (fun t ht => (hdk t (interior_subset ht)).hasDerivWithinAt)
+          (fun t ht => (hall t (interior_subset ht)).1.le)
+      refine ⟨?_, hSA.antitoneOn, hM⟩
+      have h1 : i 1 < i 0 := hSA (show (0 : ℝ) ≤ 0 from le_rfl) (show (0 : ℝ) ≤ 1 from zero_le_one)
+        zero_lt_one
+      have h2 : δ * ks ≤ i 1 := le_of_tendsto hilim (eventually_atTop.2 ⟨1, fun s hs =>
+        hSA.antitoneOn (show (0 : ℝ) ≤ 1 from zero_le_one) (show (0 : ℝ) ≤ s by linarith) hs⟩)
+      linarith
+
+end QTheoryPathLemmas
+
+
+section QTheoryModel
+
+/-- The current-value Hamiltonian of the firm's problem in §7.8,
+`Ĥ(k, i, q) = f(k) - i - φ(i) + q (i - δk)`. -/
+def qTheoryHamiltonian (f φ : ℝ → ℝ) (δ k i q : ℝ) : ℝ := f k - i - φ i + q * (i - δ * k)
+
+/-- Acemoglu, §7.8, MS p. 293: `Ĥ_i = -1 - φ'(i) + q`. -/
+theorem qTheory_hamiltonian_hasDerivAt_i (f φ : ℝ → ℝ) {φ'i δ k i q : ℝ}
+    (hφ : HasDerivAt φ φ'i i) :
+    HasDerivAt (fun i => qTheoryHamiltonian f φ δ k i q) (-1 - φ'i + q) i := by
+  have := ((((hasDerivAt_const i (f k)).sub (hasDerivAt_id i)).sub hφ).add
+    (((hasDerivAt_id i).sub_const (δ * k)).const_mul q))
+  refine this.congr_deriv ?_
+  simp
+
+/-- Acemoglu, §7.8, MS p. 293: `Ĥ_k = f'(k) - δ q`. -/
+theorem qTheory_hamiltonian_hasDerivAt_k (f φ : ℝ → ℝ) {f'k δ k i q : ℝ}
+    (hf : HasDerivAt f f'k k) :
+    HasDerivAt (fun k => qTheoryHamiltonian f φ δ k i q) (f'k - δ * q) k := by
+  have := ((hf.sub_const i).sub_const (φ i)).add
+    ((((hasDerivAt_id k).const_mul δ).const_sub i).const_mul q)
+  refine this.congr_deriv ?_
+  simp
+  ring
+
+/-- Acemoglu, (7.62), MS p. 293: the first-order condition `Ĥ_i = 0` is `q = 1 + φ'(i)`. -/
+theorem equation_7_62 {φ'i q : ℝ} : -1 - φ'i + q = 0 ↔ q = 1 + φ'i := by
+  constructor <;> intro h <;> linarith
+
+/-- Acemoglu, (7.63), MS p. 293: differentiating `q(t) = 1 + φ'(i(t))` gives
+`q̇ = φ''(i) i̇`. -/
+theorem equation_7_63 {φ' q i : ℝ → ℝ} {φ''i di t : ℝ} (hq : ∀ s, q s = 1 + φ' (i s))
+    (hφ' : HasDerivAt φ' φ''i (i t)) (hi : HasDerivAt i di t) : HasDerivAt q (φ''i * di) t := by
+  have hfun : q = fun s => 1 + φ' (i s) := funext hq
+  rw [hfun]
+  exact ((hφ'.comp t hi).const_add 1).congr_deriv (by ring)
+
+/-- Acemoglu, (7.64), MS p. 293: with (7.62), (7.63) and the costate condition
+`Ĥ_k = f'(k) - δq = rq - q̇`, investment obeys
+`i̇ = [(r + δ)(1 + φ'(i)) - f'(k)] / φ''(i)`. -/
+theorem equation_7_64 {φ' q i k f' : ℝ → ℝ} {φ''i di qd r δ t : ℝ}
+    (hq : ∀ s, q s = 1 + φ' (i s)) (hφ' : HasDerivAt φ' φ''i (i t)) (hφ'' : φ''i ≠ 0)
+    (hi : HasDerivAt i di t) (hqd : HasDerivAt q qd t)
+    (hcostate : f' (k t) - δ * q t = r * q t - qd) :
+    di = ((r + δ) * (1 + φ' (i t)) - f' (k t)) / φ''i := by
+  have h1 := hqd.unique (equation_7_63 hq hφ' hi)
+  rw [eq_div_iff hφ'', ← hq t]
+  linarith
+
+/-- The firm's primitives in §7.8 as used for the steady state: the marginal product `f'` is
+continuous, strictly decreasing and satisfies the Inada conditions on `(0, ∞)` (Assumptions 1–2),
+the marginal adjustment cost `φ'` is continuous and strictly increasing (strict convexity of `φ`)
+with `φ'(0) = 0`, and `r, δ > 0`. -/
+structure QTheoryModel where
+  r : ℝ
+  δ : ℝ
+  f' : ℝ → ℝ
+  φ' : ℝ → ℝ
+  hr : 0 < r
+  hδ : 0 < δ
+  f'_cont : ContinuousOn f' (Ioi 0)
+  f'_anti : StrictAntiOn f' (Ioi 0)
+  inada0 : Tendsto f' (𝓝[>] 0) atTop
+  inadaTop : Tendsto f' atTop (𝓝 0)
+  φ'_cont : Continuous φ'
+  φ'_mono : StrictMono φ'
+  φ'_zero : φ' 0 = 0
+
+/-- A concrete model: `f'(k) = 1/k` (`f = log`), `φ'(i) = i` (`φ(i) = i²/2`), `r = δ = 1`. -/
+noncomputable def qTheoryExample : QTheoryModel where
+  r := 1
+  δ := 1
+  f' := fun k => k⁻¹
+  φ' := id
+  hr := one_pos
+  hδ := one_pos
+  f'_cont := continuousOn_inv₀.mono fun _ hx => ne_of_gt hx
+  f'_anti := fun _ ha _ _ hab => inv_strictAnti₀ ha hab
+  inada0 := tendsto_inv_nhdsGT_zero
+  inadaTop := tendsto_inv_atTop_zero
+  φ'_cont := continuous_id
+  φ'_mono := strictMono_id
+  φ'_zero := rfl
+
+/-- Acemoglu, §7.8, MS pp. 293–294: there is exactly one steady-state capital stock `k* > 0`,
+characterised by `f'(k*) = (r + δ)(1 + φ'(δk*))`. -/
+theorem qTheory_steady_state (Q : QTheoryModel) :
+    ∃! ks : ℝ, 0 < ks ∧ Q.f' ks = (Q.r + Q.δ) * (1 + Q.φ' (Q.δ * ks)) := by
+  set D := fun k => Q.f' k - (Q.r + Q.δ) * (1 + Q.φ' (Q.δ * k)) with hD
+  have hrd : 0 < Q.r + Q.δ := add_pos Q.hr Q.hδ
+  have hDanti : StrictAntiOn D (Ioi 0) := by
+    intro a ha b hb hab
+    have h1 := Q.f'_anti ha hb hab
+    have h2 := Q.φ'_mono (mul_lt_mul_of_pos_left hab Q.hδ)
+    simp only [D]
+    nlinarith
+  have hDcont : ContinuousOn D (Ioi 0) := Q.f'_cont.sub (continuousOn_const.mul
+    (continuousOn_const.add ((Q.φ'_cont.comp (continuous_const.mul continuous_id)).continuousOn)))
+  -- `D > 0` near `0`
+  have hnear0 : ∀ᶠ k in 𝓝[>] (0 : ℝ), 0 < D k := by
+    have hφlim : Tendsto (fun k => (Q.r + Q.δ) * (1 + Q.φ' (Q.δ * k))) (𝓝[>] (0 : ℝ))
+        (𝓝 ((Q.r + Q.δ) * (1 + Q.φ' (Q.δ * 0)))) :=
+      ((continuous_const.mul (continuous_const.add (Q.φ'_cont.comp
+        (continuous_const.mul continuous_id)))).tendsto 0).mono_left nhdsWithin_le_nhds
+    filter_upwards [(Q.inada0.atTop_add hφlim.neg).eventually_gt_atTop 0] with k hk
+    simpa [D, sub_eq_add_neg] using hk
+  -- `D < 0` for large `k`
+  have hfar : ∀ᶠ k in atTop, 0 < k ∧ D k < 0 := by
+    filter_upwards [Q.inadaTop.eventually (gt_mem_nhds hrd), eventually_gt_atTop 0] with k hk hk0
+    refine ⟨hk0, ?_⟩
+    have hφ : 0 ≤ Q.φ' (Q.δ * k) := by
+      rw [← Q.φ'_zero]
+      exact Q.φ'_mono.monotone (mul_nonneg Q.hδ.le hk0.le)
+    simp only [D]
+    nlinarith
+  obtain ⟨a, haD, ha⟩ := (hnear0.and self_mem_nhdsWithin).exists
+  have ha : (0 : ℝ) < a := ha
+  obtain ⟨b, hb, hbD⟩ := hfar.exists
+  have hab : a ≤ b := by
+    by_contra h
+    have := hDanti hb ha (not_le.1 h)
+    linarith
+  obtain ⟨ks, hks, hDks⟩ := intermediate_value_Icc' hab
+    (hDcont.mono fun x hx => lt_of_lt_of_le ha hx.1) ⟨hbD.le, haD.le⟩
+  have hks0 : 0 < ks := lt_of_lt_of_le ha hks.1
+  refine ⟨ks, ⟨hks0, by simp only [D] at hDks; linarith⟩, fun y ⟨hy0, hy⟩ => ?_⟩
+  have hDy : D y = 0 := by simp only [D]; linarith
+  exact hDanti.injOn hy0 hks0 (hDy.trans hDks.symm)
+
+/-- Acemoglu, §7.8, MS p. 297: at the steady state Tobin's `q* = 1 + φ'(δk*)` equals
+`f'(k*)/(r + δ)`, and `q* > 1`. -/
+theorem qTheory_tobin_q (Q : QTheoryModel) {ks : ℝ} (hks : 0 < ks)
+    (hss : Q.f' ks = (Q.r + Q.δ) * (1 + Q.φ' (Q.δ * ks))) :
+    1 + Q.φ' (Q.δ * ks) = Q.f' ks / (Q.r + Q.δ) ∧ 1 < 1 + Q.φ' (Q.δ * ks) := by
+  have hrd : 0 < Q.r + Q.δ := add_pos Q.hr Q.hδ
+  refine ⟨by rw [hss, mul_div_cancel_left₀ _ hrd.ne'], ?_⟩
+  have := Q.φ'_mono (mul_pos Q.hδ hks)
+  rw [Q.φ'_zero] at this
+  linarith
+
+/-- Acemoglu, §7.8, MS p. 293: the steady state `(k*, i* = δk*)` is the only rest point of
+(7.61), (7.64) with `k > 0` (`k̇ = 0` and `i̇ = 0`). -/
+theorem qTheory_rest_point (Q : QTheoryModel) {ks : ℝ} (hks : 0 < ks)
+    (hss : Q.f' ks = (Q.r + Q.δ) * (1 + Q.φ' (Q.δ * ks))) {k i : ℝ} (hk : 0 < k) :
+    (i - Q.δ * k = 0 ∧ (Q.r + Q.δ) * (1 + Q.φ' i) - Q.f' k = 0) ↔ (k = ks ∧ i = Q.δ * ks) := by
+  constructor
+  · rintro ⟨h1, h2⟩
+    have hi : i = Q.δ * k := by linarith
+    rw [hi] at h2
+    have hk' : k = ks := (qTheory_steady_state Q).unique ⟨hk, by linarith⟩ ⟨hks, hss⟩
+    exact ⟨hk', by rw [hi, hk']⟩
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨by ring, by rw [hss]; ring⟩
+
+/-- Acemoglu, Exercise 7.24(2), MS p. 306: the `i̇ = 0` locus `(r + δ)(1 + φ'(i)) = f'(k)` is
+downward sloping. In fact it is strictly decreasing everywhere (not only near the steady state;
+the text's remark that it "can be nonmonotonic" does not apply to adjustment costs `φ(i)`). -/
+theorem exercise_7_24_2 (Q : QTheoryModel) {k1 k2 i1 i2 : ℝ} (hk1 : 0 < k1) (hk12 : k1 < k2)
+    (h1 : (Q.r + Q.δ) * (1 + Q.φ' i1) = Q.f' k1) (h2 : (Q.r + Q.δ) * (1 + Q.φ' i2) = Q.f' k2) :
+    i2 < i1 := by
+  have hrd : 0 < Q.r + Q.δ := add_pos Q.hr Q.hδ
+  have hf := Q.f'_anti hk1 (hk1.trans hk12) hk12
+  rw [← Q.φ'_mono.lt_iff_lt]
+  nlinarith
+
+/-- Acemoglu, Exercise 7.24(2), MS p. 306, slope: if the `i̇ = 0` locus is the graph of a
+function `ψ` differentiable at `k*`, then `ψ'(k*) = f''(k*)/((r + δ) φ''(i*)) < 0`. -/
+theorem exercise_7_24_2_slope {r δ ks f''ks φ''is ψ' : ℝ} {f' φ' ψ : ℝ → ℝ}
+    (hrd : 0 < r + δ) (hf'' : f''ks < 0) (hφ'' : 0 < φ''is)
+    (hf' : HasDerivAt f' f''ks ks) (hφ' : HasDerivAt φ' φ''is (ψ ks)) (hψ : HasDerivAt ψ ψ' ks)
+    (hlocus : ∀ᶠ k in 𝓝 ks, (r + δ) * (1 + φ' (ψ k)) = f' k) :
+    ψ' = f''ks / ((r + δ) * φ''is) ∧ ψ' < 0 := by
+  have h1 : HasDerivAt (fun k => (r + δ) * (1 + φ' (ψ k))) ((r + δ) * (φ''is * ψ')) ks :=
+    ((hφ'.comp ks hψ).const_add 1).const_mul (r + δ)
+  have h2 : HasDerivAt (fun k => (r + δ) * (1 + φ' (ψ k))) f''ks ks :=
+    hf'.congr_of_eventuallyEq hlocus
+  have heq := h1.unique h2
+  have hpos : 0 < (r + δ) * φ''is := mul_pos hrd hφ''
+  refine ⟨by rw [eq_div_iff hpos.ne', ← heq]; ring, ?_⟩
+  have : ψ' * ((r + δ) * φ''is) = f''ks := by rw [← heq]; ring
+  nlinarith
+
+
+/-- Acemoglu, Exercise 7.24(3), MS p. 306, linearisation: at the steady state the partial
+derivatives of the right-hand side of (7.64) are `∂/∂k = -f''(k*)/φ''(i*)` and
+`∂/∂i = r + δ` (the numerator vanishes there); those of (7.61) are `-δ` and `1`. -/
+theorem exercise_7_24_3_jacobian {r δ ks f''ks φ''is φ3 : ℝ} {f' φ' φ'' : ℝ → ℝ}
+    (hss : f' ks = (r + δ) * (1 + φ' (δ * ks))) (hf' : HasDerivAt f' f''ks ks)
+    (hφ' : HasDerivAt φ' φ''is (δ * ks)) (hφ''v : φ'' (δ * ks) = φ''is)
+    (hφ''d : HasDerivAt φ'' φ3 (δ * ks)) (hφ''pos : 0 < φ''is) :
+    HasDerivAt (fun k => ((r + δ) * (1 + φ' (δ * ks)) - f' k) / φ'' (δ * ks))
+      (-f''ks / φ''is) ks ∧
+    HasDerivAt (fun i => ((r + δ) * (1 + φ' i) - f' ks) / φ'' i) (r + δ) (δ * ks) ∧
+    HasDerivAt (fun k => δ * ks - δ * k) (-δ) ks ∧
+    HasDerivAt (fun i => i - δ * ks) 1 (δ * ks) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have := (hf'.const_sub ((r + δ) * (1 + φ' (δ * ks)))).div_const (φ'' (δ * ks))
+    rw [hφ''v] at this ⊢
+    simpa [neg_div] using this
+  · have hN := ((hφ'.const_add 1).const_mul (r + δ)).sub_const (f' ks)
+    have := hN.div hφ''d (by rw [hφ''v]; exact hφ''pos.ne')
+    refine this.congr_deriv ?_
+    rw [hφ''v, ← hss, sub_self, zero_mul, sub_zero]
+    field_simp
+  · simpa using ((hasDerivAt_id ks).const_mul δ).const_sub (δ * ks)
+  · simpa using (hasDerivAt_id (δ * ks)).sub_const (δ * ks)
+
+/-- Acemoglu, Exercise 7.24(3), MS p. 306: the linearisation of (7.61), (7.64) at the steady
+state, `J = [[-δ, 1], [a, r + δ]]` with `a = -f''(k*)/φ''(i*) > 0`, has negative determinant,
+hence one negative and one positive eigenvalue (`stableEigenCount J = 1`, hyperbolic). The
+stable eigenvalue satisfies `l₁ < -δ`, so the stable arm (spanned by `(1, l₁ + δ)`) is downward
+sloping, and it is the whole stable subspace of `J`. -/
+theorem exercise_7_24_3 {r δ a : ℝ} (hδ : 0 < δ) (hrd : 0 < r + δ) (ha : 0 < a) :
+    (!![-δ, 1; a, r + δ] : Matrix (Fin 2) (Fin 2) ℝ).det < 0 ∧
+      stableEigenCount (!![-δ, 1; a, r + δ] : Matrix (Fin 2) (Fin 2) ℝ) = 1 ∧
+      DifferentialEquations.IsHyperbolic (!![-δ, 1; a, r + δ] : Matrix (Fin 2) (Fin 2) ℝ) ∧
+      ∃ l1 l2 : ℝ, l1 < -δ ∧ 0 < l2 ∧
+        (!![-δ, 1; a, r + δ] : Matrix (Fin 2) (Fin 2) ℝ) *ᵥ ![1, l1 + δ] = l1 • ![1, l1 + δ] ∧
+        (!![-δ, 1; a, r + δ] : Matrix (Fin 2) (Fin 2) ℝ) *ᵥ ![1, l2 + δ] = l2 • ![1, l2 + δ] ∧
+        saddleStableSpace (!![-δ, 1; a, r + δ] : Matrix (Fin 2) (Fin 2) ℝ) =
+          Submodule.span ℝ {![1, l1 + δ]} := by
+  set J : Matrix (Fin 2) (Fin 2) ℝ := !![-δ, 1; a, r + δ]
+  have hdet : J.det < 0 := by
+    rw [Matrix.det_fin_two]
+    simp [J]
+    nlinarith
+  obtain ⟨l1, l2, h1, h2, hsum, hprod, -⟩ := saddle2_eigen J hdet
+  rw [Matrix.trace_fin_two] at hsum
+  rw [Matrix.det_fin_two] at hprod
+  have hJ00 : J 0 0 = -δ := rfl
+  have hJ01 : J 0 1 = 1 := rfl
+  have hJ10 : J 1 0 = a := rfl
+  have hJ11 : J 1 1 = r + δ := rfl
+  rw [hJ00, hJ11] at hsum
+  rw [hJ00, hJ01, hJ10, hJ11] at hprod
+  have hev : ∀ l, l * l - r * l + (-(δ * (r + δ)) - a) = 0 →
+      J *ᵥ ![1, l + δ] = l • ![1, l + δ] := by
+    intro l hl
+    funext i
+    fin_cases i
+    · simp [J, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    · simp [J, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+      linarith
+  have hr1 : l1 * l1 - r * l1 + (-(δ * (r + δ)) - a) = 0 := by nlinarith
+  have hr2 : l2 * l2 - r * l2 + (-(δ * (r + δ)) - a) = 0 := by nlinarith
+  have hl1 : l1 < -δ := by
+    have : (l1 + δ) * (l2 + δ) = -a := by nlinarith
+    by_contra h
+    have : 0 ≤ (l1 + δ) * (l2 + δ) := mul_nonneg (by linarith) (by linarith)
+    linarith
+  have hv1 := hev l1 hr1
+  have hv0 : (![1, l1 + δ] : Fin 2 → ℝ) ≠ 0 := by
+    intro h
+    have := congrFun h 0
+    simp at this
+  refine ⟨hdet, saddle2_stableEigenCount J hdet, saddle2_hyperbolic J hdet, l1, l2, hl1, h2, hv1,
+    hev l2 hr2, ?_⟩
+  symm
+  apply Submodule.eq_of_le_of_finrank_eq
+  · rw [Submodule.span_le, Set.singleton_subset_iff]
+    exact saddle_eigenvector_mem J h1 hv1
+  · rw [finrank_span_singleton hv0, saddle_finrank_real, saddle_finrank_complex,
+      saddle2_stableEigenCount J hdet]
+
+/-- Acemoglu, Exercise 7.24(3), MS p. 306, consequence: for the linearised system
+`ẏ = J y` (`y = (k - k*, i - i*)`) a solution converges to the steady state if and only if it
+starts on the stable arm `y₁ = s y₀` with slope `s = l₁ + δ < 0`. So for each `k(0)` exactly one
+`i(0)` is consistent with convergence, and `k(0) < k*` forces `i(0) > i*`. -/
+theorem exercise_7_24_3_saddle {r δ a : ℝ} (hδ : 0 < δ) (hrd : 0 < r + δ) (ha : 0 < a) :
+    ∃ s : ℝ, s < 0 ∧ ∀ y : ℝ → Fin 2 → ℝ,
+      (∀ t, 0 ≤ t → HasDerivAt y ((!![-δ, 1; a, r + δ] : Matrix (Fin 2) (Fin 2) ℝ) *ᵥ y t) t) →
+      (Tendsto y atTop (𝓝 0) ↔ y 0 1 = s * y 0 0) := by
+  obtain ⟨-, -, hhyp, l1, -, hl1, -, -, -, hspan⟩ := exercise_7_24_3 hδ hrd ha
+  refine ⟨l1 + δ, by linarith, fun y hy => ?_⟩
+  have h := theorem_7_18_hyperbolic _ hhyp (b := 0) (xs := 0) (by simp)
+    (y := y) (fun t ht => by simpa using hy t ht)
+  rw [h, sub_zero, hspan, Submodule.mem_span_singleton]
+  constructor
+  · rintro ⟨c, hc⟩
+    rw [← hc]
+    simp
+    ring
+  · intro h1
+    refine ⟨y 0 0, ?_⟩
+    funext i
+    fin_cases i
+    · simp
+    · simp [h1]
+      ring
+
+/-- Acemoglu, §7.8, MS p. 296, the transversality argument above the stable arm (corrected
+form): if `q ≥ 1`, `q̇ = (r + δ) q - F` with `F(t) = f'(k(t)) → 0` (capital grows without
+bound), `δ > 0` and capital is nondecreasing and positive, then `e^{-rt} q(t) k(t) → ∞`, so the
+transversality condition `lim e^{-rt} q k = 0` fails. (The printed chain asserts
+`lim e^{-rt} q k ≥ lim e^{δt}`; the proof here uses growth rate `r + δ/2` eventually.) -/
+theorem qTheory_tvc_violation {r δ : ℝ} (hδ : 0 < δ) {q k F : ℝ → ℝ}
+    (hq : ∀ t, 0 ≤ t → HasDerivAt q ((r + δ) * q t - F t) t) (hq1 : ∀ t, 0 ≤ t → 1 ≤ q t)
+    (hk : MonotoneOn k (Ici 0)) (hk0 : 0 < k 0) (hF : Tendsto F atTop (𝓝 0)) :
+    Tendsto (fun t => Real.exp (-r * t) * q t * k t) atTop atTop := by
+  obtain ⟨T0, hT0⟩ := eventually_atTop.1 (hF.eventually (gt_mem_nhds (half_pos hδ)))
+  set T := max T0 0
+  have hT : 0 ≤ T := le_max_right _ _
+  set c := r + δ / 2
+  -- `q e^{-ct}` is nondecreasing on `[T, ∞)`
+  have hmono : MonotoneOn (fun t => q t * Real.exp (-c * t)) (Ici T) := by
+    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici T)
+      (f' := fun t => ((r + δ) * q t - F t - c * q t) * Real.exp (-c * t))
+      (fun t ht => ((hq t (hT.trans ht)).continuousAt.mul
+        (Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousAt)
+          |>.continuousWithinAt) (fun t ht => ?_) (fun t ht => ?_)
+    · rw [interior_Ici] at ht
+      have h1 := (hq t (hT.trans ht.out.le)).mul ((hasDerivAt_id t).const_mul (-c)).exp
+      refine (h1.congr_deriv ?_).hasDerivWithinAt
+      simp only [id]
+      ring
+    · rw [interior_Ici] at ht
+      have ht' : T0 ≤ t := (le_max_left _ _).trans ht.out.le
+      have hFt := hT0 t ht'
+      have hqt := hq1 t (hT.trans ht.out.le)
+      refine mul_nonneg ?_ (Real.exp_pos _).le
+      simp only [c]
+      nlinarith
+  have hbound : ∀ t, T ≤ t → q T * Real.exp (-c * T) * k 0 * Real.exp (δ / 2 * t) ≤
+      Real.exp (-r * t) * q t * k t := by
+    intro t ht
+    have h1 := hmono (self_mem_Ici) ht ht
+    have h2 : k 0 ≤ k t := hk self_mem_Ici (show (0 : ℝ) ≤ t from hT.trans ht) (hT.trans ht)
+    have hqt : 0 ≤ q t := by linarith [hq1 t (hT.trans ht)]
+    have e : Real.exp (-r * t) = Real.exp (-c * t) * Real.exp (δ / 2 * t) := by
+      rw [← Real.exp_add]; congr 1; simp only [c]; ring
+    rw [e]
+    have hE := Real.exp_pos (δ / 2 * t)
+    have hE2 := Real.exp_pos (-c * t)
+    calc q T * Real.exp (-c * T) * k 0 * Real.exp (δ / 2 * t)
+        ≤ q t * Real.exp (-c * t) * k 0 * Real.exp (δ / 2 * t) := by
+          have := mul_le_mul_of_nonneg_right h1 hk0.le
+          exact mul_le_mul_of_nonneg_right this hE.le
+      _ ≤ q t * Real.exp (-c * t) * k t * Real.exp (δ / 2 * t) := by
+          apply mul_le_mul_of_nonneg_right _ hE.le
+          exact mul_le_mul_of_nonneg_left h2 (mul_nonneg hqt hE2.le)
+      _ = Real.exp (-c * t) * Real.exp (δ / 2 * t) * q t * k t := by ring
+  have hC : 0 < q T * Real.exp (-c * T) * k 0 :=
+    mul_pos (mul_pos (by linarith [hq1 T hT]) (Real.exp_pos _)) hk0
+  have hlim : Tendsto (fun t => q T * Real.exp (-c * T) * k 0 * Real.exp (δ / 2 * t)) atTop
+      atTop :=
+    (Real.tendsto_exp_atTop.comp (tendsto_id.const_mul_atTop (half_pos hδ))).const_mul_atTop hC
+  exact tendsto_atTop_mono' atTop (eventually_atTop.2 ⟨T, hbound⟩) hlim
+
+/-- Non-vacuity of `qTheory_tvc_violation`: `q = e^{(r+δ)t}`, `k = 1`, `F = 0`. -/
+theorem qTheory_tvc_violation_instance {r δ : ℝ} (hrd : 0 ≤ r + δ) :
+    (∀ t, 0 ≤ t → HasDerivAt (fun t => Real.exp ((r + δ) * t))
+      ((r + δ) * Real.exp ((r + δ) * t) - (fun _ => (0 : ℝ)) t) t) ∧
+    (∀ t, 0 ≤ t → 1 ≤ Real.exp ((r + δ) * t)) := by
+  refine ⟨fun t _ => ?_, fun t ht => Real.one_le_exp (mul_nonneg hrd ht)⟩
+  have := ((hasDerivAt_id t).const_mul (r + δ)).exp
+  refine this.congr_deriv ?_
+  simp only [id]
+  ring
+
+/-- Acemoglu, §7.8, MS p. 297, below the stable arm: no solution of the necessary conditions can
+have investment `i = 0` on a time interval. There `q = 1 + φ'(0) = 1` is constant, so the costate
+condition `q̇ = (r + δ) q - f'(k)` forces `f'(k(t)) = r + δ`, so `k` is constant, contradicting
+`k̇ = -δk < 0`. -/
+theorem qTheory_below_arm {r δ a b : ℝ} (hδ : 0 < δ) (hab : a < b) {q k f' : ℝ → ℝ}
+    (hf' : StrictAntiOn f' (Ioi 0)) (hq : ∀ t ∈ Ioo a b, q t = 1)
+    (hqd : ∀ t ∈ Ioo a b, HasDerivAt q ((r + δ) * q t - f' (k t)) t)
+    (hk : ∀ t ∈ Ioo a b, HasDerivAt k (0 - δ * k t) t) (hkpos : ∀ t ∈ Ioo a b, 0 < k t) :
+    False := by
+  have hfk : ∀ t ∈ Ioo a b, f' (k t) = r + δ := by
+    intro t ht
+    have h0 : HasDerivAt q 0 t := (hasDerivAt_const t (1 : ℝ)).congr_of_eventuallyEq
+      (Filter.eventually_of_mem (Ioo_mem_nhds ht.1 ht.2) fun s hs => hq s hs)
+    have := (hqd t ht).unique h0
+    rw [hq t ht] at this
+    linarith
+  set m := (a + b) / 2
+  have hm : m ∈ Ioo a b := ⟨by simp only [m]; linarith, by simp only [m]; linarith⟩
+  have hconst : ∀ t ∈ Ioo a b, k t = k m := fun t ht =>
+    hf'.injOn (hkpos t ht) (hkpos m hm) ((hfk t ht).trans (hfk m hm).symm)
+  have h0 : HasDerivAt k 0 m := (hasDerivAt_const m (k m)).congr_of_eventuallyEq
+    (Filter.eventually_of_mem (Ioo_mem_nhds hm.1 hm.2) fun s hs => hconst s hs)
+  have := (hk m hm).unique h0
+  have := mul_pos hδ (hkpos m hm)
+  linarith
+
+/-- Acemoglu, Exercise 7.24(1), MS p. 306: with `φ'' = 0` (so `φ' = 0` given `φ'(0) = 0`), the
+first-order condition gives `q = 1`, and the costate condition then forces `f'(k(t)) = r + δ`,
+i.e. `k(t) = k̂` (the modified golden rule `f'(k̂) = r + δ`) at every `t ≥ 0`: capital must sit at
+its steady state from the start. Hence when `k(0) ≠ k̂` no (continuous) path satisfies the
+necessary conditions; the "jump" of the text is not an admissible path (the exercise is
+ill-posed within the model's class of paths, `exercise_7_24_1_no_path`). -/
+theorem exercise_7_24_1 {r δ kg : ℝ} {q k i f' : ℝ → ℝ} (hkg : 0 < kg)
+    (hfkg : f' kg = r + δ) (hf' : StrictAntiOn f' (Ioi 0))
+    {φ' : ℝ → ℝ} (hφ'0 : ∀ x, φ' x = 0) (hq : ∀ t, 0 ≤ t → q t = 1 + φ' (i t))
+    (hqd : ∀ t, 0 < t → HasDerivAt q ((r + δ) * q t - f' (k t)) t)
+    (hkc : ContinuousWithinAt k (Ici 0) 0) (hkpos : ∀ t, 0 ≤ t → 0 < k t) :
+    ∀ t, 0 ≤ t → k t = kg := by
+  have hpos : ∀ t, 0 < t → k t = kg := by
+    intro t ht
+    have h0 : HasDerivAt q 0 t := (hasDerivAt_const t (1 : ℝ)).congr_of_eventuallyEq
+      (Filter.eventually_of_mem (Ioi_mem_nhds ht) fun s hs => by
+        rw [hq s (le_of_lt hs), hφ'0, add_zero])
+    have := (hqd t ht).unique h0
+    rw [hq t ht.le, hφ'0, add_zero, mul_one] at this
+    exact hf'.injOn (hkpos t ht.le) hkg (by linarith)
+  intro t ht
+  rcases ht.lt_or_eq with h | h
+  · exact hpos t h
+  · subst h
+    have hlim : Tendsto k (𝓝[>] 0) (𝓝 (k 0)) := hkc.tendsto.mono_left
+      (nhdsWithin_mono _ Ioi_subset_Ici_self)
+    have hlim2 : Tendsto k (𝓝[>] 0) (𝓝 kg) := tendsto_const_nhds.congr'
+      (eventually_nhdsWithin_of_forall fun s hs => (hpos s hs).symm)
+    exact tendsto_nhds_unique hlim hlim2
+
+/-- Acemoglu, Exercise 7.24(1), MS p. 306: when `k(0) ≠ k̂` no path satisfies the necessary
+conditions with `φ' = 0`. -/
+theorem exercise_7_24_1_no_path {r δ kg : ℝ} {q k i f' : ℝ → ℝ} (hkg : 0 < kg)
+    (hfkg : f' kg = r + δ) (hf' : StrictAntiOn f' (Ioi 0))
+    {φ' : ℝ → ℝ} (hφ'0 : ∀ x, φ' x = 0) (hq : ∀ t, 0 ≤ t → q t = 1 + φ' (i t))
+    (hqd : ∀ t, 0 < t → HasDerivAt q ((r + δ) * q t - f' (k t)) t)
+    (hkc : ContinuousWithinAt k (Ici 0) 0) (hkpos : ∀ t, 0 ≤ t → 0 < k t) (hk0 : k 0 ≠ kg) :
+    False :=
+  hk0 (exercise_7_24_1 hkg hfkg hf' hφ'0 hq hqd hkc hkpos 0 le_rfl)
+
+
+/-- Support inequality for a differentiable function with nondecreasing derivative (convexity):
+`φ(x) + φ'(x)(y - x) ≤ φ(y)` (mean value theorem). -/
+theorem qTheory_convex_support {φ φ' : ℝ → ℝ} (hφ : ∀ x, HasDerivAt φ (φ' x) x)
+    (hmono : Monotone φ') (x y : ℝ) : φ x + φ' x * (y - x) ≤ φ y := by
+  rcases lt_trichotomy x y with hxy | rfl | hxy
+  · obtain ⟨c, hc, hcd⟩ := exists_hasDerivAt_eq_slope φ φ' hxy
+      (fun z _ => (hφ z).continuousAt.continuousWithinAt) (fun z _ => hφ z)
+    have h1 : φ' x ≤ φ' c := hmono hc.1.le
+    rw [hcd, eq_div_iff (sub_ne_zero.2 hxy.ne')] at *
+    have : φ' x * (y - x) ≤ (φ y - φ x) := by
+      rw [← hcd]
+      exact mul_le_mul_of_nonneg_right h1 (sub_nonneg.2 hxy.le)
+    linarith
+  · simp
+  · obtain ⟨c, hc, hcd⟩ := exists_hasDerivAt_eq_slope φ φ' hxy
+      (fun z _ => (hφ z).continuousAt.continuousWithinAt) (fun z _ => hφ z)
+    have h1 : φ' c ≤ φ' x := hmono hc.2.le
+    have hpos : 0 < x - y := sub_pos.2 hxy
+    have e : φ x - φ y = φ' c * (x - y) := by rw [hcd]; field_simp
+    nlinarith
+
+/-- Acemoglu, Exercise 7.24(6), MS p. 306, with the irreversibility constraint read as `i ≥ 0`
+(printed `i̇ ≥ 0`): maximising the Hamiltonian over `i ≥ 0`, investment is zero when `q ≤ 1`
+and is the interior solution `φ'(i) = q - 1 > 0` when `q > 1`. -/
+theorem exercise_7_24_6 (f : ℝ → ℝ) {φ φ' : ℝ → ℝ} (hφ : ∀ x, HasDerivAt φ (φ' x) x)
+    (hmono : StrictMono φ') (h0 : φ' 0 = 0) (δ k q : ℝ) :
+    (q ≤ 1 → ∀ i, 0 ≤ i → qTheoryHamiltonian f φ δ k i q ≤ qTheoryHamiltonian f φ δ k 0 q) ∧
+    (∀ i0, φ' i0 = q - 1 → 1 < q →
+      0 < i0 ∧ ∀ i, qTheoryHamiltonian f φ δ k i q ≤ qTheoryHamiltonian f φ δ k i0 q) := by
+  refine ⟨fun hq i hi => ?_, fun i0 hi0 hq => ⟨?_, fun i => ?_⟩⟩
+  · have := qTheory_convex_support hφ hmono.monotone 0 i
+    rw [h0] at this
+    simp only [qTheoryHamiltonian]
+    nlinarith
+  · rw [← hmono.lt_iff_lt, h0, hi0]
+    linarith
+  · have := qTheory_convex_support hφ hmono.monotone i0 i
+    rw [hi0] at this
+    simp only [qTheoryHamiltonian]
+    nlinarith
+
+/-- The current-value Hamiltonian with adjustment cost `φ(i/k)` (Exercise 7.24(5)). -/
+noncomputable def qTheoryHamiltonianRatio (f φ : ℝ → ℝ) (δ k i q : ℝ) : ℝ :=
+  f k - i - φ (i / k) + q * (i - δ * k)
+
+/-- Acemoglu, Exercise 7.24(5), MS p. 306: with adjustment cost `φ(i/k)`,
+`Ĥ_i = -1 - φ'(i/k)/k + q` and `Ĥ_k = f'(k) + φ'(i/k) i/k² - δq`. -/
+theorem exercise_7_24_5_hamiltonian (f φ : ℝ → ℝ) {f'k φ'x δ k i q : ℝ} (hk : k ≠ 0)
+    (hf : HasDerivAt f f'k k) (hφ : HasDerivAt φ φ'x (i / k)) :
+    HasDerivAt (fun i => qTheoryHamiltonianRatio f φ δ k i q) (-1 - φ'x / k + q) i ∧
+    HasDerivAt (fun k => qTheoryHamiltonianRatio f φ δ k i q)
+      (f'k + φ'x * i / k ^ 2 - δ * q) k := by
+  constructor
+  · have h1 := hφ.comp i ((hasDerivAt_id i).div_const k)
+    have := (((hasDerivAt_const i (f k)).sub (hasDerivAt_id i)).sub h1).add
+      (((hasDerivAt_id i).sub_const (δ * k)).const_mul q)
+    refine this.congr_deriv ?_
+    ring
+  · have hdiv : HasDerivAt (fun k => i / k) (-(i / k ^ 2)) k := by
+      have := (hasDerivAt_inv hk).const_mul i
+      simpa [div_eq_mul_inv] using this
+    have h1 := hφ.comp k hdiv
+    have := ((hf.sub_const i).sub h1).add
+      ((((hasDerivAt_id k).const_mul δ).const_sub i).const_mul q)
+    refine this.congr_deriv ?_
+    ring
+
+/-- Acemoglu, Exercise 7.24(5), MS p. 306: at a steady state of the `φ(i/k)` model
+(`i = δk`, so `i/k = δ`, and `q̇ = 0`), the first-order condition `q = 1 + φ'(δ)/k` and the
+costate condition `Ĥ_k = rq` give `f'(k*) = r + δ + r φ'(δ)/k*`: the marginal product exceeds
+`r + δ` exactly when `φ'(δ) > 0`. -/
+theorem exercise_7_24_5 {r δ k q f'k φ'δ : ℝ} (hk : 0 < k) (hfoc : -1 - φ'δ / k + q = 0)
+    (hcostate : f'k + φ'δ * (δ * k) / k ^ 2 - δ * q = r * q) :
+    f'k = r + δ + r * φ'δ / k := by
+  have hq : q = 1 + φ'δ / k := by linarith
+  rw [hq] at hcostate
+  field_simp at hcostate ⊢
+  linarith
+
+/-- Acemoglu, §7.8, MS p. 292, as printed: `φ` "strictly increasing", strictly convex
+(`φ'` strictly increasing) with `φ'(0) = 0` is inconsistent: such a `φ` decreases on `i < 0`. -/
+theorem qTheory_phi_strictMono_printed_false :
+    ¬ ∃ φ φ' : ℝ → ℝ, (∀ x, HasDerivAt φ (φ' x) x) ∧ StrictMono φ' ∧ φ' 0 = 0 ∧ StrictMono φ := by
+  rintro ⟨φ, φ', hφ, hmono, h0, hinc⟩
+  obtain ⟨c, hc, hcd⟩ := exists_hasDerivAt_eq_slope φ φ' (show (-1 : ℝ) < 0 by norm_num)
+    (fun z _ => (hφ z).continuousAt.continuousWithinAt) (fun z _ => hφ z)
+  have h1 : φ' c < 0 := by rw [← h0]; exact hmono hc.2
+  have h2 := hinc (show (-1 : ℝ) < 0 by norm_num)
+  rw [hcd] at h1
+  norm_num at h1
+  linarith
+
+end QTheoryModel
+
+section QTheoryInstance
+
+/-- Non-vacuity of `QTheoryPath` and of the hypotheses of `exercise_7_24_4`: with `r = δ = 1`,
+`f'(k) = 6 - 2k`, `φ'(i) = i` the steady state is `k* = i* = 1`, and with
+`λ = (1 - √17)/2 < 0` the stable-arm solution `k = 1 - e^{λt}/2`,
+`i = 1 - ((λ + 1)/2) e^{λt}` starts at `k(0) = 1/2 < k*` and converges. -/
+theorem exercise_7_24_4_instance :
+    ∃ k i : ℝ → ℝ, QTheoryPath 1 1 (fun x => 6 - 2 * x) (fun _ => -2) id (fun _ => 1) k i ∧
+      (fun x : ℝ => 6 - 2 * x) 1 = (1 + 1) * (1 + id (1 * 1)) ∧
+      Tendsto k atTop (𝓝 1) ∧ Tendsto i atTop (𝓝 (1 * 1)) ∧ k 0 < 1 := by
+  set l := (1 - Real.sqrt 17) / 2 with hl
+  have h17 : Real.sqrt 17 ^ 2 = 17 := Real.sq_sqrt (by norm_num)
+  have hs1 : 1 < Real.sqrt 17 := by
+    rw [show (1 : ℝ) = Real.sqrt 1 by simp]
+    exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
+  have hlneg : l < 0 := by simp only [l]; linarith
+  have hlq : l * l = l + 4 := by simp only [l]; nlinarith
+  set E := fun t : ℝ => Real.exp (l * t)
+  have hE : ∀ t, HasDerivAt E (l * E t) t := by
+    intro t
+    have := ((hasDerivAt_id t).const_mul l).exp
+    refine this.congr_deriv ?_
+    simp only [E, id]
+    ring
+  have hEle : ∀ t, 0 ≤ t → E t ≤ 1 := fun t ht =>
+    Real.exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg hlneg.le ht)
+  have hElim : Tendsto E atTop (𝓝 0) :=
+    Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg hlneg)
+  refine ⟨fun t => 1 - E t / 2, fun t => 1 - (l + 1) / 2 * E t, ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    ?_, ?_⟩, by norm_num, ?_, ?_, ?_⟩
+  · intro x _
+    simpa using ((hasDerivAt_id x).const_mul 2).const_sub 6
+  · intro x _
+    norm_num
+  · exact continuousOn_const
+  · intro x
+    simpa using hasDerivAt_id x
+  · intro x
+    norm_num
+  · exact continuous_const
+  · norm_num
+  · intro t ht
+    have := hEle t ht
+    have := Real.exp_pos (l * t)
+    simp only [E] at *
+    linarith
+  · intro t _
+    refine ((hE t).div_const 2).const_sub 1 |>.congr_deriv ?_
+    ring
+  · intro t _
+    refine ((hE t).const_mul ((l + 1) / 2)).const_sub 1 |>.congr_deriv ?_
+    simp only [id, div_one]
+    linear_combination (-(E t) / 2) * hlq
+  · simpa using (hElim.div_const 2).const_sub 1
+  · simpa using (hElim.const_mul ((l + 1) / 2)).const_sub 1
+  · simp only [E, mul_zero, Real.exp_zero]
+    norm_num
+
+end QTheoryInstance
+
+end Acemoglu.OptimalControl
+
+set_option linter.style.longLine false
+#print axioms Acemoglu.OptimalControl.variational_C1
+#print axioms Acemoglu.OptimalControl.variational_C1_poly
+#print axioms Acemoglu.OptimalControl.variational_continuousOn_comp
+#print axioms Acemoglu.OptimalControl.variational_bound_near
+#print axioms Acemoglu.OptimalControl.variational_uniform_near
+#print axioms Acemoglu.OptimalControl.variational_linearise
+#print axioms Acemoglu.OptimalControl.variational_hasFDerivAt
+#print axioms Acemoglu.OptimalControl.variational_integral_pos
+#print axioms Acemoglu.OptimalControl.variational_eq_zero_of_integral_sq
+#print axioms Acemoglu.OptimalControl.variational_gronwallBound_linear
+#print axioms Acemoglu.OptimalControl.variational_linear_solution
+#print axioms Acemoglu.OptimalControl.variational_clamp_mem
+#print axioms Acemoglu.OptimalControl.variational_clamp_eq
+#print axioms Acemoglu.OptimalControl.variational_clamp_lip
+#print axioms Acemoglu.OptimalControl.variational_first_variation
+#print axioms Acemoglu.OptimalControl.variational_derivative_zero
+#print axioms Acemoglu.OptimalControl.finiteHorizon_W
+#print axioms Acemoglu.OptimalControl.finiteHorizon_Admissible
+#print axioms Acemoglu.OptimalControl.finiteHorizon_AdmissibleFixed
+#print axioms Acemoglu.OptimalControl.equation_7_6
+#print axioms Acemoglu.OptimalControl.equation_7_7
+#print axioms Acemoglu.OptimalControl.theorem_7_1
+#print axioms Acemoglu.OptimalControl.variational_oddDyadic_unique
+#print axioms Acemoglu.OptimalControl.variational_dyadicBound
+#print axioms Acemoglu.OptimalControl.variational_thomaeY
+#print axioms Acemoglu.OptimalControl.variational_dyadicBound_pos
+#print axioms Acemoglu.OptimalControl.variational_dyadicBound_odd
+#print axioms Acemoglu.OptimalControl.variational_oddDyadic_near
+#print axioms Acemoglu.OptimalControl.variational_thomaeY_nonpos
+#print axioms Acemoglu.OptimalControl.theorem_7_1_printed
+#print axioms Acemoglu.OptimalControl.theorem_7_1_printed_false
+#print axioms Acemoglu.OptimalControl.finiteHorizon_sufficiency_core
+#print axioms Acemoglu.OptimalControl.finiteHorizon_concave_le
+#print axioms Acemoglu.OptimalControl.finiteHorizon_strictConcave_lt
+#print axioms Acemoglu.OptimalControl.finiteHorizon_envelope
+#print axioms Acemoglu.OptimalControl.finiteHorizon_envelope_strict
+#print axioms Acemoglu.OptimalControl.finiteHorizon_envelope_hasFDerivAt
+#print axioms Acemoglu.OptimalControl.finiteHorizon_mangasarian
+#print axioms Acemoglu.OptimalControl.finiteHorizon_mangasarian_unique
+#print axioms Acemoglu.OptimalControl.finiteHorizon_arrow
+#print axioms Acemoglu.OptimalControl.finiteHorizon_arrow_unique
+#print axioms Acemoglu.OptimalControl.finiteHorizon_inner_real
+#print axioms Acemoglu.OptimalControl.finiteHorizon_H
+#print axioms Acemoglu.OptimalControl.finiteHorizon_H_hasFDerivAt
+#print axioms Acemoglu.OptimalControl.finiteHorizon_H_hasFDerivAt_x
+#print axioms Acemoglu.OptimalControl.finiteHorizon_integrable
+#print axioms Acemoglu.OptimalControl.theorem_7_4
+#print axioms Acemoglu.OptimalControl.theorem_7_4_unique
+#print axioms Acemoglu.OptimalControl.exercise_7_7
+#print axioms Acemoglu.OptimalControl.finiteHorizon_max_implies_7_13
+#print axioms Acemoglu.OptimalControl.theorem_7_5
+#print axioms Acemoglu.OptimalControl.theorem_7_5_unique
+#print axioms Acemoglu.OptimalControl.theorem_7_5_printed
+#print axioms Acemoglu.OptimalControl.finiteHorizon_C1_sq
+#print axioms Acemoglu.OptimalControl.finiteHorizon_C1_zero
+#print axioms Acemoglu.OptimalControl.finiteHorizon_admissible_zero
+#print axioms Acemoglu.OptimalControl.theorem_7_5_printed_false
+#print axioms Acemoglu.OptimalControl.theorem_7_5_printed_unique
+#print axioms Acemoglu.OptimalControl.theorem_7_5_printed_unique_false
+#print axioms Acemoglu.OptimalControl.theorem_7_3
+#print axioms Acemoglu.OptimalControl.theorem_7_3_printed
+#print axioms Acemoglu.OptimalControl.finiteHorizon_jumpY
+#print axioms Acemoglu.OptimalControl.finiteHorizon_jumpY_bound
+#print axioms Acemoglu.OptimalControl.theorem_7_3_printed_false
+#print axioms Acemoglu.OptimalControl.theorem_7_3_statement
+#print axioms Acemoglu.OptimalControl.theorem_7_2_printed
+#print axioms Acemoglu.OptimalControl.theorem_7_2_conclusion
+#print axioms Acemoglu.OptimalControl.theorem_7_2_statement
+#print axioms Acemoglu.OptimalControl.theorem_7_2_only_zero
+#print axioms Acemoglu.OptimalControl.theorem_7_2_printed_false
+#print axioms Acemoglu.OptimalControl.theorem_7_2_abnormal
+#print axioms Acemoglu.OptimalControl.exercise_7_5
+#print axioms Acemoglu.OptimalControl.eulerLagrange_first_variation
+#print axioms Acemoglu.OptimalControl.eulerLagrange_integrated
+#print axioms Acemoglu.OptimalControl.exercise_7_3
+#print axioms Acemoglu.OptimalControl.theorem_7_2_euler_lagrange
+#print axioms Acemoglu.OptimalControl.theorem_7_4_fixed
+#print axioms Acemoglu.OptimalControl.exercise_7_8
+#print axioms Acemoglu.OptimalControl.shortestPath_tangent
+#print axioms Acemoglu.OptimalControl.shortestPath_injective
+#print axioms Acemoglu.OptimalControl.shortestPath_C1
+#print axioms Acemoglu.OptimalControl.exercise_7_4_line_optimal
+#print axioms Acemoglu.OptimalControl.exercise_7_4
+#print axioms Acemoglu.OptimalControl.theorem_7_6_printed
+#print axioms Acemoglu.OptimalControl.theorem_7_6_printed_false
+#print axioms Acemoglu.OptimalControl.theorem_7_6_conclusion
+#print axioms Acemoglu.OptimalControl.theorem_7_6_statement
+#print axioms Acemoglu.OptimalControl.theorem_7_6_abnormal
+#print axioms Acemoglu.OptimalControl.theorem_7_7
+#print axioms Acemoglu.OptimalControl.theorem_7_7_unique
+#print axioms Acemoglu.OptimalControl.theorem_7_8
+#print axioms Acemoglu.OptimalControl.theorem_7_8_unique
+#print axioms Acemoglu.OptimalControl.examples_C1_quad
+#print axioms Acemoglu.OptimalControl.examples_C1_y
+#print axioms Acemoglu.OptimalControl.examples_quad_deriv
+#print axioms Acemoglu.OptimalControl.examples_quad_concave
+#print axioms Acemoglu.OptimalControl.theorem_7_4_instance
+#print axioms Acemoglu.OptimalControl.theorem_7_1_instance
+#print axioms Acemoglu.OptimalControl.exercise_7_9
+#print axioms Acemoglu.OptimalControl.exercise_7_9_free
+#print axioms Acemoglu.OptimalControl.exercise_7_9_printed_false_free
+#print axioms Acemoglu.OptimalControl.exercise_7_9_printed_false_fixed
+#print axioms Acemoglu.OptimalControl.exercise_7_1_printed
+#print axioms Acemoglu.OptimalControl.exercise_7_1_printed_false
+#print axioms Acemoglu.OptimalControl.exercise_7_1
+#print axioms Acemoglu.OptimalControl.exercise_7_2
+#print axioms Acemoglu.OptimalControl.example_7_1_C1
+#print axioms Acemoglu.OptimalControl.example_7_1_C1_budget
+#print axioms Acemoglu.OptimalControl.example_7_1_costate
+#print axioms Acemoglu.OptimalControl.example_7_1_euler
+#print axioms Acemoglu.OptimalControl.example_7_1_profile
+#print axioms Acemoglu.OptimalControl.example_7_1_continued
+#print axioms Acemoglu.OptimalControl.example_7_1_optimal
+#print axioms Acemoglu.OptimalControl.exercise_7_6_integral_exp
+#print axioms Acemoglu.OptimalControl.exercise_7_6_budget
+#print axioms Acemoglu.OptimalControl.exercise_7_6_log_rule
+#print axioms Acemoglu.OptimalControl.exercise_7_6
+#print axioms Acemoglu.OptimalControl.exercise_7_6_const_wage
+#print axioms Acemoglu.OptimalControl.exercise_7_6_assets
+#print axioms Acemoglu.OptimalControl.exercise_7_6_wage_profile
+#print axioms Acemoglu.OptimalControl.exercise_7_2_printed_false
+#print axioms Acemoglu.OptimalControl.infHorizon_LimGe
+#print axioms Acemoglu.OptimalControl.InfHorizonAdmissible
+#print axioms Acemoglu.OptimalControl.InfHorizonAdmissible.mk
+#print axioms Acemoglu.OptimalControl.InfHorizonAdmissible.init
+#print axioms Acemoglu.OptimalControl.InfHorizonAdmissible.cont
+#print axioms Acemoglu.OptimalControl.InfHorizonAdmissible.deriv
+#print axioms Acemoglu.OptimalControl.InfHorizonAdmissible.limGe
+#print axioms Acemoglu.OptimalControl.InfHorizonAdmissible.intf
+#print axioms Acemoglu.OptimalControl.InfHorizonAdmissible.intg
+#print axioms Acemoglu.OptimalControl.InfHorizonAdmissible.conv
+#print axioms Acemoglu.OptimalControl.infHorizonPayoff
+#print axioms Acemoglu.OptimalControl.InfHorizonOptimal
+#print axioms Acemoglu.OptimalControl.infHorizonValue
+#print axioms Acemoglu.OptimalControl.InfHorizonAdmissible.tendsto_payoff
+#print axioms Acemoglu.OptimalControl.infHorizonPayoff_eq_of_tendsto
+#print axioms Acemoglu.OptimalControl.infHorizonValue_eq_of_optimal
+#print axioms Acemoglu.OptimalControl.infHorizonValue_ge
+#print axioms Acemoglu.OptimalControl.infHorizon_stronglyMeasurableAtFilter
+#print axioms Acemoglu.OptimalControl.InfHorizonAdmissible.tail
+#print axioms Acemoglu.OptimalControl.infHorizon_glue_intervalIntegrable
+#print axioms Acemoglu.OptimalControl.InfHorizonAdmissible.glue
+#print axioms Acemoglu.OptimalControl.lemma_7_1_tail_optimal
+#print axioms Acemoglu.OptimalControl.lemma_7_1
+#print axioms Acemoglu.OptimalControl.infHorizonValue_along_tendsto_zero
+#print axioms Acemoglu.OptimalControl.theorem_7_10
+#print axioms Acemoglu.OptimalControl.section_7_3_3_needle
+#print axioms Acemoglu.OptimalControl.section_7_3_3_maximum_principle
+#print axioms Acemoglu.OptimalControl.section_7_3_3_hy_zero
+#print axioms Acemoglu.OptimalControl.section_7_3_3_costate
+#print axioms Acemoglu.OptimalControl.section_7_3_3_instance
+#print axioms Acemoglu.OptimalControl.infHorizonRemainder
+#print axioms Acemoglu.OptimalControl.InfHorizonAdmissible.of_continuous
+#print axioms Acemoglu.OptimalControl.infHorizon_payoff_identity
+#print axioms Acemoglu.OptimalControl.infHorizon_payoff_le_of_remainder
+#print axioms Acemoglu.OptimalControl.infHorizon_concave_gradient
+#print axioms Acemoglu.OptimalControl.infHorizon_strictConcave_gradient
+#print axioms Acemoglu.OptimalControl.infHorizon_arrow_supergradient
+#print axioms Acemoglu.OptimalControl.infHorizonRemainder_intervalIntegrable
+#print axioms Acemoglu.OptimalControl.infHorizon_integral_nonpos
+#print axioms Acemoglu.OptimalControl.infHorizon_integral_neg_of_pos_measure
+#print axioms Acemoglu.OptimalControl.infHorizon_clm_apply_pair
+#print axioms Acemoglu.OptimalControl.infHorizon_eq_of_null
+#print axioms Acemoglu.OptimalControl.theorem_7_11
+#print axioms Acemoglu.OptimalControl.theorem_7_11_optimal
+#print axioms Acemoglu.OptimalControl.theorem_7_11_unique
+#print axioms Acemoglu.OptimalControl.infHorizonArrowM
+#print axioms Acemoglu.OptimalControl.infHorizon_arrow_remainder
+#print axioms Acemoglu.OptimalControl.theorem_7_12
+#print axioms Acemoglu.OptimalControl.theorem_7_12_optimal
+#print axioms Acemoglu.OptimalControl.theorem_7_12_unique_state
+#print axioms Acemoglu.OptimalControl.infHorizonPayoff_zero_flow
+#print axioms Acemoglu.OptimalControl.infHorizon_state_const_of_g_zero
+#print axioms Acemoglu.OptimalControl.infHorizon_admissible_g_zero
+#print axioms Acemoglu.OptimalControl.printedTheorem_7_11
+#print axioms Acemoglu.OptimalControl.infHorizon_zero_problem_optimal
+#print axioms Acemoglu.OptimalControl.theorem_7_11_printed_false
+#print axioms Acemoglu.OptimalControl.printedTheorem_7_12
+#print axioms Acemoglu.OptimalControl.theorem_7_12_printed_false
+#print axioms Acemoglu.OptimalControl.theorem_7_12_strict_control_not_unique
+#print axioms Acemoglu.OptimalControl.infHorizon_abnormal_payoff
+#print axioms Acemoglu.OptimalControl.infHorizon_abnormal_optimal
+#print axioms Acemoglu.OptimalControl.printedTheorem_7_9
+#print axioms Acemoglu.OptimalControl.infHorizon_hasDerivAt_neg_sq
+#print axioms Acemoglu.OptimalControl.theorem_7_9_printed_false
+#print axioms Acemoglu.OptimalControl.InfHorizonMaxPrincipleMult
+#print axioms Acemoglu.OptimalControl.theorem_7_9_abnormal_instance
+#print axioms Acemoglu.OptimalControl.theorem_7_9_abnormal_lam0_zero
+#print axioms Acemoglu.OptimalControl.theorem_7_9_normal_instance
+#print axioms Acemoglu.OptimalControl.infHorizonSpike
+#print axioms Acemoglu.OptimalControl.infHorizonSpike_antideriv
+#print axioms Acemoglu.OptimalControl.infHorizonSpike_integral
+#print axioms Acemoglu.OptimalControl.infHorizonSpike_tail_tendsto
+#print axioms Acemoglu.OptimalControl.infHorizonSpike_not_tendsto
+#print axioms Acemoglu.OptimalControl.printedTheorem_7_13
+#print axioms Acemoglu.OptimalControl.theorem_7_13_counterexample_optimal
+#print axioms Acemoglu.OptimalControl.theorem_7_13_printed_false
+#print axioms Acemoglu.OptimalControl.theorem_7_13_hamiltonian_eq
+#print axioms Acemoglu.OptimalControl.theorem_7_13_iff
+#print axioms Acemoglu.OptimalControl.exercise_7_20
+#print axioms Acemoglu.OptimalControl.example_7_2_golden_rule
+#print axioms Acemoglu.OptimalControl.example_7_2
+#print axioms Acemoglu.OptimalControl.discountedF
+#print axioms Acemoglu.OptimalControl.autonomousG
+#print axioms Acemoglu.OptimalControl.equation_7_51
+#print axioms Acemoglu.OptimalControl.equation_7_52_iff
+#print axioms Acemoglu.OptimalControl.exercise_7_21_costate_iff
+#print axioms Acemoglu.OptimalControl.equation_7_53_iff
+#print axioms Acemoglu.OptimalControl.exercise_7_13
+#print axioms Acemoglu.OptimalControl.discounted_shift
+#print axioms Acemoglu.OptimalControl.discounted_value_shift
+#print axioms Acemoglu.OptimalControl.exercise_7_15
+#print axioms Acemoglu.OptimalControl.exercise_7_16
+#print axioms Acemoglu.OptimalControl.equation_7_41
+#print axioms Acemoglu.OptimalControl.theorem_7_14_tvc_7_55
+#print axioms Acemoglu.OptimalControl.theorem_7_15
+#print axioms Acemoglu.OptimalControl.theorem_7_16
+#print axioms Acemoglu.OptimalControl.DiscountedWeaklyMonotone
+#print axioms Acemoglu.OptimalControl.discounted_integral_lin
+#print axioms Acemoglu.OptimalControl.discounted_integral_lin_tendsto
+#print axioms Acemoglu.OptimalControl.exhaustF
+#print axioms Acemoglu.OptimalControl.exhaustG
+#print axioms Acemoglu.OptimalControl.exhaustX
+#print axioms Acemoglu.OptimalControl.exhaustY
+#print axioms Acemoglu.OptimalControl.exhaust_admissible
+#print axioms Acemoglu.OptimalControl.exhaust_optimal
+#print axioms Acemoglu.OptimalControl.exhaust_value
+#print axioms Acemoglu.OptimalControl.printedTheorem_7_14_strongTVC
+#print axioms Acemoglu.OptimalControl.exhaust_data
+#print axioms Acemoglu.OptimalControl.theorem_7_14_printed_false
+#print axioms Acemoglu.OptimalControl.theorem_7_14_corrected_tvc_instance
+#print axioms Acemoglu.OptimalControl.printedExercise_7_13
+#print axioms Acemoglu.OptimalControl.exercise_7_13_printed_false
+#print axioms Acemoglu.OptimalControl.printedTheorem_7_15
+#print axioms Acemoglu.OptimalControl.exhaust_concave
+#print axioms Acemoglu.OptimalControl.theorem_7_15_printed_false
+#print axioms Acemoglu.OptimalControl.theorem_7_15_printed_false_unique
+#print axioms Acemoglu.OptimalControl.printedTheorem_7_16
+#print axioms Acemoglu.OptimalControl.theorem_7_16_printed_false
+#print axioms Acemoglu.OptimalControl.example_7_3
+#print axioms Acemoglu.OptimalControl.example_7_3_decreasing
+#print axioms Acemoglu.OptimalControl.example_7_3_resource
+#print axioms Acemoglu.OptimalControl.exercise_7_22
+#print axioms Acemoglu.OptimalControl.example_7_3_log
+#print axioms Acemoglu.OptimalControl.ex719F
+#print axioms Acemoglu.OptimalControl.ex719G
+#print axioms Acemoglu.OptimalControl.exercise_7_19_claimed_violates_7_52
+#print axioms Acemoglu.OptimalControl.exercise_7_19_part4
+#print axioms Acemoglu.OptimalControl.ex719_integral_exp
+#print axioms Acemoglu.OptimalControl.exercise_7_19_constant
+#print axioms Acemoglu.OptimalControl.exercise_7_19_no_optimum
+#print axioms Acemoglu.OptimalControl.TimeConsistentDiscount
+#print axioms Acemoglu.OptimalControl.exercise_7_21_exp_consistent
+#print axioms Acemoglu.OptimalControl.exercise_7_21_cauchy
+#print axioms Acemoglu.OptimalControl.exercise_7_21_consistent_exp
+#print axioms Acemoglu.OptimalControl.exercise_7_21_rho_nonneg
+#print axioms Acemoglu.OptimalControl.ExistenceFeasible
+#print axioms Acemoglu.OptimalControl.existenceObjective
+#print axioms Acemoglu.OptimalControl.printedTheorem_7_17
+#print axioms Acemoglu.OptimalControl.existence_counterexample_family
+#print axioms Acemoglu.OptimalControl.existence_counterexample_lt_one
+#print axioms Acemoglu.OptimalControl.theorem_7_17_printed_false
+#print axioms Acemoglu.OptimalControl.ExistenceFeasibleLocal
+#print axioms Acemoglu.OptimalControl.ExistenceFilippovCesari
+#print axioms Acemoglu.OptimalControl.existence_filippovCesari_instance
+#print axioms Acemoglu.OptimalControl.existence_filippovCesari_instance_hyp
+#print axioms Acemoglu.OptimalControl.chatterSq
+#print axioms Acemoglu.OptimalControl.chatterSq_measurable
+#print axioms Acemoglu.OptimalControl.chatterSq_abs
+#print axioms Acemoglu.OptimalControl.chatterSq_intervalIntegrable
+#print axioms Acemoglu.OptimalControl.chatterSq_periodic
+#print axioms Acemoglu.OptimalControl.chatterSq_integral_one
+#print axioms Acemoglu.OptimalControl.chatterSq_primitive_bound
+#print axioms Acemoglu.OptimalControl.chatterX
+#print axioms Acemoglu.OptimalControl.chatterX_bound
+#print axioms Acemoglu.OptimalControl.chatterX_continuous
+#print axioms Acemoglu.OptimalControl.chatter_feasible
+#print axioms Acemoglu.OptimalControl.chatter_objective_ge
+#print axioms Acemoglu.OptimalControl.chatter_objective_neg
+#print axioms Acemoglu.OptimalControl.printedTheorem_7_17_local
+#print axioms Acemoglu.OptimalControl.theorem_7_17_printed_false_nonconvex
+#print axioms Acemoglu.OptimalControl.exercise_7_14_1
+#print axioms Acemoglu.OptimalControl.SquareControlFeasible
+#print axioms Acemoglu.OptimalControl.printedExercise_7_17
+#print axioms Acemoglu.OptimalControl.squareControl_linear
+#print axioms Acemoglu.OptimalControl.exercise_7_17_printed_false
+#print axioms Acemoglu.OptimalControl.exercise_7_17_not_unique
+#print axioms Acemoglu.OptimalControl.exercise_7_17_corrected_feasible
+#print axioms Acemoglu.OptimalControl.exercise_7_17_corrected
+#print axioms Acemoglu.OptimalControl.exercise_7_18
+#print axioms Acemoglu.OptimalControl.optimalGrowthHamiltonian
+#print axioms Acemoglu.OptimalControl.equation_7_60_eq_currentHamiltonian
+#print axioms Acemoglu.OptimalControl.equation_7_60_hasDerivAt_c
+#print axioms Acemoglu.OptimalControl.equation_7_60_hasDerivAt_k
+#print axioms Acemoglu.OptimalControl.section_7_7_costate_pos
+#print axioms Acemoglu.OptimalControl.section_7_7_concave
+#print axioms Acemoglu.OptimalControl.section_7_7_sufficiency
+#print axioms Acemoglu.OptimalControl.section_7_7_sufficiency_instance
+#print axioms Acemoglu.OptimalControl.section_7_7_existence
+#print axioms Acemoglu.OptimalControl.section_7_7_restriction_printed_false
+#print axioms Acemoglu.OptimalControl.exercise_7_23_1
+#print axioms Acemoglu.OptimalControl.exercise_7_23_2
+#print axioms Acemoglu.OptimalControl.exercise_7_23_3_steady_state
+#print axioms Acemoglu.OptimalControl.exercise_7_23_3_stationary
+#print axioms Acemoglu.OptimalControl.saddleEnd
+#print axioms Acemoglu.OptimalControl.saddleStableSpaceC
+#print axioms Acemoglu.OptimalControl.saddle_mem_maxGen_iff
+#print axioms Acemoglu.OptimalControl.saddle_conj_maxGen
+#print axioms Acemoglu.OptimalControl.saddleStableSpace
+#print axioms Acemoglu.OptimalControl.saddle_star_mem
+#print axioms Acemoglu.OptimalControl.saddle_mem_iff
+#print axioms Acemoglu.OptimalControl.saddle_finrank_real
+#print axioms Acemoglu.OptimalControl.stableEigenCount
+#print axioms Acemoglu.OptimalControl.saddle_finrank_biSup
+#print axioms Acemoglu.OptimalControl.saddle_finrank_complex
+#print axioms Acemoglu.OptimalControl.saddle_complexify_exp
+#print axioms Acemoglu.OptimalControl.saddle_tendsto_complex
+#print axioms Acemoglu.OptimalControl.saddle_tendsto
+#print axioms Acemoglu.OptimalControl.saddle_mulVec_mem
+#print axioms Acemoglu.OptimalControl.saddle_exp_mem
+#print axioms Acemoglu.OptimalControl.saddle_solution_eq
+#print axioms Acemoglu.OptimalControl.saddle_solution_hasDerivAt
+#print axioms Acemoglu.OptimalControl.theorem_7_18
+#print axioms Acemoglu.OptimalControl.theorem_7_18_affine
+#print axioms Acemoglu.OptimalControl.saddle_stableEigenCount_one
+#print axioms Acemoglu.OptimalControl.theorem_7_18_printed_false
+#print axioms Acemoglu.OptimalControl.saddle_matrixCLM_neg
+#print axioms Acemoglu.OptimalControl.saddle_uniform_decay
+#print axioms Acemoglu.OptimalControl.saddle_unstable_eq_zero
+#print axioms Acemoglu.OptimalControl.saddle_re_mem
+#print axioms Acemoglu.OptimalControl.saddle_maxGen_neg
+#print axioms Acemoglu.OptimalControl.saddle_decomposition
+#print axioms Acemoglu.OptimalControl.theorem_7_18_hyperbolic
+#print axioms Acemoglu.OptimalControl.saddle_eigenvector_mem
+#print axioms Acemoglu.OptimalControl.saddle2_eigen
+#print axioms Acemoglu.OptimalControl.saddle2_stableEigenCount
+#print axioms Acemoglu.OptimalControl.saddle2_hyperbolic
+#print axioms Acemoglu.OptimalControl.StableManifoldConclusion
+#print axioms Acemoglu.OptimalControl.StableManifoldStatement
+#print axioms Acemoglu.OptimalControl.theorem_7_19_linear
+#print axioms Acemoglu.OptimalControl.stableManifold_scalar_unique
+#print axioms Acemoglu.OptimalControl.stableManifoldExampleG
+#print axioms Acemoglu.OptimalControl.theorem_7_19_example
+#print axioms Acemoglu.OptimalControl.saddle_toMatrix'_matrixCLM
+#print axioms Acemoglu.OptimalControl.theorem_7_19_affine_instance
+#print axioms Acemoglu.OptimalControl.stableManifoldExampleDG
+#print axioms Acemoglu.OptimalControl.stableManifold_example_hasFDerivAt
+#print axioms Acemoglu.OptimalControl.stableManifold_example_stableEigenCount
+#print axioms Acemoglu.OptimalControl.stableManifold_example_hyperbolic
+#print axioms Acemoglu.OptimalControl.theorem_7_19_example_instance
+#print axioms Acemoglu.OptimalControl.qTheory_pair_barrier
+#print axioms Acemoglu.OptimalControl.qTheory_cone_invariant
+#print axioms Acemoglu.OptimalControl.QTheoryPath
+#print axioms Acemoglu.OptimalControl.QTheoryPath.mk
+#print axioms Acemoglu.OptimalControl.QTheoryPath.hf'
+#print axioms Acemoglu.OptimalControl.QTheoryPath.hf''
+#print axioms Acemoglu.OptimalControl.QTheoryPath.hf''c
+#print axioms Acemoglu.OptimalControl.QTheoryPath.hφ'
+#print axioms Acemoglu.OptimalControl.QTheoryPath.hφ''
+#print axioms Acemoglu.OptimalControl.QTheoryPath.hφ''c
+#print axioms Acemoglu.OptimalControl.QTheoryPath.hrδ
+#print axioms Acemoglu.OptimalControl.QTheoryPath.hkpos
+#print axioms Acemoglu.OptimalControl.QTheoryPath.hk
+#print axioms Acemoglu.OptimalControl.QTheoryPath.hi
+#print axioms Acemoglu.OptimalControl.QTheoryPath.hasDerivAt_h
+#print axioms Acemoglu.OptimalControl.QTheoryPath.hasDerivAt_g
+#print axioms Acemoglu.OptimalControl.QTheoryPath.i_continuousOn
+#print axioms Acemoglu.OptimalControl.QTheoryPath.k_continuousOn
+#print axioms Acemoglu.OptimalControl.QTheoryPath.f'_strictAntiOn
+#print axioms Acemoglu.OptimalControl.QTheoryPath.cone
+#print axioms Acemoglu.OptimalControl.QTheoryPath.steady_of_cone
+#print axioms Acemoglu.OptimalControl.exercise_7_24_4
+#print axioms Acemoglu.OptimalControl.qTheoryHamiltonian
+#print axioms Acemoglu.OptimalControl.qTheory_hamiltonian_hasDerivAt_i
+#print axioms Acemoglu.OptimalControl.qTheory_hamiltonian_hasDerivAt_k
+#print axioms Acemoglu.OptimalControl.equation_7_62
+#print axioms Acemoglu.OptimalControl.equation_7_63
+#print axioms Acemoglu.OptimalControl.equation_7_64
+#print axioms Acemoglu.OptimalControl.QTheoryModel
+#print axioms Acemoglu.OptimalControl.QTheoryModel.mk
+#print axioms Acemoglu.OptimalControl.QTheoryModel.r
+#print axioms Acemoglu.OptimalControl.QTheoryModel.δ
+#print axioms Acemoglu.OptimalControl.QTheoryModel.f'
+#print axioms Acemoglu.OptimalControl.QTheoryModel.φ'
+#print axioms Acemoglu.OptimalControl.QTheoryModel.hr
+#print axioms Acemoglu.OptimalControl.QTheoryModel.hδ
+#print axioms Acemoglu.OptimalControl.QTheoryModel.f'_cont
+#print axioms Acemoglu.OptimalControl.QTheoryModel.f'_anti
+#print axioms Acemoglu.OptimalControl.QTheoryModel.inada0
+#print axioms Acemoglu.OptimalControl.QTheoryModel.inadaTop
+#print axioms Acemoglu.OptimalControl.QTheoryModel.φ'_cont
+#print axioms Acemoglu.OptimalControl.QTheoryModel.φ'_mono
+#print axioms Acemoglu.OptimalControl.QTheoryModel.φ'_zero
+#print axioms Acemoglu.OptimalControl.qTheoryExample
+#print axioms Acemoglu.OptimalControl.qTheory_steady_state
+#print axioms Acemoglu.OptimalControl.qTheory_tobin_q
+#print axioms Acemoglu.OptimalControl.qTheory_rest_point
+#print axioms Acemoglu.OptimalControl.exercise_7_24_2
+#print axioms Acemoglu.OptimalControl.exercise_7_24_2_slope
+#print axioms Acemoglu.OptimalControl.exercise_7_24_3_jacobian
+#print axioms Acemoglu.OptimalControl.exercise_7_24_3
+#print axioms Acemoglu.OptimalControl.exercise_7_24_3_saddle
+#print axioms Acemoglu.OptimalControl.qTheory_tvc_violation
+#print axioms Acemoglu.OptimalControl.qTheory_tvc_violation_instance
+#print axioms Acemoglu.OptimalControl.qTheory_below_arm
+#print axioms Acemoglu.OptimalControl.exercise_7_24_1
+#print axioms Acemoglu.OptimalControl.exercise_7_24_1_no_path
+#print axioms Acemoglu.OptimalControl.qTheory_convex_support
+#print axioms Acemoglu.OptimalControl.exercise_7_24_6
+#print axioms Acemoglu.OptimalControl.qTheoryHamiltonianRatio
+#print axioms Acemoglu.OptimalControl.exercise_7_24_5_hamiltonian
+#print axioms Acemoglu.OptimalControl.exercise_7_24_5
+#print axioms Acemoglu.OptimalControl.qTheory_phi_strictMono_printed_false
+#print axioms Acemoglu.OptimalControl.exercise_7_24_4_instance

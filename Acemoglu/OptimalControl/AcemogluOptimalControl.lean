@@ -1,0 +1,24 @@
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+import AcemogluOptimalControl.FirstVariation
+import AcemogluOptimalControl.NecessaryConditions
+import AcemogluOptimalControl.Sufficiency
+import AcemogluOptimalControl.MaximumPrinciple
+import AcemogluOptimalControl.FixedEndpoint
+import AcemogluOptimalControl.Vector
+import AcemogluOptimalControl.Examples
+import AcemogluOptimalControl.InfiniteHorizon
+import AcemogluOptimalControl.InfHorizonSufficiency
+import AcemogluOptimalControl.InfHorizonNecessity
+import AcemogluOptimalControl.Discounted
+import AcemogluOptimalControl.DiscountedExamples
+import AcemogluOptimalControl.Hotelling
+import AcemogluOptimalControl.TimeConsistency
+import AcemogluOptimalControl.Existence
+import AcemogluOptimalControl.ExistenceChattering
+import AcemogluOptimalControl.FiniteHorizonExercises
+import AcemogluOptimalControl.OptimalGrowth
+import AcemogluOptimalControl.LinearSaddle
+import AcemogluOptimalControl.QTheory
