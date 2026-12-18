@@ -36,8 +36,8 @@ theorems, 17 corrections); RamseyCassKoopmans' `DiscreteTime` library renamed `R
 2026-12-14; Chapter 6 done 2026-12-14 (171 theorems, 24 corrections); Chapter 7 done 2026-12-14 (310
 theorems, 37 corrections; general necessity, existence and stable manifold deferred); Chapter 8
 done 2026-12-14 (167 theorems, 12 corrections); Chapter 9 done 2026-12-19 (311 theorems, 20
-corrections); Chapter 10 done 2026-12-19 (136 theorems, 14 corrections) on branch
-`acemoglu-ch10-human-capital`; next Chapter 11.
+corrections); Chapter 10 done 2026-12-19 (136 theorems, 14 corrections); Chapter 11 done 2026-12-19 (140
+theorems, 12 corrections) on branch `acemoglu-ch11-endogenous-growth`; next Chapters 12–15.
 
 ---
 
