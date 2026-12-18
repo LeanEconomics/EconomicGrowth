@@ -1,0 +1,4078 @@
+{
+  "checked_at_utc": "2026-12-18T18:24:18.200459+00:00",
+  "theorems": 311,
+  "module_theorems": {
+    "AcemogluOverlappingGenerations/Shell.lean": 25,
+    "AcemogluOverlappingGenerations/Diamond.lean": 22,
+    "AcemogluOverlappingGenerations/DiamondCRRA.lean": 28,
+    "AcemogluOverlappingGenerations/Canonical.lean": 14,
+    "AcemogluOverlappingGenerations/DiamondExercises.lean": 19,
+    "AcemogluOverlappingGenerations/Overaccumulation.lean": 20,
+    "AcemogluOverlappingGenerations/SocialSecurity.lean": 18,
+    "AcemogluOverlappingGenerations/ImpureAltruism.lean": 25,
+    "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean": 15,
+    "AcemogluOverlappingGenerations/WorkBothPeriods.lean": 15,
+    "AcemogluOverlappingGenerations/CapitalTaxComparison.lean": 11,
+    "AcemogluOverlappingGenerations/BlanchardDemographics.lean": 17,
+    "AcemogluOverlappingGenerations/BlanchardHousehold.lean": 13,
+    "AcemogluOverlappingGenerations/BlanchardAggregation.lean": 7,
+    "AcemogluOverlappingGenerations/BlanchardSteadyState.lean": 12,
+    "AcemogluOverlappingGenerations/BlanchardExamples.lean": 8,
+    "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean": 15,
+    "AcemogluOverlappingGenerations/BlanchardExercises.lean": 6,
+    "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean": 21
+  },
+  "audited_declarations": 401,
+  "declarations": [
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellUtility",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellEndow",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellInBudget",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellIncome",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.IsShellEquilibriumU",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.IsShellEquilibrium",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellFeasible",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellParetoDominates",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellParetoOptimal",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shell_income_endow",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shell_budget_pair",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shell_endow_hasSum",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shell_prices_not_summable",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shell_noTrade_optimal",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shell_endow_inBudget",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_1",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellTilde",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellTilde_endow",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellTilde_utility",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellEndow_utility",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellTilde_hasSum",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellEndow_feasible",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellTilde_feasible",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_2",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shell_feasible_le_one",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shell_feasible_pair",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellTilde_paretoOptimal",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellTilde_income",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_3",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shell_optimal_no_waste",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shell_equilibrium_noTrade",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_1",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_1_prices",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_1_price_not_unique",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_1_hint_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Shell.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamondPop",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_2",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_3",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_4",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_5_binding",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_5",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_5_sufficient",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_6",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.definition_9_1_equilibrium",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.IsDiamondPath",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_path_iff_miao",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_8",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_9",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamondPsi",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamondSaving",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamondPsi_gt_one",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamondPsi_pos",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamondSaving_eq_miao",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamondSaving_eq_saveShare",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_11",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_11_unique",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_12",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_10_euler",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_12_sw",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_12_sr",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_12_sr_sign",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_12_mono",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Diamond.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamondPowSum",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_powSum_strictMonoOn",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_powSum_continuous",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_powSum_zero",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_powSum_pos",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_powSum_existsUnique",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamondD",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamondD_pos",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_rpow_mpk",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_phi_eq",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_h_eq",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_phi_eq_mul",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_q1_pos",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_q2_pos",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_14",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.IsDiamondCRRAPath",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_17",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_law_iff",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_15",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_15_unique",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_16",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_R_iff",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_16_unique",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_17_map",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_17_path",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_step",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_limit_steady",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_4_monotone",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_4_all_theta",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_4",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_5",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondCRRA.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_19",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Canonical.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_19_crra",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Canonical.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_canonical_law",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Canonical.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_20",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Canonical.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_canonical_isSolowPath",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Canonical.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_5",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Canonical.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_canonical_path_exists",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Canonical.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.definition_9_1_nonvacuous",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Canonical.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_6_equilibrium",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Canonical.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamondEx96Const",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Canonical.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_6_law",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Canonical.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamondEx96K",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Canonical.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_6_nonvacuous",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Canonical.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_6_stable",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Canonical.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_6_bgp",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Canonical.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_6_g",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Canonical.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_6_beta",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Canonical.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellBetaUtility",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_2_noTrade",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellPair",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellPair_self",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellPair_succ",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.shellPair_inBudget",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_2_prices",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_2_linear",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_2_linear_example",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_2_sqrt_no_equilibrium",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_3_rate",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.IsDiamondPathDep",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_3",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_3_log",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_3_crra_unique",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_4_wage",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_4_rate",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_4_crra",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamondEx97f",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamondEx97fp",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_ex97f_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.diamond_ex97_wage",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_7_technology",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_7",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/DiamondExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccum_resource_per_capita",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.OveraccumFeasible",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccumWelfare",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.OveraccumPlannerOptimal",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccumPertK",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccumPertC1",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccumPertC2",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccumPhi",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccum_intertemporal_feasible",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccum_intertemporal_welfare",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccumShiftC1",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccumShiftC2",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccumPsi",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccum_intergenerational_feasible",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccum_intergenerational_welfare",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccum_planner_euler",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccum_planner_intergenerational",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccum_planner_steady_state",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccum_planner_optimum_steady",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccum_planner_steady_exists",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccum_planner_steady_unique",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccum_steady_consumption_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccum_steady_consumption",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccum_inefficient_iff",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccumDeltaC",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccum_delta_c_pos",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_6",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.overaccum_delta_c_ge_printed",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_6_delta_c_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_6_golden_rule",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_8_2",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/Overaccumulation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.SocsecFundedFeasible",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.SocsecFundedOptimal",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.SocsecFundedOptimalNonneg",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.SocsecFundedEqm",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.SocsecFundedEqmNonneg",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.socsec_funded_feasible_iff",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.socsec_funded_optimal_iff",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_7_2",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_7_2_allocations",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.socsec_optimal_of_nonneg_pos",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.socsec_nonneg_of_optimal",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_7_1",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_10",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.socsec_nonneg_max_optimal",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.socsec_funded_path_eq",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_11",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.SocsecUnfundedFeasible",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.SocsecUnfundedOptimal",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.SocsecUnfundedEqm",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.socsec_unfunded_optimal_of_euler",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.socsec_unfunded_binding",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.socsec_euler_split",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_8",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_13",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_8_4",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_14",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/SocialSecurity.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.AltruismOptimal",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.altruism_log_le",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.altruism_value_le",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.altruism_optimal_iff",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_27",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.AltruismCDOptimal",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_16_optimal",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.AltruismEqm",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.AltruismRule",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.altruism_rule_of_eqm",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_28",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.altruismPath",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.altruism_path_rule",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.altruism_rule_unique",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.altruism_rule_pos",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_9_exists_unique",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.altruism_next_eq",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.altruism_params",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_29",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_9_aggregate",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_9_R_lt",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_30",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.altruism_linear_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_9_bequest",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_9",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_16",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_18_gap",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_18",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_20_general",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_20",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/ImpureAltruism.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.youthDiscrete_life_probabilities",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_31",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_15",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_33",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_35",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.youthDiscrete_euler_factor",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.youthDiscrete_factor_approx",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.YouthDiscreteBudget",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.youthDiscreteObjective",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.YouthDiscreteOptimal",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.youthDiscreteVarA",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.youthDiscreteVarC",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.youthDiscrete_variation_budget",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.youthDiscrete_variation_objective",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_36",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_36_printed_iff",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_37",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_34",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_21",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.youthDiscrete_cohorts_sum",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.workBothWage",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.workBothRent",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.workBothB",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.WorkBothFeasible",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.WorkBothOptimal",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.workBoth_optimal_iff",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.workBoth_capital_per_worker",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.WorkBothEqm",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.WorkBothSteady",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.workBoth_wage_div_rent",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.workBoth_law_iff",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.workBoth_law",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.workBoth_resource",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.workBoth_exists",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.workBoth_unique",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.workBoth_dynamics",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.workBoth_steady_iff",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.workBoth_steady",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_9_overaccumulation_iff",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.workBoth_no_overaccumulation",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_9_overaccumulation_example",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_9_no_overaccumulation_example",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/WorkBothPeriods.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.capTaxOutput",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.capTaxWage",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.capTaxRent",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.CapTaxRamseyEqm",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.capTax_steady_iff",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.capTax_ramsey_exists",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.capTax_ramsey_steady",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.capTax_ramsey_output_anti",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.capTax_ramsey_path_anti",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.CapTaxOLGFeasible",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.CapTaxOLGOptimal",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.capTax_olg_optimal_iff",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.CapTaxOLGEqm",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.capTax_olg_law",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.capTax_olg_exists",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.capTax_olg_independent",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.capTax_olg_steady",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_31",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/CapitalTaxComparison.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.cohort_population",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.cohort_size",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.cohort_size_printed",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.cohort_survival",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_39",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_39_unique",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_23_2",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.cohort_expected_life",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_23_1",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_23_1_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_23_3",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.cohort_size_eq",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.cohort_size_integrableOn",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_40",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_40_printed_integral",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_40_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.cohort_integral_exp_mul",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.cohort_population_from_newborns",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_23_4",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_23_4_stationary",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_23_4_newborn",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDemographics.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_discount",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/BlanchardHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_humanWealth",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/BlanchardHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_38",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_41",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_44",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_hasDerivAt_cumulative",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_discounted_consumption",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_tendsto_integral_exp",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_24",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_46",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_46_all",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_humanWealth_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_household_optimal",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_45_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_humanWealth_printed_not_integrable",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_47",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardAggregation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_aggregate_assets_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardAggregation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_aggregate_assets_instance",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardAggregation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_asset_law",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardAggregation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_asset_law_eq_9_43",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardAggregation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_48",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardAggregation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_49",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardAggregation.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.BlanchardTechnology",
+      "kind": "structure",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.BlanchardTechnology.mk",
+      "kind": "constructor",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.BlanchardTechnology.f",
+      "kind": "projection",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.BlanchardTechnology.df",
+      "kind": "projection",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.BlanchardTechnology.hasDerivAt",
+      "kind": "projection",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.BlanchardTechnology.df_anti",
+      "kind": "projection",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.BlanchardTechnology.df_lt_avg",
+      "kind": "projection",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.BlanchardTechnology.df_zero",
+      "kind": "projection",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.BlanchardTechnology.df_top",
+      "kind": "projection",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.BlanchardTechnology.avg_top",
+      "kind": "projection",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.BlanchardTechnology.df_cont",
+      "kind": "projection",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_steadyGap",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_avg_strictAnti",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_avg_zero",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_f_continuousOn",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_exists_kmgr",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_51",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_10_steady_state",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_50",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_10_below_mgr",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_below_kgold",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_26",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_27_n",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_27_nu",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_sqrtTechnology",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/BlanchardExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_sqrt_625_36",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_sqrt_625_9",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_sqrt_2500_121",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_sqrt_625_49",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_sqrt_steady_state",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_51_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_kmgr_lt_kgold_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_no_overaccumulation_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_humanWealthCohort",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_52",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_Omega_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_effective_labour",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_53",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_53_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_53_printed_false_instance",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.equation_9_53_printed_below_mgr",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_zeta_steady_iff",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_28_2",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_28_2_instance",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_30_no_births",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_30_1",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_30_2",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_30_2_converse",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_30_2_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_25_detrend",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_25_euler",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_25_steady_state",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_25_growth_effect",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_29",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_29_nonricardian",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardExercises.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_df_pos",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_f_strictMonoOn",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_F_concaveOn",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_saddle_below",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_saddle_above",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_field",
+      "kind": "def",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_field_cooperative",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_field_boundedLip",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_field_eq",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_field_steady",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_field_axis",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_field_equilibrium",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_field_bound_snd",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_field_bound_fst",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_saddle_enter_upper",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_saddle_enter_lower",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_saddle_lower_velocity",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_saddle_upper_velocity",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_10",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.exercise_9_25_saddle",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.blanchard_sqrt_smooth",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.OverlappingGenerations.proposition_9_10_instance",
+      "kind": "theorem",
+      "module": "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean"
+    }
+  ],
+  "full_build": "passed",
+  "fresh_source_compilation": "passed",
+  "fresh_source_lint_options": [
+    "-Dlinter.mathlibStandardSet=true",
+    "-Dlinter.style.header=false"
+  ],
+  "axioms": {
+    "Acemoglu.OverlappingGenerations.shellUtility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellEndow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellInBudget": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellIncome": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.IsShellEquilibriumU": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.IsShellEquilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellFeasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellParetoDominates": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellParetoOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shell_income_endow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shell_budget_pair": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shell_endow_hasSum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shell_prices_not_summable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shell_noTrade_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shell_endow_inBudget": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellTilde": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellTilde_endow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellTilde_utility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellEndow_utility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellTilde_hasSum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellEndow_feasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellTilde_feasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shell_feasible_le_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shell_feasible_pair": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellTilde_paretoOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellTilde_income": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shell_optimal_no_waste": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shell_equilibrium_noTrade": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_1_prices": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_1_price_not_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_1_hint_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamondPop": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_5_binding": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_5_sufficient": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.definition_9_1_equilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.IsDiamondPath": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_path_iff_miao": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamondPsi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamondSaving": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamondPsi_gt_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamondPsi_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamondSaving_eq_miao": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamondSaving_eq_saveShare": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_11_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_10_euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_12_sw": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_12_sr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_12_sr_sign": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_12_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamondPowSum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_powSum_strictMonoOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_powSum_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_powSum_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_powSum_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_powSum_existsUnique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamondD": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamondD_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_rpow_mpk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_phi_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_h_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_phi_eq_mul": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_q1_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_q2_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.IsDiamondCRRAPath": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_law_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_15_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_R_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_16_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_17_map": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_17_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_limit_steady": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_4_monotone": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_4_all_theta": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_19": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_19_crra": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_canonical_law": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_canonical_isSolowPath": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_canonical_path_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.definition_9_1_nonvacuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_6_equilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamondEx96Const": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_6_law": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamondEx96K": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_6_nonvacuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_6_stable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_6_bgp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_6_g": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_6_beta": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellBetaUtility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_2_noTrade": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellPair": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellPair_self": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellPair_succ": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.shellPair_inBudget": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_2_prices": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_2_linear": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_2_linear_example": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_2_sqrt_no_equilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_3_rate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.IsDiamondPathDep": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_3_log": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_3_crra_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_4_wage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_4_rate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_4_crra": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamondEx97f": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamondEx97fp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_ex97f_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.diamond_ex97_wage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_7_technology": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccum_resource_per_capita": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.OveraccumFeasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccumWelfare": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.OveraccumPlannerOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccumPertK": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccumPertC1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccumPertC2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccumPhi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccum_intertemporal_feasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccum_intertemporal_welfare": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccumShiftC1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccumShiftC2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccumPsi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccum_intergenerational_feasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccum_intergenerational_welfare": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccum_planner_euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccum_planner_intergenerational": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccum_planner_steady_state": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccum_planner_optimum_steady": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccum_planner_steady_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccum_planner_steady_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccum_steady_consumption_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccum_steady_consumption": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccum_inefficient_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccumDeltaC": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccum_delta_c_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.overaccum_delta_c_ge_printed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_6_delta_c_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_6_golden_rule": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_8_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.SocsecFundedFeasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.SocsecFundedOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.SocsecFundedOptimalNonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.SocsecFundedEqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.SocsecFundedEqmNonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.socsec_funded_feasible_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.socsec_funded_optimal_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_7_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_7_2_allocations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.socsec_optimal_of_nonneg_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.socsec_nonneg_of_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_7_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.socsec_nonneg_max_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.socsec_funded_path_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.SocsecUnfundedFeasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.SocsecUnfundedOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.SocsecUnfundedEqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.socsec_unfunded_optimal_of_euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.socsec_unfunded_binding": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.socsec_euler_split": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_8_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.AltruismOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.altruism_log_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.altruism_value_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.altruism_optimal_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_27": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.AltruismCDOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_16_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.AltruismEqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.AltruismRule": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.altruism_rule_of_eqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_28": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.altruismPath": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.altruism_path_rule": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.altruism_rule_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.altruism_rule_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_9_exists_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.altruism_next_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.altruism_params": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_29": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_9_aggregate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_9_R_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_30": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.altruism_linear_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_9_bequest": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_18_gap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_20_general": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.youthDiscrete_life_probabilities": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_31": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_33": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_35": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.youthDiscrete_euler_factor": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.youthDiscrete_factor_approx": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.YouthDiscreteBudget": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.youthDiscreteObjective": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.YouthDiscreteOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.youthDiscreteVarA": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.youthDiscreteVarC": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.youthDiscrete_variation_budget": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.youthDiscrete_variation_objective": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_36": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_36_printed_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_37": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_34": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_21": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.youthDiscrete_cohorts_sum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.workBothWage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.workBothRent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.workBothB": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.WorkBothFeasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.WorkBothOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.workBoth_optimal_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.workBoth_capital_per_worker": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.WorkBothEqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.WorkBothSteady": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.workBoth_wage_div_rent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.workBoth_law_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.workBoth_law": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.workBoth_resource": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.workBoth_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.workBoth_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.workBoth_dynamics": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.workBoth_steady_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.workBoth_steady": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_9_overaccumulation_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.workBoth_no_overaccumulation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_9_overaccumulation_example": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_9_no_overaccumulation_example": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.capTaxOutput": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.capTaxWage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.capTaxRent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.CapTaxRamseyEqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.capTax_steady_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.capTax_ramsey_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.capTax_ramsey_steady": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.capTax_ramsey_output_anti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.capTax_ramsey_path_anti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.CapTaxOLGFeasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.CapTaxOLGOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.capTax_olg_optimal_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.CapTaxOLGEqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.capTax_olg_law": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.capTax_olg_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.capTax_olg_independent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.capTax_olg_steady": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_31": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.cohort_population": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.cohort_size": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.cohort_size_printed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.cohort_survival": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_39": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_39_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_23_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.cohort_expected_life": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_23_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_23_1_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_23_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.cohort_size_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.cohort_size_integrableOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_40": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_40_printed_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_40_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.cohort_integral_exp_mul": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.cohort_population_from_newborns": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_23_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_23_4_stationary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_23_4_newborn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_discount": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_humanWealth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_38": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_41": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_44": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_hasDerivAt_cumulative": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_discounted_consumption": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_tendsto_integral_exp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_24": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_46": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_46_all": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_humanWealth_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_household_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_45_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_humanWealth_printed_not_integrable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_47": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_aggregate_assets_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_aggregate_assets_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_asset_law": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_asset_law_eq_9_43": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_48": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_49": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.BlanchardTechnology": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.BlanchardTechnology.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.BlanchardTechnology.f": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.BlanchardTechnology.df": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.BlanchardTechnology.hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.BlanchardTechnology.df_anti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.BlanchardTechnology.df_lt_avg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.BlanchardTechnology.df_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.BlanchardTechnology.df_top": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.BlanchardTechnology.avg_top": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.BlanchardTechnology.df_cont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_steadyGap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_avg_strictAnti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_avg_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_f_continuousOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_exists_kmgr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_51": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_10_steady_state": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_50": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_10_below_mgr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_below_kgold": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_26": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_27_n": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_27_nu": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_sqrtTechnology": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_sqrt_625_36": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_sqrt_625_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_sqrt_2500_121": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_sqrt_625_49": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_sqrt_steady_state": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_51_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_kmgr_lt_kgold_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_no_overaccumulation_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_humanWealthCohort": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_52": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_Omega_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_effective_labour": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_53": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_53_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_53_printed_false_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.equation_9_53_printed_below_mgr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_zeta_steady_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_28_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_28_2_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_30_no_births": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_30_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_30_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_30_2_converse": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_30_2_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_25_detrend": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_25_euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_25_steady_state": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_25_growth_effect": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_29": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_29_nonricardian": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_df_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_f_strictMonoOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_F_concaveOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_saddle_below": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_saddle_above": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_field": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_field_cooperative": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_field_boundedLip": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_field_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_field_steady": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_field_axis": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_field_equilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_field_bound_snd": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_field_bound_fst": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_saddle_enter_upper": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_saddle_enter_lower": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_saddle_lower_velocity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_saddle_upper_velocity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.exercise_9_25_saddle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.blanchard_sqrt_smooth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OverlappingGenerations.proposition_9_10_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "source_sha256": {
+    "AcemogluOverlappingGenerations/Shell.lean": "317bacdccefcf6ad0c942b95bc700614d40bf71d060aa42b79544de054eeb8ca",
+    "AcemogluOverlappingGenerations/Diamond.lean": "2e947b9b290d0c531041b225dd21438cdb567321ca95716ede34bc42483adb8c",
+    "AcemogluOverlappingGenerations/DiamondCRRA.lean": "e2e4b915396c9edfce244539d4dc70fbc923f54b9da05d85829bf342a5d56f48",
+    "AcemogluOverlappingGenerations/Canonical.lean": "9181ca4526837ff91135b742dda216c84f4163adccf1d8c7529da7e7c8f89499",
+    "AcemogluOverlappingGenerations/DiamondExercises.lean": "ae2a5ae24bb8dbb981c7aedb7d1da0e7c7c231626a67ca5d705bcca54db9b5eb",
+    "AcemogluOverlappingGenerations/Overaccumulation.lean": "b0caf6cfec72690fde5f0f50b36b4eff4576cdbbe8d2d9e83f9652fd41f9b535",
+    "AcemogluOverlappingGenerations/SocialSecurity.lean": "8f7cef9b78c8451a704bd0f8fb19907116eddee82874df916dbccf9b2a45a423",
+    "AcemogluOverlappingGenerations/ImpureAltruism.lean": "8d9ddc7d2fc2c69c83d27d14de4e144b806e908d1a6fcb3051182000ab07e12f",
+    "AcemogluOverlappingGenerations/PerpetualYouthDiscrete.lean": "3fb1c8d5baa3c03c9c546907259ccb475149325dc838b59bea44e7ad1f99c9c9",
+    "AcemogluOverlappingGenerations/WorkBothPeriods.lean": "77ed44fd50dfd4c3a674d9532dff26e1299b100445ebf981ddc3b5e900de2610",
+    "AcemogluOverlappingGenerations/CapitalTaxComparison.lean": "90bf68f700c5ac5057ba36db64d88ded67b7bc4f5f4783b0d967a0e7062e6755",
+    "AcemogluOverlappingGenerations/BlanchardDemographics.lean": "39d44ba2273b1225c4c87a320b8f05aee39b13a08079103d21925c6c06e03c98",
+    "AcemogluOverlappingGenerations/BlanchardHousehold.lean": "4d89cd17990249237dc05a2fd4190459a978642534308d806198a77b0f2f11e5",
+    "AcemogluOverlappingGenerations/BlanchardAggregation.lean": "f7aaf25f98d44bda9e01d4ad2feafe1fdb05b4035f23f719847237076c6b166e",
+    "AcemogluOverlappingGenerations/BlanchardSteadyState.lean": "ae0319db6e0d40845b47708c153f9559f25ea8ce7659b4036f5469476fb3f917",
+    "AcemogluOverlappingGenerations/BlanchardExamples.lean": "ab5d3e3f84dde4abf8d0a0c37b76af654491cd33ceb6a03c8ea7165438c35a8e",
+    "AcemogluOverlappingGenerations/BlanchardDecliningLabour.lean": "4a55ba569a9defb55db596251be72123189c54a79f5edceb87b194aa1f35f79b",
+    "AcemogluOverlappingGenerations/BlanchardExercises.lean": "529cef8332ac2eaf60462e961d87d3778ef4f01f6512f60bd217426493879ba2",
+    "AcemogluOverlappingGenerations/BlanchardSaddlePath.lean": "1113447d10508bb5582d6acf68443e1917c69cb99f08aa4c85bf7c082d9d5a55",
+    "AcemogluOverlappingGenerations.lean": "812bd9e44715c46e74e56d98436672a1438a919994b967ac42c9cb6c41d7a1bb",
+    "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
+    "lakefile.toml": "4f9680c727f8c393f78fa3be51900ed1f1baecef128ce18f60e7374f45fc0b1e",
+    "lake-manifest.json": "2402af0e9aba925c33c79fe45a30a13a9da4fb39d3c7bca1b84075def7b57b5a",
+    "proof-manifest.json": "12b402b8266629e8b71369b6a37f7539ce4fd216771add7f99fb12518c5aec4f",
+    "scripts/verify.py": "1ea0a1ad8a6eeadc58e13b9b60f4c0b12cfb69b14c8856dc8098ced3bd32ad33",
+    "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
+  },
+  "fresh_audit_sha256": "7b8c9d12c41effa1b3d0668e19cd11ea7cc9f44187291e7c1003736308c26ebb",
+  "lean_toolchain": "leanprover/lean4:v4.34.0",
+  "scope": "Acemoglu Chapter 9 (MS pp. 345-381): growth with overlapping generations.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 9"
+}

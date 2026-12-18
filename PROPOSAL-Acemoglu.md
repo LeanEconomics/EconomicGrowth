@@ -35,8 +35,8 @@ corrections); Chapters 3–4 done 2026-12-13 (192 theorems, 16 corrections); Cha
 theorems, 17 corrections); RamseyCassKoopmans' `DiscreteTime` library renamed `RCKDiscreteTime`
 2026-12-14; Chapter 6 done 2026-12-14 (171 theorems, 24 corrections); Chapter 7 done 2026-12-14 (310
 theorems, 37 corrections; general necessity, existence and stable manifold deferred); Chapter 8
-done 2026-12-14 (167 theorems, 12 corrections) on branch `acemoglu-ch8-neoclassical-growth`; next
-Chapters 9–11.
+done 2026-12-14 (167 theorems, 12 corrections); Chapter 9 done 2026-12-19 (311 theorems, 20
+corrections) on branch `acemoglu-ch9-overlapping-generations`; next Chapters 10–11.
 
 ---
 
