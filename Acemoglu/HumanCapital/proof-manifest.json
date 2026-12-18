@@ -1,0 +1,25 @@
+{
+  "library": "AcemogluHumanCapital",
+  "modules": [
+    "AcemogluHumanCapital/Separation.lean",
+    "AcemogluHumanCapital/Schooling.lean",
+    "AcemogluHumanCapital/BenPorath.lean",
+    "AcemogluHumanCapital/PhysicalHuman.lean",
+    "AcemogluHumanCapital/PhysicalHumanExercises.lean",
+    "AcemogluHumanCapital/WarmGlow.lean",
+    "AcemogluHumanCapital/Externality.lean",
+    "AcemogluHumanCapital/NelsonPhelps.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluHumanCapital/Separation.lean": 12,
+    "AcemogluHumanCapital/Schooling.lean": 15,
+    "AcemogluHumanCapital/BenPorath.lean": 16,
+    "AcemogluHumanCapital/PhysicalHuman.lean": 17,
+    "AcemogluHumanCapital/PhysicalHumanExercises.lean": 11,
+    "AcemogluHumanCapital/WarmGlow.lean": 25,
+    "AcemogluHumanCapital/Externality.lean": 31,
+    "AcemogluHumanCapital/NelsonPhelps.lean": 9
+  },
+  "scope": "Acemoglu Chapter 10 (MS pp. 383-416): human capital and economic growth.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 10"
+}
