@@ -37,8 +37,8 @@ theorems, 17 corrections); RamseyCassKoopmans' `DiscreteTime` library renamed `R
 theorems, 37 corrections; general necessity, existence and stable manifold deferred); Chapter 8
 done 2026-12-14 (167 theorems, 12 corrections); Chapter 9 done 2026-12-19 (311 theorems, 20
 corrections); Chapter 10 done 2026-12-19 (136 theorems, 14 corrections); Chapter 11 done 2026-12-19 (140
-theorems, 12 corrections); Chapter 12 done 2026-12-21 (109 theorems, 15 corrections) on branch
-`acemoglu-ch12-technological-change`; next Chapters 13–15.
+theorems, 12 corrections); Chapter 12 done 2026-12-21 (109 theorems, 15 corrections); Chapter 13 done 2026-12-21 (170
+theorems, 13 corrections) on branch `acemoglu-ch13-expanding-variety`; next Chapters 14–15.
 
 ---
 

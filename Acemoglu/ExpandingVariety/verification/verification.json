@@ -1,0 +1,2220 @@
+{
+  "checked_at_utc": "2026-12-20T13:08:49.244283+00:00",
+  "theorems": 170,
+  "module_theorems": {
+    "AcemogluExpandingVariety/LabEquipment.lean": 26,
+    "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean": 11,
+    "AcemogluExpandingVariety/LabEquipmentBGP.lean": 13,
+    "AcemogluExpandingVariety/LabEquipmentExercises.lean": 8,
+    "AcemogluExpandingVariety/VarietyPlanner.lean": 13,
+    "AcemogluExpandingVariety/VarietyPolicy.lean": 18,
+    "AcemogluExpandingVariety/KnowledgeSpillovers.lean": 27,
+    "AcemogluExpandingVariety/SemiEndogenousGrowth.lean": 18,
+    "AcemogluExpandingVariety/ProductVarieties.lean": 26,
+    "AcemogluExpandingVariety/VarietyModelExercises.lean": 10
+  },
+  "audited_declarations": 217,
+  "declarations": [
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_output",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_2",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_2_dixit_stiglitz",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_rpow_neg_inv",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_6",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_demand_revenue",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_2",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_9",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_10_11",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_12",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_13",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_15",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_kappa",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_net_output",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_profit_lt_kappa",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_pv",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_cum_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_integral_split",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_disc_continuous",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_pv_eq",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_value_formula",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_8",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_value_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_7_of_hjb",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_1_step1",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_1_step4",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_const_instance",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_1_step1_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_1_step3_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipment.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipEquilibrium",
+      "kind": "structure",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipEquilibrium.mk",
+      "kind": "constructor",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipEquilibrium.init",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipEquilibrium.r_cont",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipEquilibrium.ndot",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipEquilibrium.z_nonneg",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipEquilibrium.resource",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipEquilibrium.c_pos",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipEquilibrium.euler",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipEquilibrium.value",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipEquilibrium.free_entry",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipEquilibrium.slack",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipEquilibrium.tvc",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquipmentEquilibrium",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_resource_iff",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_rstar",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_g",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_hjb",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_rate_no_entry",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_4",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_rate_of_entry",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_resource_solution",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_path_of_entry",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_bgp_equilibrium",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_equilibrium_unique",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_4_converse",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_no_entry_eqm",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_gstar",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/LabEquipmentBGP.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_book_rates",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentBGP.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_18",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentBGP.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_18_rstar",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentBGP.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_19",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentBGP.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_20",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentBGP.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_21",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentBGP.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_7",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentBGP.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_IsBGP",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/LabEquipmentBGP.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_book_conditions",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentBGP.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_2",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentBGP.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_1",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentBGP.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_3",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentBGP.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_5_1",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentBGP.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_5",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentBGP.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm",
+      "kind": "structure",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.mk",
+      "kind": "constructor",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.init",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.law",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.z_nonneg",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.resource",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.c_pos",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.r_gt",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.euler",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.value",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.value_nonneg",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.free_entry",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.slack",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.tvc",
+      "kind": "projection",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_6_free_entry",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_6_rate",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.labEquip_discrete_solution",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_6_unique",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_6_bgp",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_8_2",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_8_3",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_8_4",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/LabEquipmentExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.varietyPlanner_a",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/VarietyPlanner.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.varietyPlanner_gS",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/VarietyPlanner.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.varietyPlanner_static",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPlanner.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.varietyPlanner_output",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPlanner.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.varietyPlanner_rpow_tangent_strict",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPlanner.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.varietyPlanner_kappa_lt",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPlanner.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_22",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPlanner.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.varietyPlanner_gS_gt",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPlanner.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_3",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPlanner.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_3_suboptimal",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPlanner.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_11",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPlanner.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_10_general",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPlanner.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.varietyPlanner_ex_13_10_a",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPlanner.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_10",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPlanner.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_3_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPlanner.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_23",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_23_no_threat",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.varietyPolicy_unit_profit",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.varietyPolicy_profit",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.varietyPolicy_profit_formula",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.varietyPolicy_profit_lt",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.varietyPolicy_ghat_lt",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.varietyPolicy_kappa",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.varietyPolicy_profit_le_kappa",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_15_1",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.varietyPolicy_bgp_welfare",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_15_2",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_12_1",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_12_2_static",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_12_2",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_12_3",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_13_1",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_13_2",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_14",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_14_share",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyPolicy.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.spillover_exp_tendsto_zero_iff",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.spillover_household_bgp",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.spillover_X_one",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.spillover_XMon",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_25",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_26",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.spillover_consumption",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_24",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_27",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_28",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_29",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.spillover_LE_star_eq",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_30",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.spilloverG",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.spilloverR",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.spillover_LR_star",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.spillover_r_star",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.spillover_g_star",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_31",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.spillover_scale_effect",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_4",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_4_instance",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_16_ode",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_16",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_16_tvc",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_17_static",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_17_growth",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_17_optimal",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_17_gt",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/KnowledgeSpillovers.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_33",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_18",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_35",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_35_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_36",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_37",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.semiEndogG",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.semiEndogR",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.semiEndog_r_star",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.semiEndog_r_star_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.semiEndogK",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_5_tvc_iff",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_5",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_5_hypothesis_needed",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_5_level_unique",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_5_initial_N_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_5_instance",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_19_2",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_19_3",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_19_3_shares",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_20",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/SemiEndogenousGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.productVariety_index_symm",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_48",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.productVariety_priceIndex",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_43",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_24",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_44",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_25",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.productVariety_monopoly_price",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_46",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_47",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_49",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.productVariety_wage",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.productVariety_hjb_r",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.productVariety_V_constant_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.productVarietyLR",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.productVarietyG",
+      "kind": "def",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_6_bgp_iff",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.productVariety_LR_pos",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_6",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_6_instance",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_6_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.equation_13_50_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.productVariety_r_star_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.proposition_13_6_printed_eps_two",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_26_1",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_26_ode",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_26_2",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_26_3",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_26_3_gt",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/ProductVarieties.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.productVariety_exp_const",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyModelExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_21_2",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyModelExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_21_hjb",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyModelExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_21_3",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyModelExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_21_4",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyModelExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_22",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyModelExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_23_epsilon",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyModelExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_23_1",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyModelExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_23_2",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyModelExercises.lean"
+    },
+    {
+      "name": "Acemoglu.ExpandingVariety.exercise_13_23_3",
+      "kind": "theorem",
+      "module": "AcemogluExpandingVariety/VarietyModelExercises.lean"
+    }
+  ],
+  "full_build": "passed",
+  "fresh_source_compilation": "passed",
+  "fresh_source_lint_options": [
+    "-Dlinter.mathlibStandardSet=true",
+    "-Dlinter.style.header=false"
+  ],
+  "axioms": {
+    "Acemoglu.ExpandingVariety.labEquip_output": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_2_dixit_stiglitz": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_rpow_neg_inv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_demand_revenue": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_10_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_kappa": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_net_output": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_profit_lt_kappa": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_pv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_cum_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_integral_split": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_disc_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_pv_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_value_formula": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_value_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_7_of_hjb": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_1_step1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_1_step4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_const_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_1_step1_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_1_step3_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipEquilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipEquilibrium.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipEquilibrium.init": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipEquilibrium.r_cont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipEquilibrium.ndot": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipEquilibrium.z_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipEquilibrium.resource": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipEquilibrium.c_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipEquilibrium.euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipEquilibrium.value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipEquilibrium.free_entry": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipEquilibrium.slack": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipEquilibrium.tvc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquipmentEquilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_resource_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_rstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_g": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_hjb": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_rate_no_entry": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_rate_of_entry": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_resource_solution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_path_of_entry": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_bgp_equilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_equilibrium_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_4_converse": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_no_entry_eqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_gstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_book_rates": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_18_rstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_19": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_21": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_IsBGP": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_book_conditions": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_5_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.init": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.law": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.z_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.resource": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.c_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.r_gt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.value_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.free_entry": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.slack": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.LabEquipDiscreteEqm.tvc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_6_free_entry": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_6_rate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.labEquip_discrete_solution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_6_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_6_bgp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_8_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_8_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_8_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.varietyPlanner_a": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.varietyPlanner_gS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.varietyPlanner_static": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.varietyPlanner_output": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.varietyPlanner_rpow_tangent_strict": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.varietyPlanner_kappa_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_22": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.varietyPlanner_gS_gt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_3_suboptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_10_general": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.varietyPlanner_ex_13_10_a": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_3_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_23": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_23_no_threat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.varietyPolicy_unit_profit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.varietyPolicy_profit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.varietyPolicy_profit_formula": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.varietyPolicy_profit_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.varietyPolicy_ghat_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.varietyPolicy_kappa": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.varietyPolicy_profit_le_kappa": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_15_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.varietyPolicy_bgp_welfare": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_15_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_12_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_12_2_static": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_12_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_12_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_13_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_13_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_14_share": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.spillover_exp_tendsto_zero_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.spillover_household_bgp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.spillover_X_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.spillover_XMon": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_25": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_26": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.spillover_consumption": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_24": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_27": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_28": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_29": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.spillover_LE_star_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_30": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.spilloverG": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.spilloverR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.spillover_LR_star": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.spillover_r_star": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.spillover_g_star": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_31": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.spillover_scale_effect": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_4_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_16_ode": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_16_tvc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_17_static": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_17_growth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_17_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_17_gt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_33": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_35": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_35_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_36": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_37": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.semiEndogG": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.semiEndogR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.semiEndog_r_star": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.semiEndog_r_star_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.semiEndogK": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_5_tvc_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_5_hypothesis_needed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_5_level_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_5_initial_N_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_5_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_19_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_19_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_19_3_shares": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.productVariety_index_symm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_48": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.productVariety_priceIndex": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_43": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_24": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_44": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_25": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.productVariety_monopoly_price": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_46": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_47": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_49": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.productVariety_wage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.productVariety_hjb_r": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.productVariety_V_constant_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.productVarietyLR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.productVarietyG": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_6_bgp_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.productVariety_LR_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_6_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_6_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.equation_13_50_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.productVariety_r_star_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.proposition_13_6_printed_eps_two": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_26_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_26_ode": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_26_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_26_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_26_3_gt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.productVariety_exp_const": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_21_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_21_hjb": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_21_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_21_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_22": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_23_epsilon": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_23_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_23_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.ExpandingVariety.exercise_13_23_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "source_sha256": {
+    "AcemogluExpandingVariety/LabEquipment.lean": "dede744785a08fb825fa548a0252296fb70171eaa039b304c4057075e4a98a66",
+    "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean": "f4c19050c1bd3faabd9b7ab740fb06b71a48ad09c334b24230d30e1dddee424a",
+    "AcemogluExpandingVariety/LabEquipmentBGP.lean": "d10153ead3af5ec0c8fcc5421041fa7172dee7e17aa92344ef1a6b335aa6cf2f",
+    "AcemogluExpandingVariety/LabEquipmentExercises.lean": "8b0e1e22194ef67e1d1ebdc353273a35c02b8a6d64a27db4f23d4b7638465527",
+    "AcemogluExpandingVariety/VarietyPlanner.lean": "36cb6ed7f4cb41790a3e9d029674c72fe9b63460cf040cfcdb7719db8ca4c56a",
+    "AcemogluExpandingVariety/VarietyPolicy.lean": "76209bf9f0c1cd89f89a18d7f7784867cf9dd51a7fee715a7325f505f4884b85",
+    "AcemogluExpandingVariety/KnowledgeSpillovers.lean": "a20dc0d444063bab10603d4cc0b4001923e0c943c89c84e546be3611b8f5745e",
+    "AcemogluExpandingVariety/SemiEndogenousGrowth.lean": "a2b986eca5be4214150da62cc971c7c292cc87d5729c7c13537392c52560fe2f",
+    "AcemogluExpandingVariety/ProductVarieties.lean": "1f255d48a49539f6f6dd4c1185565f925fefec7c520f11ee361ddb42d2905b73",
+    "AcemogluExpandingVariety/VarietyModelExercises.lean": "a1e69a85e31619f3cb8cb6237a61d66624f615632e66c0cc6f00f9387eb898ed",
+    "AcemogluExpandingVariety.lean": "9d51e96c5635387650960d80b79e21ba3732661f6bb41f1d2131f19f919347e5",
+    "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
+    "lakefile.toml": "0e64f53b54b4e60fd12d92eb52e1789c190ce81406b7b4c4e22053919d1467d1",
+    "lake-manifest.json": "e0207650f316d9c2f944f2fbd746ab4eab59f34a40e70021c1a9b398fb34308e",
+    "proof-manifest.json": "3822f1b923ef927e31ac880f5acf3eb2500bcad3bde4c25f0575ea0bcd2b930e",
+    "scripts/verify.py": "1ea0a1ad8a6eeadc58e13b9b60f4c0b12cfb69b14c8856dc8098ced3bd32ad33",
+    "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
+  },
+  "fresh_audit_sha256": "60f218d1ac3dec126b381ad8d087f0f72273875b4d9e77252605ea89fcafbc8a",
+  "lean_toolchain": "leanprover/lean4:v4.34.0",
+  "scope": "Acemoglu Chapter 13 (MS pp. 473-503): expanding variety models.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 13"
+}
