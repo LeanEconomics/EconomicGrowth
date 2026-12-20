@@ -41,8 +41,9 @@ theorems, 12 corrections); Chapter 12 done 2026-12-21 (109 theorems, 15 correcti
 theorems, 13 corrections); Chapter 14 done 2026-12-21 (265 theorems, 23 corrections; exact
 continuum LLN, barrier firm-size existence and step-by-step MPE existence deferred) ; Chapter 15 done
 2026-12-21 (228 theorems, 21 corrections) ; Chapter 16 done 2026-12-21 (239
-theorems, 25 corrections; a.s. divergence of consumption deferred) on branch
-`acemoglu-ch16-stochastic-dp`; next Chapter 17.
+theorems, 25 corrections; a.s. divergence of consumption deferred) ; Chapter 17 done 2026-12-21 (328 theorems, 32
+corrections and notes; Bewley stationary equilibrium with income risk not exhibited) on branch
+`acemoglu-ch17-stochastic-growth`; next Chapters 18–21.
 
 ---
 

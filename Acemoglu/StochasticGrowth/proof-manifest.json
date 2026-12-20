@@ -1,0 +1,37 @@
+{
+  "library": "AcemogluStochasticGrowth",
+  "modules": [
+    "AcemogluStochasticGrowth/BrockMirman.lean",
+    "AcemogluStochasticGrowth/BrockMirmanLog.lean",
+    "AcemogluStochasticGrowth/BrockMirmanDynamics.lean",
+    "AcemogluStochasticGrowth/StochasticEquilibrium.lean",
+    "AcemogluStochasticGrowth/RealBusinessCycles.lean",
+    "AcemogluStochasticGrowth/RBCValue.lean",
+    "AcemogluStochasticGrowth/Bewley.lean",
+    "AcemogluStochasticGrowth/StochasticOLG.lean",
+    "AcemogluStochasticGrowth/AZStatic.lean",
+    "AcemogluStochasticGrowth/AZDynamics.lean",
+    "AcemogluStochasticGrowth/AZConvergence.lean",
+    "AcemogluStochasticGrowth/AZNoConvergence.lean",
+    "AcemogluStochasticGrowth/AZEfficiency.lean",
+    "AcemogluStochasticGrowth/AZExercises.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluStochasticGrowth/BrockMirman.lean": 46,
+    "AcemogluStochasticGrowth/BrockMirmanLog.lean": 26,
+    "AcemogluStochasticGrowth/BrockMirmanDynamics.lean": 17,
+    "AcemogluStochasticGrowth/StochasticEquilibrium.lean": 27,
+    "AcemogluStochasticGrowth/RealBusinessCycles.lean": 16,
+    "AcemogluStochasticGrowth/RBCValue.lean": 20,
+    "AcemogluStochasticGrowth/Bewley.lean": 22,
+    "AcemogluStochasticGrowth/StochasticOLG.lean": 18,
+    "AcemogluStochasticGrowth/AZStatic.lean": 51,
+    "AcemogluStochasticGrowth/AZDynamics.lean": 34,
+    "AcemogluStochasticGrowth/AZConvergence.lean": 28,
+    "AcemogluStochasticGrowth/AZNoConvergence.lean": 6,
+    "AcemogluStochasticGrowth/AZEfficiency.lean": 11,
+    "AcemogluStochasticGrowth/AZExercises.lean": 6
+  },
+  "scope": "Acemoglu Chapter 17 (MS pp. 645-695): stochastic growth models.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 17"
+}
