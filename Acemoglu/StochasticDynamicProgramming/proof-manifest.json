@@ -1,0 +1,35 @@
+{
+  "library": "AcemogluStochasticDynamicProgramming",
+  "modules": [
+    "AcemogluStochasticDynamicProgramming/FiniteChain.lean",
+    "AcemogluStochasticDynamicProgramming/SequenceProblem.lean",
+    "AcemogluStochasticDynamicProgramming/BoundedReturns.lean",
+    "AcemogluStochasticDynamicProgramming/ValueFunction.lean",
+    "AcemogluStochasticDynamicProgramming/StochasticEuler.lean",
+    "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean",
+    "AcemogluStochasticDynamicProgramming/PermanentIncome.lean",
+    "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean",
+    "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean",
+    "AcemogluStochasticDynamicProgramming/McCallSearch.lean",
+    "AcemogluStochasticDynamicProgramming/LucasTree.lean",
+    "AcemogluStochasticDynamicProgramming/StochasticInvestment.lean",
+    "AcemogluStochasticDynamicProgramming/OptimalStopping.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluStochasticDynamicProgramming/FiniteChain.lean": 25,
+    "AcemogluStochasticDynamicProgramming/SequenceProblem.lean": 36,
+    "AcemogluStochasticDynamicProgramming/BoundedReturns.lean": 17,
+    "AcemogluStochasticDynamicProgramming/ValueFunction.lean": 11,
+    "AcemogluStochasticDynamicProgramming/StochasticEuler.lean": 23,
+    "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean": 10,
+    "AcemogluStochasticDynamicProgramming/PermanentIncome.lean": 29,
+    "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean": 39,
+    "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean": 14,
+    "AcemogluStochasticDynamicProgramming/McCallSearch.lean": 9,
+    "AcemogluStochasticDynamicProgramming/LucasTree.lean": 12,
+    "AcemogluStochasticDynamicProgramming/StochasticInvestment.lean": 5,
+    "AcemogluStochasticDynamicProgramming/OptimalStopping.lean": 9
+  },
+  "scope": "Acemoglu Chapter 16 (MS pp. 613-644): stochastic dynamic programming.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 16"
+}

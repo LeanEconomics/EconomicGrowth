@@ -40,8 +40,9 @@ corrections); Chapter 10 done 2026-12-19 (136 theorems, 14 corrections); Chapter
 theorems, 12 corrections); Chapter 12 done 2026-12-21 (109 theorems, 15 corrections); Chapter 13 done 2026-12-21 (170
 theorems, 13 corrections); Chapter 14 done 2026-12-21 (265 theorems, 23 corrections; exact
 continuum LLN, barrier firm-size existence and step-by-step MPE existence deferred) ; Chapter 15 done
-2026-12-21 (228 theorems, 21 corrections) on branch `acemoglu-ch15-directed-technical-change`;
-next Chapters 16–17.
+2026-12-21 (228 theorems, 21 corrections) ; Chapter 16 done 2026-12-21 (239
+theorems, 25 corrections; a.s. divergence of consumption deferred) on branch
+`acemoglu-ch16-stochastic-dp`; next Chapter 17.
 
 ---
 
