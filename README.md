@@ -66,6 +66,7 @@ book are in [PROPOSAL-Acemoglu.md](PROPOSAL-Acemoglu.md).
 | 9 | [OverlappingGenerations](Acemoglu/OverlappingGenerations/README.md) | 311 theorems: Shell's example, the Diamond model with global convergence for every `θ > 0`, dynamic inefficiency, funded and unfunded social security with an explicit Pareto-improving transition, impure altruism, discrete and continuous-time (Blanchard–Yaari) perpetual youth with cohort aggregation and a convergent saddle path; 20 corrections |
 | 10 | [HumanCapital](Acemoglu/HumanCapital/README.md) | 136 theorems: the separation theorem, optimal schooling, Ben-Porath, physical and human capital reduced to one sector with Chapter 8's global saddle path, capital–skill complementarity, human capital externalities, Nelson–Phelps; 14 corrections |
 | 11 | [EndogenousGrowth](Acemoglu/EndogenousGrowth/README.md) | 140 theorems: the AK model with uniqueness among all equilibria, AK with human capital, investment-specific technical change, Romer externalities and the scale effect with the planner comparison and efficiency-restoring subsidies, the Uzawa–Lucas balanced growth path; 12 corrections |
+| 12 | [TechnologicalChange](Acemoglu/TechnologicalChange/README.md) | 109 theorems: incentives to innovate under competition and monopoly, drastic innovations, the replacement effect and business stealing, Dixit–Stiglitz with finitely many and a continuum of varieties, limit pricing, R&D uncertainty, the Salop circular city; 15 corrections |
 
 ## Build and verify
 

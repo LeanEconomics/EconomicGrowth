@@ -1,0 +1,23 @@
+{
+  "library": "AcemogluTechnologicalChange",
+  "modules": [
+    "AcemogluTechnologicalChange/QualityPrice.lean",
+    "AcemogluTechnologicalChange/InnovationIncentives.lean",
+    "AcemogluTechnologicalChange/ReplacementEffect.lean",
+    "AcemogluTechnologicalChange/DixitStiglitz.lean",
+    "AcemogluTechnologicalChange/LimitPricing.lean",
+    "AcemogluTechnologicalChange/RDUncertainty.lean",
+    "AcemogluTechnologicalChange/Salop.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluTechnologicalChange/QualityPrice.lean": 3,
+    "AcemogluTechnologicalChange/InnovationIncentives.lean": 31,
+    "AcemogluTechnologicalChange/ReplacementEffect.lean": 19,
+    "AcemogluTechnologicalChange/DixitStiglitz.lean": 23,
+    "AcemogluTechnologicalChange/LimitPricing.lean": 17,
+    "AcemogluTechnologicalChange/RDUncertainty.lean": 7,
+    "AcemogluTechnologicalChange/Salop.lean": 9
+  },
+  "scope": "Acemoglu Chapter 12 (MS pp. 443-472): modeling technological change.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 12"
+}

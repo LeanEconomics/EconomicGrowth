@@ -1,0 +1,40 @@
+name = "AcemogluTechnologicalChange"
+version = "0.1.0"
+keywords = ["math", "economics", "growth"]
+defaultTargets = ["AcemogluTechnologicalChange"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+# Mathlib's header rule requires Apache text; this repository uses the Unlicense.
+linter.style.header = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.34.0"
+
+[[require]]
+name = "TIOResearchDevelopment"
+git = "https://github.com/LeanEconomics/LeanMicroeconomics.git"
+rev = "aa8964c5e0b1260cbbd53dd958331cb2aa50ec83"
+subDir = "IndustrialOrganization/10_ResearchDevelopment"
+
+[[require]]
+name = "TIOProductDifferentiation"
+git = "https://github.com/LeanEconomics/LeanMicroeconomics.git"
+rev = "aa8964c5e0b1260cbbd53dd958331cb2aa50ec83"
+subDir = "IndustrialOrganization/07_ProductDifferentiation"
+
+[[require]]
+name = "MWGMarketPower"
+git = "https://github.com/LeanEconomics/LeanMicroeconomics.git"
+rev = "aa8964c5e0b1260cbbd53dd958331cb2aa50ec83"
+subDir = "MicroeconomicTheory/12_MarketPower"
+
+
+[[lean_lib]]
+name = "AcemogluTechnologicalChange"

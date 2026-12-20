@@ -1,0 +1,11 @@
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+import AcemogluTechnologicalChange.QualityPrice
+import AcemogluTechnologicalChange.InnovationIncentives
+import AcemogluTechnologicalChange.ReplacementEffect
+import AcemogluTechnologicalChange.DixitStiglitz
+import AcemogluTechnologicalChange.LimitPricing
+import AcemogluTechnologicalChange.RDUncertainty
+import AcemogluTechnologicalChange.Salop
