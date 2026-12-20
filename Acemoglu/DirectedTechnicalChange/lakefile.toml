@@ -1,0 +1,74 @@
+name = "AcemogluDirectedTechnicalChange"
+version = "0.1.0"
+keywords = ["math", "economics", "growth"]
+defaultTargets = ["AcemogluDirectedTechnicalChange"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+# Mathlib's header rule requires Apache text; this repository uses the Unlicense.
+linter.style.header = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.34.0"
+
+[[require]]
+name = "Solow1956"
+path = "../../SolowSwan"
+
+[[require]]
+name = "UzawaModern"
+path = "../../Uzawa"
+
+[[require]]
+name = "RamseyCassKoopmans"
+path = "../../RamseyCassKoopmans"
+
+[[require]]
+name = "AcemogluDifferentialEquations"
+path = "../DifferentialEquations"
+
+[[require]]
+name = "AcemogluSolow"
+path = "../Solow"
+
+[[require]]
+name = "AcemogluOptimalControl"
+path = "../OptimalControl"
+
+[[require]]
+name = "AcemogluNeoclassicalGrowth"
+path = "../NeoclassicalGrowth"
+
+[[require]]
+name = "AKMMContinuousTime"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "AKMM/ContinuousTime"
+
+[[require]]
+name = "EulerTransversality"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "Extensions/EulerTransversality"
+
+[[require]]
+name = "DeterministicDynamics"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "RecursiveMethods/DeterministicDynamics"
+
+[[require]]
+name = "AKMMGrowth"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "AKMM/Growth"
+
+
+[[lean_lib]]
+name = "AcemogluDirectedTechnicalChange"

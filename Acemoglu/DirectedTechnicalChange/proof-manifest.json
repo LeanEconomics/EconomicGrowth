@@ -1,0 +1,29 @@
+{
+  "library": "AcemogluDirectedTechnicalChange",
+  "modules": [
+    "AcemogluDirectedTechnicalChange/DirectedBias.lean",
+    "AcemogluDirectedTechnicalChange/DirectedBaseline.lean",
+    "AcemogluDirectedTechnicalChange/DirectedBGP.lean",
+    "AcemogluDirectedTechnicalChange/DirectedTransition.lean",
+    "AcemogluDirectedTechnicalChange/DirectedWelfare.lean",
+    "AcemogluDirectedTechnicalChange/SpilloverDTC.lean",
+    "AcemogluDirectedTechnicalChange/SpilloverDTCDynamics.lean",
+    "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean",
+    "AcemogluDirectedTechnicalChange/LaborAugmenting.lean",
+    "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluDirectedTechnicalChange/DirectedBias.lean": 21,
+    "AcemogluDirectedTechnicalChange/DirectedBaseline.lean": 26,
+    "AcemogluDirectedTechnicalChange/DirectedBGP.lean": 30,
+    "AcemogluDirectedTechnicalChange/DirectedTransition.lean": 10,
+    "AcemogluDirectedTechnicalChange/DirectedWelfare.lean": 15,
+    "AcemogluDirectedTechnicalChange/SpilloverDTC.lean": 40,
+    "AcemogluDirectedTechnicalChange/SpilloverDTCDynamics.lean": 12,
+    "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean": 19,
+    "AcemogluDirectedTechnicalChange/LaborAugmenting.lean": 29,
+    "AcemogluDirectedTechnicalChange/JonesPareto.lean": 26
+  },
+  "scope": "Acemoglu Chapter 15 (MS pp. 563-610): directed technological change.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 15"
+}

@@ -1,0 +1,2750 @@
+{
+  "checked_at_utc": "2026-12-20T14:30:23.950115+00:00",
+  "theorems": 228,
+  "module_theorems": {
+    "AcemogluDirectedTechnicalChange/DirectedBias.lean": 21,
+    "AcemogluDirectedTechnicalChange/DirectedBaseline.lean": 26,
+    "AcemogluDirectedTechnicalChange/DirectedBGP.lean": 30,
+    "AcemogluDirectedTechnicalChange/DirectedTransition.lean": 10,
+    "AcemogluDirectedTechnicalChange/DirectedWelfare.lean": 15,
+    "AcemogluDirectedTechnicalChange/SpilloverDTC.lean": 40,
+    "AcemogluDirectedTechnicalChange/SpilloverDTCDynamics.lean": 12,
+    "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean": 19,
+    "AcemogluDirectedTechnicalChange/LaborAugmenting.lean": 29,
+    "AcemogluDirectedTechnicalChange/JonesPareto.lean": 26
+  },
+  "audited_declarations": 270,
+  "declarations": [
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.IsLAugmenting",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.bias_HasPartials",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.bias_hasDerivAt_L",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.bias_hasDerivAt_A",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.definition_15_lAugmenting_iff",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.definition_15_hAugmenting_iff",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.bias_HasPartials_instance",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.relativeMPH",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.IsLBiased",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.IsHBiased",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedCES",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedCES_eq_cesProduction",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.cesRelativeMPH",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.bias_sigma_exponent",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_1",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_1",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_sigma_logslope",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_1_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_1_bias_deriv",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.bias_relativeMPH_eventually",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_bias_iff",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_lbias_iff",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.HasWeakEquilibriumBias",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.HasStrongEquilibriumBias",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_weak_bias_ces",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedCES_tendsto_leontief",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.bias_relMP_rewrite",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.bias_rpow_neg_inv_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_leontief_price_zero",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_leontief_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBias.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_13",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_monopoly_price",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_15",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_16",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_wage",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_sigma_def",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_sigma_pos",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_sigma_gt_one_iff",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_sigma_lt_one_iff",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_sigma_eq_one_iff",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_eq_of_log_eq",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_18_marginal",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_output_ratio",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_18",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_19",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_19_sigma",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_24",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_24_integral",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_VH_VL",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_25",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_25_mono",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.bgpTechRatio",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.bgpTechRatio_pos",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_relProfit_eq",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_27",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_relProfit_lt_one_iff",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_relProfit_gt_one_iff",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_10_iff",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.sectorReturn",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.bgpBracket",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.bgpInterest",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.bgpGrowth",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.bgpPrice",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.bgpBracket_pos",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.bgpInterest_pos",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_price_pow",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_bgpPrice_return",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_bgpPrice_numeraire",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_interest_unique",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_sectorReturn_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_max_return_ge",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.IsDirectedBGP",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_ratio_of_equal_returns",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_bgp_unique",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_bgp_exists",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_growth_bounds",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_tvc",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_consumption_pos",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_1",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_2",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_30",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_4",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_techRatio_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_3",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_3_sigma_one",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_4",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_4_iff",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_30_flatter",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_21_1",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_21_1_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_21_2",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedBaseline_sign_lemma",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_5",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedBGP.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedTransition_return_ratio",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedTransition_return_order",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedTransition_return_order'",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedTransition_rate_of_binding",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_3_hint",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.IsDirectedPath",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedTransition_monotoneOn",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedTransition_ratio_mono",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedTransition_core",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_2_printed_case_impossible",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedTransition_path_instance",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedWelfare_ces_term",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedWelfare_ces_duality",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedWelfare_ces_duality_eq",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.sectorOutput",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.plannerNetOutput",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.plannerYS",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedWelfare_sector_bound",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.plannerPrice",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedWelfare_price_share",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedWelfare_price_value",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_31",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_6",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_31_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedWelfare_AK_bound",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedWelfare_AK_bound_eq",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.plannerGrowth",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.directedWelfare_growth_gt",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_5",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_7",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_5_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/DirectedWelfare.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_relPrice",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_relProfit",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_relWage",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_relPrice_pos",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_relProfit_eq",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_relWage_eq",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_32",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_research_ratio",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_8",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_34_35",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_36",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_Nstar",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_omegaStar",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_clearing",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_Nstar_pos",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_omegaStar_pos",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_clearing_eq",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_37",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_9",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_37_knife_edge",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_37_delta_zero",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_38",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_gstar",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_SLstar",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_SHstar",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_half_sq",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_6",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_6_exists",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_40",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_39",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_39_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_tvc_iff",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_6_tvc",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_10",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_eta_Nstar",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_11_mono",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_11_anti",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_clearing_pow",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_12_2",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_relWage_Nstar",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_WeakBias",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_StrongBias",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_8",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_13",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_two_rpow_lt_one",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_8_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_9",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_9_converse",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_9_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_9_delta_one_empty",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_9_delta_one",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_ode_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTCDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_rpow_ge_min",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTCDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_ode_reach",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTCDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_ode_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTCDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_direction_stable",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTCDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.spilloverDTC_direction_unstable",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTCDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_12_1",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTCDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_7_stable_below",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTCDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_7_stable_above",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTCDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_7_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTCDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_7_unstable_above",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTCDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_7_unstable_below",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SpilloverDTCDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.semiEndogDTC_hasDerivAt_exp_lin",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.semiEndogDTC_hasDerivAt_exp",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_42",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_15",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.semiEndogDTC_bgp_exists",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.semiEndogDTC_output_growth",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_16_solution",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_16_unique",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_16",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_16_superexponential",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_16_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_43",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_44",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_17",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_45",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_10",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_10_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_11",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_11_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_sectorOutput",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_factorPrice",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_profit",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_rpow_combine",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_sectorOutput_eq",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_marginal_product",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_factorPrice_eq",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_profit_share",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_ratio",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_12",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_log_price",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_13",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_22_1",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_47",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_23",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_value_growing",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_47_exact",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_capShare_eq",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_m_const",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_48",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_interest",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_interest_coef_pos",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_interest_eq_coef",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_49",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_24",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_49_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_IsCGP",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_14_necessary",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_14",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_interest_solve",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_14_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_25",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.laborAugmenting_cgpData",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_14_uzawa",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.proposition_15_14_uzawa_instance",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/LaborAugmenting.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.jonesPareto_pdf_eq",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.jonesPareto_integral_tail",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.jonesPareto_measure_Ioi",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.jonesPareto_survival",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.jonesPareto_measureReal_Ioi",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.jonesPareto_survival_pos",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.jonesPareto_leontief",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.jonesPareto_global",
+      "kind": "def",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.jonesPareto_global_le_iff",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.jonesPareto_joint_survival",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_51",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_52",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.jonesPareto_pair_instance",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_52_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_54",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_54_tendsto_zero",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_55",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.equation_15_56",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.jonesPareto_frechet",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.jonesPareto_iid_instance",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.jonesPareto_cdf_lt_one",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.footnote_15_3_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.jonesPareto_pdf_toReal",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.jonesPareto_integrable_iff",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_31",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_31_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_32_integrable_iff",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_32",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    },
+    {
+      "name": "Acemoglu.DirectedTechnicalChange.exercise_15_30",
+      "kind": "theorem",
+      "module": "AcemogluDirectedTechnicalChange/JonesPareto.lean"
+    }
+  ],
+  "full_build": "passed",
+  "fresh_source_compilation": "passed",
+  "fresh_source_lint_options": [
+    "-Dlinter.mathlibStandardSet=true",
+    "-Dlinter.style.header=false"
+  ],
+  "axioms": {
+    "Acemoglu.DirectedTechnicalChange.IsLAugmenting": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.bias_HasPartials": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.bias_hasDerivAt_L": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.bias_hasDerivAt_A": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.definition_15_lAugmenting_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.definition_15_hAugmenting_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.bias_HasPartials_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.relativeMPH": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.IsLBiased": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.IsHBiased": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedCES": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedCES_eq_cesProduction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.cesRelativeMPH": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.bias_sigma_exponent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_sigma_logslope": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_1_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_1_bias_deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.bias_relativeMPH_eventually": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_bias_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_lbias_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.HasWeakEquilibriumBias": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.HasStrongEquilibriumBias": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_weak_bias_ces": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedCES_tendsto_leontief": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.bias_relMP_rewrite": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.bias_rpow_neg_inv_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_leontief_price_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_leontief_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_monopoly_price": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_wage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_sigma_def": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_sigma_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_sigma_gt_one_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_sigma_lt_one_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_sigma_eq_one_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_eq_of_log_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_18_marginal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_output_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_19": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_19_sigma": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_24": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_24_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_VH_VL": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_25": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_25_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.bgpTechRatio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.bgpTechRatio_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_relProfit_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_27": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_relProfit_lt_one_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_relProfit_gt_one_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_10_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.sectorReturn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.bgpBracket": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.bgpInterest": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.bgpGrowth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.bgpPrice": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.bgpBracket_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.bgpInterest_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_price_pow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_bgpPrice_return": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_bgpPrice_numeraire": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_interest_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_sectorReturn_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_max_return_ge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.IsDirectedBGP": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_ratio_of_equal_returns": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_bgp_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_bgp_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_growth_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_tvc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_consumption_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_30": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_techRatio_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_3_sigma_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_4_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_30_flatter": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_21_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_21_1_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_21_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedBaseline_sign_lemma": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedTransition_return_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedTransition_return_order": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedTransition_return_order'": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedTransition_rate_of_binding": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_3_hint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.IsDirectedPath": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedTransition_monotoneOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedTransition_ratio_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedTransition_core": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_2_printed_case_impossible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedTransition_path_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedWelfare_ces_term": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedWelfare_ces_duality": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedWelfare_ces_duality_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.sectorOutput": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.plannerNetOutput": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.plannerYS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedWelfare_sector_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.plannerPrice": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedWelfare_price_share": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedWelfare_price_value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_31": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_31_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedWelfare_AK_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedWelfare_AK_bound_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.plannerGrowth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.directedWelfare_growth_gt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_5_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_relPrice": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_relProfit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_relWage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_relPrice_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_relProfit_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_relWage_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_32": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_research_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_34_35": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_36": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_Nstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_omegaStar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_clearing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_Nstar_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_omegaStar_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_clearing_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_37": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_37_knife_edge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_37_delta_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_38": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_gstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_SLstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_SHstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_half_sq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_6_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_40": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_39": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_39_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_tvc_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_6_tvc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_eta_Nstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_11_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_11_anti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_clearing_pow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_12_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_relWage_Nstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_WeakBias": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_StrongBias": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_two_rpow_lt_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_8_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_9_converse": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_9_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_9_delta_one_empty": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_9_delta_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_ode_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_rpow_ge_min": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_ode_reach": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_ode_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_direction_stable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.spilloverDTC_direction_unstable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_12_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_7_stable_below": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_7_stable_above": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_7_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_7_unstable_above": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_7_unstable_below": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.semiEndogDTC_hasDerivAt_exp_lin": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.semiEndogDTC_hasDerivAt_exp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_42": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.semiEndogDTC_bgp_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.semiEndogDTC_output_growth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_16_solution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_16_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_16_superexponential": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_16_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_43": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_44": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_45": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_10_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_11_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_sectorOutput": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_factorPrice": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_profit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_rpow_combine": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_sectorOutput_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_marginal_product": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_factorPrice_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_profit_share": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_log_price": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_22_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_47": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_23": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_value_growing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_47_exact": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_capShare_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_m_const": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_48": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_interest": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_interest_coef_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_interest_eq_coef": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_49": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_24": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_49_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_IsCGP": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_14_necessary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_interest_solve": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_14_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_25": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.laborAugmenting_cgpData": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_14_uzawa": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.proposition_15_14_uzawa_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.jonesPareto_pdf_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.jonesPareto_integral_tail": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.jonesPareto_measure_Ioi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.jonesPareto_survival": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.jonesPareto_measureReal_Ioi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.jonesPareto_survival_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.jonesPareto_leontief": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.jonesPareto_global": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.jonesPareto_global_le_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.jonesPareto_joint_survival": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_51": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_52": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.jonesPareto_pair_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_52_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_54": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_54_tendsto_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_55": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.equation_15_56": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.jonesPareto_frechet": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.jonesPareto_iid_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.jonesPareto_cdf_lt_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.footnote_15_3_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.jonesPareto_pdf_toReal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.jonesPareto_integrable_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_31": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_31_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_32_integrable_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_32": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DirectedTechnicalChange.exercise_15_30": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "source_sha256": {
+    "AcemogluDirectedTechnicalChange/DirectedBias.lean": "5b1e23daa7ff1aaa5dc23e105b931147140b403f5599a486d4df6edceae84b95",
+    "AcemogluDirectedTechnicalChange/DirectedBaseline.lean": "71d7f653d0db2a5718b98d78b30e57955cb1e1652acd89c797ef4d37db86d3c6",
+    "AcemogluDirectedTechnicalChange/DirectedBGP.lean": "5523dd2f9b1d65826372bf0a3e94daa976beac1fee0ad9e14ff95bd28e45e22b",
+    "AcemogluDirectedTechnicalChange/DirectedTransition.lean": "55742efe4a70e165d6d1bc300dc6e84eb7f72555dd7e1e755707eb7c80e40833",
+    "AcemogluDirectedTechnicalChange/DirectedWelfare.lean": "b667afaed5cbdd54b8c18044c1ff86d1d02b039691c8b2e4ff90ee959a16e1f2",
+    "AcemogluDirectedTechnicalChange/SpilloverDTC.lean": "eec03745d30bc4825ac9c92a49a850a69856fe0e23f2035d6460856be3ee2908",
+    "AcemogluDirectedTechnicalChange/SpilloverDTCDynamics.lean": "af235d0469755b3f88c11a410946b015d8edbb2cb7ad930134b1cf7a8069d57e",
+    "AcemogluDirectedTechnicalChange/SemiEndogDTC.lean": "0238f1262f71185a3024f7b294f5aaafc654abe725572360656e70806c64603e",
+    "AcemogluDirectedTechnicalChange/LaborAugmenting.lean": "0c063ec4a70d514cc78d1245c5204658b4309856fb4a5c4f5d0ed53b935a014d",
+    "AcemogluDirectedTechnicalChange/JonesPareto.lean": "d7bb70cb01950c843433d3cf953d2c48862b9c4429d09a54c30df41244a96e53",
+    "AcemogluDirectedTechnicalChange.lean": "cf97375d89fbb30adffe5a63524991c7837f2a49a61e1c1adc0d75697537affe",
+    "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
+    "lakefile.toml": "bba664742e1e6b9457f1a4105dc1b7a6ad42068dd01a2fd3a39e34cb943e7423",
+    "lake-manifest.json": "64ed3aeb911cae7266d56a06993170d66a2b0223e8d32ebac0c541942687735a",
+    "proof-manifest.json": "7d7fdb4fcc2f3a9dfd289ff93c1f99cbe74dae25150fb2c5d378e7cfeb8e85f6",
+    "scripts/verify.py": "1ea0a1ad8a6eeadc58e13b9b60f4c0b12cfb69b14c8856dc8098ced3bd32ad33",
+    "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
+  },
+  "fresh_audit_sha256": "677f3859f84eaac9cf9dd956e7401fa415842237e33680bc52b7559e9f040563",
+  "lean_toolchain": "leanprover/lean4:v4.34.0",
+  "scope": "Acemoglu Chapter 15 (MS pp. 563-610): directed technological change.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 15"
+}

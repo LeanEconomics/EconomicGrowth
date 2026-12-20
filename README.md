@@ -69,6 +69,7 @@ book are in [PROPOSAL-Acemoglu.md](PROPOSAL-Acemoglu.md).
 | 12 | [TechnologicalChange](Acemoglu/TechnologicalChange/README.md) | 109 theorems: incentives to innovate under competition and monopoly, drastic innovations, the replacement effect and business stealing, Dixit–Stiglitz with finitely many and a continuum of varieties, limit pricing, R&D uncertainty, the Salop circular city; 15 corrections |
 | 13 | [ExpandingVariety](Acemoglu/ExpandingVariety/README.md) | 170 theorems: the lab-equipment model with uniqueness among all equilibria, the planner and policies, knowledge spillovers, semi-endogenous growth, expanding product varieties (corrected for general `ε`); 13 corrections |
 | 14 | [Schumpeterian](Acemoglu/Schumpeterian/README.md) | 265 theorems: the quality-ladder model with no transitional dynamics, the planner (equilibrium growth always too low under drastic innovation), Aghion–Howitt and endogenous cycles, incumbents and entrants, the firm-size distribution (exact Pareto refuted), step-by-step innovation with the stationary technology-gap distribution; 23 corrections |
+| 15 | [DirectedTechnicalChange](Acemoglu/DirectedTechnicalChange/README.md) | 228 theorems: factor-augmenting and biased technical change, the baseline directed-technology model with weak and strong bias and the planner, knowledge spillovers with stability iff `σ < 1/δ`, no scale effects, purely labour-augmenting change linked to Uzawa, Jones's Pareto argument with the Fréchet limit; 21 corrections |
 
 ## Build and verify
 

@@ -39,8 +39,9 @@ done 2026-12-14 (167 theorems, 12 corrections); Chapter 9 done 2026-12-19 (311 t
 corrections); Chapter 10 done 2026-12-19 (136 theorems, 14 corrections); Chapter 11 done 2026-12-19 (140
 theorems, 12 corrections); Chapter 12 done 2026-12-21 (109 theorems, 15 corrections); Chapter 13 done 2026-12-21 (170
 theorems, 13 corrections); Chapter 14 done 2026-12-21 (265 theorems, 23 corrections; exact
-continuum LLN, barrier firm-size existence and step-by-step MPE existence deferred) on branch
-`acemoglu-ch14-schumpeterian`; next Chapter 15.
+continuum LLN, barrier firm-size existence and step-by-step MPE existence deferred) ; Chapter 15 done
+2026-12-21 (228 theorems, 21 corrections) on branch `acemoglu-ch15-directed-technical-change`;
+next Chapters 16–17.
 
 ---
 
