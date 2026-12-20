@@ -68,6 +68,7 @@ book are in [PROPOSAL-Acemoglu.md](PROPOSAL-Acemoglu.md).
 | 11 | [EndogenousGrowth](Acemoglu/EndogenousGrowth/README.md) | 140 theorems: the AK model with uniqueness among all equilibria, AK with human capital, investment-specific technical change, Romer externalities and the scale effect with the planner comparison and efficiency-restoring subsidies, the Uzawa–Lucas balanced growth path; 12 corrections |
 | 12 | [TechnologicalChange](Acemoglu/TechnologicalChange/README.md) | 109 theorems: incentives to innovate under competition and monopoly, drastic innovations, the replacement effect and business stealing, Dixit–Stiglitz with finitely many and a continuum of varieties, limit pricing, R&D uncertainty, the Salop circular city; 15 corrections |
 | 13 | [ExpandingVariety](Acemoglu/ExpandingVariety/README.md) | 170 theorems: the lab-equipment model with uniqueness among all equilibria, the planner and policies, knowledge spillovers, semi-endogenous growth, expanding product varieties (corrected for general `ε`); 13 corrections |
+| 14 | [Schumpeterian](Acemoglu/Schumpeterian/README.md) | 265 theorems: the quality-ladder model with no transitional dynamics, the planner (equilibrium growth always too low under drastic innovation), Aghion–Howitt and endogenous cycles, incumbents and entrants, the firm-size distribution (exact Pareto refuted), step-by-step innovation with the stationary technology-gap distribution; 23 corrections |
 
 ## Build and verify
 
