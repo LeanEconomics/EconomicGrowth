@@ -134,18 +134,22 @@ CGP, which needs (i) `(1 − α_A)(g_w − g^A) = (1 − α_S)(g_w − g^S)` (eq
 * Ex 20.7 (3) (derivation above), Ex 20.1 (2) (open-ended), Ex 20.10 (2) decentralised equilibrium.
 * Footnote 1's converse (constant `r` ⇒ constant consumption growth) not stated separately (it is
   immediate from `equation_20_18`).
-* **Existence of the CGP (Prop 20.11 "there exists") and nonlinear local stability (Ex 20.16(5))**:
-  deferred under programme decision 6 (stable manifold theorem for flows). What is proved: any
-  equilibrium path with convergent growth rates has the CGP limits (`proposition_20_11`); the rest
-  point of (20.80) and its linearisation (two negative, one positive eigenvalue,
-  `exercise_20_16_5`); the saddle-path property of the linearised system (`exercise_20_16_5_linear`,
-  assuming `μ` is not a root of the `(ϕ, χ)` block). The chapter's `StableManifoldStatement` from
-  `AcemogluOptimalControl.LinearSaddle` could not be imported (see above), so the deferred claim is
-  not stated as a Prop with that def; when merging, a statement `StableManifoldStatement 3 → …` can
-  be added once `LinearSaddle` builds in the chapter project. The non-vacuity of
-  `proposition_20_11`'s hypotheses (an actual equilibrium path) rests on that existence result; the
-  asymptotic system itself has proved instances (`acemogluGuerrieri_case_ii_instance`,
-  `acemogluGuerrieri_sector2_growth_below_n`).
+* **Existence of the CGP and nonlinear local stability (Prop 20.11, Ex 20.16(5))**, Phase 2.
+  Nonlinear local saddle-path stability of (20.80) is proved (`exercise_20_16_5_nonlinear`; a
+  concrete economy meets its hypotheses, `exercise_20_16_5_nonlinear_hypotheses`), from Ch 7's
+  Theorem 7.19 (`theorem_7_19`) restated with confinement and a Lipschitz graph map
+  (`stableManifoldLocal`). Existence, local and detrended: for `(χ₀, κ₀)` near `(χ*, 1)` there is a
+  path of (20.80) on `[0, ∞)` converging to the CGP, along which the undetrended `c, K` satisfy the
+  Euler equation, `K̇ = Y − Lc` (with (20.80)'s output), the TVC and the CGP limits of Prop 20.11
+  (`proposition_20_11_local_existence`). Two links to the hypotheses of `proposition_20_11` are
+  missing: (i) the static allocation behind (20.80) (Ex 20.16(1) first two equations and 20.16(3),
+  not formalised); (ii) `proposition_20_11` quantifies over paths on all of `ℝ`, the stable
+  manifold gives paths on `[0, ∞)`. Uniqueness of the jump `ϕ₀` is proved among points of the
+  manifold only (the converse half of the stable manifold theorem is not in Ch 7).
+* Remark on Ch 7's `StableManifoldConclusion` (not a printed error): it does not say the solution
+  from a point of the manifold stays near `x*`, and states the graph map `h` only continuous. For a
+  system defined or `C¹` only near the rest point, as (20.80), these facts are needed;
+  `stableManifoldLocal` restates the theorem with them (both are in the Ch 7 proof).
 * Ex 20.16(1) first two equations, (2), (3): not formalised (see rows).
 * Ex 20.14(2) path-level version: only the asymptotic algebra.
 * `proposition_20_5`/`proposition_20_6` hypotheses: no concrete two-sector equilibrium instance with
