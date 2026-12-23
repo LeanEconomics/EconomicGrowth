@@ -219,3 +219,52 @@ test of §1 on a stub project (not committed). Then one chapter at a time: base 
 three section agents per chapter in separate scratch projects, a merge with clash checks and
 pruning, docs, `verify.py` in the real project, a commit on a stacked branch, README row and
 proposal status updated.
+
+---
+
+## 6. Phase 2: the deferred general results (settled 2026-12-24)
+
+The book is done: 5,500 theorems. Phase 2 replaces the Prop-valued hypotheses of decision 6 (and a
+few later gaps without instances) with proofs. Each item is proved **in the project that states
+it**; downstream projects that carry the Prop as a hypothesis gain an unconditional corollary. Each
+item is committed on the stack once green (same recipe as the chapters). What Mathlib at the pin
+has: Picard–Lindelöf, Gronwall, Arzelà–Ascoli, the strong law, martingale convergence. LeanEconomics
+adds Brouwer, Kakutani and Schauder. Mathlib does **not** have: Peano, differentiable dependence on
+initial data, stable manifolds, Grobman–Hartman, Lyapunov/LaSalle, a maximum principle, or a
+Fubini-extension LLN.
+
+### Workstreams
+
+| # | Item | Project | Needs | Difficulty |
+|---|---|---|---|---|
+| A1 | Peano (Thm B.12), via Schauder on the Picard operator | DifferentialEquations | LeanEconomics Schauder | medium |
+| A2 | Kamke (Thm B.13, uniqueness in place of Lipschitz) | DifferentialEquations | A1 (compactness) | medium |
+| A3 | Local asymptotic stability when every eigenvalue of `DG(x*)` has negative real part (§B.4 general case) | DifferentialEquations | Ch 2 Lyapunov equation `IsHurwitzMatrix` | medium |
+| A4 | Ch 19: LaSalle-type argument, global stability for J ≥ 3 in the AK model (`armingtonGlobalStability`) | TradeAndGrowth | Lyapunov function already proved | medium |
+| A5 | Ch 19: existence of the Prop 19.3 transition path (discounted-wage integrability, gluing) | TradeAndGrowth | Ch 8 saddle path | medium |
+| A6 | Ch 21: planar cooperative systems converge (Hirsch, `unifiedTrap_CooperativeConvergence`) | DevelopmentTraps | Kamke comparison (A2 helps) | medium–hard |
+| A7 | TVC necessity under concavity (Kamihigashi 2001; corrected 7.13/7.14) | OptimalControl | value-function argument, no PMP | medium–hard |
+| A8 | Games: SPE payoff set attained for finite games (Thm C.5), MPE existence for Ch 14 step-by-step (Brouwer/Kakutani), Lean refutation of Props 23.10–23.11 for `M > 1` with a closed-form `F` (logistic), link Prop 22.23 to §22.6 | DynamicGames, Schumpeterian, PoliticalInstitutions, PoliticalEconomy | LeanEconomics fixed points | easy–hard |
+| B1 | Differentiable dependence on initial conditions: the flow is `C¹`, `Dφ` solves the variational equation | DifferentialEquations | Gronwall | hard |
+| B2 | Stable manifold for hyperbolic `C¹` flows (Thm 7.19), by the Lyapunov–Perron integral equation | OptimalControl | B1, contraction | hard |
+| B3 | Applications of B2: Ch 20 CGP existence and nonlinear stability (Prop 20.11, Ex 20.16(5)); Ch 18 saddle path for the asymptotically autonomous system (`diffusionSaddleStatement`) | StructuralChange, TechnologyDiffusion | B2 (+ asymptotic autonomy for Ch 18) | hard |
+| B4 | Finite-horizon maximum principle with `λ₀` (Thms 7.2, 7.3, 7.6; Exs 7.5, 7.10), needle variations; admissible controls widened to piecewise continuous | OptimalControl | B1-type sensitivity estimates | hard |
+| B5 | Halkin's infinite-horizon maximum principle (corrected Thm 7.9) from B4; then Ch 20 KRX necessity (`krx_MaxPrinciple`) | OptimalControl, StructuralChange | B4 | hard |
+| C1 | Grobman–Hartman (Thm B.7) | DifferentialEquations | B1 | very hard |
+| C2 | Filippov–Cesari existence (corrected Thm 7.17) | OptimalControl | weak compactness in `L²`, Mazur | very hard |
+| C3 | Ch 18 Prop 18.4 global stability for general `θ, κ` | TechnologyDiffusion | model-specific phase analysis | hard |
+| C4 | Stochastic: Ch 16 an `SIModel.Solution` with `β(1+r) < 1` (contraction) and `c → ∞` a.s. for `β(1+r) > 1`; Ch 17 a Bewley stationary equilibrium instance; Ch 14 barrier stationary law for `a + b > 0` | StochasticDynamicProgramming, StochasticGrowth, Schumpeterian | DP/LS libraries | hard–very hard |
+| C5 | Exact LLN over a continuum (Ch 14) | Schumpeterian | a Fubini extension (Loeb/Sun construction) | research-scale |
+
+### Decisions (settled by the user, 2026-12-24: all as recommended)
+
+1. **Scope: tiers A and B** (A first, then B in the order B1 → B2 → B3, B4 → B5). Tier C stays
+   deferred, except that C3/C4 items may be picked up if an approach falls out of A/B. C5 is not
+   attempted: no Fubini extension exists in Lean, and building one is a research project.
+2. **Placement: in place** (new modules in the stating project; the Prop def stays, now with
+   `theorem <name>_holds`, and dependents get `_unconditional` corollaries). No new projects.
+3. **Admissible controls (B4):** widen to piecewise-continuous controls in a new module; existing
+   continuous-control theorems kept.
+4. **Cadence:** item by item without asking inside a tier; **ask after tier A**, and before starting
+   B4 (the longest item).
+
