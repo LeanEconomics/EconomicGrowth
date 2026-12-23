@@ -45,7 +45,8 @@ theorems, 25 corrections; a.s. divergence of consumption deferred) ; Chapter 17 
 corrections and notes; Bewley stationary equilibrium with income risk not exhibited); Chapter 18
 done 2026-12-23 (247 theorems, 13 corrections and notes; non-autonomous saddle path and global
 stability of Prop 18.4 deferred); Chapter 19 done 2026-12-23 (254 theorems, 27 corrections and notes; Prop 19.3 transition existence and
-J ≥ 3 stability deferred) on branch `acemoglu-ch19-trade-and-growth`; next Chapter 20.
+J ≥ 3 stability deferred); Chapter 20 done 2026-12-23 (334 theorems, 21 corrections and notes; KRX path necessity, AG CGP existence and
+nonlinear stability deferred) on branch `acemoglu-ch20-structural-change`; next Chapter 21.
 
 ---
 

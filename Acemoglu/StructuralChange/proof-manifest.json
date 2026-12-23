@@ -1,0 +1,41 @@
+{
+  "library": "AcemogluStructuralChange",
+  "modules": [
+    "AcemogluStructuralChange/KRXStatic.lean",
+    "AcemogluStructuralChange/KRXHousehold.lean",
+    "AcemogluStructuralChange/KRXEquilibrium.lean",
+    "AcemogluStructuralChange/KRXGrowth.lean",
+    "AcemogluStructuralChange/KRXCounterexamples.lean",
+    "AcemogluStructuralChange/KRXDynamics.lean",
+    "AcemogluStructuralChange/KRXExercises.lean",
+    "AcemogluStructuralChange/SupplySide.lean",
+    "AcemogluStructuralChange/AcemogluGuerrieriStatic.lean",
+    "AcemogluStructuralChange/AcemogluGuerrieriGrowth.lean",
+    "AcemogluStructuralChange/AcemogluGuerrieriCGP.lean",
+    "AcemogluStructuralChange/AcemogluGuerrieriStability.lean",
+    "AcemogluStructuralChange/MatsuyamaClosed.lean",
+    "AcemogluStructuralChange/MatsuyamaOpen.lean",
+    "AcemogluStructuralChange/MatsuyamaVariety.lean",
+    "AcemogluStructuralChange/ServicesManufacturing.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluStructuralChange/KRXStatic.lean": 23,
+    "AcemogluStructuralChange/KRXHousehold.lean": 12,
+    "AcemogluStructuralChange/KRXEquilibrium.lean": 9,
+    "AcemogluStructuralChange/KRXGrowth.lean": 14,
+    "AcemogluStructuralChange/KRXCounterexamples.lean": 16,
+    "AcemogluStructuralChange/KRXDynamics.lean": 5,
+    "AcemogluStructuralChange/KRXExercises.lean": 12,
+    "AcemogluStructuralChange/SupplySide.lean": 16,
+    "AcemogluStructuralChange/AcemogluGuerrieriStatic.lean": 72,
+    "AcemogluStructuralChange/AcemogluGuerrieriGrowth.lean": 22,
+    "AcemogluStructuralChange/AcemogluGuerrieriCGP.lean": 32,
+    "AcemogluStructuralChange/AcemogluGuerrieriStability.lean": 14,
+    "AcemogluStructuralChange/MatsuyamaClosed.lean": 42,
+    "AcemogluStructuralChange/MatsuyamaOpen.lean": 16,
+    "AcemogluStructuralChange/MatsuyamaVariety.lean": 11,
+    "AcemogluStructuralChange/ServicesManufacturing.lean": 18
+  },
+  "scope": "Acemoglu Chapter 20 (MS pp. 813-848): structural change and economic growth.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 20"
+}
