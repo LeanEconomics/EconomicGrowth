@@ -1,0 +1,25 @@
+{
+  "library": "AcemogluDynamicGames",
+  "modules": [
+    "AcemogluDynamicGames/C1Definitions.lean",
+    "AcemogluDynamicGames/C2OneStage.lean",
+    "AcemogluDynamicGames/C2Existence.lean",
+    "AcemogluDynamicGames/C2Punishment.lean",
+    "AcemogluDynamicGames/C2PunishmentExamples.lean",
+    "AcemogluDynamicGames/RepeatedFolk.lean",
+    "AcemogluDynamicGames/RepeatedMPE.lean",
+    "AcemogluDynamicGames/CommonPool.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluDynamicGames/C1Definitions.lean": 26,
+    "AcemogluDynamicGames/C2OneStage.lean": 19,
+    "AcemogluDynamicGames/C2Existence.lean": 12,
+    "AcemogluDynamicGames/C2Punishment.lean": 21,
+    "AcemogluDynamicGames/C2PunishmentExamples.lean": 19,
+    "AcemogluDynamicGames/RepeatedFolk.lean": 20,
+    "AcemogluDynamicGames/RepeatedMPE.lean": 18,
+    "AcemogluDynamicGames/CommonPool.lean": 24
+  },
+  "scope": "Acemoglu Appendix C (MS pp. 1179-1190): brief review of dynamic games.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Appendix C"
+}

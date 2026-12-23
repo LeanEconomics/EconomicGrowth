@@ -47,7 +47,8 @@ done 2026-12-23 (247 theorems, 13 corrections and notes; non-autonomous saddle p
 stability of Prop 18.4 deferred); Chapter 19 done 2026-12-23 (254 theorems, 27 corrections and notes; Prop 19.3 transition existence and
 J ≥ 3 stability deferred); Chapter 20 done 2026-12-23 (334 theorems, 21 corrections and notes; KRX path necessity, AG CGP existence and
 nonlinear stability deferred); Chapter 21 done 2026-12-23 (320 theorems, 32 corrections and notes; planar cooperative global
-stability deferred) on branch `acemoglu-ch21-development-traps`; next Appendix C.
+stability deferred); Appendix C done 2026-12-23 (159 theorems, 19 corrections and notes) on branch
+`acemoglu-appC-dynamic-games`; next Chapter 22.
 
 ---
 
