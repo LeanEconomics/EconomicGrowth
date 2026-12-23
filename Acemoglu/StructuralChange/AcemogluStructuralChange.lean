@@ -21,3 +21,5 @@ import AcemogluStructuralChange.MatsuyamaClosed
 import AcemogluStructuralChange.MatsuyamaOpen
 import AcemogluStructuralChange.MatsuyamaVariety
 import AcemogluStructuralChange.ServicesManufacturing
+import AcemogluStructuralChange.HouseholdNecessity
+import AcemogluStructuralChange.KRXNecessity

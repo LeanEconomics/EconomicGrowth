@@ -10669,6 +10669,1135 @@ end ServicesManufEmployment
 
 end Acemoglu.StructuralChange
 
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Necessity of the household's Euler equation and transversality condition
+
+Acemoglu, *Introduction to Modern Economic Growth*, §8.2 (MS pp. 312–316) and §20.1
+(MS pp. 815–819). Proved by direct variations of the consumption plan (a two-sided variation
+financed through the asset path, and a one-sided one financed from terminal wealth); no maximum
+principle is used.
+
+* `krx_nec_euler`: for a catching-up optimal plan of the one-good household of Chapter 8
+  (`HouseholdOptimal`), with `u` differentiable on `(0, ∞)` with continuous `u'` and `r`
+  continuous, the present-value marginal utility is proportional to the market discount factor:
+  `e^{−(ρ−n)t}u'(c(t)) = u'(c(0)) exp(−∫_0^t (r − n))` for all `t ≥ 0`.
+* `krx_nec_tvc_liminf`: if moreover `u' > 0`, the discounted wealth
+  `exp(−∫_0^t (r − n)) a(t)` comes arbitrarily close to `0` at arbitrarily late dates (its
+  lim inf is `0`; the no-Ponzi condition gives `≥ 0`).
+* `krx_household_necessity`: the costate `μ = u'(c)` obeys `μ̇ = −(r − ρ)μ` on `[0, ∞)`
+  (`r` continuous on `[0, ∞)` only); the transversality expression `e^{−(ρ−n)t}μ(t)a(t)` has
+  lim inf `0`, and it tends to `0` whenever the discounted wealth converges.
+* `krx_householdOptimal_reduce`: with constant prices, an optimal Kongsamut–Rebelo–Xie plan
+  that buys the Stone–Geary bundle is an optimal plan of the reduced one-good household
+  (reduced utility, wage `w − (p^Aγ^A − p^Sγ^S)`, consumption = supernumerary expenditure).
+-/
+
+namespace Acemoglu.StructuralChange
+
+open Set Filter Topology MeasureTheory AKMM.ContinuousTime Acemoglu.NeoclassicalGrowth Interval
+
+section HouseholdNecessity
+
+/-- The tent function of height `h` centred at `x`. -/
+noncomputable def krx_nec_tent (x h s : ℝ) : ℝ := max 0 (h - |s - x|)
+
+theorem krx_nec_tent_continuous (x h : ℝ) : Continuous (krx_nec_tent x h) := by
+  unfold krx_nec_tent
+  fun_prop
+
+theorem krx_nec_tent_nonneg (x h s : ℝ) : 0 ≤ krx_nec_tent x h s := le_max_left _ _
+
+theorem krx_nec_tent_center {x h : ℝ} (hh : 0 ≤ h) : krx_nec_tent x h x = h := by
+  simp [krx_nec_tent, hh]
+
+theorem krx_nec_tent_eq_zero {x h s : ℝ} (hs : h ≤ |s - x|) : krx_nec_tent x h s = 0 := by
+  unfold krx_nec_tent
+  exact max_eq_left (by linarith)
+
+theorem krx_nec_tent_pos {x h s : ℝ} (hs : 0 < krx_nec_tent x h s) : |s - x| < h := by
+  unfold krx_nec_tent at hs
+  by_contra hc
+  push Not at hc
+  rw [max_eq_left (by linarith)] at hs
+  exact lt_irrefl 0 hs
+
+/-- `∫_0^T ψ > 0` for a tent of positive height centred in `[0, T]`. -/
+theorem krx_nec_tent_integral_pos {x h T : ℝ} (hh : 0 < h) (hx : 0 ≤ x) (hxT : x ≤ T)
+    (hT : 0 < T) : 0 < ∫ s in (0 : ℝ)..T, krx_nec_tent x h s := by
+  have := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt hT
+    (continuousOn_const (c := (0 : ℝ))) (krx_nec_tent_continuous x h).continuousOn
+    (fun s _ => krx_nec_tent_nonneg x h s)
+    ⟨x, ⟨hx, hxT⟩, by rw [krx_nec_tent_center hh.le]; exact hh⟩
+  simpa using this
+
+/-- The interest rate extended to `t < 0` by its value at `0`. -/
+noncomputable def krx_nec_rext (r : ℝ → ℝ) (t : ℝ) : ℝ := r (max t 0)
+
+theorem krx_nec_rext_continuous {r : ℝ → ℝ} (hr : ContinuousOn r (Ici 0)) :
+    Continuous (krx_nec_rext r) :=
+  hr.comp_continuous (continuous_id.max continuous_const) fun t => le_max_right t 0
+
+theorem krx_nec_rext_eq {r : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t) : krx_nec_rext r t = r t := by
+  simp [krx_nec_rext, max_eq_left ht]
+
+/-- The discount factor depends on `r` only through its values on `[0, t]`. -/
+theorem krx_nec_discount_congr {n : ℝ} {r R : ℝ → ℝ} (hR : ∀ t, 0 ≤ t → R t = r t) {t : ℝ}
+    (ht : 0 ≤ t) : household_discount n R t = household_discount n r t := by
+  unfold household_discount
+  congr 2
+  refine intervalIntegral.integral_congr fun s hs => ?_
+  rw [uIcc_of_le ht] at hs
+  simp only [hR s hs.1]
+
+/-- Feasibility depends on `r` only through its values on `[0, ∞)`. -/
+theorem krx_nec_feasible_congr {n a0 : ℝ} {r R w a c : ℝ → ℝ} (hR : ∀ t, 0 ≤ t → R t = r t)
+    (h : HouseholdFeasible n r w a0 a c) : HouseholdFeasible n R w a0 a c :=
+  ⟨h.init, h.cpos, h.ccont, fun t ht => by rw [hR t ht]; exact h.budget t ht, fun η hη => by
+    filter_upwards [h.npg η hη, eventually_ge_atTop 0] with T hT hT0
+    rw [krx_nec_discount_congr hR hT0]
+    exact hT⟩
+
+/-- Optimality depends on `r` only through its values on `[0, ∞)`. -/
+theorem krx_nec_optimal_congr {ρ n a0 : ℝ} {u r R w a c : ℝ → ℝ} (hR : ∀ t, 0 ≤ t → R t = r t)
+    (h : HouseholdOptimal ρ n u r w a0 a c) : HouseholdOptimal ρ n u R w a0 a c :=
+  ⟨krx_nec_feasible_congr hR h.1, fun a' c' hf =>
+    h.2 a' c' (krx_nec_feasible_congr (fun t ht => (hR t ht).symm) hf)⟩
+
+/-- **A variation financed through assets.** Changing consumption by a continuous `δ` that
+vanishes from `T₀` on, and assets by `−(∫_0^t Dδ)/D(t)` (`D` the discount factor), keeps the flow
+budget and `a(0)`; from `T₀` on the discounted wealth falls by `∫_0^{T₀} Dδ`. -/
+theorem krx_nec_perturb {n : ℝ} {r w a c δ : ℝ → ℝ} {T0 : ℝ} (hr : Continuous r)
+    (hδ : Continuous δ) (hδ0 : ∀ t, T0 ≤ t → δ t = 0)
+    (ha : ∀ t, 0 ≤ t → HasDerivAt a ((r t - n) * a t + w t - c t) t) :
+    (fun t => a t - (∫ s in (0 : ℝ)..t, household_discount n r s * δ s) /
+        household_discount n r t) 0 = a 0 ∧
+      (∀ t, 0 ≤ t → HasDerivAt (fun t => a t - (∫ s in (0 : ℝ)..t,
+          household_discount n r s * δ s) / household_discount n r t)
+        ((r t - n) * (a t - (∫ s in (0 : ℝ)..t, household_discount n r s * δ s) /
+          household_discount n r t) + w t - (c t + δ t)) t) ∧
+      ∀ t, T0 ≤ t → household_discount n r t * (a t - (∫ s in (0 : ℝ)..t,
+          household_discount n r s * δ s) / household_discount n r t) =
+        household_discount n r t * a t - ∫ s in (0 : ℝ)..T0, household_discount n r s * δ s := by
+  set D := household_discount n r with hD
+  have hDc : Continuous D := household_discount_continuous hr
+  have hDpos : ∀ t, 0 < D t := household_discount_pos n r
+  have hIc : Continuous fun s => D s * δ s := hDc.mul hδ
+  refine ⟨by simp, fun t ht => ?_, fun t ht => ?_⟩
+  · have hI : HasDerivAt (fun x => ∫ s in (0 : ℝ)..x, D s * δ s) (D t * δ t) t :=
+      (hIc.integral_hasStrictDerivAt 0 t).hasDerivAt
+    have h := (ha t ht).sub (hI.div (household_discount_hasDerivAt hr t) (hDpos t).ne')
+    rw [← hD] at h
+    refine h.congr_deriv ?_
+    have := (hDpos t).ne'
+    field_simp
+    ring
+  · have hsplit := intervalIntegral.integral_add_adjacent_intervals
+      (hIc.intervalIntegrable (μ := volume) 0 T0) (hIc.intervalIntegrable (μ := volume) T0 t)
+    have htail : ∫ s in T0..t, D s * δ s = 0 := by
+      have : ∫ s in T0..t, D s * δ s = ∫ _ in T0..t, (0 : ℝ) := by
+        refine intervalIntegral.integral_congr fun s hs => ?_
+        rw [uIcc_of_le ht] at hs
+        simp [hδ0 s hs.1]
+      rw [this, intervalIntegral.integral_zero]
+    rw [← hsplit, htail, add_zero]
+    have := (hDpos t).ne'
+    field_simp
+
+/-- Continuity of the objective's integrand along a positive continuous plan. -/
+theorem krx_nec_integrand_continuousOn {ρ n : ℝ} {u c : ℝ → ℝ} {s : Set ℝ}
+    (hu : ContinuousOn u (Ioi 0)) (hc : ∀ t ∈ s, 0 < c t) (hcc : ContinuousOn c s) :
+    ContinuousOn (fun t => Real.exp (-(ρ - n) * t) * u (c t)) s :=
+  (Continuous.continuousOn (by fun_prop)).mul (hu.comp hcc fun t ht => hc t ht)
+
+/-- Two plans that agree from `T₀ ≥ 0` on have the same objective difference at every
+`T ≥ T₀`. -/
+theorem krx_nec_objective_split {ρ n T0 T : ℝ} {u c c' : ℝ → ℝ} (hu : ContinuousOn u (Ioi 0))
+    (hc : ∀ t, 0 ≤ t → 0 < c t) (hcc : ContinuousOn c (Ici 0)) (hc' : ∀ t, 0 ≤ t → 0 < c' t)
+    (hcc' : ContinuousOn c' (Ici 0)) (hT0 : 0 ≤ T0) (hT : T0 ≤ T)
+    (heq : ∀ t, T0 ≤ t → c' t = c t) :
+    household_objective ρ n u c' T - household_objective ρ n u c T =
+      household_objective ρ n u c' T0 - household_objective ρ n u c T0 := by
+  have h1 := krx_nec_integrand_continuousOn (ρ := ρ) (n := n) hu hc hcc
+  have h2 := krx_nec_integrand_continuousOn (ρ := ρ) (n := n) hu hc' hcc'
+  have hint : ∀ {H : ℝ → ℝ}, ContinuousOn H (Ici 0) → ∀ x y : ℝ, 0 ≤ x → x ≤ y →
+      IntervalIntegrable H volume x y := fun hH x y hx hxy =>
+    (hH.mono (by rw [uIcc_of_le hxy]; exact fun s hs => le_trans hx hs.1)).intervalIntegrable
+  have s1 := intervalIntegral.integral_add_adjacent_intervals (hint h1 0 T0 le_rfl hT0)
+    (hint h1 T0 T hT0 hT)
+  have s2 := intervalIntegral.integral_add_adjacent_intervals (hint h2 0 T0 le_rfl hT0)
+    (hint h2 T0 T hT0 hT)
+  have htail : ∫ t in T0..T, Real.exp (-(ρ - n) * t) * u (c' t) =
+      ∫ t in T0..T, Real.exp (-(ρ - n) * t) * u (c t) := by
+    refine intervalIntegral.integral_congr fun s hs => ?_
+    rw [uIcc_of_le hT] at hs
+    simp only [heq s hs.1]
+  unfold household_objective
+  linarith
+
+/-- **First-order condition.** Along an optimal plan, `∫_0^{T₀} e^{−(ρ−n)t}u'(c)δ = 0` for every
+continuous `δ` vanishing from `T₀` on with `∫_0^{T₀} Dδ = 0`. -/
+theorem krx_nec_foc {ρ n a0 T0 : ℝ} {u u' r w a c δ : ℝ → ℝ} (hr : Continuous r)
+    (hu : ∀ y, 0 < y → HasDerivAt u (u' y) y) (hu' : ContinuousOn u' (Ioi 0))
+    (hopt : HouseholdOptimal ρ n u r w a0 a c) (hδ : Continuous δ) (hT0 : 0 < T0)
+    (hδ0 : ∀ t, T0 ≤ t → δ t = 0)
+    (hδI : ∫ t in (0 : ℝ)..T0, household_discount n r t * δ t = 0) :
+    ∫ t in (0 : ℝ)..T0, Real.exp (-(ρ - n) * t) * u' (c t) * δ t = 0 := by
+  obtain ⟨hf, hbest⟩ := hopt
+  have huc : ContinuousOn u (Ioi 0) := fun y hy => (hu y hy).continuousAt.continuousWithinAt
+  have hcK : ContinuousOn c (Icc 0 T0) := hf.ccont.mono Icc_subset_Ici_self
+  obtain ⟨t1, ht1, hmin⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr hT0.le) hcK
+  obtain ⟨t2, ht2, hmax⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr hT0.le)
+    (f := fun t => -c t) hcK.neg
+  set m := c t1 with hm
+  set Mc := c t2 with hMc
+  have hmpos : 0 < m := hf.cpos t1 ht1.1
+  have hcm : ∀ t ∈ Icc 0 T0, m ≤ c t := fun t ht => hmin ht
+  have hcM : ∀ t ∈ Icc 0 T0, c t ≤ Mc := fun t ht => by
+    have := (isMinOn_iff.mp hmax) t ht
+    linarith
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (hδ.continuousOn (s := Icc 0 T0))
+  set Mδ := |C| + 1 with hMδ
+  have hMδpos : 0 < Mδ := by positivity
+  have hδM : ∀ t ∈ Icc 0 T0, |δ t| ≤ Mδ := fun t ht => by
+    have := hC t ht
+    rw [Real.norm_eq_abs] at this
+    have := le_abs_self C
+    linarith
+  set h0 := m / (2 * Mδ) with hh0
+  have hh0pos : 0 < h0 := by positivity
+  have hclose : ∀ h, |h| < h0 → ∀ t ∈ Icc 0 T0, m / 2 < c t + h * δ t ∧
+      c t + h * δ t ≤ Mc + m / 2 := fun h hh t ht => by
+    have h1 : |h * δ t| < m / 2 := by
+      rw [abs_mul]
+      calc |h| * |δ t| ≤ |h| * Mδ := mul_le_mul_of_nonneg_left (hδM t ht) (abs_nonneg h)
+        _ < h0 * Mδ := mul_lt_mul_of_pos_right hh hMδpos
+        _ = m / 2 := by simp only [hh0]; field_simp
+    obtain ⟨h2, h3⟩ := abs_lt.mp h1
+    exact ⟨by linarith [hcm t ht], by linarith [hcM t ht]⟩
+  have hpos : ∀ h, |h| < h0 → ∀ t, 0 ≤ t → 0 < c t + h * δ t := fun h hh t ht => by
+    rcases le_or_gt t T0 with htT | htT
+    · linarith [(hclose h hh t ⟨ht, htT⟩).1]
+    · rw [hδ0 t htT.le, mul_zero, add_zero]
+      exact hf.cpos t ht
+  -- the value of the variation
+  set Φ : ℝ → ℝ := fun h => household_objective ρ n u (fun t => c t + h * δ t) T0 with hΦ
+  have hΦ0 : Φ 0 = household_objective ρ n u c T0 := by simp [hΦ]
+  have hle : ∀ h, |h| < h0 → Φ h ≤ Φ 0 := fun h hh => by
+    set δh : ℝ → ℝ := fun t => h * δ t with hδh
+    obtain ⟨p0, pd, pT⟩ := krx_nec_perturb (n := n) (w := w) (c := c) (δ := δh) (T0 := T0) hr
+      (continuous_const.mul hδ) (fun t ht => by simp [hδh, hδ0 t ht]) hf.budget
+    have hI : ∫ s in (0 : ℝ)..T0, household_discount n r s * δh s = 0 := by
+      have : ∫ s in (0 : ℝ)..T0, household_discount n r s * δh s =
+          h * ∫ s in (0 : ℝ)..T0, household_discount n r s * δ s := by
+        rw [← intervalIntegral.integral_const_mul]
+        congr 1
+        funext s
+        simp only [hδh]
+        ring
+      rw [this, hδI, mul_zero]
+    have hcc' : ContinuousOn (fun t => c t + h * δ t) (Ici 0) :=
+      hf.ccont.add (continuous_const.mul hδ).continuousOn
+    have hfeas : HouseholdFeasible n r w a0 (fun t => a t - (∫ s in (0 : ℝ)..t,
+        household_discount n r s * δh s) / household_discount n r t)
+        (fun t => c t + h * δ t) :=
+      ⟨p0.trans hf.init, hpos h hh, hcc', pd, fun η hη => by
+        filter_upwards [hf.npg η hη, eventually_ge_atTop T0] with T hT hT0'
+        rw [pT T hT0', hI, sub_zero]
+        exact hT⟩
+    refine le_of_forall_pos_le_add fun ε hε => ?_
+    obtain ⟨T, hT, hTT⟩ := ((hbest _ _ hfeas ε hε).and (eventually_ge_atTop T0)).exists
+    have hsp := krx_nec_objective_split (ρ := ρ) (n := n) huc hf.cpos hf.ccont (hpos h hh) hcc'
+      hT0.le hTT (fun t ht => by simp [hδ0 t ht])
+    rw [hΦ0]
+    simp only [hΦ]
+    linarith
+  have hmaxΦ : IsLocalMax Φ 0 := by
+    filter_upwards [Metric.ball_mem_nhds (0 : ℝ) hh0pos] with h hh
+    rw [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] at hh
+    exact hle h hh
+  -- the derivative of the variation
+  have hsub : Ι (0 : ℝ) T0 ⊆ Icc 0 T0 := by rw [uIoc_of_le hT0.le]; exact Ioc_subset_Icc_self
+  obtain ⟨Bu, hBu⟩ := (isCompact_Icc (a := m / 2) (b := Mc + m / 2)).exists_bound_of_continuousOn
+    (hu'.mono fun y (hy : y ∈ Icc (m / 2) (Mc + m / 2)) =>
+      (lt_of_lt_of_le (by linarith) hy.1 : (0 : ℝ) < y))
+  obtain ⟨Be, hBe⟩ := (isCompact_Icc (a := 0) (b := T0)).exists_bound_of_continuousOn
+    ((by fun_prop : Continuous fun t : ℝ => Real.exp (-(ρ - n) * t)).continuousOn)
+  have hFc : ∀ h, |h| < h0 → ContinuousOn
+      (fun t => Real.exp (-(ρ - n) * t) * u (c t + h * δ t)) (Icc 0 T0) := fun h hh =>
+    krx_nec_integrand_continuousOn huc (fun t ht => hpos h hh t ht.1)
+      (hcK.add (continuous_const.mul hδ).continuousOn)
+  have hF'c : ContinuousOn (fun t => Real.exp (-(ρ - n) * t) * u' (c t + 0 * δ t) * δ t)
+      (Icc 0 T0) := by
+    refine (((Continuous.continuousOn (by fun_prop)).mul (hu'.comp
+      (hcK.add (continuous_const.mul hδ).continuousOn) fun t ht => ?_)).mul hδ.continuousOn)
+    exact hpos 0 (by simpa using hh0pos) t ht.1
+  have hderiv := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (μ := volume) (a := 0) (b := T0) (x₀ := (0 : ℝ)) (bound := fun _ => Be * Bu * Mδ)
+    (F := fun h t => Real.exp (-(ρ - n) * t) * u (c t + h * δ t))
+    (F' := fun h t => Real.exp (-(ρ - n) * t) * u' (c t + h * δ t) * δ t)
+    (Metric.ball_mem_nhds (0 : ℝ) hh0pos)
+    (by
+      filter_upwards [Metric.ball_mem_nhds (0 : ℝ) hh0pos] with h hh
+      rw [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] at hh
+      exact ((hFc h hh).mono hsub).aestronglyMeasurable measurableSet_uIoc)
+    ((hFc 0 (by simpa using hh0pos)).intervalIntegrable_of_Icc hT0.le)
+    ((hF'c.mono hsub).aestronglyMeasurable measurableSet_uIoc)
+    (Eventually.of_forall fun t ht h hh => by
+      rw [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] at hh
+      have htI := hsub ht
+      obtain ⟨q1, q2⟩ := hclose h hh t htI
+      have e1 := hBe t htI
+      have e2 := hBu (c t + h * δ t) ⟨q1.le, q2⟩
+      have e3 := hδM t htI
+      rw [Real.norm_eq_abs] at e1 e2 ⊢
+      rw [abs_mul, abs_mul]
+      exact mul_le_mul (mul_le_mul e1 e2 (abs_nonneg _) ((abs_nonneg _).trans e1)) e3
+        (abs_nonneg _) (mul_nonneg ((abs_nonneg _).trans e1) ((abs_nonneg _).trans e2)))
+    intervalIntegrable_const
+    (Eventually.of_forall fun t ht h hh => by
+      rw [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs] at hh
+      have hp := hpos h hh t (hsub ht).1
+      have h1 : HasDerivAt (fun x => c t + x * δ t) (δ t) h :=
+        (hasDerivAt_mul_const (δ t)).const_add (c t)
+      exact (((hu _ hp).comp h h1).const_mul (Real.exp (-(ρ - n) * t))).congr_deriv (by ring))
+  have hz := hmaxΦ.hasDerivAt_eq_zero hderiv.2
+  simpa using hz
+
+/-- `G(t) = e^{−(ρ−n)t}u'(c(t))/D(t)` is not strictly increasing between two positive dates
+along an optimal plan (the tent variation of `krx_nec_foc` would gain). -/
+theorem krx_nec_ratio_not_lt {ρ n a0 : ℝ} {u u' r w a c : ℝ → ℝ} (hr : Continuous r)
+    (hu : ∀ y, 0 < y → HasDerivAt u (u' y) y) (hu' : ContinuousOn u' (Ioi 0))
+    (hopt : HouseholdOptimal ρ n u r w a0 a c) {t1 t2 : ℝ} (ht1 : 0 < t1) (ht2 : 0 < t2)
+    (hlt : Real.exp (-(ρ - n) * t1) * u' (c t1) / household_discount n r t1 <
+      Real.exp (-(ρ - n) * t2) * u' (c t2) / household_discount n r t2) : False := by
+  set D := household_discount n r with hD
+  have hDc : Continuous D := household_discount_continuous hr
+  have hDpos : ∀ t, 0 < D t := household_discount_pos n r
+  set G : ℝ → ℝ := fun t => Real.exp (-(ρ - n) * t) * u' (c t) / D t with hG
+  have hGc : ContinuousOn G (Ici 0) :=
+    (((Continuous.continuousOn (by fun_prop)).mul (hu'.comp hopt.1.ccont
+      fun t ht => hopt.1.cpos t ht)).div hDc.continuousOn fun t _ => (hDpos t).ne')
+  set m := (G t1 + G t2) / 2 with hm
+  have hG1 : G t1 < m := by simp only [hm]; linarith
+  have hG2 : m < G t2 := by simp only [hm]; linarith
+  obtain ⟨e1, he1, hb1⟩ := Metric.eventually_nhds_iff.mp
+    (((hGc.continuousAt (Ici_mem_nhds ht1))).eventually (Iio_mem_nhds hG1))
+  obtain ⟨e2, he2, hb2⟩ := Metric.eventually_nhds_iff.mp
+    (((hGc.continuousAt (Ici_mem_nhds ht2))).eventually (Ioi_mem_nhds hG2))
+  set h1 := min e1 (t1 / 2) with hh1
+  set h2 := min e2 (t2 / 2) with hh2
+  have hh1pos : 0 < h1 := lt_min he1 (by linarith)
+  have hh2pos : 0 < h2 := lt_min he2 (by linarith)
+  have hh1t : h1 ≤ t1 / 2 := min_le_right _ _
+  have hh2t : h2 ≤ t2 / 2 := min_le_right _ _
+  set ψ1 := krx_nec_tent t1 h1 with hψ1
+  set ψ2 := krx_nec_tent t2 h2 with hψ2
+  have hψ1G : ∀ s, 0 < ψ1 s → G s < m := fun s hs => by
+    have := krx_nec_tent_pos hs
+    exact hb1 (by rw [Real.dist_eq]; exact lt_of_lt_of_le this (min_le_left _ _))
+  have hψ2G : ∀ s, 0 < ψ2 s → m < G s := fun s hs => by
+    have := krx_nec_tent_pos hs
+    exact hb2 (by rw [Real.dist_eq]; exact lt_of_lt_of_le this (min_le_left _ _))
+  set T0 := t1 + h1 + (t2 + h2) with hT0
+  have hT0pos : 0 < T0 := by positivity
+  have hzero : ∀ {x h : ℝ}, 0 < x → 0 < h → x + h ≤ T0 → ∀ s, T0 ≤ s →
+      krx_nec_tent x h s = 0 := fun hx hh hxT s hs => krx_nec_tent_eq_zero (by
+        rw [abs_of_nonneg (by linarith)]; linarith)
+  have hψ1z : ∀ s, T0 ≤ s → ψ1 s = 0 := hzero ht1 hh1pos (by simp only [hT0]; linarith)
+  have hψ2z : ∀ s, T0 ≤ s → ψ2 s = 0 := hzero ht2 hh2pos (by simp only [hT0]; linarith)
+  have hJ1 : 0 < ∫ s in (0 : ℝ)..T0, ψ1 s :=
+    krx_nec_tent_integral_pos hh1pos ht1.le (by simp only [hT0]; linarith) hT0pos
+  have hJ2 : 0 < ∫ s in (0 : ℝ)..T0, ψ2 s :=
+    krx_nec_tent_integral_pos hh2pos ht2.le (by simp only [hT0]; linarith) hT0pos
+  set J1 := ∫ s in (0 : ℝ)..T0, ψ1 s with hJ1d
+  set J2 := ∫ s in (0 : ℝ)..T0, ψ2 s with hJ2d
+  set κ := J1 / J2 with hκ
+  have hκpos : 0 < κ := div_pos hJ1 hJ2
+  have hψ1c := krx_nec_tent_continuous t1 h1
+  have hψ2c := krx_nec_tent_continuous t2 h2
+  set δ : ℝ → ℝ := fun s => (ψ1 s - κ * ψ2 s) / D s with hδ
+  have hδc : Continuous δ :=
+    (hψ1c.sub (continuous_const.mul hψ2c)).div hDc fun s => (hDpos s).ne'
+  have hint : ∀ {H : ℝ → ℝ}, Continuous H → IntervalIntegrable H volume 0 T0 :=
+    fun hH => hH.intervalIntegrable _ _
+  have hδI : ∫ t in (0 : ℝ)..T0, D t * δ t = 0 := by
+    have : ∫ t in (0 : ℝ)..T0, D t * δ t = ∫ t in (0 : ℝ)..T0, (ψ1 t - κ * ψ2 t) := by
+      refine intervalIntegral.integral_congr fun s _ => ?_
+      simp only [hδ]
+      field_simp [(hDpos s).ne']
+    rw [this, intervalIntegral.integral_sub (hint hψ1c)
+      (hint (H := fun t => κ * ψ2 t) (continuous_const.mul hψ2c)),
+      intervalIntegral.integral_const_mul]
+    simp only [hκ, ← hJ2d]
+    field_simp
+    ring
+  have hfoc := krx_nec_foc hr hu hu' hopt hδc hT0pos
+    (fun t ht => by simp only [hδ, hψ1z t ht, hψ2z t ht]; ring) hδI
+  have hGc' : ContinuousOn G (Icc 0 T0) := hGc.mono Icc_subset_Ici_self
+  have i1 : IntervalIntegrable (fun t => G t * ψ1 t) volume 0 T0 :=
+    (hGc'.mul hψ1c.continuousOn).intervalIntegrable_of_Icc hT0pos.le
+  have i2 : IntervalIntegrable (fun t => κ * (G t * ψ2 t)) volume 0 T0 :=
+    ((hGc'.mul hψ2c.continuousOn).intervalIntegrable_of_Icc hT0pos.le).const_mul κ
+  have hrw : ∫ t in (0 : ℝ)..T0, Real.exp (-(ρ - n) * t) * u' (c t) * δ t =
+      ∫ t in (0 : ℝ)..T0, (G t * ψ1 t - κ * (G t * ψ2 t)) := by
+    refine intervalIntegral.integral_congr fun s _ => ?_
+    simp only [hδ, hG]
+    field_simp [(hDpos s).ne']
+  rw [intervalIntegral.integral_sub i1 i2, intervalIntegral.integral_const_mul] at hrw
+  have hlt1 : ∫ t in (0 : ℝ)..T0, G t * ψ1 t < ∫ t in (0 : ℝ)..T0, m * ψ1 t :=
+    intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt hT0pos
+      (hGc'.mul hψ1c.continuousOn) (continuous_const.mul hψ1c).continuousOn
+      (fun s _ => by
+        rcases (krx_nec_tent_nonneg t1 h1 s).eq_or_lt with h0 | h0
+        · have e : ψ1 s = 0 := h0.symm
+          rw [e]; simp
+        · exact mul_le_mul_of_nonneg_right (hψ1G s h0).le h0.le)
+      ⟨t1, ⟨ht1.le, by simp only [hT0]; linarith⟩, by
+        have hp : 0 < ψ1 t1 := by rw [hψ1, krx_nec_tent_center hh1pos.le]; exact hh1pos
+        exact mul_lt_mul_of_pos_right (hψ1G t1 hp) hp⟩
+  have hlt2 : ∫ t in (0 : ℝ)..T0, m * ψ2 t < ∫ t in (0 : ℝ)..T0, G t * ψ2 t :=
+    intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt hT0pos
+      (continuous_const.mul hψ2c).continuousOn (hGc'.mul hψ2c.continuousOn)
+      (fun s _ => by
+        rcases (krx_nec_tent_nonneg t2 h2 s).eq_or_lt with h0 | h0
+        · have e : ψ2 s = 0 := h0.symm
+          rw [e]; simp
+        · exact mul_le_mul_of_nonneg_right (hψ2G s h0).le h0.le)
+      ⟨t2, ⟨ht2.le, by simp only [hT0]; linarith⟩, by
+        have hp : 0 < ψ2 t2 := by rw [hψ2, krx_nec_tent_center hh2pos.le]; exact hh2pos
+        exact mul_lt_mul_of_pos_right (hψ2G t2 hp) hp⟩
+  rw [intervalIntegral.integral_const_mul] at hlt1 hlt2
+  have hκJ : κ * J2 = J1 := by simp only [hκ]; field_simp
+  have h3 := mul_lt_mul_of_pos_left hlt2 hκpos
+  have h4 : κ * (m * J2) = m * J1 := by rw [← hκJ]; ring
+  rw [hrw] at hfoc
+  linarith
+
+/-- **Euler equation (necessity).** Along a catching-up optimal plan, with `r` continuous and
+`u` differentiable on `(0, ∞)` with continuous derivative `u'`, the present-value marginal
+utility is `e^{−(ρ−n)t}u'(c(t)) = u'(c(0)) exp(−∫_0^t (r − n))` for every `t ≥ 0`. -/
+theorem krx_nec_euler {ρ n a0 : ℝ} {u u' r w a c : ℝ → ℝ} (hr : Continuous r)
+    (hu : ∀ y, 0 < y → HasDerivAt u (u' y) y) (hu' : ContinuousOn u' (Ioi 0))
+    (hopt : HouseholdOptimal ρ n u r w a0 a c) :
+    ∀ t, 0 ≤ t → Real.exp (-(ρ - n) * t) * u' (c t) = u' (c 0) * household_discount n r t := by
+  set D := household_discount n r with hD
+  have hDc : Continuous D := household_discount_continuous hr
+  have hDpos : ∀ t, 0 < D t := household_discount_pos n r
+  set G : ℝ → ℝ := fun t => Real.exp (-(ρ - n) * t) * u' (c t) / D t with hG
+  have hGc : ContinuousOn G (Ici 0) :=
+    (((Continuous.continuousOn (by fun_prop)).mul (hu'.comp hopt.1.ccont
+      fun t ht => hopt.1.cpos t ht)).div hDc.continuousOn fun t _ => (hDpos t).ne')
+  have hpos : ∀ t, 0 < t → G t = G 1 := fun t ht => by
+    rcases lt_trichotomy (G t) (G 1) with h | h | h
+    · exact (krx_nec_ratio_not_lt hr hu hu' hopt ht one_pos h).elim
+    · exact h
+    · exact (krx_nec_ratio_not_lt hr hu hu' hopt one_pos ht h).elim
+  have hG0 : G 0 = G 1 := by
+    have t1 : Tendsto G (𝓝[>] 0) (𝓝 (G 0)) :=
+      ((hGc 0 (mem_Ici.mpr le_rfl)).mono Ioi_subset_Ici_self).tendsto
+    have t2 : Tendsto G (𝓝[>] 0) (𝓝 (G 1)) := by
+      refine tendsto_const_nhds.congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with t ht
+      exact (hpos t ht).symm
+    exact tendsto_nhds_unique t1 t2
+  have hGval : G 0 = u' (c 0) := by
+    simp [hG, hD, household_discount_zero]
+  intro t ht
+  have hGt : G t = u' (c 0) := by
+    rcases ht.eq_or_lt with h | h
+    · rw [← h, hGval]
+    · rw [hpos t h, ← hG0, hGval]
+  have := (hDpos t).ne'
+  simp only [hG] at hGt
+  rw [div_eq_iff this] at hGt
+  exact hGt
+
+/-- **Transversality (lim inf form).** Along a catching-up optimal plan with `u' > 0`, the
+discounted wealth `exp(−∫_0^t (r − n))a(t)` is below any `η > 0` at arbitrarily late dates:
+otherwise extra consumption on `[1/2, 3/2]` worth `η/2` in present value, financed from
+terminal wealth, is feasible and strictly better. -/
+theorem krx_nec_tvc_liminf {ρ n a0 : ℝ} {u u' r w a c : ℝ → ℝ} (hr : Continuous r)
+    (hu : ∀ y, 0 < y → HasDerivAt u (u' y) y) (hu'pos : ∀ y, 0 < y → 0 < u' y)
+    (hopt : HouseholdOptimal ρ n u r w a0 a c) :
+    ∀ η > 0, ∃ᶠ T in atTop, household_discount n r T * a T < η := by
+  obtain ⟨hf, hbest⟩ := hopt
+  intro η hη
+  by_contra hcon
+  rw [not_frequently] at hcon
+  have hge : ∀ᶠ T in atTop, η ≤ household_discount n r T * a T := hcon.mono fun T hT =>
+    not_lt.mp hT
+  set D := household_discount n r with hD
+  have hDc : Continuous D := household_discount_continuous hr
+  have hDpos : ∀ t, 0 < D t := household_discount_pos n r
+  have huc : ContinuousOn u (Ioi 0) := fun y hy => (hu y hy).continuousAt.continuousWithinAt
+  have hmono : StrictMonoOn u (Ioi 0) := by
+    refine strictMonoOn_of_deriv_pos (convex_Ioi 0) huc fun x hx => ?_
+    rw [interior_Ioi] at hx
+    rw [(hu x hx).deriv]
+    exact hu'pos x hx
+  set ψ := krx_nec_tent 1 (1 / 2) with hψ
+  have hψc := krx_nec_tent_continuous 1 (1 / 2)
+  have hJ : 0 < ∫ s in (0 : ℝ)..2, ψ s :=
+    krx_nec_tent_integral_pos (by norm_num) zero_le_one one_le_two two_pos
+  set J := ∫ s in (0 : ℝ)..2, ψ s with hJd
+  set k := η / (2 * J) with hk
+  have hkpos : 0 < k := by positivity
+  set δ : ℝ → ℝ := fun s => k * ψ s / D s with hδ
+  have hδc : Continuous δ := (continuous_const.mul hψc).div hDc fun s => (hDpos s).ne'
+  have hδnn : ∀ s, 0 ≤ δ s := fun s =>
+    div_nonneg (mul_nonneg hkpos.le (krx_nec_tent_nonneg _ _ _)) (hDpos s).le
+  have hψz : ∀ s, 2 ≤ s → ψ s = 0 := fun s hs => krx_nec_tent_eq_zero (by
+    rw [abs_of_nonneg (by linarith)]; linarith)
+  have hδ0 : ∀ s, 2 ≤ s → δ s = 0 := fun s hs => by simp [hδ, hψz s hs]
+  obtain ⟨p0, pd, pT⟩ := krx_nec_perturb (n := n) (w := w) (c := c) (δ := δ) (T0 := 2) hr hδc
+    hδ0 hf.budget
+  have hI : ∫ s in (0 : ℝ)..2, D s * δ s = η / 2 := by
+    have : ∫ s in (0 : ℝ)..2, D s * δ s = ∫ s in (0 : ℝ)..2, k * ψ s := by
+      refine intervalIntegral.integral_congr fun s _ => ?_
+      simp only [hδ]
+      field_simp [(hDpos s).ne']
+    rw [this, intervalIntegral.integral_const_mul, ← hJd, hk]
+    field_simp
+  have hpos : ∀ t, 0 ≤ t → 0 < c t + δ t := fun t ht =>
+    add_pos_of_pos_of_nonneg (hf.cpos t ht) (hδnn t)
+  have hcc' : ContinuousOn (fun t => c t + δ t) (Ici 0) := hf.ccont.add hδc.continuousOn
+  have hfeas : HouseholdFeasible n r w a0 (fun t => a t - (∫ s in (0 : ℝ)..t, D s * δ s) / D t)
+      (fun t => c t + δ t) :=
+    ⟨p0.trans hf.init, hpos, hcc', pd, fun η' hη' => by
+      filter_upwards [hge, eventually_ge_atTop 2] with T hT hT2
+      rw [pT T hT2, hI]
+      linarith⟩
+  -- the gain on `[0, 2]`
+  have hgain : household_objective ρ n u c 2 <
+      household_objective ρ n u (fun t => c t + δ t) 2 := by
+    have hδ1 : 0 < δ 1 := by
+      simp only [hδ, hψ, krx_nec_tent_center (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+      exact div_pos (mul_pos hkpos (by norm_num)) (hDpos 1)
+    refine intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt two_pos
+      (krx_nec_integrand_continuousOn huc (fun t ht => hf.cpos t ht.1)
+        (hf.ccont.mono Icc_subset_Ici_self))
+      (krx_nec_integrand_continuousOn huc (fun t ht => hpos t ht.1)
+        (hcc'.mono Icc_subset_Ici_self)) (fun t ht => ?_) ⟨1, ⟨zero_le_one, one_le_two⟩, ?_⟩
+    · refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
+      exact hmono.monotoneOn (hf.cpos t ht.1.le) (hpos t ht.1.le) (by linarith [hδnn t])
+    · refine mul_lt_mul_of_pos_left ?_ (Real.exp_pos _)
+      exact hmono (hf.cpos 1 zero_le_one) (hpos 1 zero_le_one) (by linarith)
+  set gap := household_objective ρ n u (fun t => c t + δ t) 2 - household_objective ρ n u c 2
+  have hgap : 0 < gap := by simp only [gap]; linarith
+  obtain ⟨T, hT, hT2⟩ := ((hbest _ _ hfeas (gap / 2) (half_pos hgap)).and
+    (eventually_ge_atTop 2)).exists
+  have hsp := krx_nec_objective_split (ρ := ρ) (n := n) huc hf.cpos hf.ccont hpos hcc'
+    zero_le_two hT2 (fun t ht => by simp [hδ0 t ht])
+  simp only [gap] at hgap hT
+  linarith
+
+/-- **Necessity of the household's optimality conditions** (Acemoglu §8.2, MS pp. 314–316: the
+conditions (8.12)–(8.13) and the transversality condition, there obtained from Theorem 7.14).
+Let `u` be differentiable on `(0, ∞)` with continuous positive derivative `u'`, and `r` continuous
+on `[0, ∞)`. For every catching-up optimal plan `(a, c)` there is a costate `μ` with
+`μ = u'(c)` and `μ̇ = −(r − ρ)μ` on `[0, ∞)`; the transversality expression
+`e^{−(ρ−n)t}μ(t)a(t)` is below every `η > 0` at arbitrarily late dates; and it tends to `0`
+whenever the discounted wealth `exp(−∫_0^t (r − n))a(t)` converges. -/
+theorem krx_household_necessity {ρ n a0 : ℝ} {u u' r w a c : ℝ → ℝ}
+    (hr : ContinuousOn r (Ici 0)) (hu : ∀ y, 0 < y → HasDerivAt u (u' y) y)
+    (hu' : ContinuousOn u' (Ioi 0)) (hu'pos : ∀ y, 0 < y → 0 < u' y)
+    (hopt : HouseholdOptimal ρ n u r w a0 a c) :
+    ∃ μ : ℝ → ℝ, (∀ t, 0 ≤ t → μ t = u' (c t)) ∧
+      (∀ t, 0 ≤ t → HasDerivAt μ (-(r t - ρ) * μ t) t) ∧
+      (∀ η > 0, ∃ᶠ T in atTop, Real.exp (-(ρ - n) * T) * μ T * a T < η) ∧
+      ((∃ L, Tendsto (fun t => household_discount n r t * a t) atTop (𝓝 L)) →
+        Tendsto (fun t => Real.exp (-(ρ - n) * t) * μ t * a t) atTop (𝓝 0)) := by
+  set R := krx_nec_rext r with hRd
+  have hRc : Continuous R := krx_nec_rext_continuous hr
+  have hR : ∀ t, 0 ≤ t → R t = r t := fun t ht => krx_nec_rext_eq ht
+  have hoptR := krx_nec_optimal_congr hR hopt
+  have heul := krx_nec_euler hRc hu hu' hoptR
+  have htvc := krx_nec_tvc_liminf hRc hu hu'pos hoptR
+  set D := household_discount n R with hD
+  set K := u' (c 0) with hK
+  have hKpos : 0 < K := hu'pos _ (hopt.1.cpos 0 le_rfl)
+  set μ : ℝ → ℝ := fun t => K * D t * Real.exp ((ρ - n) * t) with hμ
+  have hμe : ∀ t, Real.exp (-(ρ - n) * t) * μ t = K * D t := fun t => by
+    simp only [hμ]
+    have : Real.exp (-(ρ - n) * t) * Real.exp ((ρ - n) * t) = 1 := by
+      rw [← Real.exp_add, ← Real.exp_zero]; congr 1; ring
+    linear_combination (K * D t) * this
+  have hμu : ∀ t, 0 ≤ t → μ t = u' (c t) := fun t ht => by
+    have h1 := heul t ht
+    have h2 := hμe t
+    have hpos := Real.exp_pos (-(ρ - n) * t)
+    have : Real.exp (-(ρ - n) * t) * (μ t - u' (c t)) = 0 := by linarith
+    rcases mul_eq_zero.mp this with h | h
+    · exact absurd h hpos.ne'
+    · linarith
+  have hDR : ∀ t, 0 ≤ t → D t = household_discount n r t := fun t ht =>
+    krx_nec_discount_congr hR ht
+  refine ⟨μ, hμu, fun t ht => ?_, fun η hη => ?_, fun ⟨L, hL⟩ => ?_⟩
+  · have he : HasDerivAt (fun s => Real.exp ((ρ - n) * s)) (Real.exp ((ρ - n) * t) * (ρ - n)) t :=
+      by simpa using ((hasDerivAt_id t).const_mul (ρ - n)).exp
+    have := ((household_discount_hasDerivAt (n := n) hRc t).const_mul K).mul he
+    refine this.congr_deriv ?_
+    simp only [hμ, hR t ht]
+    ring
+  · have h := htvc (η / K) (div_pos hη hKpos)
+    refine h.mono fun T hT => ?_
+    rw [hμe T]
+    have := mul_lt_mul_of_pos_left hT hKpos
+    rw [mul_div_cancel₀ _ hKpos.ne'] at this
+    linarith
+  · have hLR : Tendsto (fun t => D t * a t) atTop (𝓝 L) := by
+      refine hL.congr' ?_
+      filter_upwards [eventually_ge_atTop 0] with t ht
+      rw [hDR t ht]
+    have hL0 : L ≤ 0 := by
+      refine le_of_forall_pos_le_add fun η hη => ?_
+      by_contra hc
+      push Not at hc
+      have hev := hLR.eventually (lt_mem_nhds (by linarith : η < L))
+      obtain ⟨T, h1, h2⟩ := ((htvc η hη).and_eventually hev).exists
+      linarith
+    have hL0' : 0 ≤ L := by
+      refine le_of_forall_pos_le_add fun η hη => ?_
+      have hnpg := hoptR.1.npg η hη
+      have := ge_of_tendsto hLR hnpg
+      linarith
+    have hLz : L = 0 := le_antisymm hL0 hL0'
+    rw [hLz] at hLR
+    have := hLR.const_mul K
+    rw [mul_zero] at this
+    refine this.congr' ?_
+    filter_upwards with t
+    rw [hμe t]
+    ring
+
+/-- **Reduction of the Kongsamut–Rebelo–Xie household** (Acemoglu §20.1, MS p. 818, Exercise
+20.3 (2)). With prices constant at `p^A, p^S > 0` on `[0, ∞)`, an optimal plan whose
+bundle is the Stone–Geary bundle of its supernumerary expenditure `Z` is an optimal plan of the
+one-good household with utility the reduced utility `v`, wage `w − (p^Aγ^A − p^Sγ^S)` and
+consumption `Z`. -/
+theorem krx_householdOptimal_reduce {θ ρ n ηA ηM ηS γA γS pA pS a0 : ℝ}
+    {r w pAt pSt a cA cM cS : ℝ → ℝ} (hA : 0 < ηA) (hM : 0 < ηM) (hS : 0 < ηS)
+    (hpA : 0 < pA) (hpS : 0 < pS) (hpAt : ∀ t, 0 ≤ t → pAt t = pA)
+    (hpSt : ∀ t, 0 ≤ t → pSt t = pS)
+    (hopt : krx_HouseholdOptimal θ ρ n ηA ηM ηS γA γS r w pAt pSt a0 a cA cM cS)
+    (hcA : ∀ t, 0 ≤ t → cA t = stoneGeary_demandA ηA ηM ηS γA pA
+      (stoneGeary_supernumerary γA γS pA pS (cA t) (cM t) (cS t)))
+    (hcM : ∀ t, 0 ≤ t → cM t = stoneGeary_demandM ηA ηM ηS
+      (stoneGeary_supernumerary γA γS pA pS (cA t) (cM t) (cS t)))
+    (hcS : ∀ t, 0 ≤ t → cS t = stoneGeary_demandS ηA ηM ηS γS pS
+      (stoneGeary_supernumerary γA γS pA pS (cA t) (cM t) (cS t))) :
+    HouseholdOptimal ρ n (stoneGeary_reducedUtility θ ηA ηM ηS γA γS pA pS) r
+      (fun t => w t - (pA * γA - pS * γS)) a0 a
+      (fun t => stoneGeary_supernumerary γA γS pA pS (cA t) (cM t) (cS t)) := by
+  have hs : 0 < ηA + ηM + ηS := by linarith
+  obtain ⟨hf, hbest⟩ := hopt
+  set Z : ℝ → ℝ := fun t => stoneGeary_supernumerary γA γS pA pS (cA t) (cM t) (cS t) with hZ
+  have hZpos : ∀ t, 0 ≤ t → 0 < Z t := fun t ht => by
+    simp only [hZ, stoneGeary_supernumerary]
+    have := mul_pos hpA (sub_pos.mpr (hf.cA_pos t ht))
+    have := mul_pos hpS (hf.cS_pos t ht)
+    have := hf.cM_pos t ht
+    linarith
+  have hZc : ContinuousOn Z (Ici 0) := by
+    simp only [hZ, stoneGeary_supernumerary]
+    exact ((continuousOn_const.mul (hf.cA_cont.sub continuousOn_const)).add hf.cM_cont).add
+      (continuousOn_const.mul (hf.cS_cont.add continuousOn_const))
+  refine ⟨⟨hf.init, hZpos, hZc, fun t ht => ?_, hf.npg⟩, fun a' Z' hf' ε hε => ?_⟩
+  · convert hf.budget t ht using 1
+    rw [hpAt t ht, hpSt t ht]
+    simp only [hZ, stoneGeary_supernumerary]
+    ring
+  obtain ⟨hdA, hdM, hdS⟩ := stoneGeary_demand_continuousOn (ηA := ηA) (ηM := ηM) (ηS := ηS)
+    (γA := γA) (γS := γS) (pA := fun _ => pA) (pS := fun _ => pS) continuousOn_const
+    continuousOn_const hf'.ccont (fun _ _ => hpA.ne') (fun _ _ => hpS.ne') hs.ne'
+  have hfeas : krx_HouseholdFeasible γA γS n a0 r w pAt pSt a'
+      (fun t => stoneGeary_demandA ηA ηM ηS γA pA (Z' t))
+      (fun t => stoneGeary_demandM ηA ηM ηS (Z' t))
+      (fun t => stoneGeary_demandS ηA ηM ηS γS pS (Z' t)) :=
+    ⟨hf'.init,
+      fun t ht => (stoneGeary_demand_pos (γA := γA) (γS := γS) hA hM hS hpA hpS
+        (hf'.cpos t ht)).1,
+      fun t ht => (stoneGeary_demand_pos (γA := γA) (γS := γS) hA hM hS hpA hpS
+        (hf'.cpos t ht)).2.1,
+      fun t ht => (stoneGeary_demand_pos (γA := γA) (γS := γS) hA hM hS hpA hpS
+        (hf'.cpos t ht)).2.2,
+      hdA, hdM, hdS, fun t ht => by
+        convert hf'.budget t ht using 1
+        rw [hpAt t ht, hpSt t ht, stoneGeary_demand_expenditure hA hM hS hpA hpS]
+        ring, hf'.npg⟩
+  filter_upwards [hbest _ _ _ _ hfeas ε hε, eventually_ge_atTop (0 : ℝ)] with T hT hT0
+  have e1 : krx_objective θ ρ n ηA ηM ηS γA γS
+      (fun t => stoneGeary_demandA ηA ηM ηS γA pA (Z' t))
+      (fun t => stoneGeary_demandM ηA ηM ηS (Z' t))
+      (fun t => stoneGeary_demandS ηA ηM ηS γS pS (Z' t)) T =
+      household_objective ρ n (stoneGeary_reducedUtility θ ηA ηM ηS γA γS pA pS) Z' T := rfl
+  have e2 : krx_objective θ ρ n ηA ηM ηS γA γS cA cM cS T =
+      household_objective ρ n (stoneGeary_reducedUtility θ ηA ηM ηS γA γS pA pS) Z T := by
+    unfold krx_objective household_objective stoneGeary_reducedUtility
+    refine intervalIntegral.integral_congr fun t ht => ?_
+    rw [uIcc_of_le hT0] at ht
+    simp only [hZ]
+    rw [← hcA t ht.1, ← hcM t ht.1, ← hcS t ht.1]
+  rw [e1, e2] at hT
+  exact hT
+
+end HouseholdNecessity
+
+end Acemoglu.StructuralChange
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Kongsamut–Rebelo–Xie: necessity of the household's maximum-principle conditions
+
+Acemoglu, *Introduction to Modern Economic Growth*, §20.1, MS pp. 816–820 (Propositions
+20.2–20.4, Exercises 20.4 (1), 20.5). The first pass took the household's reduced costate and
+transversality conditions (`krx_MaxPrinciple`) as a per-path hypothesis. Here they are derived
+from household optimality (`krx_Equilibrium.household`), by the direct variational arguments of
+`HouseholdNecessity` (no Pontryagin principle).
+
+* `krx_deriv_continuousOn`: `f'` is continuous on `(0, ∞)` for `f` strictly concave and
+  differentiable there (monotone + Darboux), so the equilibrium interest rate is continuous on
+  `[0, ∞)` (`krx_r_continuousOn`).
+* `krx_equilibrium_necessity`: in every equilibrium (standing assumptions on `f`), the costate
+  `μ = A Z^{−ε}` obeys `μ̇ = −(r − ρ)μ` on `[0, ∞)` (Euler equation); the transversality
+  expression has lim inf `0`; it tends to `0` if the discounted per-capita capital
+  `exp(−∫_0^t (r − n)) K/L` converges.
+* `krx_maxPrinciple_of_equilibrium`, `krx_maxPrinciple_iff_converges`: an equilibrium satisfies
+  `krx_MaxPrinciple` iff its discounted per-capita capital converges.
+* `krx_maxPrinciple_of_cgp`: **every constant growth path satisfies `krx_MaxPrinciple`**, with
+  no further hypothesis (along a CGP the transversality expression is `C e^{βt}`, and lim inf `0`
+  forces `β < 0`).
+* Unconditional versions of the results that assumed `krx_MaxPrinciple`:
+  `krx_cgp_necessary_unconditional`, `proposition_20_4_unconditional`,
+  `exercise_20_5_unconditional`, `equation_20_22_unconditional`,
+  `krx_cgp_employment_unconditional`, `krx_cgp_capital_share_unconditional`,
+  `proposition_20_3_unconditional`, `exercise_20_4_1_unconditional` (no BGP at all when
+  `g ≠ 0` and `γ^A > 0` or `γ^S > 0`), and `proposition_20_2_unconditional` (the corrected
+  Euler equation (20.18) in every equilibrium).
+-/
+
+namespace Acemoglu.StructuralChange
+
+open Set Filter Topology MeasureTheory AKMM.ContinuousTime Acemoglu.NeoclassicalGrowth
+
+section KRXNecessity
+
+/-- For `f` strictly concave on `[0, ∞)` and differentiable on `(0, ∞)`, `f'` is continuous on
+`(0, ∞)`: it is monotone, and by Darboux's theorem its image of `(0, ∞)` is an interval. -/
+theorem krx_deriv_continuousOn {f : ℝ → ℝ} (hconc : StrictConcaveOn ℝ (Ici 0) f)
+    (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ f k) : ContinuousOn (deriv f) (Ioi 0) := by
+  have hanti : StrictAntiOn (deriv f) (Ioi 0) :=
+    (hconc.subset Ioi_subset_Ici_self (convex_Ioi 0)).strictAntiOn_deriv fun k hk => hdiff k hk
+  have himg : OrdConnected (deriv f '' Ioi 0) :=
+    (convex_Ioi (0 : ℝ)).ordConnected.image_deriv fun x hx => hdiff x hx
+  have hmono : MonotoneOn (fun y => -deriv f y) (Ioi 0) := fun a ha b hb hab =>
+    neg_le_neg (hanti.antitoneOn ha hb hab)
+  have hmid : ∀ p q v : ℝ, 0 < p → 0 < q → deriv f p ≤ v → v ≤ deriv f q →
+      ∃ c ∈ Ioi (0 : ℝ), deriv f c = v := fun p q v hp hq h1 h2 => by
+    obtain ⟨c, hc, hcv⟩ := himg.out ⟨p, hp, rfl⟩ ⟨q, hq, rfl⟩ ⟨h1, h2⟩
+    exact ⟨c, hc, hcv⟩
+  intro x hx
+  have hx0 : (0 : ℝ) < x := hx
+  have hc : ContinuousAt (fun y => -deriv f y) x := by
+    refine continuousAt_of_monotoneOn_of_exists_between hmono (Ioi_mem_nhds hx0) ?_ ?_
+    · intro b hb
+      have hlt : deriv f x < deriv f (x / 2) := hanti (half_pos hx0) hx0 (by linarith)
+      have hb1 : b ≤ max b (-deriv f (x / 2)) := le_max_left _ _
+      have hb2 : -deriv f (x / 2) ≤ max b (-deriv f (x / 2)) := le_max_right _ _
+      have hb3 : max b (-deriv f (x / 2)) < -deriv f x := max_lt hb (by linarith)
+      obtain ⟨c, hc, hcv⟩ := hmid x (x / 2) (-((max b (-deriv f (x / 2)) + -deriv f x) / 2))
+        hx0 (half_pos hx0) (by linarith) (by linarith)
+      refine ⟨c, hc, ?_⟩
+      simp only [hcv, neg_neg, mem_Ioo]
+      constructor <;> linarith
+    · intro b hb
+      have hlt : deriv f (2 * x) < deriv f x :=
+        hanti hx0 (show (0 : ℝ) < 2 * x by linarith) (by linarith)
+      have hb1 : min b (-deriv f (2 * x)) ≤ b := min_le_left _ _
+      have hb2 : min b (-deriv f (2 * x)) ≤ -deriv f (2 * x) := min_le_right _ _
+      have hb3 : -deriv f x < min b (-deriv f (2 * x)) := lt_min hb (by linarith)
+      obtain ⟨c, hc, hcv⟩ := hmid (2 * x) x (-((min b (-deriv f (2 * x)) + -deriv f x) / 2))
+        (by linarith) hx0 (by linarith) (by linarith)
+      refine ⟨c, hc, ?_⟩
+      simp only [hcv, neg_neg, mem_Ioo]
+      constructor <;> linarith
+  have h2 : ContinuousAt (fun y => -(-deriv f y)) x := hc.neg
+  exact (h2.congr (Eventually.of_forall fun y => neg_neg (deriv f y))).continuousWithinAt
+
+/-- In every equilibrium (standing assumptions on `f`) the interest rate is continuous on
+`[0, ∞)`: `r = B^M f'(K/(XL))` there. -/
+theorem krx_r_continuousOn {E : krx_Economy} {P : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (h : krx_Equilibrium E P) :
+    ContinuousOn P.r (Ici 0) := by
+  have hF := krx_equilibrium_facts hE hconc hdiff hfpos hf0 h
+  have hfc := krx_deriv_continuousOn hconc hdiff
+  have hkc : ContinuousOn (fun t => P.K t / (krx_X E t * krx_L E t)) (Ici 0) := fun t ht =>
+    ((h.manufacturing t ht).continuousAt.div ((krx_X_hasDerivAt E t).continuousAt.mul
+      (krx_L_hasDerivAt E t).continuousAt)
+      (mul_pos (krx_X_pos hE t) (krx_L_pos hE t)).ne').continuousWithinAt
+  have hc : ContinuousOn (fun t => E.BM * deriv E.f (P.K t / (krx_X E t * krx_L E t)))
+      (Ici 0) := continuousOn_const.mul (hfc.comp hkc fun t ht => (hF t ht).2.2.2.2.2.1)
+  refine hc.congr fun t ht => ?_
+  rw [h.rM t ht, (hF t ht).2.1]
+
+/-- **Necessity of the household's conditions in every equilibrium** (Acemoglu §20.1,
+MS pp. 818–819). Let `f` be strictly concave on `[0, ∞)`, differentiable with `f' > 0` on
+`(0, ∞)`, `f(0) ≥ 0`. In every competitive equilibrium there is a costate `μ` with
+`μ = A Z^{−ε}` and `μ̇ = −(r − ρ)μ` on `[0, ∞)`; the transversality expression
+`e^{−(ρ−n)t}μ(t)K(t)/L(t)` is below every `η > 0` at arbitrarily late dates; and it tends to `0`
+whenever the discounted per-capita capital `exp(−∫_0^t (r − n)) K(t)/L(t)` converges. -/
+theorem krx_equilibrium_necessity {E : krx_Economy} {P : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (h : krx_Equilibrium E P) :
+    ∃ μ : ℝ → ℝ, (∀ t, 0 ≤ t → μ t = krx_scale E * krx_Z E P t ^ (-krx_ε E)) ∧
+      (∀ t, 0 ≤ t → HasDerivAt μ (-(P.r t - E.ρ) * μ t) t) ∧
+      (∀ η > 0, ∃ᶠ T in atTop, Real.exp (-(E.ρ - E.n) * T) * μ T * (P.K T / krx_L E T) < η) ∧
+      ((∃ L, Tendsto (fun t => household_discount E.n P.r t * (P.K t / krx_L E t)) atTop
+          (𝓝 L)) →
+        Tendsto (fun t => Real.exp (-(E.ρ - E.n) * t) * μ t * (P.K t / krx_L E t)) atTop
+          (𝓝 0)) := by
+  have hF := krx_equilibrium_facts hE hconc hdiff hfpos hf0 h
+  have hA := hE.ηA_pos
+  have hM := hE.ηM_pos
+  have hS := hE.ηS_pos
+  have hpA := krx_pA_pos hE
+  have hpS := krx_pS_pos hE
+  have hred := krx_householdOptimal_reduce (θ := E.θ) hA hM hS hpA hpS
+    (fun t ht => (hF t ht).2.2.2.1) (fun t ht => (hF t ht).2.2.2.2.1) h.household
+    (fun t ht => (hF t ht).2.2.2.2.2.2.2.1) (fun t ht => (hF t ht).2.2.2.2.2.2.2.2.1)
+    (fun t ht => (hF t ht).2.2.2.2.2.2.2.2.2)
+  have hu'c : ContinuousOn (fun y : ℝ => krx_scale E * y ^ (-krx_ε E)) (Ioi 0) :=
+    continuousOn_const.mul (continuousOn_id.rpow_const fun y hy => Or.inl (ne_of_gt hy))
+  obtain ⟨μ, hμ, hμd, hlim, htvc⟩ := krx_household_necessity
+    (u' := fun y => krx_scale E * y ^ (-krx_ε E))
+    (krx_r_continuousOn hE hconc hdiff hfpos hf0 h)
+    (fun y hy => stoneGeary_reducedUtility_hasDerivAt hE.θ_ne_one hA hM hS hpA hpS hy) hu'c
+    (fun y hy => mul_pos (stoneGeary_scale_pos hA hM hS hpA hpS) (Real.rpow_pos_of_pos hy _))
+    hred
+  exact ⟨μ, hμ, hμd, hlim, htvc⟩
+
+/-- An equilibrium whose discounted per-capita capital converges satisfies the household's
+maximum-principle conditions. -/
+theorem krx_maxPrinciple_of_equilibrium {E : krx_Economy} {P : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (h : krx_Equilibrium E P)
+    (hconv : ∃ L, Tendsto (fun t => household_discount E.n P.r t * (P.K t / krx_L E t)) atTop
+      (𝓝 L)) : krx_MaxPrinciple E P := by
+  obtain ⟨μ, hμ, hμd, -, htvc⟩ := krx_equilibrium_necessity hE hconc hdiff hfpos hf0 h
+  exact ⟨μ, hμ, hμd, htvc hconv⟩
+
+/-- **`krx_MaxPrinciple` characterised.** An equilibrium satisfies the household's
+maximum-principle conditions iff its discounted per-capita capital
+`exp(−∫_0^t (r − n)) K(t)/L(t)` converges (and then the limit is `0`). -/
+theorem krx_maxPrinciple_iff_converges {E : krx_Economy} {P : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (h : krx_Equilibrium E P) :
+    krx_MaxPrinciple E P ↔
+      ∃ L, Tendsto (fun t => household_discount E.n P.r t * (P.K t / krx_L E t)) atTop
+        (𝓝 L) := by
+  refine ⟨fun ⟨μ, hμ, hμd, htvc⟩ => ⟨0, ?_⟩,
+    krx_maxPrinciple_of_equilibrium hE hconc hdiff hfpos hf0 h⟩
+  have hF := krx_equilibrium_facts hE hconc hdiff hfpos hf0 h
+  set R := krx_nec_rext P.r with hRd
+  have hRc : Continuous R := krx_nec_rext_continuous (krx_r_continuousOn hE hconc hdiff hfpos hf0 h)
+  have hR : ∀ t, 0 ≤ t → R t = P.r t := fun t ht => krx_nec_rext_eq ht
+  have hμdR : ∀ t, 0 ≤ t → HasDerivAt μ (-(R t - E.ρ) * μ t) t := fun t ht => by
+    rw [hR t ht]; exact hμd t ht
+  have hμ0 : 0 < μ 0 := by
+    rw [hμ 0 le_rfl]
+    exact mul_pos (stoneGeary_scale_pos hE.ηA_pos hE.ηM_pos hE.ηS_pos (krx_pA_pos hE)
+      (krx_pS_pos hE)) (Real.rpow_pos_of_pos (hF 0 le_rfl).2.2.2.2.2.2.1 _)
+  have h1 := htvc.const_mul (μ 0)⁻¹
+  rw [mul_zero] at h1
+  refine h1.congr' ?_
+  filter_upwards [eventually_ge_atTop 0] with t ht
+  rw [(household_costate_formula (n := E.n) hRc hμdR ht).2, krx_nec_discount_congr hR ht]
+  field_simp
+
+/-- **Every constant growth path satisfies the household's maximum-principle conditions**
+(standing assumptions on `f`). The Euler equation holds in every equilibrium; along a CGP, `Z`
+grows at a constant rate, so `r` and `k = K/(XL)` are constant for `t > 0` and the transversality
+expression is `C e^{βt}` with `C > 0`; its lim inf being `0` forces `β < 0`. -/
+theorem krx_maxPrinciple_of_cgp {E : krx_Economy} {P : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (hcgp : krx_CGP E P) :
+    krx_MaxPrinciple E P := by
+  obtain ⟨h, gc, hgc⟩ := hcgp
+  obtain ⟨μ, hμ, hμd, hlim, -⟩ := krx_equilibrium_necessity hE hconc hdiff hfpos hf0 h
+  refine ⟨μ, hμ, hμd, ?_⟩
+  have hA := hE.ηA_pos
+  have hM := hE.ηM_pos
+  have hS := hE.ηS_pos
+  have hs : 0 < E.ηA + E.ηM + E.ηS := by linarith
+  have hpA := krx_pA_pos hE
+  have hpS := krx_pS_pos hE
+  have hBM := hE.BM_pos
+  have hε := hE.ε_pos
+  have hF := krx_equilibrium_facts hE hconc hdiff hfpos hf0 h
+  set Z := krx_Z E P with hZdef
+  set kk : ℝ → ℝ := fun t => P.K t / (krx_X E t * krx_L E t) with hkk
+  have hZpos : ∀ t, 0 ≤ t → 0 < Z t := fun t ht => (hF t ht).2.2.2.2.2.2.1
+  -- `Z` grows at the constant rate `gZ = gc/Ση`
+  have hcZ : ∀ t, 0 ≤ t → krx_c E P t =
+      stoneGeary_kappa E.ηA E.ηM E.ηS (krx_pA E) (krx_pS E) * Z t ^ (E.ηA + E.ηM + E.ηS) :=
+    fun t ht => by
+      obtain ⟨-, -, -, -, -, -, -, f1, f2, f3⟩ := hF t ht
+      simp only [krx_c]
+      rw [f1, f2, f3]
+      exact stoneGeary_aggregator_demand hA hM hS hpA hpS (hZpos t ht)
+  set gZ := gc / (E.ηA + E.ηM + E.ηS) with hgZ
+  have hZexp : ∀ t, 0 ≤ t → Z t = Z 0 * Real.exp (gZ * t) := fun t ht => by
+    have e := hgc t ht
+    rw [hcZ t ht, hcZ 0 le_rfl, mul_assoc] at e
+    have e2 := mul_left_cancel₀ (stoneGeary_kappa_pos hA hM hS hpA hpS).ne' e
+    have h1 : Z t = (Z t ^ (E.ηA + E.ηM + E.ηS)) ^ (E.ηA + E.ηM + E.ηS)⁻¹ :=
+      (Real.rpow_rpow_inv (hZpos t ht).le hs.ne').symm
+    rw [h1, e2, Real.mul_rpow (Real.rpow_pos_of_pos (hZpos 0 le_rfl) _).le (Real.exp_pos _).le,
+      Real.rpow_rpow_inv (hZpos 0 le_rfl).le hs.ne', ← Real.exp_mul]
+    congr 2
+    simp only [hgZ]
+    field_simp
+  -- Euler: `r = ρ + ε gZ` for `t > 0`, so `k` is constant there
+  have hZd : ∀ t, 0 < t → HasDerivAt Z (gZ * Z t) t := fun t ht => by
+    have h1 := ((hasDerivAt_id' t).const_mul gZ).exp.const_mul (Z 0)
+    refine (h1.congr_of_eventuallyEq ?_).congr_deriv ?_
+    · filter_upwards [Ioi_mem_nhds ht] with s hs
+      exact hZexp s (le_of_lt hs)
+    · rw [hZexp t ht.le]; ring
+  have hr : ∀ t, 0 < t → P.r t = E.ρ + krx_ε E * gZ := fun t ht => by
+    have h1 := (equation_20_18 (ηA := E.ηA) (ηM := E.ηM) (ηS := E.ηS)
+      (stoneGeary_scale_pos (θ := E.θ) hA hM hS hpA hpS) hε.ne' hZpos hμ hμd ht).1
+    have h2 := h1.unique (hZd t ht)
+    have hZt := hZpos t ht.le
+    field_simp at h2
+    simp only [krx_ε]
+    linarith
+  have hkpos : ∀ t, 0 ≤ t → 0 < kk t := fun t ht => (hF t ht).2.2.2.2.2.1
+  have hrk : ∀ t, 0 ≤ t → P.r t = E.BM * deriv E.f (kk t) := fun t ht => by
+    rw [h.rM t ht, (hF t ht).2.1]
+  have hanti : StrictAntiOn (deriv E.f) (Ioi 0) :=
+    (hconc.subset Ioi_subset_Ici_self (convex_Ioi 0)).strictAntiOn_deriv fun k hk => hdiff k hk
+  set kbar := kk 1 with hkbar
+  have hkconst : ∀ t, 0 < t → kk t = kbar := fun t ht => by
+    have e : E.BM * deriv E.f (kk t) = E.BM * deriv E.f (kk 1) := by
+      rw [← hrk t ht.le, ← hrk 1 zero_le_one, hr t ht, hr 1 one_pos]
+    exact hanti.injOn (hkpos t ht.le) (hkpos 1 zero_le_one) (mul_left_cancel₀ hBM.ne' e)
+  have hkb : 0 < kbar := hkpos 1 zero_le_one
+  have hKL : ∀ t, 0 < t → P.K t / krx_L E t = kbar * krx_X E t := fun t ht => by
+    have e := hkconst t ht
+    simp only [hkk] at e
+    rw [← e]
+    field_simp [(krx_X_pos hE t).ne', (krx_L_pos hE t).ne']
+  -- the transversality expression is `C e^{βt}`
+  have hZ0 := hZpos 0 le_rfl
+  set β := -(E.ρ - E.n) - krx_ε E * gZ + E.g with hβ
+  set C := krx_scale E * Z 0 ^ (-krx_ε E) * kbar * E.X0 with hC
+  have hCpos : 0 < C := by
+    have := stoneGeary_scale_pos (θ := E.θ) hA hM hS hpA hpS
+    have := Real.rpow_pos_of_pos hZ0 (-krx_ε E)
+    have := hE.X0_pos
+    simp only [hC, krx_scale]
+    positivity
+  have hform : ∀ t, 0 < t → Real.exp (-(E.ρ - E.n) * t) * μ t * (P.K t / krx_L E t) =
+      C * Real.exp (β * t) := fun t ht => by
+    rw [hμ t ht.le, hKL t ht, hZexp t ht.le, Real.mul_rpow hZ0.le (Real.exp_pos _).le,
+      ← Real.exp_mul]
+    simp only [hC, hβ, krx_X]
+    rw [show (-(E.ρ - E.n) - krx_ε E * gZ + E.g) * t =
+        -(E.ρ - E.n) * t + gZ * t * -krx_ε E + E.g * t by ring, Real.exp_add, Real.exp_add]
+    ring
+  have hβneg : β < 0 := by
+    by_contra hb
+    push Not at hb
+    obtain ⟨T, hT, hT0⟩ := ((hlim C hCpos).and_eventually (eventually_gt_atTop 0)).exists
+    rw [hform T hT0] at hT
+    have : 1 ≤ Real.exp (β * T) := Real.one_le_exp (mul_nonneg hb hT0.le)
+    nlinarith
+  have h1 := (krx_exp_neg_tendsto (d := -β) (by linarith)).const_mul C
+  rw [mul_zero] at h1
+  refine h1.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with t ht
+  rw [hform t ht, neg_neg]
+
+/-- Acemoglu, Proposition 20.4 ("only if"; Exercise 20.5 (1)), with `g ≠ 0`, **unconditional**:
+every CGP has (20.21), a constant `k ≡ k̄` with `B^M f'(k̄) = ρ + εg`, and `Z` growing at `g`
+(`krx_cgp_necessary` without the hypothesis `krx_MaxPrinciple`). -/
+theorem krx_cgp_necessary_unconditional {E : krx_Economy} {P : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (hg : E.g ≠ 0)
+    (hcgp : krx_CGP E P) :
+    krx_Δ E = 0 ∧ ∃ kbar : ℝ, 0 < kbar ∧ E.BM * deriv E.f kbar = E.ρ + krx_ε E * E.g ∧
+      (∀ t, 0 ≤ t → P.K t = kbar * krx_X E t * krx_L E t) ∧
+      ∀ t, 0 ≤ t → krx_Z E P t = krx_Z E P 0 * Real.exp (E.g * t) :=
+  krx_cgp_necessary hE hconc hdiff hfpos hf0 hg hcgp
+    (krx_maxPrinciple_of_cgp hE hconc hdiff hfpos hf0 hcgp)
+
+/-- Acemoglu, Proposition 20.4 (1), MS p. 819, **unconditional**: with `g ≠ 0`, if a CGP
+exists then (20.21) `γ^A/B^A = γ^S/B^S` holds. -/
+theorem proposition_20_4_unconditional {E : krx_Economy} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (hg : E.g ≠ 0) :
+    (∃ P, krx_CGP E P) → E.γA / E.BA = E.γS / E.BS := fun ⟨_, hP⟩ =>
+  (krx_Δ_eq_zero_iff hE).mp (krx_cgp_necessary_unconditional hE hconc hdiff hfpos hf0 hg hP).1
+
+/-- Acemoglu, Exercise 20.5, MS p. 845, **unconditional** (`exercise_20_5` without
+`krx_MaxPrinciple`). -/
+theorem exercise_20_5_unconditional {E : krx_Economy} {P : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (hg : E.g ≠ 0)
+    (hcgp : krx_CGP E P) :
+    ∃ kstar, 0 < kstar ∧ E.BM * deriv E.f kstar = E.ρ + krx_ε E * E.g ∧
+      (∀ k, 0 < k → E.BM * deriv E.f k = E.ρ + krx_ε E * E.g → k = kstar) ∧
+      (∀ t, 0 ≤ t → P.K t / (krx_X E t * krx_L E t) = kstar) ∧
+      (E.ηA + E.ηM + E.ηS = 1 → krx_ε E = E.θ) :=
+  exercise_20_5 hE hconc hdiff hfpos hf0 hg hcgp
+    (krx_maxPrinciple_of_cgp hE hconc hdiff hfpos hf0 hcgp)
+
+/-- Acemoglu, (20.22), MS p. 820, **unconditional**: in every CGP (`g ≠ 0`),
+`ċ^A = g(c^A − γ^A)`, `ċ^M = g c^M`, `ċ^S = g(c^S + γ^S)` at every `t > 0`. -/
+theorem equation_20_22_unconditional {E : krx_Economy} {P : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (hg : E.g ≠ 0)
+    (hcgp : krx_CGP E P) {t : ℝ} (ht : 0 < t) :
+    HasDerivAt P.cA (E.g * (P.cA t - E.γA)) t ∧ HasDerivAt P.cM (E.g * P.cM t) t ∧
+      HasDerivAt P.cS (E.g * (P.cS t + E.γS)) t :=
+  equation_20_22 hE hconc hdiff hfpos hf0 hg hcgp
+    (krx_maxPrinciple_of_cgp hE hconc hdiff hfpos hf0 hcgp) ht
+
+/-- Acemoglu, Proposition 20.4, MS p. 820, sectoral employment (corrected), **unconditional**
+(`krx_cgp_employment` without `krx_MaxPrinciple`). -/
+theorem krx_cgp_employment_unconditional {E : krx_Economy} {P : krx_Path}
+    (hE : krx_Admissible E) (hconc : StrictConcaveOn ℝ (Ici 0) E.f)
+    (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k) (hfpos : ∀ k, 0 < k → 0 < deriv E.f k)
+    (hf0 : 0 ≤ E.f 0) (hg : E.g ≠ 0) (hcgp : krx_CGP E P) {kstar t : ℝ}
+    (hk : ∀ s, 0 ≤ s → P.K s / (krx_X E s * krx_L E s) = kstar) (ht : 0 < t) :
+    HasDerivAt P.LA (E.n * P.LA t - E.g * (E.γA * krx_L E t /
+        (E.BA * krx_X E t * E.f kstar))) t ∧
+      HasDerivAt P.LM (E.n * P.LM t) t ∧
+      HasDerivAt P.LS (E.n * P.LS t + E.g * (E.γS * krx_L E t /
+        (E.BS * krx_X E t * E.f kstar))) t :=
+  krx_cgp_employment hE hconc hdiff hfpos hf0 hg hcgp
+    (krx_maxPrinciple_of_cgp hE hconc hdiff hfpos hf0 hcgp) hk ht
+
+/-- Acemoglu, Proposition 20.4, MS p. 820 (constant interest rate and capital share),
+**unconditional** (`krx_cgp_capital_share` without `krx_MaxPrinciple`). -/
+theorem krx_cgp_capital_share_unconditional {E : krx_Economy} {P : krx_Path}
+    (hE : krx_Admissible E) (hconc : StrictConcaveOn ℝ (Ici 0) E.f)
+    (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k) (hfpos : ∀ k, 0 < k → 0 < deriv E.f k)
+    (hf0 : 0 ≤ E.f 0) (hg : E.g ≠ 0) (hcgp : krx_CGP E P) :
+    ∃ kstar, 0 < kstar ∧ ∀ t, 0 ≤ t → P.r t = E.BM * deriv E.f kstar ∧
+      P.r t * P.K t = kstar * deriv E.f kstar / E.f kstar *
+        (E.BM * krx_X E t * krx_L E t * E.f kstar) :=
+  krx_cgp_capital_share hE hconc hdiff hfpos hf0 hg hcgp
+    (krx_maxPrinciple_of_cgp hE hconc hdiff hfpos hf0 hcgp)
+
+/-- Acemoglu, Proposition 20.3, MS p. 819 (Exercise 20.4 (1)), with `g ≠ 0`,
+**unconditional**: if `γ^A > 0` or `γ^S > 0`, no balanced growth path exists at all. A BGP with
+common rate `0` is a CGP, which satisfies `krx_MaxPrinciple` (`krx_maxPrinciple_of_cgp`) and is
+excluded by `proposition_20_3`; with a nonzero common rate, (20.19)–(20.20) at all dates force
+`γ^A = γ^S = 0`. -/
+theorem proposition_20_3_unconditional {E : krx_Economy} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (hg : E.g ≠ 0)
+    (hγ : 0 < E.γA ∨ 0 < E.γS) : ¬ ∃ P, krx_BGP E P := by
+  rintro ⟨P, hbgp⟩
+  have ⟨h, gb, hgb⟩ := hbgp
+  have hF := krx_equilibrium_facts hE hconc hdiff hfpos hf0 h
+  have hA := hE.ηA_pos
+  have hM := hE.ηM_pos
+  have hS := hE.ηS_pos
+  have hpA := krx_pA_pos hE
+  have hpS := krx_pS_pos hE
+  by_cases hgb0 : gb = 0
+  · have hcgp : krx_CGP E P := ⟨h, 0, fun t ht => by
+      obtain ⟨e1, e2, e3⟩ := hgb t ht
+      rw [hgb0, zero_mul, Real.exp_zero, mul_one] at e1 e2 e3
+      simp only [krx_c, e1, e2, e3, zero_mul, Real.exp_zero, mul_one]⟩
+    exact proposition_20_3 hE hconc hdiff hfpos hf0 hg hγ
+      ⟨P, hbgp, krx_maxPrinciple_of_cgp hE hconc hdiff hfpos hf0 hcgp⟩
+  · have h19 : ∀ t, 0 ≤ t → krx_pA E * (P.cA t - E.γA) / E.ηA = P.cM t / E.ηM ∧
+        krx_pS E * (P.cS t + E.γS) / E.ηS = P.cM t / E.ηM := fun t ht => by
+      obtain ⟨-, -, -, -, -, -, -, f1, f2, f3⟩ := hF t ht
+      rw [f1, f2, f3]
+      exact ⟨equation_20_10 hA hM hS hpA, equation_20_11 hA hM hS hpS⟩
+    have hA' : ∀ t, 0 < t → (krx_pA E * P.cA 0 * E.ηM - E.ηA * P.cM 0) * Real.exp (gb * t) +
+        (-(krx_pA E * E.γA * E.ηM)) = 0 := fun t ht => by
+      have e := (h19 t ht.le).1
+      obtain ⟨e1, e2, -⟩ := hgb t ht.le
+      rw [e1, e2, div_eq_div_iff hA.ne' hM.ne'] at e
+      linear_combination e
+    have hS' : ∀ t, 0 < t → (krx_pS E * P.cS 0 * E.ηM - E.ηS * P.cM 0) * Real.exp (gb * t) +
+        krx_pS E * E.γS * E.ηM = 0 := fun t ht => by
+      have e := (h19 t ht.le).2
+      obtain ⟨-, e2, e3⟩ := hgb t ht.le
+      rw [e3, e2, div_eq_div_iff hS.ne' hM.ne'] at e
+      linear_combination e
+    obtain ⟨-, hγA⟩ := krx_two_exp hgb0 hA'
+    obtain ⟨-, hγS⟩ := krx_two_exp hgb0 hS'
+    have hγA0 : E.γA = 0 := by
+      have : krx_pA E * E.γA * E.ηM = 0 := by linarith
+      rcases mul_eq_zero.mp this with h1 | h1
+      · rcases mul_eq_zero.mp h1 with h2 | h2
+        · linarith
+        · exact h2
+      · linarith
+    have hγS0 : E.γS = 0 := by
+      rcases mul_eq_zero.mp hγS with h1 | h1
+      · rcases mul_eq_zero.mp h1 with h2 | h2
+        · linarith
+        · exact h2
+      · linarith
+    rcases hγ with h1 | h1 <;> linarith
+
+/-- Acemoglu, Exercise 20.4 (1), MS p. 844, **unconditional**
+(`proposition_20_3_unconditional`). -/
+theorem exercise_20_4_1_unconditional {E : krx_Economy} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (hg : E.g ≠ 0)
+    (hγ : 0 < E.γA ∨ 0 < E.γS) : ¬ ∃ P, krx_BGP E P :=
+  proposition_20_3_unconditional hE hconc hdiff hfpos hf0 hg hγ
+
+/-- Acemoglu, Proposition 20.2, (20.18) corrected, MS p. 819, **unconditional**: in every
+equilibrium (standing assumptions on `f`), at every `t > 0`, `ċ^M = c^M (r − ρ)/ε` with
+`ε = 1 − (1 − θ)Ση` (the printed `(r − ρ)/θ` when `Ση = 1`). Only the Euler part of the
+necessity theorem is used. -/
+theorem proposition_20_2_unconditional {E : krx_Economy} {P : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (h : krx_Equilibrium E P) :
+    ∀ t, 0 < t → HasDerivAt P.cM (P.cM t * ((P.r t - E.ρ) / krx_ε E)) t ∧
+      (E.ηA + E.ηM + E.ηS = 1 → HasDerivAt P.cM (P.cM t * ((P.r t - E.ρ) / E.θ)) t) := by
+  have hF := krx_equilibrium_facts hE hconc hdiff hfpos hf0 h
+  have hA := hE.ηA_pos
+  have hM := hE.ηM_pos
+  have hS := hE.ηS_pos
+  have hpA := krx_pA_pos hE
+  have hpS := krx_pS_pos hE
+  obtain ⟨μ, hμ, hμd, -, -⟩ := krx_equilibrium_necessity hE hconc hdiff hfpos hf0 h
+  intro t ht
+  have h1 := (equation_20_18 (ηA := E.ηA) (ηM := E.ηM) (ηS := E.ηS)
+    (stoneGeary_scale_pos (θ := E.θ) hA hM hS hpA hpS) hE.ε_pos.ne'
+    (fun s hs => (hF s hs).2.2.2.2.2.2.1) hμ hμd ht).2
+  have h2 : HasDerivAt P.cM (P.cM t * ((P.r t - E.ρ) / krx_ε E)) t := by
+    rw [(hF t ht.le).2.2.2.2.2.2.2.2.1]
+    exact krx_hasDerivAt_of_eqOn (fun s hs => (hF s hs).2.2.2.2.2.2.2.2.1) h1 ht
+  refine ⟨h2, fun h1' => ?_⟩
+  have : krx_ε E = E.θ := by simp only [krx_ε, stoneGeary_elasticity, h1']; ring
+  rwa [this] at h2
+
+end KRXNecessity
+
+end Acemoglu.StructuralChange
+
 set_option linter.style.longLine false
 #print axioms Acemoglu.StructuralChange.stoneGeary_aggregator
 #print axioms Acemoglu.StructuralChange.stoneGeary_supernumerary
@@ -11282,3 +12411,40 @@ set_option linter.style.longLine false
 #print axioms Acemoglu.StructuralChange.servicesManuf_employment_gammaS_zero
 #print axioms Acemoglu.StructuralChange.exercise_20_17_employment
 #print axioms Acemoglu.StructuralChange.exercise_20_17_consumption
+#print axioms Acemoglu.StructuralChange.krx_nec_tent
+#print axioms Acemoglu.StructuralChange.krx_nec_tent_continuous
+#print axioms Acemoglu.StructuralChange.krx_nec_tent_nonneg
+#print axioms Acemoglu.StructuralChange.krx_nec_tent_center
+#print axioms Acemoglu.StructuralChange.krx_nec_tent_eq_zero
+#print axioms Acemoglu.StructuralChange.krx_nec_tent_pos
+#print axioms Acemoglu.StructuralChange.krx_nec_tent_integral_pos
+#print axioms Acemoglu.StructuralChange.krx_nec_rext
+#print axioms Acemoglu.StructuralChange.krx_nec_rext_continuous
+#print axioms Acemoglu.StructuralChange.krx_nec_rext_eq
+#print axioms Acemoglu.StructuralChange.krx_nec_discount_congr
+#print axioms Acemoglu.StructuralChange.krx_nec_feasible_congr
+#print axioms Acemoglu.StructuralChange.krx_nec_optimal_congr
+#print axioms Acemoglu.StructuralChange.krx_nec_perturb
+#print axioms Acemoglu.StructuralChange.krx_nec_integrand_continuousOn
+#print axioms Acemoglu.StructuralChange.krx_nec_objective_split
+#print axioms Acemoglu.StructuralChange.krx_nec_foc
+#print axioms Acemoglu.StructuralChange.krx_nec_ratio_not_lt
+#print axioms Acemoglu.StructuralChange.krx_nec_euler
+#print axioms Acemoglu.StructuralChange.krx_nec_tvc_liminf
+#print axioms Acemoglu.StructuralChange.krx_household_necessity
+#print axioms Acemoglu.StructuralChange.krx_householdOptimal_reduce
+#print axioms Acemoglu.StructuralChange.krx_deriv_continuousOn
+#print axioms Acemoglu.StructuralChange.krx_r_continuousOn
+#print axioms Acemoglu.StructuralChange.krx_equilibrium_necessity
+#print axioms Acemoglu.StructuralChange.krx_maxPrinciple_of_equilibrium
+#print axioms Acemoglu.StructuralChange.krx_maxPrinciple_iff_converges
+#print axioms Acemoglu.StructuralChange.krx_maxPrinciple_of_cgp
+#print axioms Acemoglu.StructuralChange.krx_cgp_necessary_unconditional
+#print axioms Acemoglu.StructuralChange.proposition_20_4_unconditional
+#print axioms Acemoglu.StructuralChange.exercise_20_5_unconditional
+#print axioms Acemoglu.StructuralChange.equation_20_22_unconditional
+#print axioms Acemoglu.StructuralChange.krx_cgp_employment_unconditional
+#print axioms Acemoglu.StructuralChange.krx_cgp_capital_share_unconditional
+#print axioms Acemoglu.StructuralChange.proposition_20_3_unconditional
+#print axioms Acemoglu.StructuralChange.exercise_20_4_1_unconditional
+#print axioms Acemoglu.StructuralChange.proposition_20_2_unconditional

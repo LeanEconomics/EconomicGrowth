@@ -127,9 +127,13 @@ CGP, which needs (i) `(1 − α_A)(g_w − g^A) = (1 − α_S)(g_w − g^S)` (eq
 
 ## Not formalised and limitations
 
-* Necessity of the Euler equation and the TVC (Pontryagin/TVC necessity, decision 6): used as the
-  per-path hypothesis `krx_MaxPrinciple`, with proved instances. Consequently uniqueness of
-  equilibrium (Ex 20.6 "the" path) is not formalised.
+* Necessity (Phase 2): household optimality implies the Euler part of `krx_MaxPrinciple` in every
+  equilibrium (`krx_equilibrium_necessity`), and the full `krx_MaxPrinciple` along every CGP
+  (`krx_maxPrinciple_of_cgp`); the CGP/BGP results hold without it (`*_unconditional`), and
+  Proposition 20.3 is unconditional (no BGP when `g ≠ 0` and `γ^A > 0` or `γ^S > 0`). For a general
+  equilibrium the TVC is proved in lim-inf form, and in full exactly when the discounted per-capita
+  capital converges (`krx_maxPrinciple_iff_converges`); whether catching-up optimality forces that
+  convergence is open. Uniqueness of equilibrium (Ex 20.6 "the" path) is still not formalised.
 * Ex 20.4 (2) and Ex 20.9 when (20.21) fails: non-autonomous detrended dynamics (decision 6).
 * Ex 20.7 (3) (derivation above), Ex 20.1 (2) (open-ended), Ex 20.10 (2) decentralised equilibrium.
 * Footnote 1's converse (constant `r` ⇒ constant consumption growth) not stated separately (it is

@@ -25,8 +25,10 @@ The results reuse Chapter 8 (the neoclassical growth model), Chapter 13 (the lab
 and MWG's two-by-two general-equilibrium model in LeanMicroeconomics. Phase 2 proved,
 from Chapter 7's stable manifold theorem, nonlinear local saddle-path stability of the
 Acemoglu–Guerrieri system (Exercise 20.16(5)) and local existence of paths converging to its
-constant growth path. Deferred, with proved instances where available: Pontryagin necessity for
-the Kongsamut–Rebelo–Xie paths, the link from those paths to Proposition 20.11's full equilibrium
+constant growth path. Phase 2 also proved
+necessity of the Euler equation for Kongsamut–Rebelo–Xie equilibria, and of the full maximum
+principle along every constant growth path. Deferred, with proved instances where available: the
+transversality condition for a general Kongsamut–Rebelo–Xie equilibrium, the link from those paths to Proposition 20.11's full equilibrium
 notion, and a world path with learning (`δ > 0`) for Exercise 20.20(3).
 
 **21 corrections and notes** are in [corrections](docs/corrections.md), most with a Lean
@@ -42,7 +44,7 @@ counterexample. Among them:
   prices.
 
 Every numbered item and exercise is located in the [source map](docs/source-map.md). The library
-contains **355 theorems**.
+contains **390 theorems**.
 
 * **KRXStatic**, **KRXHousehold**, **KRXEquilibrium**, **KRXGrowth**, **KRXCounterexamples**,
   **KRXDynamics**, **KRXExercises** (§20.1, Exercises 20.1–20.10).

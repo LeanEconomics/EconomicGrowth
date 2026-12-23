@@ -1,6 +1,6 @@
 {
-  "checked_at_utc": "2026-12-23T21:19:56.199791+00:00",
-  "theorems": 355,
+  "checked_at_utc": "2026-12-23T21:47:51.339461+00:00",
+  "theorems": 390,
   "module_theorems": {
     "AcemogluStructuralChange/KRXStatic.lean": 23,
     "AcemogluStructuralChange/KRXHousehold.lean": 12,
@@ -20,9 +20,11 @@
     "AcemogluStructuralChange/MatsuyamaClosed.lean": 42,
     "AcemogluStructuralChange/MatsuyamaOpen.lean": 16,
     "AcemogluStructuralChange/MatsuyamaVariety.lean": 11,
-    "AcemogluStructuralChange/ServicesManufacturing.lean": 18
+    "AcemogluStructuralChange/ServicesManufacturing.lean": 18,
+    "AcemogluStructuralChange/HouseholdNecessity.lean": 20,
+    "AcemogluStructuralChange/KRXNecessity.lean": 15
   },
-  "audited_declarations": 612,
+  "audited_declarations": 649,
   "declarations": [
     {
       "name": "Acemoglu.StructuralChange.stoneGeary_aggregator",
@@ -3083,6 +3085,191 @@
       "name": "Acemoglu.StructuralChange.exercise_20_17_consumption",
       "kind": "theorem",
       "module": "AcemogluStructuralChange/ServicesManufacturing.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_tent",
+      "kind": "def",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_tent_continuous",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_tent_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_tent_center",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_tent_eq_zero",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_tent_pos",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_tent_integral_pos",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_rext",
+      "kind": "def",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_rext_continuous",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_rext_eq",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_discount_congr",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_feasible_congr",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_optimal_congr",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_perturb",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_integrand_continuousOn",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_objective_split",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_foc",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_ratio_not_lt",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_euler",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nec_tvc_liminf",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_household_necessity",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_householdOptimal_reduce",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/HouseholdNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_deriv_continuousOn",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_r_continuousOn",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_equilibrium_necessity",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_maxPrinciple_of_equilibrium",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_maxPrinciple_iff_converges",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_maxPrinciple_of_cgp",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_cgp_necessary_unconditional",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.proposition_20_4_unconditional",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.exercise_20_5_unconditional",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.equation_20_22_unconditional",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_cgp_employment_unconditional",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_cgp_capital_share_unconditional",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.proposition_20_3_unconditional",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.exercise_20_4_1_unconditional",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.proposition_20_2_unconditional",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNecessity.lean"
     }
   ],
   "full_build": "passed",
@@ -6151,6 +6338,191 @@
       "propext",
       "Classical.choice",
       "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_tent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_tent_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_tent_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_tent_center": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_tent_eq_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_tent_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_tent_integral_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_rext": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_rext_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_rext_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_discount_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_feasible_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_optimal_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_perturb": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_integrand_continuousOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_objective_split": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_foc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_ratio_not_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nec_tvc_liminf": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_household_necessity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_householdOptimal_reduce": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_deriv_continuousOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_r_continuousOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_equilibrium_necessity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_maxPrinciple_of_equilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_maxPrinciple_iff_converges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_maxPrinciple_of_cgp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_cgp_necessary_unconditional": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.proposition_20_4_unconditional": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.exercise_20_5_unconditional": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.equation_20_22_unconditional": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_cgp_employment_unconditional": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_cgp_capital_share_unconditional": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.proposition_20_3_unconditional": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.exercise_20_4_1_unconditional": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.proposition_20_2_unconditional": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ]
   },
   "source_sha256": {
@@ -6173,15 +6545,17 @@
     "AcemogluStructuralChange/MatsuyamaOpen.lean": "f1d544fc406171e4894ffa30e417ac4d5691c90128811f215035c1aff631ec50",
     "AcemogluStructuralChange/MatsuyamaVariety.lean": "ecae0ab5fabfe118fa20b4e961e838ceda7dcd4c0ee2d5c2d67e5b2c415eb616",
     "AcemogluStructuralChange/ServicesManufacturing.lean": "fd3809fb39e40ddcc29114c3819ed1c02576a1bce002d8ea4bd036af50bc9141",
-    "AcemogluStructuralChange.lean": "125ce1024165787a31160b3641a7d9eb70397c5293385fb849364eb3f91330cb",
+    "AcemogluStructuralChange/HouseholdNecessity.lean": "77662e39bb38d71306fe9c60a1165ff12dc19c9eb40663fe6cb41f09973b79c3",
+    "AcemogluStructuralChange/KRXNecessity.lean": "5ef5dcedff03871ff608b71c70d2ae2f3506146eccd62a670b471371642e6109",
+    "AcemogluStructuralChange.lean": "b567ab4da21347cfce7baedc47ffd561c80b2e33632a29fffacb1ca371a7ed69",
     "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
     "lakefile.toml": "d4a92ab81a39e1e8b20b0c1d5e5041b55232f898db8be2e6cdaceba5386b314f",
     "lake-manifest.json": "f0f67e8c2202943b44d16e566c843788718f90322005bfa7fb2f38e7d4cf81e0",
-    "proof-manifest.json": "545def6d61fc5a8183e2e25d9f683540024684e8316d784700d4fe042459316a",
+    "proof-manifest.json": "2303a1a2460049971d079f9559d293b01e0260e6d011a1bec6f22ef4a36d249d",
     "scripts/verify.py": "1ea0a1ad8a6eeadc58e13b9b60f4c0b12cfb69b14c8856dc8098ced3bd32ad33",
     "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
   },
-  "fresh_audit_sha256": "0383c5ef446b946eafe255d2f5eb150923aa7d80804adb3311b44d823c4dffa3",
+  "fresh_audit_sha256": "cdb5faab5c08d4cd64dbedc3a39d3ab72e1796903cb76b8cf41f40d9b80aac8a",
   "lean_toolchain": "leanprover/lean4:v4.34.0",
   "scope": "Acemoglu Chapter 20 (MS pp. 813-848): structural change and economic growth.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 20"

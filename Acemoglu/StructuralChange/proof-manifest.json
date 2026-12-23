@@ -19,7 +19,9 @@
     "AcemogluStructuralChange/MatsuyamaClosed.lean",
     "AcemogluStructuralChange/MatsuyamaOpen.lean",
     "AcemogluStructuralChange/MatsuyamaVariety.lean",
-    "AcemogluStructuralChange/ServicesManufacturing.lean"
+    "AcemogluStructuralChange/ServicesManufacturing.lean",
+    "AcemogluStructuralChange/HouseholdNecessity.lean",
+    "AcemogluStructuralChange/KRXNecessity.lean"
   ],
   "theorem_counts": {
     "AcemogluStructuralChange/KRXStatic.lean": 23,
@@ -40,7 +42,9 @@
     "AcemogluStructuralChange/MatsuyamaClosed.lean": 42,
     "AcemogluStructuralChange/MatsuyamaOpen.lean": 16,
     "AcemogluStructuralChange/MatsuyamaVariety.lean": 11,
-    "AcemogluStructuralChange/ServicesManufacturing.lean": 18
+    "AcemogluStructuralChange/ServicesManufacturing.lean": 18,
+    "AcemogluStructuralChange/HouseholdNecessity.lean": 20,
+    "AcemogluStructuralChange/KRXNecessity.lean": 15
   },
   "scope": "Acemoglu Chapter 20 (MS pp. 813-848): structural change and economic growth.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 20"
