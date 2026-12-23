@@ -16,3 +16,4 @@ import AcemogluSolow.HarrodNeutralSolow
 import AcemogluSolow.ComparativeDynamics
 import AcemogluSolow.TechnologyExercises
 import AcemogluSolow.LandExercise
+import AcemogluSolow.HurwitzLocalStability

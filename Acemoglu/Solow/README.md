@@ -34,7 +34,7 @@ Dependencies: `Solow1956` and `DiscreteTime` (SolowSwan), `UzawaModern` (Uzawa) 
 by a pinned git require. **22 corrections** to the printed text, most with a Lean counterexample,
 are in [corrections](docs/corrections.md), with a note on numbering; every numbered item and all 20
 exercises are located in the [source map](docs/source-map.md). The library contains
-**266 theorems**.
+**277 theorems**.
 
 * **Production** (§2.1, Exercise 2.1): Assumptions 1–2, homogeneity and Euler's theorem
   (Theorem 2.1), the firm's first-order conditions, Proposition 2.1, the intensive form, Example 2.1.

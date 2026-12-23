@@ -92,6 +92,17 @@ exist at every `t`), Lean assumes `a` continuous.
   `X(s)` invertible at one time `s`; `equation_B_18_isUnit` shows it is then invertible at every
   time (Liouville).
 
+## Closed in Phase 2
+
+- The general case of §B.4 local stability, every eigenvalue of `DG(x*)` with negative real part,
+  is proved in the Chapter 2 project (it needs Ch 2's `IsHurwitzMatrix`, and Ch 2 depends on this
+  project): `Acemoglu.Solow.section_B_4_local_stability_hurwitz(_matrix)`, with
+  `‖x(t) − x*‖² ≤ C‖x(0) − x*‖²e^{−μt}`. The constant `C` cannot be `1` in general, so the
+  unit-constant form of `section_B_4_local_stability` is the dissipative special case:
+  `Acemoglu.Solow.section_B_4_unit_constant_dissipative` and
+  `Acemoglu.Solow.section_B_4_unit_constant_fails_jordan` (the Hurwitz Jordan block
+  `[[−1, 4], [0, −1]]`, every `μ > 0`). Only differentiability at `x*` is used, not the book's C¹.
+
 ## Deferred (programme decision 6) and not formalised
 
 - Theorem B.7 (Grobman–Hartman): stated precisely (`GrobmanHartmanConclusion`,
@@ -101,9 +112,6 @@ exist at every `t`), Lean assumes `a` continuous.
   for locally Lipschitz `g` and for `ẋ = 2√|x|`; the general proof is deferred.
 - Theorem B.13 with uniqueness of the unperturbed solution in place of a Lipschitz condition (Kamke):
   deferred.
-- Local stability is proved for a uniformly dissipative linearisation (`⟪DG(x*)v, v⟫ ≤ −μ‖v‖²`,
-  `section_B_4_local_stability`); the general case "all eigenvalues of `DG(x*)` have negative real
-  part" is not.
 - Theorem B.5's "m-dimensional subspace" is proved in coordinates (`theorem_B_5_tendsto_zero_iff`),
   not as a dimension statement.
 - Theorems B.9 and B.11 are proved for `X = ℝ` and `X = ℝⁿ`; the variant where solutions provably stay

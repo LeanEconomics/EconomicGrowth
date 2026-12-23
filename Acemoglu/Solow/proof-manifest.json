@@ -14,7 +14,8 @@
     "AcemogluSolow/HarrodNeutralSolow.lean",
     "AcemogluSolow/ComparativeDynamics.lean",
     "AcemogluSolow/TechnologyExercises.lean",
-    "AcemogluSolow/LandExercise.lean"
+    "AcemogluSolow/LandExercise.lean",
+    "AcemogluSolow/HurwitzLocalStability.lean"
   ],
   "theorem_counts": {
     "AcemogluSolow/Production.lean": 26,
@@ -30,7 +31,8 @@
     "AcemogluSolow/HarrodNeutralSolow.lean": 14,
     "AcemogluSolow/ComparativeDynamics.lean": 7,
     "AcemogluSolow/TechnologyExercises.lean": 21,
-    "AcemogluSolow/LandExercise.lean": 6
+    "AcemogluSolow/LandExercise.lean": 6,
+    "AcemogluSolow/HurwitzLocalStability.lean": 11
   },
   "scope": "Acemoglu Chapter 2 (MS pp. 31-85): the Solow growth model.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 2"

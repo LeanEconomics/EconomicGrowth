@@ -1,6 +1,6 @@
 {
-  "checked_at_utc": "2026-12-12T21:23:47.051378+00:00",
-  "theorems": 266,
+  "checked_at_utc": "2026-12-23T18:50:41.221552+00:00",
+  "theorems": 277,
   "module_theorems": {
     "AcemogluSolow/Production.lean": 26,
     "AcemogluSolow/DiscreteSolow.lean": 27,
@@ -15,9 +15,10 @@
     "AcemogluSolow/HarrodNeutralSolow.lean": 14,
     "AcemogluSolow/ComparativeDynamics.lean": 7,
     "AcemogluSolow/TechnologyExercises.lean": 21,
-    "AcemogluSolow/LandExercise.lean": 6
+    "AcemogluSolow/LandExercise.lean": 6,
+    "AcemogluSolow/HurwitzLocalStability.lean": 11
   },
-  "audited_declarations": 346,
+  "audited_declarations": 358,
   "declarations": [
     {
       "name": "Acemoglu.Solow.definition_2_1",
@@ -1748,6 +1749,66 @@
       "name": "Acemoglu.Solow.exercise_2_10_2",
       "kind": "theorem",
       "module": "AcemogluSolow/LandExercise.lean"
+    },
+    {
+      "name": "Acemoglu.Solow.hurwitzExp_half_pow_floor_le",
+      "kind": "theorem",
+      "module": "AcemogluSolow/HurwitzLocalStability.lean"
+    },
+    {
+      "name": "Acemoglu.Solow.hurwitzExp_tendsto_of_bound",
+      "kind": "theorem",
+      "module": "AcemogluSolow/HurwitzLocalStability.lean"
+    },
+    {
+      "name": "Acemoglu.Solow.hurwitz_local_stability_exponential",
+      "kind": "theorem",
+      "module": "AcemogluSolow/HurwitzLocalStability.lean"
+    },
+    {
+      "name": "Acemoglu.Solow.section_B_4_local_stability_hurwitz",
+      "kind": "theorem",
+      "module": "AcemogluSolow/HurwitzLocalStability.lean"
+    },
+    {
+      "name": "Acemoglu.Solow.hurwitzExp_euclidean_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluSolow/HurwitzLocalStability.lean"
+    },
+    {
+      "name": "Acemoglu.Solow.section_B_4_local_stability_hurwitz_matrix",
+      "kind": "theorem",
+      "module": "AcemogluSolow/HurwitzLocalStability.lean"
+    },
+    {
+      "name": "Acemoglu.Solow.hurwitzJordanCLM",
+      "kind": "def",
+      "module": "AcemogluSolow/HurwitzLocalStability.lean"
+    },
+    {
+      "name": "Acemoglu.Solow.section_B_4_local_stability_hurwitz_jordan",
+      "kind": "theorem",
+      "module": "AcemogluSolow/HurwitzLocalStability.lean"
+    },
+    {
+      "name": "Acemoglu.Solow.section_B_4_unit_constant_dissipative",
+      "kind": "theorem",
+      "module": "AcemogluSolow/HurwitzLocalStability.lean"
+    },
+    {
+      "name": "Acemoglu.Solow.section_B_4_unit_constant_fails_jordan",
+      "kind": "theorem",
+      "module": "AcemogluSolow/HurwitzLocalStability.lean"
+    },
+    {
+      "name": "Acemoglu.Solow.theorem_2_5_exponential",
+      "kind": "theorem",
+      "module": "AcemogluSolow/HurwitzLocalStability.lean"
+    },
+    {
+      "name": "Acemoglu.Solow.theorem_2_5_jacobian_exponential",
+      "kind": "theorem",
+      "module": "AcemogluSolow/HurwitzLocalStability.lean"
     }
   ],
   "full_build": "passed",
@@ -3482,6 +3543,66 @@
       "propext",
       "Classical.choice",
       "Quot.sound"
+    ],
+    "Acemoglu.Solow.hurwitzExp_half_pow_floor_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Solow.hurwitzExp_tendsto_of_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Solow.hurwitz_local_stability_exponential": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Solow.section_B_4_local_stability_hurwitz": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Solow.hurwitzExp_euclidean_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Solow.section_B_4_local_stability_hurwitz_matrix": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Solow.hurwitzJordanCLM": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Solow.section_B_4_local_stability_hurwitz_jordan": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Solow.section_B_4_unit_constant_dissipative": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Solow.section_B_4_unit_constant_fails_jordan": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Solow.theorem_2_5_exponential": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Solow.theorem_2_5_jacobian_exponential": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ]
   },
   "source_sha256": {
@@ -3499,15 +3620,16 @@
     "AcemogluSolow/ComparativeDynamics.lean": "41b0dfb74cc80f5f3b3a1772526ec8c5ec6f3f7142540349a42b5b61dbc39fec",
     "AcemogluSolow/TechnologyExercises.lean": "9289be1a84a9045c692aaffe8b6d13e3605ac61c006eb47bd58af4ea3f624485",
     "AcemogluSolow/LandExercise.lean": "c5f17f91a2634d86b7be46fb3ad7289368cb298329a8486a234a826783425293",
-    "AcemogluSolow.lean": "45f6cff6472c34c383a8ac6c554d174931417008ce39afeef5a392943c4c35fe",
+    "AcemogluSolow/HurwitzLocalStability.lean": "60dfe0c1bb301c36a05777a4d255d2bc255fa760699e5a2a0b6a61453d9d3359",
+    "AcemogluSolow.lean": "4841cab58364d82d2abc928e6a62bfc7a05cac1b03a4d3723eb91e0b8bef6eb3",
     "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
     "lakefile.toml": "df54b4fab798d15d0c462c5318e36f563f547af35bcd155e6f50957d6321fbfc",
     "lake-manifest.json": "a9779d7077ab1748e32e57991b2aa154b857dff5aa8dafff625cfd741f5832fc",
-    "proof-manifest.json": "1e2aec146533f2bb13705bd514ee53b3e3651ab2736f9c8b4a578e08bfdf7644",
+    "proof-manifest.json": "2e9a9cc7a8e427c159665b47660dd783f444683ab5ada41d7bed07142944d6ba",
     "scripts/verify.py": "b04c46a7dbcbf2c3fc54dfc3861895ed182e737f3f8eb1a293c808f304075cb9",
     "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
   },
-  "fresh_audit_sha256": "8d6353032c4062690d62e02fa7772336f269ee71796909e1c87d28cff61bb1c5",
+  "fresh_audit_sha256": "9435b1a64475797670998cf436d9a3845ed2e1b59c046fd212b64730d43a0b01",
   "lean_toolchain": "leanprover/lean4:v4.34.0",
   "scope": "Acemoglu Chapter 2 (MS pp. 31-85): the Solow growth model.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 2"

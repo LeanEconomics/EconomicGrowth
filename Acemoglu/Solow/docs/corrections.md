@@ -127,7 +127,11 @@ theorem 2.6.
   steady state, not continuous differentiability. Theorems 2.4–2.5 are proved for every real matrix
   whose eigenvalues all have negative real part (`IsHurwitzMatrix`); the Jordan block
   `[[−1, 4], [0, −1]]` is Hurwitz but not dissipative, so they strictly extend Appendix B's
-  `section_B_4_local_stability`.
+  `section_B_4_local_stability`. Theorem 2.5 also holds with an exponential rate,
+  `‖x(t) − x*‖ ≤ C‖x(0) − x*‖e^{−λt}` (`theorem_2_5_exponential`,
+  `theorem_2_5_jacobian_exponential`; Banach form `hurwitz_local_stability_exponential`), and in
+  Appendix B's inner-product form (`section_B_4_local_stability_hurwitz_matrix`), where the constant
+  `C ≥ 1` is unavoidable (`section_B_4_unit_constant_fails_jordan`).
 - Corollary 2.1's local part needs no continuity of `g`.
 - Exercise 2.6: under weak concavity Proposition 2.2 keeps uniqueness (the Inada condition forces a
   positive wage, so `f(k)/k` is still strictly decreasing), Proposition 2.5 holds with monotone
