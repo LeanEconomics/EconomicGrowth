@@ -279,3 +279,16 @@ TradeAndGrowth), A7 (TVC necessity with the costate a value supergradient, Optim
 existence by Kakutani). Left open from tier A: the Euler costate as a value supergradient (an
 envelope theorem), Kamke on an open `X × D`, κ = 0 in Ch 14, Prop 23.8 (no game object). Next:
 tier B, starting with B1.
+
+Tier B done 2026-12-24 (230 theorems; library total 5,909): B1 differentiable dependence on initial
+conditions (DifferentialEquations); B2 the stable manifold theorem for hyperbolic `C¹` flows,
+Theorem 7.19, by Lyapunov–Perron (OptimalControl); B3 the Chapter 18 local saddle path of the
+non-autonomous diffusion system and the Chapter 20 nonlinear saddle-path stability and local
+existence of constant-growth paths; B4 the maximum principle with the abnormal multiplier,
+Theorems 7.2, 7.3 and 7.6, by a Fritz John argument and continuous needles; B5 a fixed-endpoint
+maximum principle and Halkin's corrected Theorem 7.9 in full, and household necessity for the
+Kongsamut–Rebelo–Xie model (the maximum principle along every constant growth path). Left open:
+the Chapter 18 saddle path from every `k(0)` (global shooting), the transversality condition for a
+general Kongsamut–Rebelo–Xie equilibrium, the link from the Chapter 20 paths to Proposition 20.11's
+full equilibrium notion, the converse half of the stable manifold theorem, vector states in the
+fixed-endpoint maximum condition, and tier C.
