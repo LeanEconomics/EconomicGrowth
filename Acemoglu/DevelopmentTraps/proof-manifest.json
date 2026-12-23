@@ -1,0 +1,37 @@
+{
+  "library": "AcemogluDevelopmentTraps",
+  "modules": [
+    "AcemogluDevelopmentTraps/FinancialDevelopment.lean",
+    "AcemogluDevelopmentTraps/Malthus.lean",
+    "AcemogluDevelopmentTraps/DemographicTransition.lean",
+    "AcemogluDevelopmentTraps/SurplusLabour.lean",
+    "AcemogluDevelopmentTraps/CommunityEnforcement.lean",
+    "AcemogluDevelopmentTraps/InappropriateTechnology.lean",
+    "AcemogluDevelopmentTraps/BigPush.lean",
+    "AcemogluDevelopmentTraps/DistanceToFrontier.lean",
+    "AcemogluDevelopmentTraps/NoBorrowing.lean",
+    "AcemogluDevelopmentTraps/GalorZeira.lean",
+    "AcemogluDevelopmentTraps/Benabou.lean",
+    "AcemogluDevelopmentTraps/BanerjeeNewman.lean",
+    "AcemogluDevelopmentTraps/HumanCapitalMatching.lean",
+    "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluDevelopmentTraps/FinancialDevelopment.lean": 34,
+    "AcemogluDevelopmentTraps/Malthus.lean": 36,
+    "AcemogluDevelopmentTraps/DemographicTransition.lean": 25,
+    "AcemogluDevelopmentTraps/SurplusLabour.lean": 23,
+    "AcemogluDevelopmentTraps/CommunityEnforcement.lean": 13,
+    "AcemogluDevelopmentTraps/InappropriateTechnology.lean": 21,
+    "AcemogluDevelopmentTraps/BigPush.lean": 26,
+    "AcemogluDevelopmentTraps/DistanceToFrontier.lean": 33,
+    "AcemogluDevelopmentTraps/NoBorrowing.lean": 20,
+    "AcemogluDevelopmentTraps/GalorZeira.lean": 27,
+    "AcemogluDevelopmentTraps/Benabou.lean": 24,
+    "AcemogluDevelopmentTraps/BanerjeeNewman.lean": 8,
+    "AcemogluDevelopmentTraps/HumanCapitalMatching.lean": 5,
+    "AcemogluDevelopmentTraps/UnifiedTrap.lean": 25
+  },
+  "scope": "Acemoglu Chapter 21 (MS pp. 849-923): structural transformations and market failures in development.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 21"
+}
