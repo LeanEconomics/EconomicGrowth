@@ -9350,6 +9350,1005 @@ end TVCNecessity
 
 end Acemoglu.OptimalControl
 
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Exponential dichotomy of a hyperbolic matrix (for Theorem 7.19)
+
+Acemoglu, *Introduction to Modern Economic Growth*, Theorem 7.19, MS p. 295, preparation. For a
+real `n × n` matrix `A` let `E = saddleStableSpace A` (generalised eigenvectors of eigenvalues with
+negative real part) and `F = saddleStableSpace (-A)` (those with positive real part).
+
+* `dichotomy_stable_decay`: exponential decay on `E`, `‖e^{tA} w‖ ≤ K e^{-αt} ‖w‖` for `t ≥ 0`,
+  from the uniform decay `saddle_uniform_decay` of `LinearSaddle` by the semigroup property
+  (no Jordan form: one time `T` with `‖e^{TA}‖_E ≤ 1/2`, then induction over `[kT, (k+1)T]`).
+* `dichotomy_isCompl`: for hyperbolic `A`, `ℝⁿ = E ⊕ F`.
+* `exponential_dichotomy`: projections `P_s`, `P_u` onto `E` and `F` with `P_s + P_u = 1`, `P_u`
+  commuting with `e^{tA}`, and the dichotomy estimates `‖e^{tA} P_s v‖ ≤ K e^{-αt} ‖v‖`,
+  `‖e^{-tA} P_u v‖ ≤ K e^{-αt} ‖v‖` for `t ≥ 0`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Filter Topology Set NormedSpace Matrix Module
+open Acemoglu.DifferentialEquations Acemoglu.Solow
+
+section ExponentialDichotomy
+
+variable {n : ℕ}
+
+/-- The flow `t ↦ e^{tL}` is continuous. -/
+theorem dichotomy_exp_continuous (L : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) :
+    Continuous (fun t : ℝ => exp (t • L)) :=
+  continuous_iff_continuousAt.2 fun t =>
+    (hasDerivAt_exp_smul_const' (𝕂 := ℝ) L t).continuousAt
+
+/-- The semigroup law `e^{(a+b)L} = e^{aL} e^{bL}`. -/
+theorem dichotomy_exp_add (L : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (a b : ℝ) :
+    exp ((a + b) • L) = exp (a • L) * exp (b • L) := by
+  let : NormedAlgebra ℚ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) :=
+    NormedAlgebra.restrictScalars ℚ ℝ ((Fin n → ℝ) →L[ℝ] (Fin n → ℝ))
+  rw [add_smul]
+  exact NormedSpace.exp_add_of_commute (((Commute.refl L).smul_left a).smul_right b)
+
+theorem dichotomy_exp_add_apply (L : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (a b : ℝ)
+    (v : Fin n → ℝ) : exp ((a + b) • L) v = exp (a • L) (exp (b • L) v) := by
+  rw [dichotomy_exp_add]
+  rfl
+
+theorem dichotomy_exp_zero_apply (L : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (v : Fin n → ℝ) :
+    exp ((0 : ℝ) • L) v = v := by
+  rw [zero_smul, NormedSpace.exp_zero]
+  rfl
+
+theorem dichotomy_exp_neg_cancel (L : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (t : ℝ)
+    (v : Fin n → ℝ) : exp (t • L) (exp ((-t) • L) v) = v := by
+  rw [← dichotomy_exp_add_apply, add_neg_cancel, dichotomy_exp_zero_apply]
+
+theorem dichotomy_neg_smul_matrixCLM (A : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) :
+    (-t) • matrixCLM (-A) = t • matrixCLM A := by
+  rw [saddle_matrixCLM_neg, smul_neg, neg_smul, neg_neg]
+
+/-- The unstable subspace (the stable subspace of `-A`) is invariant under `e^{tA}`. -/
+theorem dichotomy_unstable_exp_mem (A : Matrix (Fin n) (Fin n) ℝ) {w : Fin n → ℝ}
+    (hw : w ∈ saddleStableSpace (-A)) (t : ℝ) :
+    exp (t • matrixCLM A) w ∈ saddleStableSpace (-A) := by
+  have := saddle_exp_mem (-A) hw (-t)
+  rwa [dichotomy_neg_smul_matrixCLM] at this
+
+/-- Exponential decay on the stable subspace: `‖e^{tA} w‖ ≤ K e^{-αt} ‖w‖` for `t ≥ 0`. -/
+theorem dichotomy_stable_decay (A : Matrix (Fin n) (Fin n) ℝ) :
+    ∃ K α : ℝ, 0 < K ∧ 0 < α ∧ ∀ t, 0 ≤ t → ∀ w ∈ saddleStableSpace A,
+      ‖exp (t • matrixCLM A) w‖ ≤ K * Real.exp (-α * t) * ‖w‖ := by
+  set L := matrixCLM A
+  obtain ⟨s, hs, hb⟩ := saddle_uniform_decay A
+  obtain ⟨T, hsT, hT1⟩ := ((hs.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2))).and
+    (eventually_ge_atTop 1)).exists
+  have hT0 : 0 < T := by linarith
+  have hhalf : ∀ w ∈ saddleStableSpace A, ‖exp (T • L) w‖ ≤ 1 / 2 * ‖w‖ := fun w hw =>
+    (hb T w hw).trans (mul_le_mul_of_nonneg_right hsT.le (norm_nonneg w))
+  obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := T)).exists_bound_of_continuousOn
+    (dichotomy_exp_continuous L).continuousOn
+  set C0 := max C 1
+  have hC0 : 0 < C0 := lt_of_lt_of_le one_pos (le_max_right _ _)
+  have hstep : ∀ k : ℕ, ∀ τ ∈ Icc ((k : ℝ) * T) (((k : ℝ) + 1) * T),
+      ∀ w ∈ saddleStableSpace A, ‖exp (τ • L) w‖ ≤ C0 * (1 / 2) ^ k * ‖w‖ := by
+    intro k
+    induction k with
+    | zero =>
+      intro τ hτ w _
+      have hτ' : τ ∈ Icc 0 T := by simpa using hτ
+      calc ‖exp (τ • L) w‖ ≤ ‖exp (τ • L)‖ * ‖w‖ := (exp (τ • L)).le_opNorm w
+        _ ≤ C0 * ‖w‖ := mul_le_mul_of_nonneg_right ((hC τ hτ').trans (le_max_left _ _))
+            (norm_nonneg w)
+        _ = C0 * (1 / 2) ^ 0 * ‖w‖ := by ring
+    | succ k ih =>
+      intro τ hτ w hw
+      have hτ' : τ - T ∈ Icc ((k : ℝ) * T) (((k : ℝ) + 1) * T) := by
+        push_cast at hτ
+        constructor <;> nlinarith [hτ.1, hτ.2]
+      have he : exp (τ • L) w = exp ((τ - T) • L) (exp (T • L) w) := by
+        rw [← dichotomy_exp_add_apply, sub_add_cancel]
+      rw [he]
+      calc ‖exp ((τ - T) • L) (exp (T • L) w)‖
+          ≤ C0 * (1 / 2) ^ k * ‖exp (T • L) w‖ := ih _ hτ' _ (saddle_exp_mem A hw T)
+        _ ≤ C0 * (1 / 2) ^ k * (1 / 2 * ‖w‖) :=
+            mul_le_mul_of_nonneg_left (hhalf w hw) (by positivity)
+        _ = C0 * (1 / 2) ^ (k + 1) * ‖w‖ := by ring
+  refine ⟨2 * C0, Real.log 2 / T, by positivity, div_pos (Real.log_pos one_lt_two) hT0,
+    fun t ht w hw => ?_⟩
+  set k := ⌊t / T⌋₊
+  have hk1 : (k : ℝ) ≤ t / T := Nat.floor_le (div_nonneg ht hT0.le)
+  have hk2 : t / T < (k : ℝ) + 1 := Nat.lt_floor_add_one _
+  have hkt : t ∈ Icc ((k : ℝ) * T) (((k : ℝ) + 1) * T) := by
+    constructor
+    · exact (le_div_iff₀ hT0).1 hk1
+    · exact ((div_lt_iff₀ hT0).1 hk2).le
+  refine (hstep k t hkt w hw).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg w))
+  have hexp : Real.exp (((k + 1 : ℕ) : ℝ) * Real.log 2) = 2 ^ (k + 1) := by
+    rw [Real.exp_nat_mul, Real.exp_log two_pos]
+  have hmono : Real.exp (-(((k + 1 : ℕ) : ℝ) * Real.log 2)) ≤ Real.exp (-(Real.log 2 / T) * t) := by
+    refine Real.exp_le_exp.2 ?_
+    have hl : 0 < Real.log 2 := Real.log_pos one_lt_two
+    have : Real.log 2 / T * t = Real.log 2 * (t / T) := by ring
+    push_cast
+    nlinarith
+  rw [Real.exp_neg, hexp] at hmono
+  have hpow : ((1 : ℝ) / 2) ^ k = 2 * (2 ^ (k + 1))⁻¹ := by
+    rw [pow_succ, mul_inv, one_div, inv_pow]
+    field_simp
+  rw [hpow]
+  nlinarith [hmono, hC0]
+
+/-- For hyperbolic `A`, the stable and unstable subspaces are complementary: `ℝⁿ = E ⊕ F`. -/
+theorem dichotomy_isCompl (A : Matrix (Fin n) (Fin n) ℝ)
+    (hA : DifferentialEquations.IsHyperbolic A) :
+    IsCompl (saddleStableSpace A) (saddleStableSpace (-A)) := by
+  constructor
+  · rw [Submodule.disjoint_def]
+    intro v hvE hvF
+    exact saddle_unstable_eq_zero A hvF (saddle_tendsto A hvE)
+  · rw [codisjoint_iff_le_sup]
+    intro v _
+    obtain ⟨e, he, u, hu, hv⟩ := saddle_decomposition A hA v
+    rw [hv]
+    exact Submodule.add_mem_sup he hu
+
+/-- Acemoglu, Theorem 7.19, MS p. 295, preparation (exponential dichotomy): for hyperbolic `A`
+there are continuous projections `P_s` onto the stable subspace `E` and `P_u` onto the unstable
+subspace `F` with `P_s + P_u = 1`, `P_u e^{tA} = e^{tA} P_u`, and constants `K, α > 0` with
+`‖e^{tA} P_s v‖ ≤ K e^{-αt} ‖v‖` and `‖e^{-tA} P_u v‖ ≤ K e^{-αt} ‖v‖` for `t ≥ 0`. -/
+theorem exponential_dichotomy (A : Matrix (Fin n) (Fin n) ℝ)
+    (hA : DifferentialEquations.IsHyperbolic A) :
+    ∃ (Ps Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (K α : ℝ), 0 < K ∧ 0 < α ∧
+      (∀ v, Ps v + Pu v = v) ∧ (∀ v, Ps v ∈ saddleStableSpace A) ∧
+      (∀ v, Pu v ∈ saddleStableSpace (-A)) ∧ (∀ v ∈ saddleStableSpace A, Ps v = v) ∧
+      (∀ v ∈ saddleStableSpace (-A), Pu v = v) ∧
+      (∀ (t : ℝ) v, Pu (exp (t • matrixCLM A) v) = exp (t • matrixCLM A) (Pu v)) ∧
+      (∀ t, 0 ≤ t → ∀ v, ‖exp (t • matrixCLM A) (Ps v)‖ ≤ K * Real.exp (-α * t) * ‖v‖) ∧
+      (∀ t, 0 ≤ t → ∀ v, ‖exp ((-t) • matrixCLM A) (Pu v)‖ ≤ K * Real.exp (-α * t) * ‖v‖) := by
+  set E := saddleStableSpace A
+  set F := saddleStableSpace (-A)
+  have hc := dichotomy_isCompl A hA
+  set Ps : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) := LinearMap.toContinuousLinearMap (E.projection F hc)
+  set Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) :=
+    LinearMap.toContinuousLinearMap (F.projection E hc.symm)
+  have hPs : ∀ v, Ps v = E.projection F hc v := fun _ => rfl
+  have hPu : ∀ v, Pu v = F.projection E hc.symm v := fun _ => rfl
+  have hsum : ∀ v, Ps v + Pu v = v := fun v => by
+    rw [hPs, hPu]
+    exact Submodule.projection_add_projection_eq_self hc v
+  have hPsE : ∀ v, Ps v ∈ E := fun v => Submodule.projection_apply_mem _ v
+  have hPuF : ∀ v, Pu v ∈ F := fun v => Submodule.projection_apply_mem _ v
+  have hPsId : ∀ v ∈ E, Ps v = v := fun v hv => Submodule.projection_apply_of_mem_left hc hv
+  have hPuId : ∀ v ∈ F, Pu v = v := fun v hv =>
+    Submodule.projection_apply_of_mem_left hc.symm hv
+  have hPuE : ∀ v ∈ E, Pu v = 0 := fun v hv => Submodule.projection_apply_of_mem_right hc.symm hv
+  obtain ⟨K1, α1, hK1, hα1, hd1⟩ := dichotomy_stable_decay A
+  obtain ⟨K2, α2, hK2, hα2, hd2⟩ := dichotomy_stable_decay (-A)
+  set K := (K1 + K2) * (‖Ps‖ + ‖Pu‖ + 1)
+  set α := min α1 α2
+  have hKpos : 0 < K := by positivity
+  refine ⟨Ps, Pu, K, α, hKpos, lt_min hα1 hα2, hsum, hPsE, hPuF, hPsId, hPuId, ?_, ?_, ?_⟩
+  · intro t v
+    conv_lhs => rw [← hsum v]
+    rw [map_add, map_add, hPuE _ (saddle_exp_mem A (hPsE v) t),
+      hPuId _ (dichotomy_unstable_exp_mem A (hPuF v) t), zero_add]
+  · intro t ht v
+    have h1 := hd1 t ht (Ps v) (hPsE v)
+    have h2 : ‖Ps v‖ ≤ ‖Ps‖ * ‖v‖ := Ps.le_opNorm v
+    have h3 : Real.exp (-α1 * t) ≤ Real.exp (-α * t) :=
+      Real.exp_le_exp.2 (by nlinarith [min_le_left α1 α2])
+    have h4 : K1 * ‖Ps‖ ≤ K := by
+      have : K1 * ‖Ps‖ ≤ (K1 + K2) * (‖Ps‖ + ‖Pu‖ + 1) := by
+        have := norm_nonneg Pu
+        have := norm_nonneg Ps
+        nlinarith
+      exact this
+    calc ‖exp (t • matrixCLM A) (Ps v)‖ ≤ K1 * Real.exp (-α1 * t) * (‖Ps‖ * ‖v‖) :=
+          h1.trans (mul_le_mul_of_nonneg_left h2 (by positivity))
+      _ = (K1 * ‖Ps‖) * Real.exp (-α1 * t) * ‖v‖ := by ring
+      _ ≤ K * Real.exp (-α * t) * ‖v‖ := by gcongr
+  · intro t ht v
+    have h1 := hd2 t ht (Pu v) (hPuF v)
+    have hneg : t • matrixCLM (-A) = (-t) • matrixCLM A := by
+      rw [saddle_matrixCLM_neg, smul_neg, ← neg_smul]
+    rw [hneg] at h1
+    have h2 : ‖Pu v‖ ≤ ‖Pu‖ * ‖v‖ := Pu.le_opNorm v
+    have h3 : Real.exp (-α2 * t) ≤ Real.exp (-α * t) :=
+      Real.exp_le_exp.2 (by nlinarith [min_le_right α1 α2])
+    have h4 : K2 * ‖Pu‖ ≤ K := by
+      have : K2 * ‖Pu‖ ≤ (K1 + K2) * (‖Ps‖ + ‖Pu‖ + 1) := by
+        have := norm_nonneg Pu
+        have := norm_nonneg Ps
+        nlinarith
+      exact this
+    calc ‖exp ((-t) • matrixCLM A) (Pu v)‖ ≤ K2 * Real.exp (-α2 * t) * (‖Pu‖ * ‖v‖) :=
+          h1.trans (mul_le_mul_of_nonneg_left h2 (by positivity))
+      _ = (K2 * ‖Pu‖) * Real.exp (-α2 * t) * ‖v‖ := by ring
+      _ ≤ K * Real.exp (-α * t) * ‖v‖ := by gcongr
+
+end ExponentialDichotomy
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # The Lyapunov–Perron integral equation (for Theorem 7.19)
+
+Acemoglu, *Introduction to Modern Economic Growth*, Theorem 7.19, MS p. 295, the analytic core.
+Let `L` be a linear map on `ℝⁿ` with an exponential dichotomy: projections `P_s + P_u = 1`,
+`P_u` commuting with `e^{tL}`, and `‖e^{tL} P_s v‖ ≤ K e^{-αt} ‖v‖`,
+`‖e^{-tL} P_u v‖ ≤ K e^{-αt} ‖v‖` for `t ≥ 0`. Let `N` be globally `ℓ`-Lipschitz with
+`N 0 = 0` and `3Kℓ/α ≤ 1/2`. For `e = P_s e` the Lyapunov–Perron equation
+
+`u(t) = e^{tL} e + ∫₀ᵗ e^{(t-s)L} P_s N(u(s)) ds - ∫ₜ^∞ e^{(t-s)L} P_u N(u(s)) ds`
+
+is solved by Banach's fixed point theorem in the space of bounded continuous functions, after the
+weight `e^{αt/2}` (so the solution decays). In the form used here the solution is
+`u(t) = e^{tL}(e - J + ∫₀ᵗ e^{-sL} N(u(s)) ds)` with `J = ∫₀^∞ e^{-sL} P_u N(u(s)) ds`
+(`lpCore`); the two forms agree (`lp_key_estimate`).
+
+* `lp_key_estimate`: the weighted estimate of the integral terms, `≤ 3KD/α`.
+* `lp_core_diff`: the contraction estimate, `≤ K‖e - e'‖ + 3Kℓ‖w - v‖/α`.
+* `lp_core_hasDerivAt`: `u̇ = Lu + N(u)` (variation of constants).
+* `lyapunovPerron_stable`: for every `e = P_s e` a solution of `u̇ = Lu + N(u)` on `[0, ∞)` with
+  `u(0) = e + h(e)`, `u → 0`, `‖u(t)‖ ≤ 2K‖e‖`, where `h` is continuous (Lipschitz), `h 0 = 0`
+  and `P_u h = h`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Filter Topology Set NormedSpace MeasureTheory
+open scoped NNReal BoundedContinuousFunction
+
+section LyapunovPerron
+
+variable {n : ℕ}
+
+/-- `∫₀ᵗ e^{-c(t-s)} ds ≤ 1/c`. -/
+theorem lp_kernel_interval {c : ℝ} (hc : 0 < c) (t : ℝ) :
+    ∫ s in (0 : ℝ)..t, Real.exp (-c * (t - s)) ≤ 1 / c := by
+  have hd : ∀ s ∈ uIcc 0 t, HasDerivAt (fun s => Real.exp (-c * (t - s)) / c)
+      (Real.exp (-c * (t - s))) s := by
+    intro s _
+    have h1 : HasDerivAt (fun s => -c * (t - s)) c s := by
+      simpa using ((hasDerivAt_id s).const_sub t).const_mul (-c)
+    have := h1.exp.div_const c
+    convert this using 1
+    field_simp
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+    ((by fun_prop : Continuous fun s => Real.exp (-c * (t - s))).intervalIntegrable 0 t)]
+  simp only [sub_self, mul_zero, Real.exp_zero]
+  have : 0 < Real.exp (-c * (t - 0)) / c := by positivity
+  linarith
+
+/-- `e^{-c(s-t)}` is integrable on `(t, ∞)` with integral `1/c`. -/
+theorem lp_kernel_Ioi {c : ℝ} (hc : 0 < c) (t : ℝ) :
+    IntegrableOn (fun s => Real.exp (-c * (s - t))) (Ioi t) ∧
+      ∫ s in Ioi t, Real.exp (-c * (s - t)) = 1 / c := by
+  have he : (fun s => Real.exp (-c * (s - t))) = fun s => Real.exp (c * t) * Real.exp (-c * s) := by
+    funext s
+    rw [← Real.exp_add]
+    ring_nf
+  have hint : IntegrableOn (fun s => Real.exp (-c * (s - t))) (Ioi t) := by
+    rw [he]
+    exact (exp_neg_integrableOn_Ioi t hc).const_mul _
+  refine ⟨hint, ?_⟩
+  have hd : ∀ s ∈ Ioi t, HasDerivAt (fun s => -Real.exp (-c * (s - t)) / c)
+      (Real.exp (-c * (s - t))) s := by
+    intro s _
+    have h1 : HasDerivAt (fun s => -c * (s - t)) (-c) s := by
+      simpa using ((hasDerivAt_id s).sub_const t).const_mul (-c)
+    have := (h1.exp.neg).div_const c
+    convert this using 1
+    field_simp
+  have hlim : Tendsto (fun s => -Real.exp (-c * (s - t)) / c) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun s : ℝ => -c * (s - t)) atTop atBot :=
+      Tendsto.const_mul_atTop_of_neg (neg_lt_zero.2 hc) (tendsto_atTop_add_const_right _ _
+        tendsto_id)
+    have h2 := (Real.tendsto_exp_atBot.comp h1).neg.div_const c
+    simpa using h2
+  rw [integral_Ioi_of_hasDerivAt_of_tendsto (by fun_prop : Continuous fun s =>
+    -Real.exp (-c * (s - t)) / c).continuousWithinAt hd hint hlim]
+  simp
+  ring
+
+/-- The integrand `e^{-sL} P_u Δ(s)` is integrable on `(0, ∞)` when `Δ` is continuous and bounded
+on `[0, ∞)`. -/
+theorem lp_integrableOn_unstable (L Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) {K α : ℝ} (hK : 0 < K)
+    (hα : 0 < α)
+    (hu : ∀ τ, 0 ≤ τ → ∀ v, ‖exp ((-τ) • L) (Pu v)‖ ≤ K * Real.exp (-α * τ) * ‖v‖)
+    {Δ : ℝ → Fin n → ℝ} (hΔ : Continuous Δ) {D : ℝ} (hD : ∀ s, 0 ≤ s → ‖Δ s‖ ≤ D) :
+    IntegrableOn (fun s => exp ((-s) • L) (Pu (Δ s))) (Ioi 0) := by
+  have hc : Continuous fun s : ℝ => exp ((-s) • L) (Pu (Δ s)) :=
+    ((dichotomy_exp_continuous L).comp continuous_neg).clm_apply (Pu.continuous.comp hΔ)
+  refine Integrable.mono' ((exp_neg_integrableOn_Ioi 0 hα).const_mul (K * D))
+    hc.aestronglyMeasurable ?_
+  refine (ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun s hs => ?_)
+  have hs0 : (0 : ℝ) ≤ s := le_of_lt hs
+  calc ‖exp ((-s) • L) (Pu (Δ s))‖ ≤ K * Real.exp (-α * s) * ‖Δ s‖ := hu s hs0 _
+    _ ≤ K * Real.exp (-α * s) * D := mul_le_mul_of_nonneg_left (hD s hs0) (by positivity)
+    _ = K * D * Real.exp (-α * s) := by ring
+
+/-- The weighted Lyapunov–Perron estimate: if `‖Δ(s)‖ ≤ D e^{-αs/2}` on `[0, ∞)`, then for
+`t ≥ 0`, `e^{αt/2} ‖e^{tL}(-∫₀^∞ e^{-sL} P_u Δ + ∫₀ᵗ e^{-sL} Δ)‖ ≤ 3KD/α`. Inside, the vector
+equals `∫₀ᵗ e^{(t-s)L} P_s Δ - ∫ₜ^∞ e^{(t-s)L} P_u Δ`. -/
+theorem lp_key_estimate (L Ps Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) {K α : ℝ} (hK : 0 < K)
+    (hα : 0 < α) (hsum : ∀ v, Ps v + Pu v = v)
+    (hs : ∀ τ, 0 ≤ τ → ∀ v, ‖exp (τ • L) (Ps v)‖ ≤ K * Real.exp (-α * τ) * ‖v‖)
+    (hu : ∀ τ, 0 ≤ τ → ∀ v, ‖exp ((-τ) • L) (Pu v)‖ ≤ K * Real.exp (-α * τ) * ‖v‖)
+    {Δ : ℝ → Fin n → ℝ} (hΔ : Continuous Δ) {D : ℝ} (hD0 : 0 ≤ D)
+    (hD : ∀ s, 0 ≤ s → ‖Δ s‖ ≤ D * Real.exp (-(α / 2) * s)) {t : ℝ} (ht : 0 ≤ t) :
+    ‖Real.exp (α / 2 * t) • exp (t • L) (-(∫ s in Ioi 0, exp ((-s) • L) (Pu (Δ s))) +
+      ∫ s in (0 : ℝ)..t, exp ((-s) • L) (Δ s))‖ ≤ 3 * K * D / α := by
+  have hexpc : ∀ g : ℝ → ℝ, Continuous g → Continuous fun s => exp (g s • L) :=
+    fun g hg => (dichotomy_exp_continuous L).comp hg
+  have cf1 : Continuous fun s => exp ((t - s) • L) (Ps (Δ s)) :=
+    (hexpc _ (continuous_const.sub continuous_id)).clm_apply (Ps.continuous.comp hΔ)
+  have cf2 : Continuous fun s => exp ((t - s) • L) (Pu (Δ s)) :=
+    (hexpc _ (continuous_const.sub continuous_id)).clm_apply (Pu.continuous.comp hΔ)
+  have cψ : Continuous fun s => exp ((-s) • L) (Δ s) :=
+    (hexpc _ continuous_neg).clm_apply hΔ
+  have hDb : ∀ s, 0 ≤ s → ‖Δ s‖ ≤ D := fun s hs => (hD s hs).trans (by
+    have : Real.exp (-(α / 2) * s) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
+    nlinarith)
+  have hφint := lp_integrableOn_unstable L Pu hK hα hu hΔ hDb
+  have e1 : (fun s => exp (t • L) (exp ((-s) • L) (Pu (Δ s)))) =
+      fun s => exp ((t - s) • L) (Pu (Δ s)) := by
+    funext s
+    rw [← dichotomy_exp_add_apply, ← sub_eq_add_neg]
+  have e2 : (fun s => exp (t • L) (exp ((-s) • L) (Δ s))) =
+      fun s => exp ((t - s) • L) (Ps (Δ s)) + exp ((t - s) • L) (Pu (Δ s)) := by
+    funext s
+    rw [← dichotomy_exp_add_apply, ← sub_eq_add_neg, ← map_add, hsum]
+  have hf2int : IntegrableOn (fun s => exp ((t - s) • L) (Pu (Δ s))) (Ioi 0) := by
+    have := (exp (t • L)).integrable_comp hφint
+    rwa [e1] at this
+  have hJ : exp (t • L) (∫ s in Ioi 0, exp ((-s) • L) (Pu (Δ s))) =
+      ∫ s in Ioi 0, exp ((t - s) • L) (Pu (Δ s)) := by
+    rw [← ContinuousLinearMap.integral_comp_comm _ hφint, e1]
+  have hI : exp (t • L) (∫ s in (0 : ℝ)..t, exp ((-s) • L) (Δ s)) =
+      (∫ s in (0 : ℝ)..t, exp ((t - s) • L) (Ps (Δ s))) +
+        ∫ s in (0 : ℝ)..t, exp ((t - s) • L) (Pu (Δ s)) := by
+    rw [← ContinuousLinearMap.intervalIntegral_comp_comm _ (cψ.intervalIntegrable 0 t), e2,
+      intervalIntegral.integral_add (cf1.intervalIntegrable _ _) (cf2.intervalIntegrable _ _)]
+  have hsplit := intervalIntegral.integral_interval_add_Ioi hf2int
+    (hf2int.mono_set (Ioi_subset_Ioi ht))
+  rw [map_add, map_neg, hJ, hI, ← hsplit]
+  have hvec : -((∫ s in (0 : ℝ)..t, exp ((t - s) • L) (Pu (Δ s))) +
+      ∫ s in Ioi t, exp ((t - s) • L) (Pu (Δ s))) +
+      ((∫ s in (0 : ℝ)..t, exp ((t - s) • L) (Ps (Δ s))) +
+        ∫ s in (0 : ℝ)..t, exp ((t - s) • L) (Pu (Δ s))) =
+      (∫ s in (0 : ℝ)..t, exp ((t - s) • L) (Ps (Δ s))) -
+        ∫ s in Ioi t, exp ((t - s) • L) (Pu (Δ s)) := by abel
+  rw [hvec]
+  set c := α / 2
+  have hc : 0 < c := by positivity
+  -- the interval part
+  have hb1 : ‖∫ s in (0 : ℝ)..t, exp ((t - s) • L) (Ps (Δ s))‖ ≤
+      K * D * Real.exp (-c * t) * (1 / c) := by
+    have hle := intervalIntegral.norm_integral_le_of_norm_le (μ := volume) ht
+      (f := fun s => exp ((t - s) • L) (Ps (Δ s)))
+      (g := fun s => K * D * Real.exp (-c * t) * Real.exp (-c * (t - s)))
+      (Eventually.of_forall fun s hsI => by
+        have hts : 0 ≤ t - s := by linarith [hsI.2]
+        calc ‖exp ((t - s) • L) (Ps (Δ s))‖ ≤ K * Real.exp (-α * (t - s)) * ‖Δ s‖ :=
+              hs _ hts _
+          _ ≤ K * Real.exp (-α * (t - s)) * (D * Real.exp (-c * s)) :=
+              mul_le_mul_of_nonneg_left (hD s hsI.1.le) (by positivity)
+          _ = K * D * Real.exp (-c * t) * Real.exp (-c * (t - s)) := by
+              have : Real.exp (-α * (t - s)) * Real.exp (-c * s) =
+                  Real.exp (-c * t) * Real.exp (-c * (t - s)) := by
+                rw [← Real.exp_add, ← Real.exp_add]
+                congr 1
+                simp only [c]
+                ring
+              calc K * Real.exp (-α * (t - s)) * (D * Real.exp (-c * s))
+                  = K * D * (Real.exp (-α * (t - s)) * Real.exp (-c * s)) := by ring
+                _ = _ := by rw [this]; ring)
+      ((by fun_prop : Continuous fun s =>
+        K * D * Real.exp (-c * t) * Real.exp (-c * (t - s))).intervalIntegrable 0 t)
+    refine hle.trans ?_
+    rw [intervalIntegral.integral_const_mul]
+    exact mul_le_mul_of_nonneg_left (lp_kernel_interval hc t) (by positivity)
+  -- the tail part
+  have hb2 : ‖∫ s in Ioi t, exp ((t - s) • L) (Pu (Δ s))‖ ≤
+      K * D * Real.exp (-c * t) * (1 / α) := by
+    obtain ⟨hki, hkv⟩ := lp_kernel_Ioi hα t
+    have hle := norm_integral_le_of_norm_le (μ := volume.restrict (Ioi t))
+      (f := fun s => exp ((t - s) • L) (Pu (Δ s)))
+      (g := fun s => K * D * Real.exp (-c * t) * Real.exp (-α * (s - t)))
+      (hki.const_mul _)
+      ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun s hs => by
+        have hst : 0 ≤ s - t := by linarith [mem_Ioi.1 hs]
+        have hs0 : 0 ≤ s := ht.trans (le_of_lt hs)
+        have hts : t - s = -(s - t) := by ring
+        rw [hts]
+        calc ‖exp ((-(s - t)) • L) (Pu (Δ s))‖ ≤ K * Real.exp (-α * (s - t)) * ‖Δ s‖ :=
+              hu _ hst _
+          _ ≤ K * Real.exp (-α * (s - t)) * (D * Real.exp (-c * s)) :=
+              mul_le_mul_of_nonneg_left (hD s hs0) (by positivity)
+          _ ≤ K * Real.exp (-α * (s - t)) * (D * Real.exp (-c * t)) := by
+              refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+                (Real.exp_le_exp.2 ?_) hD0) (by positivity)
+              nlinarith [mem_Ioi.1 hs, hc]
+          _ = K * D * Real.exp (-c * t) * Real.exp (-α * (s - t)) := by ring))
+    refine hle.trans ?_
+    rw [integral_const_mul, hkv]
+  rw [norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  have hsub := norm_sub_le (∫ s in (0 : ℝ)..t, exp ((t - s) • L) (Ps (Δ s)))
+    (∫ s in Ioi t, exp ((t - s) • L) (Pu (Δ s)))
+  have hcancel : Real.exp (c * t) * Real.exp (-c * t) = 1 := by
+    rw [← Real.exp_add]; simp
+  calc Real.exp (c * t) * ‖(∫ s in (0 : ℝ)..t, exp ((t - s) • L) (Ps (Δ s))) -
+        ∫ s in Ioi t, exp ((t - s) • L) (Pu (Δ s))‖
+      ≤ Real.exp (c * t) * (K * D * Real.exp (-c * t) * (1 / c) +
+          K * D * Real.exp (-c * t) * (1 / α)) :=
+        mul_le_mul_of_nonneg_left (hsub.trans (add_le_add hb1 hb2)) (Real.exp_pos _).le
+    _ = (Real.exp (c * t) * Real.exp (-c * t)) * (K * D * (1 / c + 1 / α)) := by ring
+    _ = 3 * K * D / α := by
+        rw [hcancel]
+        simp only [c]
+        field_simp
+        ring
+
+/-- The nonlinearity along a weighted function `w`: `N(e^{-αs/2} w(s))`. -/
+noncomputable def lpG (Nt : (Fin n → ℝ) → Fin n → ℝ) (α : ℝ) (w : ℝ →ᵇ (Fin n → ℝ)) (s : ℝ) :
+    Fin n → ℝ :=
+  Nt (Real.exp (-(α / 2) * s) • w s)
+
+/-- The unstable correction `J(w) = ∫₀^∞ e^{-sL} P_u N(u(s)) ds`. -/
+noncomputable def lpJ (L Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (Nt : (Fin n → ℝ) → Fin n → ℝ)
+    (α : ℝ) (w : ℝ →ᵇ (Fin n → ℝ)) : Fin n → ℝ :=
+  ∫ s in Ioi 0, exp ((-s) • L) (Pu (lpG Nt α w s))
+
+/-- The Lyapunov–Perron operator before weighting:
+`u(t) = e^{tL}(e - J(w) + ∫₀ᵗ e^{-sL} N(u(s)) ds)`. -/
+noncomputable def lpCore (L Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (Nt : (Fin n → ℝ) → Fin n → ℝ)
+    (α : ℝ) (e : Fin n → ℝ) (w : ℝ →ᵇ (Fin n → ℝ)) (t : ℝ) : Fin n → ℝ :=
+  exp (t • L) (e - lpJ L Pu Nt α w + ∫ s in (0 : ℝ)..t, exp ((-s) • L) (lpG Nt α w s))
+
+theorem lp_G_continuous {Nt : (Fin n → ℝ) → Fin n → ℝ} (hN : Continuous Nt) (α : ℝ)
+    (w : ℝ →ᵇ (Fin n → ℝ)) : Continuous (lpG Nt α w) :=
+  hN.comp ((by fun_prop : Continuous fun s : ℝ => Real.exp (-(α / 2) * s)).smul w.continuous)
+
+theorem lp_G_diff {Nt : (Fin n → ℝ) → Fin n → ℝ} {ℓ : ℝ≥0} (hN : LipschitzWith ℓ Nt) (α : ℝ)
+    (w v : ℝ →ᵇ (Fin n → ℝ)) (s : ℝ) :
+    ‖lpG Nt α w s - lpG Nt α v s‖ ≤ ℓ * Real.exp (-(α / 2) * s) * dist w v := by
+  have h := hN.dist_le_mul (Real.exp (-(α / 2) * s) • w s) (Real.exp (-(α / 2) * s) • v s)
+  rw [dist_eq_norm, dist_eq_norm, ← smul_sub, norm_smul, Real.norm_eq_abs,
+    abs_of_pos (Real.exp_pos _)] at h
+  have hwv : ‖w s - v s‖ ≤ dist w v := by
+    rw [← dist_eq_norm]
+    exact BoundedContinuousFunction.dist_coe_le_dist s
+  calc ‖lpG Nt α w s - lpG Nt α v s‖
+      ≤ ℓ * (Real.exp (-(α / 2) * s) * ‖w s - v s‖) := h
+    _ ≤ ℓ * (Real.exp (-(α / 2) * s) * dist w v) := by gcongr
+    _ = ℓ * Real.exp (-(α / 2) * s) * dist w v := by ring
+
+theorem lp_G_zero {Nt : (Fin n → ℝ) → Fin n → ℝ} (hN0 : Nt 0 = 0) (α s : ℝ) :
+    lpG Nt α 0 s = 0 := by
+  simp [lpG, hN0]
+
+theorem lp_G_bound {Nt : (Fin n → ℝ) → Fin n → ℝ} {ℓ : ℝ≥0} (hN : LipschitzWith ℓ Nt)
+    (hN0 : Nt 0 = 0) (α : ℝ) (w : ℝ →ᵇ (Fin n → ℝ)) {s : ℝ} (hs : 0 ≤ s) (hα : 0 ≤ α) :
+    ‖lpG Nt α w s‖ ≤ ℓ * ‖w‖ := by
+  have h := lp_G_diff hN α w 0 s
+  rw [lp_G_zero hN0, sub_zero, dist_zero_right] at h
+  have he : Real.exp (-(α / 2) * s) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
+  refine h.trans ?_
+  have := norm_nonneg w
+  have := ℓ.2
+  calc (ℓ : ℝ) * Real.exp (-(α / 2) * s) * ‖w‖ = ℓ * ‖w‖ * Real.exp (-(α / 2) * s) := by ring
+    _ ≤ ℓ * ‖w‖ * 1 := by gcongr
+    _ = ℓ * ‖w‖ := mul_one _
+
+theorem lp_integrable_J (L Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) {K α : ℝ} (hK : 0 < K)
+    (hα : 0 < α)
+    (hu : ∀ τ, 0 ≤ τ → ∀ v, ‖exp ((-τ) • L) (Pu v)‖ ≤ K * Real.exp (-α * τ) * ‖v‖)
+    {Nt : (Fin n → ℝ) → Fin n → ℝ} {ℓ : ℝ≥0} (hN : LipschitzWith ℓ Nt) (hN0 : Nt 0 = 0)
+    (w : ℝ →ᵇ (Fin n → ℝ)) :
+    IntegrableOn (fun s => exp ((-s) • L) (Pu (lpG Nt α w s))) (Ioi 0) :=
+  lp_integrableOn_unstable L Pu hK hα hu (lp_G_continuous hN.continuous α w)
+    (fun _ hs => lp_G_bound hN hN0 α w hs hα.le)
+
+theorem lp_J_sub (L Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) {K α : ℝ} (hK : 0 < K) (hα : 0 < α)
+    (hu : ∀ τ, 0 ≤ τ → ∀ v, ‖exp ((-τ) • L) (Pu v)‖ ≤ K * Real.exp (-α * τ) * ‖v‖)
+    {Nt : (Fin n → ℝ) → Fin n → ℝ} {ℓ : ℝ≥0} (hN : LipschitzWith ℓ Nt) (hN0 : Nt 0 = 0)
+    (w v : ℝ →ᵇ (Fin n → ℝ)) :
+    lpJ L Pu Nt α w - lpJ L Pu Nt α v =
+      ∫ s in Ioi 0, exp ((-s) • L) (Pu (lpG Nt α w s - lpG Nt α v s)) := by
+  rw [lpJ, lpJ, ← integral_sub (lp_integrable_J L Pu hK hα hu hN hN0 w)
+    (lp_integrable_J L Pu hK hα hu hN hN0 v)]
+  congr 1
+  funext s
+  rw [map_sub, map_sub]
+
+/-- `J` is Lipschitz: `‖J(w) - J(v)‖ ≤ Kℓ‖w - v‖/α`. -/
+theorem lp_J_dist (L Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) {K α : ℝ} (hK : 0 < K) (hα : 0 < α)
+    (hu : ∀ τ, 0 ≤ τ → ∀ v, ‖exp ((-τ) • L) (Pu v)‖ ≤ K * Real.exp (-α * τ) * ‖v‖)
+    {Nt : (Fin n → ℝ) → Fin n → ℝ} {ℓ : ℝ≥0} (hN : LipschitzWith ℓ Nt) (hN0 : Nt 0 = 0)
+    (w v : ℝ →ᵇ (Fin n → ℝ)) :
+    ‖lpJ L Pu Nt α w - lpJ L Pu Nt α v‖ ≤ K * ℓ * dist w v / α := by
+  rw [lp_J_sub L Pu hK hα hu hN hN0]
+  obtain ⟨hki, hkv⟩ := lp_kernel_Ioi hα 0
+  have hle := norm_integral_le_of_norm_le (μ := volume.restrict (Ioi 0))
+    (f := fun s => exp ((-s) • L) (Pu (lpG Nt α w s - lpG Nt α v s)))
+    (g := fun s => K * ℓ * dist w v * Real.exp (-α * (s - 0)))
+    (hki.const_mul _)
+    ((ae_restrict_iff' measurableSet_Ioi).2 (Eventually.of_forall fun s hs => by
+      have hs0 : (0 : ℝ) ≤ s := le_of_lt hs
+      have h1 := lp_G_diff hN α w v s
+      have he : Real.exp (-(α / 2) * s) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
+      have hd := dist_nonneg (x := w) (y := v)
+      have := ℓ.2
+      calc ‖exp ((-s) • L) (Pu (lpG Nt α w s - lpG Nt α v s))‖
+          ≤ K * Real.exp (-α * s) * ‖lpG Nt α w s - lpG Nt α v s‖ := hu s hs0 _
+        _ ≤ K * Real.exp (-α * s) * (ℓ * Real.exp (-(α / 2) * s) * dist w v) :=
+            mul_le_mul_of_nonneg_left h1 (by positivity)
+        _ ≤ K * Real.exp (-α * s) * (ℓ * 1 * dist w v) := by gcongr
+        _ = K * ℓ * dist w v * Real.exp (-α * (s - 0)) := by ring_nf))
+  refine hle.trans (le_of_eq ?_)
+  rw [integral_const_mul, hkv]
+  ring
+
+theorem lp_J_zero (L Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) {Nt : (Fin n → ℝ) → Fin n → ℝ}
+    (hN0 : Nt 0 = 0) (α : ℝ) : lpJ L Pu Nt α 0 = 0 := by
+  simp [lpJ, lp_G_zero hN0]
+
+theorem lp_core_zero (L Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) {Nt : (Fin n → ℝ) → Fin n → ℝ}
+    (hN0 : Nt 0 = 0) (α t : ℝ) : lpCore L Pu Nt α 0 0 t = 0 := by
+  simp [lpCore, lp_J_zero L Pu hN0, lp_G_zero hN0]
+
+/-- `J(w)` lies in the unstable subspace: `P_u J(w) = J(w)`. -/
+theorem lp_J_Pu (L Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) {K α : ℝ} (hK : 0 < K) (hα : 0 < α)
+    (hPu2 : ∀ v, Pu (Pu v) = Pu v)
+    (hcomm : ∀ (t : ℝ) v, Pu (exp (t • L) v) = exp (t • L) (Pu v))
+    (hu : ∀ τ, 0 ≤ τ → ∀ v, ‖exp ((-τ) • L) (Pu v)‖ ≤ K * Real.exp (-α * τ) * ‖v‖)
+    {Nt : (Fin n → ℝ) → Fin n → ℝ} {ℓ : ℝ≥0} (hN : LipschitzWith ℓ Nt) (hN0 : Nt 0 = 0)
+    (w : ℝ →ᵇ (Fin n → ℝ)) : Pu (lpJ L Pu Nt α w) = lpJ L Pu Nt α w := by
+  rw [lpJ, ← ContinuousLinearMap.integral_comp_comm _ (lp_integrable_J L Pu hK hα hu hN hN0 w)]
+  congr 1
+  funext s
+  rw [hcomm, hPu2]
+
+/-- The contraction estimate: for `t ≥ 0` and `P_s(e - e') = e - e'`,
+`‖e^{αt/2}(u_{e,w}(t) - u_{e',v}(t))‖ ≤ K‖e - e'‖ + 3Kℓ‖w - v‖/α`. -/
+theorem lp_core_diff (L Ps Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) {K α : ℝ} (hK : 0 < K)
+    (hα : 0 < α) (hsum : ∀ v, Ps v + Pu v = v)
+    (hs : ∀ τ, 0 ≤ τ → ∀ v, ‖exp (τ • L) (Ps v)‖ ≤ K * Real.exp (-α * τ) * ‖v‖)
+    (hu : ∀ τ, 0 ≤ τ → ∀ v, ‖exp ((-τ) • L) (Pu v)‖ ≤ K * Real.exp (-α * τ) * ‖v‖)
+    {Nt : (Fin n → ℝ) → Fin n → ℝ} {ℓ : ℝ≥0} (hN : LipschitzWith ℓ Nt) (hN0 : Nt 0 = 0)
+    {e e' : Fin n → ℝ} (hee : Ps (e - e') = e - e') (w v : ℝ →ᵇ (Fin n → ℝ)) {t : ℝ}
+    (ht : 0 ≤ t) :
+    ‖Real.exp (α / 2 * t) • lpCore L Pu Nt α e w t -
+        Real.exp (α / 2 * t) • lpCore L Pu Nt α e' v t‖ ≤
+      K * ‖e - e'‖ + 3 * K * ℓ * dist w v / α := by
+  have hNc := hN.continuous
+  set Δ := fun s => lpG Nt α w s - lpG Nt α v s with hΔdef
+  have hΔc : Continuous Δ := (lp_G_continuous hNc α w).sub (lp_G_continuous hNc α v)
+  have hJ := lp_J_sub L Pu hK hα hu hN hN0 w v
+  have hci : ∀ z : ℝ →ᵇ (Fin n → ℝ), IntervalIntegrable
+      (fun s => exp ((-s) • L) (lpG Nt α z s)) volume 0 t := fun z =>
+    (((dichotomy_exp_continuous L).comp continuous_neg).clm_apply
+      (lp_G_continuous hNc α z)).intervalIntegrable 0 t
+  have hI : (∫ s in (0 : ℝ)..t, exp ((-s) • L) (lpG Nt α w s)) -
+      (∫ s in (0 : ℝ)..t, exp ((-s) • L) (lpG Nt α v s)) =
+      ∫ s in (0 : ℝ)..t, exp ((-s) • L) (Δ s) := by
+    rw [← intervalIntegral.integral_sub (hci w) (hci v)]
+    congr 1
+    funext s
+    rw [map_sub]
+  have hdiff : Real.exp (α / 2 * t) • lpCore L Pu Nt α e w t -
+      Real.exp (α / 2 * t) • lpCore L Pu Nt α e' v t =
+      Real.exp (α / 2 * t) • exp (t • L) (e - e') +
+        Real.exp (α / 2 * t) • exp (t • L) (-(∫ s in Ioi 0, exp ((-s) • L) (Pu (Δ s))) +
+          ∫ s in (0 : ℝ)..t, exp ((-s) • L) (Δ s)) := by
+    rw [← hJ, ← hI]
+    simp only [lpCore]
+    rw [← smul_sub, ← map_sub, ← smul_add, ← map_add]
+    congr 2
+    abel
+  rw [hdiff]
+  refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+  · rw [norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    have h1 := hs t ht (e - e')
+    rw [hee] at h1
+    have h2 : Real.exp (α / 2 * t) * Real.exp (-α * t) ≤ 1 := by
+      rw [← Real.exp_add]
+      exact Real.exp_le_one_iff.2 (by nlinarith)
+    have := norm_nonneg (e - e')
+    calc Real.exp (α / 2 * t) * ‖exp (t • L) (e - e')‖
+        ≤ Real.exp (α / 2 * t) * (K * Real.exp (-α * t) * ‖e - e'‖) :=
+          mul_le_mul_of_nonneg_left h1 (Real.exp_pos _).le
+      _ = K * ‖e - e'‖ * (Real.exp (α / 2 * t) * Real.exp (-α * t)) := by ring
+      _ ≤ K * ‖e - e'‖ * 1 := by gcongr
+      _ = K * ‖e - e'‖ := mul_one _
+  · have h := lp_key_estimate L Ps Pu hK hα hsum hs hu hΔc (D := ℓ * dist w v)
+      (by positivity) (fun s _ => by
+        have := lp_G_diff hN α w v s
+        calc ‖Δ s‖ ≤ ℓ * Real.exp (-(α / 2) * s) * dist w v := this
+          _ = ℓ * dist w v * Real.exp (-(α / 2) * s) := by ring) ht
+    refine h.trans (le_of_eq ?_)
+    ring
+
+/-- Variation of constants: `u = lpCore` satisfies `u̇ = Lu + N(e^{-αt/2} w(t))`. -/
+theorem lp_core_hasDerivAt (L Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ))
+    {Nt : (Fin n → ℝ) → Fin n → ℝ} (hNc : Continuous Nt) {α : ℝ} (e : Fin n → ℝ)
+    (w : ℝ →ᵇ (Fin n → ℝ)) (t : ℝ) :
+    HasDerivAt (lpCore L Pu Nt α e w) (L (lpCore L Pu Nt α e w t) + lpG Nt α w t) t := by
+  have hψc : Continuous fun s => exp ((-s) • L) (lpG Nt α w s) :=
+    ((dichotomy_exp_continuous L).comp continuous_neg).clm_apply (lp_G_continuous hNc α w)
+  have hI := intervalIntegral.integral_hasDerivAt_right (hψc.intervalIntegrable 0 t)
+    (hψc.stronglyMeasurableAtFilter _ _) hψc.continuousAt
+  have hc := hI.const_add (e - lpJ L Pu Nt α w)
+  have hE := hasDerivAt_exp_smul_const' (𝕂 := ℝ) L t
+  have h := hE.clm_apply hc
+  have hfun : lpCore L Pu Nt α e w = fun t => exp (t • L) (e - lpJ L Pu Nt α w +
+      ∫ s in (0 : ℝ)..t, exp ((-s) • L) (lpG Nt α w s)) := rfl
+  rw [hfun]
+  refine h.congr_deriv ?_
+  rw [dichotomy_exp_neg_cancel]
+  rfl
+
+/-- Acemoglu, Theorem 7.19, MS p. 295, analytic core (Lyapunov–Perron): under an exponential
+dichotomy for `L` (constants `K, α`), for a globally `ℓ`-Lipschitz `N` with `N 0 = 0` and
+`3Kℓ/α ≤ 1/2`, there is a continuous `h` with `h 0 = 0` and values in the range of `P_u`, such that
+for every `e = P_s e` the system `u̇ = Lu + N(u)` has a solution on `[0, ∞)` with
+`u(0) = e + h(e)`, `u(t) → 0`, and `‖u(t)‖ ≤ 2K‖e‖`. -/
+theorem lyapunovPerron_stable (L Ps Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) {K α : ℝ}
+    (hK : 0 < K) (hα : 0 < α) (hsum : ∀ v, Ps v + Pu v = v) (hPs2 : ∀ v, Ps (Ps v) = Ps v)
+    (hPu2 : ∀ v, Pu (Pu v) = Pu v)
+    (hcomm : ∀ (t : ℝ) v, Pu (exp (t • L) v) = exp (t • L) (Pu v))
+    (hs : ∀ τ, 0 ≤ τ → ∀ v, ‖exp (τ • L) (Ps v)‖ ≤ K * Real.exp (-α * τ) * ‖v‖)
+    (hu : ∀ τ, 0 ≤ τ → ∀ v, ‖exp ((-τ) • L) (Pu v)‖ ≤ K * Real.exp (-α * τ) * ‖v‖)
+    {Nt : (Fin n → ℝ) → Fin n → ℝ} {ℓ : ℝ≥0} (hN : LipschitzWith ℓ Nt) (hN0 : Nt 0 = 0)
+    (hℓ : 3 * K * ℓ / α ≤ 1 / 2) :
+    ∃ h : (Fin n → ℝ) → Fin n → ℝ, Continuous h ∧ h 0 = 0 ∧ (∀ v, Pu (h v) = h v) ∧
+      ∀ e, Ps e = e → ∃ u : ℝ → Fin n → ℝ, u 0 = e + h e ∧
+        (∀ t, 0 ≤ t → HasDerivAt u (L (u t) + Nt (u t)) t) ∧ Tendsto u atTop (𝓝 0) ∧
+        ∀ t, 0 ≤ t → ‖u t‖ ≤ 2 * K * ‖e‖ := by
+  have hNc : Continuous Nt := hN.continuous
+  have hcoreC : ∀ e w, Continuous (lpCore L Pu Nt α e w) := fun e w =>
+    continuous_iff_continuousAt.2 fun t => (lp_core_hasDerivAt L Pu hNc e w t).continuousAt
+  have hmax : Continuous fun t : ℝ => max t 0 := continuous_id.max continuous_const
+  have hΦex : ∀ (e : Fin n → ℝ) (w : ℝ →ᵇ (Fin n → ℝ)), ∃ Φ : ℝ →ᵇ (Fin n → ℝ), ∀ t,
+      Φ t = Real.exp (α / 2 * max t 0) • lpCore L Pu Nt α (Ps e) w (max t 0) := by
+    intro e w
+    refine ⟨BoundedContinuousFunction.ofNormedAddCommGroup _
+      (((by fun_prop : Continuous fun t : ℝ => Real.exp (α / 2 * t)).comp hmax).smul
+        ((hcoreC _ w).comp hmax)) (K * ‖Ps e‖ + 3 * K * ℓ * ‖w‖ / α) (fun t => ?_),
+      fun t => rfl⟩
+    have h := lp_core_diff L Ps Pu hK hα hsum hs hu hN hN0 (e := Ps e) (e' := 0)
+      (by rw [sub_zero, hPs2]) w 0 (le_max_right t 0)
+    rw [lp_core_zero L Pu hN0, smul_zero, sub_zero, sub_zero, dist_zero_right] at h
+    exact h
+  choose Φ hΦ using hΦex
+  have hcon : ∀ e, ContractingWith (1 / 2) (Φ e) := by
+    intro e
+    refine ⟨by norm_num, LipschitzWith.of_dist_le_mul fun w v => ?_⟩
+    rw [BoundedContinuousFunction.dist_le (by positivity)]
+    intro t
+    rw [hΦ, hΦ, dist_eq_norm]
+    have h := lp_core_diff L Ps Pu hK hα hsum hs hu hN hN0 (e := Ps e) (e' := Ps e)
+      (by rw [sub_self, map_zero]) w v (le_max_right t 0)
+    rw [sub_self, norm_zero, mul_zero, zero_add] at h
+    refine h.trans ?_
+    have e1 : 3 * K * ℓ * dist w v / α = (3 * K * ℓ / α) * dist w v := by ring
+    rw [e1]
+    push_cast
+    exact mul_le_mul_of_nonneg_right hℓ dist_nonneg
+  have hfix : ∀ e, ∃ w, Function.IsFixedPt (Φ e) w := fun e =>
+    ⟨_, (hcon e).fixedPoint_isFixedPt⟩
+  choose W hW using hfix
+  have hWd : ∀ e e', dist (W e) (W e') ≤ 2 * K * ‖Ps e - Ps e'‖ := by
+    intro e e'
+    have h := (hcon e).dist_fixedPoint_fixedPoint_of_dist_le' (Φ e') (hW e) (hW e')
+      (C := K * ‖Ps e - Ps e'‖) (fun z => by
+        rw [BoundedContinuousFunction.dist_le (by positivity)]
+        intro t
+        rw [hΦ, hΦ, dist_eq_norm]
+        have := lp_core_diff L Ps Pu hK hα hsum hs hu hN hN0 (e := Ps e) (e' := Ps e')
+          (by rw [map_sub, hPs2, hPs2]) z z (le_max_right t 0)
+        rwa [dist_self, mul_zero, zero_div, add_zero] at this)
+    refine h.trans (le_of_eq ?_)
+    norm_num
+    ring
+  have hΦ0 : Function.IsFixedPt (Φ 0) 0 := by
+    change Φ 0 0 = 0
+    ext t
+    rw [hΦ, map_zero, lp_core_zero L Pu hN0, smul_zero]
+    rfl
+  have hW0 : W 0 = 0 := (hcon 0).fixedPoint_unique' (hW 0) hΦ0
+  set h : (Fin n → ℝ) → Fin n → ℝ := fun v => -lpJ L Pu Nt α (W v) with hhdef
+  have hC : 0 ≤ K * ℓ / α * (2 * K) * ‖Ps‖ := by positivity
+  have hlip : ∀ v v', dist (h v) (h v') ≤ (K * ℓ / α * (2 * K) * ‖Ps‖) * dist v v' := by
+    intro v v'
+    have h1 : dist (h v) (h v') = ‖lpJ L Pu Nt α (W v) - lpJ L Pu Nt α (W v')‖ := by
+      rw [dist_eq_norm, hhdef]
+      simp only
+      rw [neg_sub_neg, norm_sub_rev]
+    have h2 := lp_J_dist L Pu hK hα hu hN hN0 (W v) (W v')
+    have h3 := hWd v v'
+    have h4 : ‖Ps v - Ps v'‖ ≤ ‖Ps‖ * dist v v' := by
+      rw [← map_sub, dist_eq_norm]
+      exact Ps.le_opNorm _
+    rw [h1]
+    refine h2.trans ?_
+    have hKl : 0 ≤ K * ℓ / α := by positivity
+    calc K * ℓ * dist (W v) (W v') / α = (K * ℓ / α) * dist (W v) (W v') := by ring
+      _ ≤ (K * ℓ / α) * (2 * K * ‖Ps v - Ps v'‖) := mul_le_mul_of_nonneg_left h3 hKl
+      _ ≤ (K * ℓ / α) * (2 * K * (‖Ps‖ * dist v v')) := by gcongr
+      _ = _ := by ring
+  have hcont : Continuous h :=
+    (LipschitzWith.of_dist_le_mul (K := Real.toNNReal (K * ℓ / α * (2 * K) * ‖Ps‖))
+      fun v v' => by rw [Real.coe_toNNReal _ hC]; exact hlip v v').continuous
+  refine ⟨h, hcont, by simp [hhdef, hW0, lp_J_zero L Pu hN0], fun v => by
+    rw [hhdef]
+    simp only [map_neg]
+    rw [lp_J_Pu L Pu hK hα hPu2 hcomm hu hN hN0], fun e he => ?_⟩
+  set u := lpCore L Pu Nt α e (W e) with hudef
+  have hfixt : ∀ t, 0 ≤ t → W e t = Real.exp (α / 2 * t) • u t := by
+    intro t ht
+    have h1 := congrArg (fun f : ℝ →ᵇ (Fin n → ℝ) => f t) (hW e)
+    rw [← h1, hΦ, max_eq_left ht, he]
+  have hinv : ∀ t, 0 ≤ t → u t = Real.exp (-(α / 2) * t) • W e t := by
+    intro t ht
+    rw [hfixt t ht, smul_smul, ← Real.exp_add]
+    have : -(α / 2) * t + α / 2 * t = 0 := by ring
+    rw [this, Real.exp_zero, one_smul]
+  have hGu : ∀ s, 0 ≤ s → lpG Nt α (W e) s = Nt (u s) := by
+    intro s hs
+    rw [lpG, hinv s hs]
+  have hWe : ‖W e‖ ≤ 2 * K * ‖e‖ := by
+    have := hWd e 0
+    rwa [hW0, dist_zero_right, map_zero, sub_zero, he] at this
+  have hbd : ∀ t, 0 ≤ t → ‖u t‖ ≤ Real.exp (-(α / 2) * t) * ‖W e‖ := by
+    intro t ht
+    rw [hinv t ht, norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    exact mul_le_mul_of_nonneg_left (BoundedContinuousFunction.norm_coe_le_norm _ t)
+      (Real.exp_pos _).le
+  refine ⟨u, ?_, fun t ht => ?_, ?_, fun t ht => ?_⟩
+  · simp only [hudef, lpCore, zero_smul, NormedSpace.exp_zero, intervalIntegral.integral_same,
+      add_zero, hhdef]
+    rw [sub_eq_add_neg]
+    rfl
+  · have := lp_core_hasDerivAt L Pu hNc (α := α) e (W e) t
+    rwa [hGu t ht] at this
+  · refine squeeze_zero_norm' ((eventually_ge_atTop 0).mono fun t ht => hbd t ht) ?_
+    have h1 : Tendsto (fun t : ℝ => -(α / 2) * t) atTop atBot :=
+      Tendsto.const_mul_atTop_of_neg (by linarith) tendsto_id
+    simpa using (Real.tendsto_exp_atBot.comp h1).mul_const ‖W e‖
+  · refine (hbd t ht).trans ?_
+    have he1 : Real.exp (-(α / 2) * t) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
+    calc Real.exp (-(α / 2) * t) * ‖W e‖ ≤ 1 * ‖W e‖ :=
+          mul_le_mul_of_nonneg_right he1 (norm_nonneg _)
+      _ ≤ 2 * K * ‖e‖ := by rw [one_mul]; exact hWe
+
+end LyapunovPerron
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # The stable manifold theorem for hyperbolic flows (Theorem 7.19)
+
+Acemoglu, *Introduction to Modern Economic Growth*, Theorem 7.19, MS p. 295: proof of
+`StableManifoldStatement n` for every `n` (the statement of `LinearSaddle`, unchanged).
+
+Write `G(x* + u) = Au + N(u)` with `A = DG(x*)`. Continuity of `DG` makes `N` Lipschitz with a
+small constant `ℓ` on a small closed ball (mean value inequality); composing with the
+coordinatewise clamp onto the ball (`existUniq_retract_pi`) makes it globally `ℓ`-Lipschitz. The
+exponential dichotomy of `A` (`exponential_dichotomy`) and the Lyapunov–Perron fixed point
+(`lyapunovPerron_stable`) give, for every `e` in the stable subspace `E`, a solution from
+`x* + e + h(e)` that converges to `x*` and stays in the ball (where the clamp is inactive) when
+`e` is small. Uniqueness of solutions on `[0, ∞)` follows from Grönwall on compact intervals,
+since `G` is `C¹` and hence Lipschitz on every ball (`stableManifold_unique_of_C1`).
+
+* `stableManifold_unique_of_C1`: uniqueness forward in time for `C¹` fields.
+* `theorem_7_19`: `StableManifoldStatement n` (no hypothesis left).
+* `theorem_7_19_conclusion`: the conclusion for given `G, DG, x*`; `stableManifoldStatement_holds`.
+* `theorem_7_19_saddle2`: the planar saddle case (`det DG(x*) < 0`, `m = 1`), with the instance
+  `theorem_7_19_saddle2_instance`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Filter Topology Set NormedSpace Matrix Module
+open Acemoglu.DifferentialEquations
+open scoped NNReal
+
+section StableManifoldFlows
+
+variable {n : ℕ}
+
+/-- Forward uniqueness for a `C¹` field on `ℝⁿ`: two solutions of `ẋ = G(x)` on `[0, ∞)` with the
+same initial value agree on `[0, ∞)` (on `[0, t]` both stay in a ball, where `G` is Lipschitz). -/
+theorem stableManifold_unique_of_C1 {G : (Fin n → ℝ) → Fin n → ℝ}
+    {DG : (Fin n → ℝ) → (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)} (hG : ∀ x, HasFDerivAt G (DG x) x)
+    (hDGc : Continuous DG) {x y : ℝ → Fin n → ℝ}
+    (hx : ∀ t, 0 ≤ t → HasDerivAt x (G (x t)) t) (hy : ∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t)
+    (h0 : y 0 = x 0) {t : ℝ} (ht : 0 ≤ t) : y t = x t := by
+  have hxc : ContinuousOn x (Icc 0 t) := fun s hs => (hx s hs.1).continuousAt.continuousWithinAt
+  have hyc : ContinuousOn y (Icc 0 t) := fun s hs => (hy s hs.1).continuousAt.continuousWithinAt
+  obtain ⟨C1, hC1⟩ := isCompact_Icc.exists_bound_of_continuousOn hxc
+  obtain ⟨C2, hC2⟩ := isCompact_Icc.exists_bound_of_continuousOn hyc
+  set R := max C1 C2
+  set X : Set (Fin n → ℝ) := Metric.closedBall 0 R
+  obtain ⟨M, hM⟩ := (isCompact_closedBall (0 : Fin n → ℝ) R).exists_bound_of_continuousOn
+    hDGc.continuousOn
+  set M' := max M 0
+  have hlip : LipschitzOnWith (Real.toNNReal M') G X :=
+    (convex_closedBall (0 : Fin n → ℝ) R).lipschitzOnWith_of_nnnorm_hasFDerivWithin_le
+      (fun z _ => (hG z).hasFDerivWithinAt) (fun z hz => by
+        rw [← NNReal.coe_le_coe, coe_nnnorm, Real.coe_toNNReal _ (le_max_right _ _)]
+        exact (hM z hz).trans (le_max_left _ _))
+  have hmemx : ∀ s ∈ Icc 0 t, x s ∈ X := fun s hs =>
+    mem_closedBall_zero_iff.2 ((hC1 s hs).trans (le_max_left _ _))
+  have hmemy : ∀ s ∈ Icc 0 t, y s ∈ X := fun s hs =>
+    mem_closedBall_zero_iff.2 ((hC2 s hs).trans (le_max_right _ _))
+  have hX : IsIVPSolutionOn (fun z (_ : ℝ) => G z) X (x 0) 0 (Icc 0 t) x :=
+    ⟨rfl, fun s hs => ⟨(hx s hs.1).hasDerivWithinAt, hmemx s hs⟩⟩
+  have hY : IsIVPSolutionOn (fun z (_ : ℝ) => G z) X (x 0) 0 (Icc 0 t) y :=
+    ⟨h0, fun s hs => ⟨(hy s hs.1).hasDerivWithinAt, hmemy s hs⟩⟩
+  exact (existUniq_eqOn ⟨le_rfl, ht⟩ (fun _ _ => hlip) hX hY ⟨ht, le_rfl⟩).symm
+
+/-- Acemoglu, Theorem 7.19, MS p. 295 (local stable manifold theorem for flows), for given data:
+if `G` is `C¹` on `ℝⁿ`, `G(x*) = 0` and `DG(x*)` is hyperbolic with `m` eigenvalues of negative
+real part, then `StableManifoldConclusion G x* m` holds. `E` is the stable subspace of `DG(x*)`,
+`F` the unstable one, `h` the Lyapunov–Perron graph map, `B` a small open ball around `x*`. -/
+theorem theorem_7_19_conclusion (G : (Fin n → ℝ) → Fin n → ℝ)
+    (DG : (Fin n → ℝ) → (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (xs : Fin n → ℝ)
+    (hG : ∀ x, HasFDerivAt G (DG x) x) (hDGc : Continuous DG) (hxs : G xs = 0)
+    (hA : DifferentialEquations.IsHyperbolic
+      (LinearMap.toMatrix' (DG xs : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)))) :
+    StableManifoldConclusion G xs
+      (stableEigenCount (LinearMap.toMatrix' (DG xs : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)))) := by
+  set A := LinearMap.toMatrix' (DG xs : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)) with hAdef
+  set L := matrixCLM A
+  have hL : L = DG xs := by
+    ext1 v
+    change A *ᵥ v = DG xs v
+    rw [hAdef, LinearMap.toMatrix'_mulVec]
+    rfl
+  obtain ⟨Ps, Pu, K, α, hK, hα, hsum, hPsE, hPuF, hPsId, hPuId, hcomm, hs, hu⟩ :=
+    exponential_dichotomy A hA
+  have hPs2 : ∀ v, Ps (Ps v) = Ps v := fun v => hPsId _ (hPsE v)
+  have hPu2 : ∀ v, Pu (Pu v) = Pu v := fun v => hPuId _ (hPuF v)
+  have hPsPu : ∀ v, Ps (Pu v) = 0 := fun v => by
+    have := hsum (Pu v)
+    rw [hPu2] at this
+    simpa using this
+  -- the small Lipschitz constant
+  set ℓr : ℝ := α / (6 * K)
+  have hℓr : 0 < ℓr := by positivity
+  set ℓ : ℝ≥0 := Real.toNNReal ℓr
+  have hℓc : (ℓ : ℝ) = ℓr := Real.coe_toNNReal _ hℓr.le
+  have hℓ : 3 * K * ℓ / α ≤ 1 / 2 := by
+    rw [hℓc]
+    simp only [ℓr]
+    field_simp
+    norm_num
+  -- the nonlinearity and its small Lipschitz constant on a ball
+  set N : (Fin n → ℝ) → Fin n → ℝ := fun u => G (xs + u) - L u
+  have hNd : ∀ u, HasFDerivAt N (DG (xs + u) - L) u := by
+    intro u
+    have h1 := (hG (xs + u)).comp u ((hasFDerivAt_id u).const_add xs)
+    exact (h1.sub L.hasFDerivAt).congr_fderiv (by simp)
+  obtain ⟨δ0, hδ0, hδ0b⟩ := Metric.continuousAt_iff.1 (hDGc.continuousAt (x := xs)) ℓr hℓr
+  set r := δ0 / 2
+  have hr : 0 < r := by positivity
+  have hNlip : ∀ a ∈ Metric.closedBall (0 : Fin n → ℝ) r, ∀ b ∈ Metric.closedBall 0 r,
+      ‖N b - N a‖ ≤ ℓr * ‖b - a‖ := by
+    intro a ha b hb
+    refine (convex_closedBall (0 : Fin n → ℝ) r).norm_image_sub_le_of_norm_hasFDerivWithin_le
+      (fun z _ => (hNd z).hasFDerivWithinAt) (fun z hz => ?_) ha hb
+    have hz' : dist (xs + z) xs < δ0 := by
+      rw [dist_eq_norm, add_sub_cancel_left]
+      have := mem_closedBall_zero_iff.1 hz
+      have hrd : r = δ0 / 2 := rfl
+      linarith
+    rw [hL, ← dist_eq_norm]
+    exact (hδ0b hz').le
+  obtain ⟨ρ, hρ, hρmem, hρid⟩ := existUniq_retract_pi (0 : Fin n → ℝ) r hr.le
+  set Nt : (Fin n → ℝ) → Fin n → ℝ := fun u => N (ρ u)
+  have hNt : LipschitzWith ℓ Nt := by
+    refine LipschitzWith.of_dist_le_mul fun a b => ?_
+    rw [dist_eq_norm, hℓc]
+    have h1 := hNlip (ρ b) (hρmem b) (ρ a) (hρmem a)
+    have h2 := hρ.dist_le_mul a b
+    rw [NNReal.coe_one, one_mul, dist_eq_norm] at h2
+    exact h1.trans (mul_le_mul_of_nonneg_left h2 hℓr.le)
+  have hNt0 : Nt 0 = 0 := by
+    simp only [Nt, N]
+    rw [hρid 0 (Metric.mem_closedBall_self hr.le), add_zero, hxs, map_zero, sub_zero]
+  obtain ⟨h, hcont, h0, hPuh, hsol⟩ := lyapunovPerron_stable L Ps Pu hK hα hsum hPs2 hPu2 hcomm
+    hs hu hNt hNt0 hℓ
+  -- the neighbourhood
+  set δ := r / (2 * K * (‖Ps‖ + 1))
+  have hδ : 0 < δ := by positivity
+  refine ⟨Metric.ball xs δ, saddleStableSpace A, saddleStableSpace (-A), h, Metric.isOpen_ball,
+    Metric.mem_ball_self hδ, by rw [saddle_finrank_real, saddle_finrank_complex],
+    (dichotomy_isCompl A hA).disjoint, hcont, h0, fun e => hPuh e ▸ hPuF (h e),
+    fun e heE hB => ?_⟩
+  have he : Ps e = e := hPsId e heE
+  have hsmall : 2 * K * ‖e‖ ≤ r := by
+    have h1 : Ps (e + h e) = e := by rw [map_add, he, ← hPuh e, hPsPu, add_zero]
+    have h2 : ‖e + h e‖ < δ := by
+      rw [Metric.mem_ball, dist_eq_norm, add_assoc, add_sub_cancel_left] at hB
+      exact hB
+    have h3 : ‖e‖ ≤ ‖Ps‖ * δ := by
+      calc ‖e‖ = ‖Ps (e + h e)‖ := by rw [h1]
+        _ ≤ ‖Ps‖ * ‖e + h e‖ := Ps.le_opNorm _
+        _ ≤ ‖Ps‖ * δ := mul_le_mul_of_nonneg_left h2.le (norm_nonneg _)
+    have h4 : 2 * K * (‖Ps‖ * δ) ≤ r := by
+      have hP := norm_nonneg Ps
+      have : 2 * K * ((‖Ps‖ + 1) * δ) = r := by
+        simp only [δ]
+        field_simp
+      nlinarith
+    nlinarith
+  obtain ⟨u, hu0, hud, hulim, hub⟩ := hsol e he
+  have hGu : ∀ t, 0 ≤ t → L (u t) + Nt (u t) = G (xs + u t) := by
+    intro t ht
+    have hmem : u t ∈ Metric.closedBall (0 : Fin n → ℝ) r :=
+      mem_closedBall_zero_iff.2 ((hub t ht).trans hsmall)
+    simp only [Nt, N]
+    rw [hρid _ hmem]
+    abel
+  have hx : ∀ t, 0 ≤ t → HasDerivAt (fun t => xs + u t) (G (xs + u t)) t := fun t ht => by
+    rw [← hGu t ht]
+    exact (hud t ht).const_add xs
+  refine ⟨fun t => xs + u t, by beta_reduce; rw [hu0, add_assoc], hx, ?_, ?_⟩
+  · simpa using hulim.const_add xs
+  · intro y hy0 hy t ht
+    refine stableManifold_unique_of_C1 hG hDGc hx hy ?_ ht
+    rw [hy0, hu0, add_assoc]
+
+/-- Acemoglu, Theorem 7.19, MS p. 295 (local stable manifold theorem for hyperbolic `C¹` flows on
+`ℝⁿ`), proved in general: `StableManifoldStatement n` holds for every `n`. -/
+theorem theorem_7_19 : StableManifoldStatement n :=
+  fun G DG xs hG hDGc hxs hA => theorem_7_19_conclusion G DG xs hG hDGc hxs hA
+
+/-- `StableManifoldStatement` (programme decision 6) holds: alias of `theorem_7_19`. -/
+theorem stableManifoldStatement_holds (n : ℕ) : StableManifoldStatement n :=
+  theorem_7_19
+
+/-- Acemoglu, Theorem 7.19, MS p. 295, planar saddle case (as used in §7.8 and Exercise 7.24): for
+`C¹` `G : ℝ² → ℝ²` with `G(x*) = 0` and `det DG(x*) < 0`, a one-dimensional stable manifold
+through `x*` exists (`StableManifoldConclusion G x* 1`). -/
+theorem theorem_7_19_saddle2 (G : (Fin 2 → ℝ) → Fin 2 → ℝ)
+    (DG : (Fin 2 → ℝ) → (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ)) (xs : Fin 2 → ℝ)
+    (hG : ∀ x, HasFDerivAt G (DG x) x) (hDGc : Continuous DG) (hxs : G xs = 0)
+    (hdet : (LinearMap.toMatrix' (DG xs : (Fin 2 → ℝ) →ₗ[ℝ] (Fin 2 → ℝ))).det < 0) :
+    StableManifoldConclusion G xs 1 := by
+  have h := theorem_7_19_conclusion G DG xs hG hDGc hxs (saddle2_hyperbolic _ hdet)
+  rwa [saddle2_stableEigenCount _ hdet] at h
+
+/-- Non-vacuity of `theorem_7_19_saddle2`: its hypotheses hold for the nonlinear system
+`stableManifoldExampleG` (`ẋ₀ = -x₀`, `ẋ₁ = x₁ + x₀²`) at `x* = 0`, so the general theorem
+reproves `theorem_7_19_example` (without the explicit parabola). -/
+theorem theorem_7_19_saddle2_instance : StableManifoldConclusion stableManifoldExampleG 0 1 := by
+  obtain ⟨hd, hc, h0, -, -⟩ := theorem_7_19_example_instance
+  refine theorem_7_19_saddle2 _ _ 0 hd hc h0 ?_
+  have e : stableManifoldExampleDG 0 = matrixCLM !![-1, 0; 0, 1] := by
+    simp [stableManifoldExampleDG]
+  rw [e, saddle_toMatrix'_matrixCLM, Matrix.det_fin_two]
+  norm_num
+
+end StableManifoldFlows
+
+end Acemoglu.OptimalControl
+
 set_option linter.style.longLine false
 #print axioms Acemoglu.OptimalControl.variational_C1
 #print axioms Acemoglu.OptimalControl.variational_C1_poly
@@ -9784,3 +10783,39 @@ set_option linter.style.longLine false
 #print axioms Acemoglu.OptimalControl.exhaust_payoff_le
 #print axioms Acemoglu.OptimalControl.exhaust_value_supergradient
 #print axioms Acemoglu.OptimalControl.theorem_7_14_corrected_tvc_instance_general
+#print axioms Acemoglu.OptimalControl.dichotomy_exp_continuous
+#print axioms Acemoglu.OptimalControl.dichotomy_exp_add
+#print axioms Acemoglu.OptimalControl.dichotomy_exp_add_apply
+#print axioms Acemoglu.OptimalControl.dichotomy_exp_zero_apply
+#print axioms Acemoglu.OptimalControl.dichotomy_exp_neg_cancel
+#print axioms Acemoglu.OptimalControl.dichotomy_neg_smul_matrixCLM
+#print axioms Acemoglu.OptimalControl.dichotomy_unstable_exp_mem
+#print axioms Acemoglu.OptimalControl.dichotomy_stable_decay
+#print axioms Acemoglu.OptimalControl.dichotomy_isCompl
+#print axioms Acemoglu.OptimalControl.exponential_dichotomy
+#print axioms Acemoglu.OptimalControl.lp_kernel_interval
+#print axioms Acemoglu.OptimalControl.lp_kernel_Ioi
+#print axioms Acemoglu.OptimalControl.lp_integrableOn_unstable
+#print axioms Acemoglu.OptimalControl.lp_key_estimate
+#print axioms Acemoglu.OptimalControl.lpG
+#print axioms Acemoglu.OptimalControl.lpJ
+#print axioms Acemoglu.OptimalControl.lpCore
+#print axioms Acemoglu.OptimalControl.lp_G_continuous
+#print axioms Acemoglu.OptimalControl.lp_G_diff
+#print axioms Acemoglu.OptimalControl.lp_G_zero
+#print axioms Acemoglu.OptimalControl.lp_G_bound
+#print axioms Acemoglu.OptimalControl.lp_integrable_J
+#print axioms Acemoglu.OptimalControl.lp_J_sub
+#print axioms Acemoglu.OptimalControl.lp_J_dist
+#print axioms Acemoglu.OptimalControl.lp_J_zero
+#print axioms Acemoglu.OptimalControl.lp_core_zero
+#print axioms Acemoglu.OptimalControl.lp_J_Pu
+#print axioms Acemoglu.OptimalControl.lp_core_diff
+#print axioms Acemoglu.OptimalControl.lp_core_hasDerivAt
+#print axioms Acemoglu.OptimalControl.lyapunovPerron_stable
+#print axioms Acemoglu.OptimalControl.stableManifold_unique_of_C1
+#print axioms Acemoglu.OptimalControl.theorem_7_19_conclusion
+#print axioms Acemoglu.OptimalControl.theorem_7_19
+#print axioms Acemoglu.OptimalControl.stableManifoldStatement_holds
+#print axioms Acemoglu.OptimalControl.theorem_7_19_saddle2
+#print axioms Acemoglu.OptimalControl.theorem_7_19_saddle2_instance

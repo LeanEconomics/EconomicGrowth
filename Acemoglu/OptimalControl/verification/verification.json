@@ -1,6 +1,6 @@
 {
-  "checked_at_utc": "2026-12-23T19:13:01.641155+00:00",
-  "theorems": 327,
+  "checked_at_utc": "2026-12-23T20:43:24.075694+00:00",
+  "theorems": 360,
   "module_theorems": {
     "AcemogluOptimalControl/FirstVariation.lean": 15,
     "AcemogluOptimalControl/NecessaryConditions.lean": 9,
@@ -22,9 +22,12 @@
     "AcemogluOptimalControl/OptimalGrowth.lean": 13,
     "AcemogluOptimalControl/LinearSaddle.lean": 38,
     "AcemogluOptimalControl/QTheory.lean": 34,
-    "AcemogluOptimalControl/TVCNecessity.lean": 17
+    "AcemogluOptimalControl/TVCNecessity.lean": 17,
+    "AcemogluOptimalControl/ExponentialDichotomy.lean": 10,
+    "AcemogluOptimalControl/LyapunovPerron.lean": 17,
+    "AcemogluOptimalControl/StableManifoldFlows.lean": 6
   },
-  "audited_declarations": 433,
+  "audited_declarations": 469,
   "declarations": [
     {
       "name": "Acemoglu.OptimalControl.variational_C1",
@@ -2190,6 +2193,186 @@
       "name": "Acemoglu.OptimalControl.theorem_7_14_corrected_tvc_instance_general",
       "kind": "theorem",
       "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.dichotomy_exp_continuous",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ExponentialDichotomy.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.dichotomy_exp_add",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ExponentialDichotomy.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.dichotomy_exp_add_apply",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ExponentialDichotomy.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.dichotomy_exp_zero_apply",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ExponentialDichotomy.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.dichotomy_exp_neg_cancel",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ExponentialDichotomy.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.dichotomy_neg_smul_matrixCLM",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ExponentialDichotomy.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.dichotomy_unstable_exp_mem",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ExponentialDichotomy.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.dichotomy_stable_decay",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ExponentialDichotomy.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.dichotomy_isCompl",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ExponentialDichotomy.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.exponential_dichotomy",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ExponentialDichotomy.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lp_kernel_interval",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lp_kernel_Ioi",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lp_integrableOn_unstable",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lp_key_estimate",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lpG",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lpJ",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lpCore",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lp_G_continuous",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lp_G_diff",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lp_G_zero",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lp_G_bound",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lp_integrable_J",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lp_J_sub",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lp_J_dist",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lp_J_zero",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lp_core_zero",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lp_J_Pu",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lp_core_diff",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lp_core_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.lyapunovPerron_stable",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/LyapunovPerron.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.stableManifold_unique_of_C1",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/StableManifoldFlows.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_19_conclusion",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/StableManifoldFlows.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_19",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/StableManifoldFlows.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.stableManifoldStatement_holds",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/StableManifoldFlows.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_19_saddle2",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/StableManifoldFlows.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_19_saddle2_instance",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/StableManifoldFlows.lean"
     }
   ],
   "full_build": "passed",
@@ -4363,6 +4546,186 @@
       "propext",
       "Classical.choice",
       "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.dichotomy_exp_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.dichotomy_exp_add": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.dichotomy_exp_add_apply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.dichotomy_exp_zero_apply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.dichotomy_exp_neg_cancel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.dichotomy_neg_smul_matrixCLM": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.dichotomy_unstable_exp_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.dichotomy_stable_decay": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.dichotomy_isCompl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.exponential_dichotomy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lp_kernel_interval": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lp_kernel_Ioi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lp_integrableOn_unstable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lp_key_estimate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lpG": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lpJ": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lpCore": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lp_G_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lp_G_diff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lp_G_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lp_G_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lp_integrable_J": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lp_J_sub": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lp_J_dist": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lp_J_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lp_core_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lp_J_Pu": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lp_core_diff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lp_core_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.lyapunovPerron_stable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.stableManifold_unique_of_C1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_19_conclusion": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_19": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.stableManifoldStatement_holds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_19_saddle2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_19_saddle2_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ]
   },
   "source_sha256": {
@@ -4387,15 +4750,18 @@
     "AcemogluOptimalControl/LinearSaddle.lean": "4040d6765f2dac000ed5f31ba6b501f51bc4fed30fdaebcb1f2c640ec48ca252",
     "AcemogluOptimalControl/QTheory.lean": "7e9b8fb718769cb554c4caf258e84f79f66227ff3aec2315fa3374170afd3b01",
     "AcemogluOptimalControl/TVCNecessity.lean": "25af77653e7425c8dd2fe4c5e898b41a60ac52cc43d9a856a221e9ab98ab1016",
-    "AcemogluOptimalControl.lean": "78fbc09e6ffb89b22f6397c359b834e33ea48fafac9e50e036f9c3ae2c64598e",
+    "AcemogluOptimalControl/ExponentialDichotomy.lean": "387d790c1f22d53877fc8e6142fe1adc5b1bc895c5686b3b42441a3a735ee4f8",
+    "AcemogluOptimalControl/LyapunovPerron.lean": "07c5540410e1b7120ecf940227b06ce6b865e9a618e26bc0ce5005a28807d401",
+    "AcemogluOptimalControl/StableManifoldFlows.lean": "5272031131ae11b318371bb1afaabb67c4493f8c4c2154f4824ed3ade9841149",
+    "AcemogluOptimalControl.lean": "fecb8f0a9e3cfc1b65acbdf8d986a0abbaa12a51c86e23752b53849d3edc2864",
     "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
     "lakefile.toml": "2db0cb72ea3f51bba5b86141790ea78e6868b655a4a72c25bbad6bde5adb9a4e",
     "lake-manifest.json": "a3048c3fb0478e07ac2b116a76504a443c06a15cb3d9d736b18053277d7448ce",
-    "proof-manifest.json": "f6458bfdbabc84db3a6dde4236dc01e5aa0a71fe2ca121a0238d7500cc3e2f38",
+    "proof-manifest.json": "47a86b84e83b5880d19f3443e65d8dfc8b24547c2cf598133ad534f9fcd720a0",
     "scripts/verify.py": "b04c46a7dbcbf2c3fc54dfc3861895ed182e737f3f8eb1a293c808f304075cb9",
     "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
   },
-  "fresh_audit_sha256": "f88e7496bb65628c41704d2e0d7d07d0553669903ee9fc646b4722f7d30d1e3d",
+  "fresh_audit_sha256": "d23558726141146d4bb19aa0de662b681c381c89c359236d06fd8664482a81c6",
   "lean_toolchain": "leanprover/lean4:v4.34.0",
   "scope": "Acemoglu Chapter 7 (MS pp. 259-306): review of the theory of optimal control.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 7"

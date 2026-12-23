@@ -196,13 +196,11 @@ printed statements; their general proofs are deferred.
   proportionality is not formalised.
 - Sufficiency is for competitors with piecewise-continuous-type controls (derivative off a
   countable set) and convergent payoff integrals, per the book's assumptions.
-* Theorem 7.19 in general (`StableManifoldStatement`): deferred (programme decision 6). The
-  time-1-map route via SLP `StableManifold.theorem_6_6` is not within reach: it needs the flow map
-  of a `C¹` vector field to be strictly differentiable in the initial condition with derivative
-  `exp(DG(x*))` (differentiable dependence on initial data, absent from Mathlib and from our
-  libraries), plus the spectral mapping between eigenvalues of `A` and of `exp A` with
-  multiplicities, plus passing from the discrete orbit to the flow. Proved instead: linear
-  systems and one nonlinear system with a curved stable manifold, hypotheses checked.
+* Theorem 7.19 in general: proved in Phase 2 (`theorem_7_19`; modules ExponentialDichotomy,
+  LyapunovPerron, StableManifoldFlows) by the Lyapunov–Perron integral equation, not by the time-1
+  map. `E` is the stable subspace of `DG(x*)`, `F` the unstable one (in fact `E ⊕ F = ℝⁿ`,
+  `dichotomy_isCompl`), `B` a small open ball. Not shown: smoothness of `h` (it is Lipschitz),
+  tangency of the graph to `E` at `x*`, and that every solution staying near `x*` lies on it.
 * (7.67) `V'(k) = q`: needs an envelope theorem for the infinite-horizon problem.
 * Exercise 7.23(2) necessity and 7.23(3) transition from `x(0) ≠ x*`: see the source map.
 * Exercise 7.24(6) dynamic path with the irreversibility corner: only the static Hamiltonian
@@ -212,4 +210,6 @@ printed statements; their general proofs are deferred.
 * Exercise 7.24(4) is proved for the nonlinear system along any convergent solution; the
   existence of the convergent solution (the stable arm) is Theorem 7.19's content and is not
   proved for general `f, φ` (non-vacuity is shown by the explicit linear instance
-  `exercise_7_24_4_instance`).
+  `exercise_7_24_4_instance`). For any `C¹` planar field with `det DG(x*) < 0` the stable arm now
+  exists (`theorem_7_19_saddle2`); it is not wired to `QTheoryPath`, which would need the q-system
+  as a global `C¹` field on `ℝ²` (`f, φ` of class `C²`).
