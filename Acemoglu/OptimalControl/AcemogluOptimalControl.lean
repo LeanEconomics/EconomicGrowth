@@ -26,3 +26,7 @@ import AcemogluOptimalControl.TVCNecessity
 import AcemogluOptimalControl.ExponentialDichotomy
 import AcemogluOptimalControl.LyapunovPerron
 import AcemogluOptimalControl.StableManifoldFlows
+import AcemogluOptimalControl.ControlSensitivity
+import AcemogluOptimalControl.FritzJohn
+import AcemogluOptimalControl.MaximumCondition
+import AcemogluOptimalControl.HalkinNecessity

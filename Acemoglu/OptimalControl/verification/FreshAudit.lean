@@ -10349,6 +10349,1972 @@ end StableManifoldFlows
 
 end Acemoglu.OptimalControl
 
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Sensitivity of a controlled ODE to its control (tool for Theorems 7.2, 7.6)
+
+Analytic machinery behind the fixed-endpoint necessary conditions of Acemoglu, *Introduction to
+Modern Economic Growth*, §7.1–§7.2 (MS pp. 264–272). For a state equation `ż = G(t, z, u)` on
+`[0, T]` with `G` continuously differentiable in `(z, u)` (derivative jointly continuous in
+`(t, z, u)`), a reference solution `(ẑ, û)` with `û` continuous, and a finite-dimensional family
+of control perturbations `u_ε(t) = û(t) + V(t) ε` (`V` continuous, `ε ∈ P`):
+
+* `sensitivity_uniform_near`: a continuous map is uniformly continuous near a compact set.
+* `sensitivity_tube`: uniform strict linearisation of `G` in a tube around the reference path.
+* `sensitivity_retract_coef`, `sensitivity_retract`: the radial retraction onto a closed ball is
+  `2`-Lipschitz in any normed space.
+* `sensitivity_exists`: existence on `[0, T]` of a solution of `ẇ = H(t, w)`, `w(0) = 0`, for a
+  field Lipschitz on a ball whose Grönwall bound stays in the ball (Picard–Lindelöf applied to
+  the field truncated by the radial retraction).
+* `sensitivity_linear_exists`: the linearised (variational) equation
+  `Ξ̇ = D G(t, ẑ, û) ∘ (Ξ, V)`, `Ξ(0) = 0`, in the operator space `P →L Z`.
+* `sensitivity_hasStrictFDerivAt`: the perturbed state `z_ε` exists on `[0, T]` for small `ε`,
+  `z_0 = ẑ`, and `ε ↦ z_ε(T)` is strictly differentiable at `0` with derivative `Ξ(T)`.
+* `sensitivity_linear_backward`: a linear equation `ż = B(t) z + c(t)` with a terminal value.
+* `sensitivity_globalize`: a function `C¹` on `[a, b]` (one-sided derivatives at the ends) agrees
+  on `[a, b]` with a function `C¹` on all of `ℝ`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology Metric Acemoglu.DifferentialEquations
+open scoped NNReal
+
+section ControlSensitivity
+
+variable {Z U P : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z] [NormedAddCommGroup U]
+  [NormedSpace ℝ U] [NormedAddCommGroup P] [NormedSpace ℝ P]
+
+/-- A map continuous at every point of a compact set `K` is uniformly continuous near `K`:
+`h b` is close to `h a` whenever `a ∈ K` and `b` is close to `a`. -/
+theorem sensitivity_uniform_near {α β : Type*} [PseudoMetricSpace α] [PseudoMetricSpace β]
+    {K : Set α} (hK : IsCompact K) {h : α → β} (hc : ∀ a ∈ K, ContinuousAt h a) {ε : ℝ}
+    (hε : 0 < ε) : ∃ δ > 0, ∀ a ∈ K, ∀ b, dist a b < δ → dist (h a) (h b) < ε := by
+  obtain ⟨δ, hδ, hsub⟩ := Metric.mem_uniformity_dist.1
+    (hK.uniformContinuousAt_of_continuousAt h hc (Metric.dist_mem_uniformity hε))
+  exact ⟨δ, hδ, fun a ha b hab => hsub hab ha⟩
+
+/-- Uniform strict linearisation in a tube: if `G(t, ·)` has derivative `DG(t, ·)`, jointly
+continuous in `(t, p)`, then along a path `P̂` continuous on a compact `S`, for every `ω > 0`
+there is `δ > 0` with `‖G(t,p) − G(t,q) − DG(t, P̂ t)(p − q)‖ ≤ ω ‖p − q‖` for `p, q` within
+`δ` of `P̂ t`. -/
+theorem sensitivity_tube {G : ℝ → Z × U → Z} {DG : ℝ → Z × U → (Z × U →L[ℝ] Z)}
+    (hG : ∀ t p, HasFDerivAt (G t) (DG t p) p)
+    (hDG : Continuous fun q : ℝ × (Z × U) => DG q.1 q.2) {S : Set ℝ} (hS : IsCompact S)
+    {Ph : ℝ → Z × U} (hP : ContinuousOn Ph S) {ω : ℝ} (hω : 0 < ω) :
+    ∃ δ > 0, ∀ t ∈ S, ∀ p q : Z × U, ‖p - Ph t‖ ≤ δ → ‖q - Ph t‖ ≤ δ →
+      ‖G t p - G t q - DG t (Ph t) (p - q)‖ ≤ ω * ‖p - q‖ := by
+  have hK : IsCompact ((fun t => (t, Ph t)) '' S) :=
+    hS.image_of_continuousOn (continuousOn_id.prodMk hP)
+  obtain ⟨δ, hδ, hu⟩ := sensitivity_uniform_near hK
+    (h := fun q : ℝ × (Z × U) => DG q.1 q.2) (fun _ _ => hDG.continuousAt) hω
+  refine ⟨δ / 2, half_pos hδ, fun t ht p q hp hq => ?_⟩
+  have hball : ∀ z ∈ closedBall (Ph t) (δ / 2), ‖DG t z - DG t (Ph t)‖ ≤ ω := by
+    intro z hz
+    rw [mem_closedBall] at hz
+    have hd : dist (t, Ph t) (t, z) < δ := by
+      rw [Prod.dist_eq, dist_self, dist_comm]
+      exact max_lt hδ (by linarith)
+    have := hu (t, Ph t) ⟨t, ht, rfl⟩ (t, z) hd
+    rw [dist_eq_norm] at this
+    rw [norm_sub_rev]
+    exact this.le
+  exact (convex_closedBall (Ph t) (δ / 2)).norm_image_sub_le_of_norm_hasFDerivWithin_le'
+    (f := G t) (fun z _ => (hG t z).hasFDerivWithinAt) hball
+    (by rw [mem_closedBall, dist_eq_norm]; exact hq)
+    (by rw [mem_closedBall, dist_eq_norm]; exact hp)
+
+/-- The coefficient `c(a) = min 1 (ρ / a)` of the radial retraction satisfies
+`|c(A) − c(B)| B ≤ |A − B|` for `A, B ≥ 0`. -/
+theorem sensitivity_retract_coef {ρ A B : ℝ} (hρ : 0 < ρ) (hA : 0 ≤ A) (hB : 0 ≤ B) :
+    |min 1 (ρ / A) - min 1 (ρ / B)| * B ≤ |A - B| := by
+  rcases hA.eq_or_lt with rfl | hA'
+  · have h1 : 0 ≤ min 1 (ρ / B) := le_min zero_le_one (div_nonneg hρ.le hB)
+    have h2 : min 1 (ρ / B) ≤ 1 := min_le_left _ _
+    rw [div_zero, min_eq_right zero_le_one, zero_sub, abs_neg, abs_of_nonneg h1, zero_sub,
+      abs_neg, abs_of_nonneg hB]
+    nlinarith
+  rcases hB.eq_or_lt with rfl | hB'
+  · simp
+  rcases le_or_gt A ρ with hAρ | hAρ <;> rcases le_or_gt B ρ with hBρ | hBρ
+  · rw [min_eq_left ((one_le_div hA').2 hAρ), min_eq_left ((one_le_div hB').2 hBρ)]
+    simp
+  · rw [min_eq_left ((one_le_div hA').2 hAρ), min_eq_right ((div_le_one hB').2 hBρ.le)]
+    have h : ρ / B * B = ρ := div_mul_cancel₀ ρ hB'.ne'
+    have h1 : ρ / B ≤ 1 := (div_le_one hB').2 hBρ.le
+    rw [abs_of_nonneg (by linarith), abs_of_nonpos (by linarith), sub_mul, one_mul, h]
+    linarith
+  · rw [min_eq_right ((div_le_one hA').2 hAρ.le), min_eq_left ((one_le_div hB').2 hBρ)]
+    have h1 : ρ / A ≤ 1 := (div_le_one hA').2 hAρ.le
+    rw [abs_of_nonpos (by linarith), abs_of_nonneg (by linarith)]
+    have h2 : ρ / A * A = ρ := div_mul_cancel₀ ρ hA'.ne'
+    have h3 : 0 ≤ (1 - ρ / A) := by linarith
+    nlinarith
+  · rw [min_eq_right ((div_le_one hA').2 hAρ.le), min_eq_right ((div_le_one hB').2 hBρ.le)]
+    have h : (ρ / A - ρ / B) * B = ρ / A * (B - A) := by field_simp
+    have h' : |ρ / A - ρ / B| * B = |(ρ / A - ρ / B) * B| := by rw [abs_mul, abs_of_pos hB']
+    rw [h', h, abs_mul, abs_of_pos (div_pos hρ hA'), abs_sub_comm]
+    have h1 : ρ / A ≤ 1 := (div_le_one hA').2 hAρ.le
+    nlinarith [abs_nonneg (A - B)]
+
+/-- The radial retraction `w ↦ min 1 (ρ / ‖w‖) • w` onto the closed ball of radius `ρ > 0`: it is
+`2`-Lipschitz, lands in the ball, does not increase norms and fixes the ball. -/
+theorem sensitivity_retract {ρ : ℝ} (hρ : 0 < ρ) :
+    ∃ R : Z → Z, (∀ w w', ‖R w - R w'‖ ≤ 2 * ‖w - w'‖) ∧ (∀ w, ‖R w‖ ≤ ρ) ∧
+      (∀ w, ‖R w‖ ≤ ‖w‖) ∧ ∀ w, ‖w‖ ≤ ρ → R w = w := by
+  have hc0 : ∀ w : Z, 0 ≤ min 1 (ρ / ‖w‖) := fun w =>
+    le_min zero_le_one (div_nonneg hρ.le (norm_nonneg w))
+  have hc1 : ∀ w : Z, min 1 (ρ / ‖w‖) ≤ 1 := fun w => min_le_left _ _
+  have hn : ∀ w : Z, ‖min 1 (ρ / ‖w‖) • w‖ = min 1 (ρ / ‖w‖) * ‖w‖ := fun w => by
+    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (hc0 w)]
+  refine ⟨fun w => min 1 (ρ / ‖w‖) • w, fun w w' => ?_, fun w => ?_, fun w => ?_, fun w hw => ?_⟩
+  · have heq : min 1 (ρ / ‖w‖) • w - min 1 (ρ / ‖w'‖) • w' =
+        min 1 (ρ / ‖w‖) • (w - w') + (min 1 (ρ / ‖w‖) - min 1 (ρ / ‖w'‖)) • w' := by
+      rw [smul_sub, sub_smul]; abel
+    rw [heq]
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (hc0 w)]
+    have h1 := sensitivity_retract_coef hρ (norm_nonneg w) (norm_nonneg w')
+    have h2 := abs_norm_sub_norm_le w w'
+    have h3 : min 1 (ρ / ‖w‖) * ‖w - w'‖ ≤ ‖w - w'‖ := by
+      nlinarith [hc1 w, norm_nonneg (w - w')]
+    linarith
+  · rw [hn]
+    rcases (norm_nonneg w).eq_or_lt with h | h
+    · rw [← h]; simp [hρ.le]
+    · calc min 1 (ρ / ‖w‖) * ‖w‖ ≤ ρ / ‖w‖ * ‖w‖ :=
+            mul_le_mul_of_nonneg_right (min_le_right _ _) (norm_nonneg w)
+        _ = ρ := div_mul_cancel₀ ρ h.ne'
+  · rw [hn]
+    nlinarith [hc1 w, norm_nonneg w]
+  · rcases (norm_nonneg w).eq_or_lt with h | h
+    · change min 1 (ρ / ‖w‖) • w = w
+      rw [norm_eq_zero.1 h.symm, smul_zero]
+    · change min 1 (ρ / ‖w‖) • w = w
+      rw [min_eq_left ((one_le_div h).2 hw), one_smul]
+
+/-- Existence on `[0, T]` for `ẇ = H(t, w)`, `w(0) = 0`, when `H(t, ·)` is `K`-Lipschitz on the
+closed ball of radius `ρ`, continuous in `t`, `‖H(t, 0)‖ ≤ β`, and the Grönwall bound
+`gronwallBound 0 K β T` is `< ρ`; the solution obeys the Grönwall bound (so it stays in the
+ball). Proof: Picard–Lindelöf for the field truncated by the radial retraction. -/
+theorem sensitivity_exists [CompleteSpace Z] {H : ℝ → Z → Z} {T ρ K β : ℝ} (hT : 0 ≤ T)
+    (hρ : 0 < ρ) (hK : 0 ≤ K) (hβ : 0 ≤ β)
+    (hc : ∀ w, ‖w‖ ≤ ρ → ContinuousOn (fun t => H t w) (Icc 0 T))
+    (hl : ∀ t ∈ Icc 0 T, ∀ w w', ‖w‖ ≤ ρ → ‖w'‖ ≤ ρ → ‖H t w - H t w'‖ ≤ K * ‖w - w'‖)
+    (h0 : ∀ t ∈ Icc 0 T, ‖H t 0‖ ≤ β) (hsmall : gronwallBound 0 K β T < ρ) :
+    ∃ w : ℝ → Z, w 0 = 0 ∧ ∀ t ∈ Icc 0 T,
+      HasDerivWithinAt w (H t (w t)) (Icc 0 T) t ∧ ‖w t‖ ≤ gronwallBound 0 K β t := by
+  obtain ⟨R, hRl, hRρ, hRn, hRfix⟩ := sensitivity_retract (Z := Z) hρ
+  have hFl : ∀ t ∈ Icc 0 T, ∀ w w', ‖H t (R w) - H t (R w')‖ ≤ 2 * K * ‖w - w'‖ :=
+    fun t ht w w' => (hl t ht _ _ (hRρ w) (hRρ w')).trans
+      (by nlinarith [hRl w w', norm_nonneg (R w - R w')])
+  have hFb : ∀ t ∈ Icc 0 T, ∀ w, ‖H t (R w)‖ ≤ K * ‖R w‖ + β := by
+    intro t ht w
+    have h1 := hl t ht (R w) 0 (hRρ w) (by simpa using hρ.le)
+    rw [sub_zero] at h1
+    have h2 := norm_sub_norm_le (H t (R w)) (H t 0)
+    linarith [h0 t ht]
+  set L : ℝ≥0 := ⟨K * ρ + β, by positivity⟩ with hL
+  set a : ℝ≥0 := ⟨(K * ρ + β) * T, by positivity⟩ with ha
+  have hPL : IsPicardLindelof (fun t w => H t (R w)) (tmin := 0) (tmax := T)
+      ⟨0, le_rfl, hT⟩ 0 a 0 L ⟨2 * K, by positivity⟩ := by
+    refine ⟨fun t ht => ?_, fun w _ => hc (R w) (hRρ w), fun t ht w _ => ?_, ?_⟩
+    · refine LipschitzOnWith.of_dist_le_mul fun w _ w' _ => ?_
+      rw [dist_eq_norm, dist_eq_norm]
+      exact hFl t ht w w'
+    · refine (hFb t ht w).trans ?_
+      change K * ‖R w‖ + β ≤ K * ρ + β
+      nlinarith [hRρ w]
+    · change (K * ρ + β) * max (T - 0) (0 - 0) ≤ (K * ρ + β) * T - 0
+      rw [max_eq_left (by linarith), sub_zero, sub_zero]
+  obtain ⟨α, hα0, hαd⟩ := hPL.exists_eq_forall_mem_Icc_hasDerivWithinAt₀
+  have hbd := existUniq_norm_sub_le_right (c := 0) (b := T) (x₀ := 0) (α := α)
+    (v := fun t => H t (R (α t))) hαd hα0 (K := K) (M := β) fun t ht => by
+      rw [sub_zero]
+      exact (hFb t ht (α t)).trans (by nlinarith [hRn (α t)])
+  have hin : ∀ t ∈ Icc 0 T, ‖α t‖ ≤ gronwallBound 0 K β t := fun t ht => by
+    simpa using hbd t ht
+  refine ⟨α, hα0, fun t ht => ⟨?_, hin t ht⟩⟩
+  have hle : ‖α t‖ ≤ ρ := ((hin t ht).trans (gronwallBound_mono le_rfl hβ hK ht.2)).trans
+    hsmall.le
+  have := hαd t ht
+  rwa [hRfix (α t) hle] at this
+
+/-- The linearised (variational) equation in operator form: for `A(t) : Z × U →L Z` and
+`V(t) : P →L U` continuous on `[0, T]` there is `Ξ : ℝ → (P →L Z)` with `Ξ(0) = 0` and
+`Ξ̇ = A(t) ∘ (Ξ, V(t))` on `[0, T]` (Acemoglu's linearised state, (7.4), for a whole family of
+variations at once). -/
+theorem sensitivity_linear_exists [CompleteSpace Z] {A : ℝ → Z × U →L[ℝ] Z}
+    {V : ℝ → P →L[ℝ] U} {T : ℝ} (hT : 0 ≤ T) (hA : ContinuousOn A (Icc 0 T))
+    (hV : ContinuousOn V (Icc 0 T)) :
+    ∃ Ξ : ℝ → P →L[ℝ] Z, Ξ 0 = 0 ∧
+      ∀ t ∈ Icc 0 T, HasDerivWithinAt Ξ ((A t).comp ((Ξ t).prod (V t))) (Icc 0 T) t := by
+  obtain ⟨KA, hKA⟩ := isCompact_Icc.exists_bound_of_continuousOn hA
+  obtain ⟨BV, hBV⟩ := isCompact_Icc.exists_bound_of_continuousOn hV
+  set K := max KA 0
+  have hK : 0 ≤ K := le_max_right _ _
+  set B := max BV 0
+  have hB : 0 ≤ B := le_max_right _ _
+  have hAb : ∀ t ∈ Icc 0 T, ‖A t‖ ≤ K := fun t ht => (hKA t ht).trans (le_max_left _ _)
+  have hVb : ∀ t ∈ Icc 0 T, ‖V t‖ ≤ B := fun t ht => (hBV t ht).trans (le_max_left _ _)
+  have hprod : ∀ (X : P →L[ℝ] Z) (Y : P →L[ℝ] U), ‖X.prod Y‖ = max ‖X‖ ‖Y‖ := fun X Y =>
+    ContinuousLinearMap.opNorm_prod X Y
+  have hg0 : 0 ≤ gronwallBound 0 K (K * B) T := by
+    have := gronwallBound_mono le_rfl (by positivity : 0 ≤ K * B) hK hT
+    rwa [gronwallBound_x0] at this
+  obtain ⟨w, hw0, hw⟩ := sensitivity_exists (Z := P →L[ℝ] Z)
+    (H := fun t X => (A t).comp (X.prod (V t))) (ρ := gronwallBound 0 K (K * B) T + 1)
+    (K := K) (β := K * B) hT (by linarith) hK (by positivity)
+    (fun X _ => hA.clm_comp
+      ((ContinuousLinearMap.prodₗᵢ ℝ).continuous.comp_continuousOn
+        (continuousOn_const.prodMk hV)))
+    (fun t ht X X' _ _ => by
+      have heq : (A t).comp (X.prod (V t)) - (A t).comp (X'.prod (V t)) =
+          (A t).comp ((X - X').prod 0) := by
+        ext e
+        simp only [sub_apply, ContinuousLinearMap.comp_apply,
+          ContinuousLinearMap.prod_apply, zero_apply]
+        rw [← (A t).map_sub, Prod.mk_sub_mk, sub_self]
+      rw [heq]
+      refine ((A t).opNorm_comp_le _).trans ?_
+      rw [hprod, norm_zero, max_eq_left (norm_nonneg _)]
+      exact mul_le_mul_of_nonneg_right (hAb t ht) (norm_nonneg _))
+    (fun t ht => by
+      refine ((A t).opNorm_comp_le _).trans ?_
+      rw [hprod, norm_zero, max_eq_right (norm_nonneg _)]
+      exact mul_le_mul (hAb t ht) (hVb t ht) (norm_nonneg _) hK)
+    (by linarith)
+  exact ⟨w, hw0, fun t ht => (hw t ht).1⟩
+
+/-- **Sensitivity of the state to the control** (strict differentiability of the endpoint map).
+Let `ż = G(t, z, u)` with `G(t, ·)` differentiable, `G` and its derivative `DG` jointly
+continuous, `(ẑ, û)` a solution on `[0, T]` with `û` continuous, and `u_ε(t) = û(t) + V(t) ε`
+(`V` continuous, `ε ∈ P`). Then there are states `z_ε` (`sol ε`) with `z_ε(0) = ẑ(0)` solving
+the perturbed equation on `[0, T]` for all small `ε`, `z_0 = ẑ` on `[0, T]`, and
+`ε ↦ z_ε(T)` is strictly differentiable at `0` with derivative `Ξ(T)`, where `Ξ` solves the
+linearised equation `Ξ̇ = DG(t, ẑ, û) ∘ (Ξ, V)`, `Ξ(0) = 0`. -/
+theorem sensitivity_hasStrictFDerivAt [CompleteSpace Z] {G : ℝ → Z × U → Z}
+    {DG : ℝ → Z × U → (Z × U →L[ℝ] Z)} (hG : ∀ t p, HasFDerivAt (G t) (DG t p) p)
+    (hGc : Continuous fun q : ℝ × (Z × U) => G q.1 q.2)
+    (hDG : Continuous fun q : ℝ × (Z × U) => DG q.1 q.2) {T : ℝ} (hT : 0 ≤ T)
+    {zh : ℝ → Z} {uh : ℝ → U}
+    (hzh : ∀ t ∈ Icc 0 T, HasDerivWithinAt zh (G t (zh t, uh t)) (Icc 0 T) t)
+    (huh : ContinuousOn uh (Icc 0 T)) {V : ℝ → P →L[ℝ] U} (hV : ContinuousOn V (Icc 0 T)) :
+    ∃ (sol : P → ℝ → Z) (Ξ : ℝ → P →L[ℝ] Z), Ξ 0 = 0 ∧
+      (∀ t ∈ Icc 0 T, HasDerivWithinAt Ξ ((DG t (zh t, uh t)).comp ((Ξ t).prod (V t)))
+        (Icc 0 T) t) ∧
+      (∀ᶠ ε in 𝓝 0, sol ε 0 = zh 0 ∧ ∀ t ∈ Icc 0 T,
+        HasDerivWithinAt (sol ε) (G t (sol ε t, uh t + V t ε)) (Icc 0 T) t) ∧
+      (∀ t ∈ Icc 0 T, sol 0 t = zh t) ∧ HasStrictFDerivAt (fun ε => sol ε T) (Ξ T) 0 := by
+  classical
+  set S := Icc (0 : ℝ) T with hSdef
+  have hS : IsCompact S := isCompact_Icc
+  have hzc : ContinuousOn zh S := fun t ht => (hzh t ht).continuousWithinAt
+  have hPc : ContinuousOn (fun t => (zh t, uh t)) S := hzc.prodMk huh
+  have hAc : ContinuousOn (fun t => DG t (zh t, uh t)) S :=
+    hDG.comp_continuousOn (continuousOn_id.prodMk hPc)
+  obtain ⟨K1, hK1⟩ := hS.exists_bound_of_continuousOn hAc
+  obtain ⟨B1, hB1⟩ := hS.exists_bound_of_continuousOn hV
+  set K := max K1 0 with hKdef
+  have hK : 0 ≤ K := le_max_right _ _
+  have hKb : ∀ t ∈ S, ‖DG t (zh t, uh t)‖ ≤ K := fun t ht =>
+    (hK1 t ht).trans (le_max_left _ _)
+  set Bv := max B1 0 with hBvdef
+  have hBv : 0 ≤ Bv := le_max_right _ _
+  have hVb : ∀ t ∈ S, ‖V t‖ ≤ Bv := fun t ht => (hB1 t ht).trans (le_max_left _ _)
+  have hVe : ∀ t ∈ S, ∀ ε : P, ‖V t ε‖ ≤ Bv * ‖ε‖ := fun t ht ε =>
+    ((V t).le_opNorm ε).trans (mul_le_mul_of_nonneg_right (hVb t ht) (norm_nonneg ε))
+  have hAe : ∀ t ∈ S, ∀ p : Z × U, ‖DG t (zh t, uh t) p‖ ≤ K * ‖p‖ := fun t ht p =>
+    ((DG t (zh t, uh t)).le_opNorm p).trans
+      (mul_le_mul_of_nonneg_right (hKb t ht) (norm_nonneg p))
+  obtain ⟨δ₀, hδ₀, htube⟩ := sensitivity_tube hG hDG hS hPc one_pos
+  set M := K + 1 with hMdef
+  have hM : 0 ≤ M := by positivity
+  have hlip : ∀ t ∈ S, ∀ p q : Z × U, ‖p - (zh t, uh t)‖ ≤ δ₀ → ‖q - (zh t, uh t)‖ ≤ δ₀ →
+      ‖G t p - G t q‖ ≤ M * ‖p - q‖ := by
+    intro t ht p q hp hq
+    have h1 := htube t ht p q hp hq
+    have h2 := hAe t ht (p - q)
+    have h3 := norm_sub_norm_le (G t p - G t q) (DG t (zh t, uh t) (p - q))
+    rw [hMdef]
+    linarith
+  have hpn : ∀ (a : Z) (b : U), ‖(a, b)‖ = max ‖a‖ ‖b‖ := fun a b => rfl
+  set Γ := gronwallBound 0 M 1 T with hΓdef
+  have hΓt : ∀ t ∈ S, gronwallBound 0 M 1 t ≤ Γ := fun t ht =>
+    gronwallBound_mono le_rfl zero_le_one hM ht.2
+  have hΓ : 0 ≤ Γ := by
+    have := hΓt 0 ⟨le_rfl, hT⟩
+    rwa [gronwallBound_x0] at this
+  set C₁ := M * Bv * Γ with hC₁
+  have hC₁0 : 0 ≤ C₁ := by positivity
+  set r₀ := δ₀ / (2 * (C₁ + Bv + 1)) with hr₀def
+  have hr₀ : 0 < r₀ := by positivity
+  have hr₀C : ∀ ε : P, ‖ε‖ < r₀ → (C₁ + Bv) * ‖ε‖ < δ₀ / 2 := by
+    intro ε hε
+    rw [hr₀def, lt_div_iff₀ (by positivity)] at hε
+    nlinarith [norm_nonneg ε]
+  have hVsmall : ∀ ε : P, ‖ε‖ < r₀ → ∀ t ∈ S, ‖V t ε‖ ≤ δ₀ / 2 := fun ε hε t ht =>
+    (hVe t ht ε).trans (by nlinarith [hr₀C ε hε, norm_nonneg ε])
+  -- solutions of the perturbed equation in the tube
+  set Good : P → (ℝ → Z) → Prop := fun ε w => w 0 = zh 0 ∧
+    (∀ t ∈ S, HasDerivWithinAt w (G t (w t, uh t + V t ε)) S t) ∧
+    ∀ t ∈ S, ‖w t - zh t‖ ≤ δ₀ / 2 with hGood
+  have hex : ∀ ε : P, ‖ε‖ < r₀ → ∃ w, Good ε w := by
+    intro ε hε
+    have hCε := hr₀C ε hε
+    have hmem : ∀ t ∈ S, ∀ w : Z, ‖w‖ ≤ δ₀ / 2 →
+        ‖(zh t + w, uh t + V t ε) - (zh t, uh t)‖ ≤ δ₀ := by
+      intro t ht w hw
+      rw [Prod.mk_sub_mk, add_sub_cancel_left, add_sub_cancel_left, hpn]
+      exact max_le (by linarith) (by linarith [hVsmall ε hε t ht])
+    have hgb : gronwallBound 0 M (M * (Bv * ‖ε‖)) T < δ₀ / 2 := by
+      rw [variational_gronwallBound_linear]
+      have : M * (Bv * ‖ε‖) * Γ = C₁ * ‖ε‖ := by rw [hC₁]; ring
+      rw [← hΓdef, this]
+      nlinarith [norm_nonneg ε]
+    obtain ⟨w, hw0, hw⟩ := sensitivity_exists (Z := Z)
+      (H := fun t w => G t (zh t + w, uh t + V t ε) - G t (zh t, uh t)) (ρ := δ₀ / 2) (K := M)
+      (β := M * (Bv * ‖ε‖)) hT (half_pos hδ₀) hM (by positivity)
+      (fun w _ => (hGc.comp_continuousOn (continuousOn_id.prodMk
+        ((hzc.add continuousOn_const).prodMk (huh.add (hV.clm_apply continuousOn_const))))).sub
+        (hGc.comp_continuousOn (continuousOn_id.prodMk hPc)))
+      (fun t ht w w' hw hw' => by
+        rw [sub_sub_sub_cancel_right]
+        refine (hlip t ht _ _ (hmem t ht w hw) (hmem t ht w' hw')).trans (le_of_eq ?_)
+        rw [Prod.mk_sub_mk, add_sub_add_left_eq_sub, sub_self, hpn, norm_zero,
+          max_eq_left (norm_nonneg _)])
+      (fun t ht => by
+        refine (hlip t ht _ _ (hmem t ht 0 (by rw [norm_zero]; exact (half_pos hδ₀).le))
+          (by rw [sub_self, norm_zero]; exact hδ₀.le)).trans ?_
+        rw [Prod.mk_sub_mk, add_zero, sub_self, add_sub_cancel_left, hpn, norm_zero,
+          max_eq_right (norm_nonneg _)]
+        exact mul_le_mul_of_nonneg_left (hVe t ht ε) hM)
+      hgb
+    refine ⟨fun t => zh t + w t, by simp [hw0], fun t ht => ?_, fun t ht => ?_⟩
+    · have := (hzh t ht).add (hw t ht).1
+      rwa [add_sub_cancel] at this
+    · rw [add_sub_cancel_left]
+      exact ((hw t ht).2.trans (gronwallBound_mono le_rfl (by positivity) hM ht.2)).trans
+        hgb.le
+  set sol : P → ℝ → Z := fun ε => if h : ∃ w, Good ε w then h.choose else zh with hsol
+  have hsolG : ∀ ε : P, ‖ε‖ < r₀ → Good ε (sol ε) := by
+    intro ε hε
+    have h := hex ε hε
+    simp only [hsol, h, ↓reduceDIte]
+    exact h.choose_spec
+  clear_value sol
+  -- two solutions in the tube are Lipschitz in the parameter
+  have hdiff : ∀ ε ε' : P, ‖ε‖ < r₀ → ‖ε'‖ < r₀ → ∀ w w', Good ε w → Good ε' w' →
+      ∀ t ∈ S, ‖w t - w' t‖ ≤ C₁ * ‖ε - ε'‖ := by
+    intro ε ε' hε hε' w w' hw hw' t ht
+    have hmem : ∀ (e : P) (v : ℝ → Z), ‖e‖ < r₀ → Good e v → ∀ t ∈ S,
+        ‖(v t, uh t + V t e) - (zh t, uh t)‖ ≤ δ₀ := by
+      intro e v he hv t ht
+      rw [Prod.mk_sub_mk, add_sub_cancel_left, hpn]
+      exact max_le ((hv.2.2 t ht).trans (by linarith)) ((hVsmall e he t ht).trans (by linarith))
+    have hbd := existUniq_norm_sub_le_right (c := 0) (b := T) (x₀ := 0)
+      (α := fun t => w t - w' t)
+      (v := fun t => G t (w t, uh t + V t ε) - G t (w' t, uh t + V t ε'))
+      (K := M) (M := M * (Bv * ‖ε - ε'‖))
+      (fun t ht => (hw.2.1 t ht).sub (hw'.2.1 t ht)) (by simp [hw.1, hw'.1])
+      (fun t ht => by
+        rw [sub_zero]
+        refine (hlip t ht _ _ (hmem ε w hε hw t ht) (hmem ε' w' hε' hw' t ht)).trans ?_
+        rw [Prod.mk_sub_mk, add_sub_add_left_eq_sub, ← map_sub, hpn]
+        have h1 := hVe t ht (ε - ε')
+        have hmax : max ‖w t - w' t‖ ‖V t (ε - ε')‖ ≤ ‖w t - w' t‖ + Bv * ‖ε - ε'‖ :=
+          max_le (by nlinarith [norm_nonneg (ε - ε')]) (by linarith [norm_nonneg (w t - w' t)])
+        nlinarith)
+    have h := hbd t ht
+    rw [sub_zero, sub_zero, variational_gronwallBound_linear] at h
+    refine h.trans ?_
+    have h2 := hΓt t ht
+    have h3 : 0 ≤ M * (Bv * ‖ε - ε'‖) := by positivity
+    calc M * (Bv * ‖ε - ε'‖) * gronwallBound 0 M 1 t ≤ M * (Bv * ‖ε - ε'‖) * Γ :=
+          mul_le_mul_of_nonneg_left h2 h3
+      _ = C₁ * ‖ε - ε'‖ := by rw [hC₁]; ring
+  have hzG : Good 0 zh := ⟨rfl, fun t ht => by simpa using hzh t ht, fun t _ => by
+    rw [sub_self, norm_zero]; exact (half_pos hδ₀).le⟩
+  have h0r : ‖(0 : P)‖ < r₀ := by simpa using hr₀
+  have hsol0 : ∀ t ∈ S, sol 0 t = zh t := fun t ht => by
+    have h := hdiff 0 0 h0r h0r (sol 0) zh (hsolG 0 h0r) hzG t ht
+    rw [sub_self, norm_zero, mul_zero] at h
+    exact sub_eq_zero.1 (norm_le_zero_iff.1 h)
+  obtain ⟨Ξ, hΞ0, hΞ⟩ := sensitivity_linear_exists (P := P) hT hAc hV
+  refine ⟨sol, Ξ, hΞ0, hΞ, ?_, hsol0, ?_⟩
+  · filter_upwards [Metric.ball_mem_nhds (0 : P) hr₀] with ε hε
+    rw [mem_ball_zero_iff] at hε
+    exact ⟨(hsolG ε hε).1, (hsolG ε hε).2.1⟩
+  rw [hasStrictFDerivAt_iff_isLittleO]
+  refine Asymptotics.IsLittleO.of_bound fun c hc => ?_
+  set ΓK := gronwallBound 0 K 1 T with hΓKdef
+  have hΓK : 0 ≤ ΓK := by
+    have := gronwallBound_mono le_rfl zero_le_one hK hT
+    rwa [gronwallBound_x0] at this
+  set C₂ := C₁ + Bv with hC₂
+  have hC₂0 : 0 ≤ C₂ := by positivity
+  set ω := c / (C₂ * ΓK + 1) with hωdef
+  have hω : 0 < ω := by positivity
+  have hωc : ω * C₂ * ΓK ≤ c := by
+    have : ω * (C₂ * ΓK + 1) = c := div_mul_cancel₀ c (by positivity)
+    nlinarith
+  obtain ⟨δω, hδω, htω⟩ := sensitivity_tube hG hDG hS hPc hω
+  set r := min r₀ (δω / (C₂ + 1)) with hrdef
+  have hr : 0 < r := lt_min hr₀ (by positivity)
+  filter_upwards [Metric.ball_mem_nhds ((0 : P), (0 : P)) hr] with p hp
+  obtain ⟨ε, ε'⟩ := p
+  simp only [mem_ball, Prod.dist_eq, dist_zero_right] at hp
+  have hε : ‖ε‖ < r := (le_max_left _ _).trans_lt hp
+  have hε' : ‖ε'‖ < r := (le_max_right _ _).trans_lt hp
+  have hεr₀ : ‖ε‖ < r₀ := hε.trans_le (min_le_left _ _)
+  have hεr₀' : ‖ε'‖ < r₀ := hε'.trans_le (min_le_left _ _)
+  have hsmallω : ∀ e : P, ‖e‖ < r → C₂ * ‖e‖ ≤ δω := by
+    intro e he
+    have h1 : ‖e‖ < δω / (C₂ + 1) := he.trans_le (min_le_right _ _)
+    rw [lt_div_iff₀ (by positivity)] at h1
+    nlinarith [norm_nonneg e]
+  have hGε := hsolG ε hεr₀
+  have hGε' := hsolG ε' hεr₀'
+  have hmemω : ∀ e : P, ‖e‖ < r → ∀ t ∈ S,
+      ‖(sol e t, uh t + V t e) - (zh t, uh t)‖ ≤ δω := by
+    intro e he t ht
+    have hc1 := hdiff e 0 (he.trans_le (min_le_left _ _)) h0r (sol e) zh
+      (hsolG e (he.trans_le (min_le_left _ _))) hzG t ht
+    rw [sub_zero] at hc1
+    rw [Prod.mk_sub_mk, add_sub_cancel_left, hpn]
+    have h2 := hVe t ht e
+    have h3 := hsmallω e he
+    have h4 : 0 ≤ Bv * ‖e‖ := by positivity
+    have h5 : 0 ≤ C₁ * ‖e‖ := by positivity
+    have h6 : C₂ * ‖e‖ = C₁ * ‖e‖ + Bv * ‖e‖ := by rw [hC₂]; ring
+    exact max_le (by linarith) (by linarith)
+  have hbd := existUniq_norm_sub_le_right (c := 0) (b := T) (x₀ := 0)
+    (α := fun t => sol ε t - sol ε' t - Ξ t (ε - ε'))
+    (v := fun t => G t (sol ε t, uh t + V t ε) - G t (sol ε' t, uh t + V t ε') -
+      (DG t (zh t, uh t)).comp ((Ξ t).prod (V t)) (ε - ε'))
+    (K := K) (M := ω * (C₂ * ‖ε - ε'‖))
+    (fun t ht => ((hGε.2.1 t ht).sub (hGε'.2.1 t ht)).sub (by
+      simpa using (hΞ t ht).clm_apply (hasDerivWithinAt_const t S (ε - ε'))))
+    (by simp [hGε.1, hGε'.1, hΞ0])
+    (fun t ht => by
+      rw [sub_zero]
+      set pε : Z × U := (sol ε t, uh t + V t ε) with hpε
+      set pε' : Z × U := (sol ε' t, uh t + V t ε') with hpε'
+      set D := sol ε t - sol ε' t - Ξ t (ε - ε') with hD
+      have hq : pε - pε' - (D, 0) = ((Ξ t).prod (V t)) (ε - ε') := by
+        refine Prod.ext ?_ ?_
+        · simp only [hpε, hpε', hD, Prod.fst_sub, ContinuousLinearMap.prod_apply, map_sub]
+          abel
+        · simp only [hpε, hpε', Prod.snd_sub, ContinuousLinearMap.prod_apply, map_sub, sub_zero]
+          abel
+      have hsplit : G t pε - G t pε' - (DG t (zh t, uh t)).comp ((Ξ t).prod (V t)) (ε - ε') =
+          (G t pε - G t pε' - DG t (zh t, uh t) (pε - pε')) + DG t (zh t, uh t) (D, 0) := by
+        rw [ContinuousLinearMap.comp_apply, ← hq, map_sub]
+        abel
+      rw [hsplit]
+      refine (norm_add_le _ _).trans ?_
+      have h1 := htω t ht pε pε' (hmemω ε hε t ht) (hmemω ε' hε' t ht)
+      have h2 := hAe t ht (D, 0)
+      rw [hpn, norm_zero, max_eq_left (norm_nonneg _)] at h2
+      have hpp : ‖pε - pε'‖ ≤ C₂ * ‖ε - ε'‖ := by
+        rw [hpε, hpε', Prod.mk_sub_mk, add_sub_add_left_eq_sub, ← map_sub, hpn]
+        have h3 := hdiff ε ε' hεr₀ hεr₀' (sol ε) (sol ε') hGε hGε' t ht
+        have h4 := hVe t ht (ε - ε')
+        have h5 : 0 ≤ Bv * ‖ε - ε'‖ := by positivity
+        have h6 : 0 ≤ C₁ * ‖ε - ε'‖ := by positivity
+        have h7 : C₂ * ‖ε - ε'‖ = C₁ * ‖ε - ε'‖ + Bv * ‖ε - ε'‖ := by rw [hC₂]; ring
+        exact max_le (by linarith) (by linarith)
+      have h5 : ω * ‖pε - pε'‖ ≤ ω * (C₂ * ‖ε - ε'‖) := mul_le_mul_of_nonneg_left hpp hω.le
+      linarith)
+  have h := hbd T ⟨hT, le_rfl⟩
+  rw [sub_zero, sub_zero, variational_gronwallBound_linear, ← hΓKdef] at h
+  change ‖sol ε T - sol ε' T - Ξ T (ε - ε')‖ ≤ c * ‖ε - ε'‖
+  refine h.trans ?_
+  have : ω * (C₂ * ‖ε - ε'‖) * ΓK = (ω * C₂ * ΓK) * ‖ε - ε'‖ := by ring
+  rw [this]
+  exact mul_le_mul_of_nonneg_right hωc (norm_nonneg _)
+
+/-- A function with one-sided derivatives on `[a, b]` and continuous derivative there agrees on
+`[a, b]` with a function that is `C¹` on all of `ℝ` (the derivative extended constantly outside
+`[a, b]`, then integrated). -/
+theorem sensitivity_globalize [CompleteSpace Z] {a b : ℝ} (hab : a ≤ b) {l l' : ℝ → Z}
+    (hd : ∀ t ∈ Icc a b, HasDerivWithinAt l (l' t) (Icc a b) t)
+    (hc : ContinuousOn l' (Icc a b)) :
+    ∃ L L' : ℝ → Z, Continuous L' ∧ (∀ t, HasDerivAt L (L' t) t) ∧
+      ∀ t ∈ Icc a b, L t = l t ∧ L' t = l' t := by
+  set c : ℝ → ℝ := fun t => (projIcc a b hab t : ℝ) with hcdef
+  have hcc : Continuous c := continuous_subtype_val.comp continuous_projIcc
+  have hcm : ∀ t, c t ∈ Icc a b := fun t => (projIcc a b hab t).2
+  have hL'c : Continuous (fun t => l' (c t)) := hc.comp_continuous hcc hcm
+  have hct : ∀ s ∈ Icc a b, c s = s := fun s hs => by simp [hcdef, projIcc_of_mem hab hs]
+  refine ⟨fun t => l a + ∫ s in a..t, l' (c s), fun t => l' (c t), hL'c,
+    fun t => (hL'c.integral_hasStrictDerivAt a t).hasDerivAt.const_add (l a),
+    fun t ht => ⟨?_, by simp only; rw [hct t ht]⟩⟩
+  have hlc : ContinuousOn l (Icc a t) := fun s hs =>
+    ((hd s ⟨hs.1, hs.2.trans ht.2⟩).continuousWithinAt).mono (Icc_subset_Icc_right ht.2)
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le ht.1 hlc
+    (fun s hs => ((hd s ⟨hs.1.le, hs.2.le.trans ht.2⟩).hasDerivAt
+      (Icc_mem_nhds hs.1 (hs.2.trans_le ht.2))).hasDerivWithinAt)
+    ((hc.mono (Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1)
+  have hcongr : ∫ s in a..t, l' (c s) = ∫ s in a..t, l' s :=
+    intervalIntegral.integral_congr fun s hs => by
+      rw [uIcc_of_le ht.1] at hs
+      rw [hct s ⟨hs.1, hs.2.trans ht.2⟩]
+  simp only
+  rw [hcongr, hftc]
+  abel
+
+/-- A backward linear equation: for `B(t) : Z →L Z` and `c(t)` continuous on `[0, T]` and any
+terminal value `z_T`, there is `z` with `z(T) = z_T` and `ż = B(t) z + c(t)` on `[0, T]` (by
+time reversal and `sensitivity_exists`). -/
+theorem sensitivity_linear_backward [CompleteSpace Z] {B : ℝ → Z →L[ℝ] Z} {c : ℝ → Z} {T : ℝ}
+    (hT : 0 ≤ T) (hB : ContinuousOn B (Icc 0 T)) (hc : ContinuousOn c (Icc 0 T)) (zT : Z) :
+    ∃ z : ℝ → Z, z T = zT ∧ ∀ t ∈ Icc 0 T, HasDerivWithinAt z (B t (z t) + c t) (Icc 0 T) t := by
+  have hmaps : MapsTo (fun s => T - s) (Icc 0 T) (Icc 0 T) := fun s hs =>
+    ⟨by linarith [hs.2], by linarith [hs.1]⟩
+  have hrev : ContinuousOn (fun s : ℝ => T - s) (Icc 0 T) := continuousOn_const.sub continuousOn_id
+  obtain ⟨KB, hKB⟩ := isCompact_Icc.exists_bound_of_continuousOn hB
+  obtain ⟨Cc, hCc⟩ := isCompact_Icc.exists_bound_of_continuousOn hc
+  set K := max KB 0
+  have hK : 0 ≤ K := le_max_right _ _
+  set C := max Cc 0
+  have hC : 0 ≤ C := le_max_right _ _
+  have hBb : ∀ s ∈ Icc 0 T, ‖B (T - s)‖ ≤ K := fun s hs =>
+    (hKB _ (hmaps hs)).trans (le_max_left _ _)
+  have hcb : ∀ s ∈ Icc 0 T, ‖c (T - s)‖ ≤ C := fun s hs =>
+    (hCc _ (hmaps hs)).trans (le_max_left _ _)
+  have hg0 : 0 ≤ gronwallBound 0 K (K * ‖zT‖ + C) T := by
+    have := gronwallBound_mono le_rfl (by positivity : 0 ≤ K * ‖zT‖ + C) hK hT
+    rwa [gronwallBound_x0] at this
+  obtain ⟨w, hw0, hw⟩ := sensitivity_exists (Z := Z)
+    (H := fun s w => -(B (T - s) (zT + w) + c (T - s)))
+    (ρ := gronwallBound 0 K (K * ‖zT‖ + C) T + 1) (K := K) (β := K * ‖zT‖ + C) hT
+    (by linarith) hK (by positivity)
+    (fun w _ => (((hB.comp hrev hmaps).clm_apply continuousOn_const).add
+      (hc.comp hrev hmaps)).neg)
+    (fun s hs w w' _ _ => by
+      have heq : -(B (T - s) (zT + w) + c (T - s)) - -(B (T - s) (zT + w') + c (T - s)) =
+          -(B (T - s) (w - w')) := by rw [map_sub, map_add, map_add]; abel
+      rw [heq, norm_neg]
+      exact ((B (T - s)).le_opNorm _).trans
+        (mul_le_mul_of_nonneg_right (hBb s hs) (norm_nonneg _)))
+    (fun s hs => by
+      rw [add_zero, norm_neg]
+      refine (norm_add_le _ _).trans ?_
+      have := ((B (T - s)).le_opNorm zT).trans
+        (mul_le_mul_of_nonneg_right (hBb s hs) (norm_nonneg zT))
+      linarith [hcb s hs])
+    (by linarith)
+  refine ⟨fun t => zT + w (T - t), by simp [hw0], fun t ht => ?_⟩
+  have hh : HasDerivWithinAt (fun t : ℝ => T - t) (-1) (Icc 0 T) t := by
+    simpa using ((hasDerivAt_id t).const_sub T).hasDerivWithinAt
+  have hcomp := ((hw (T - t) (hmaps ht)).1.scomp t hh hmaps).const_add zT
+  refine hcomp.congr_deriv ?_
+  rw [sub_sub_cancel, neg_smul, one_smul, neg_neg]
+
+end ControlSensitivity
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Fixed-endpoint necessary conditions with `λ₀`: Theorems 7.2 and 7.6 proved
+
+Acemoglu, *Introduction to Modern Economic Growth*, Theorem 7.2 (MS p. 265), Theorem 7.6
+(MS p. 272) and Exercises 7.5, 7.10, in the corrected (Fritz John / Pontryagin) form with an
+abnormal multiplier `λ₀ ∈ {0, 1}` (`theorem_7_2_conclusion`, `theorem_7_6_conclusion`).
+
+The proof is a Fritz John argument with continuous control variations only.
+* `fritzJohn_C1`: `f(t, ·, ·)` differentiable with derivative jointly continuous in `(t, x, y)`;
+  instances `fritzJohn_C1_of_variational` (the scalar `variational_C1` of §7.1) and
+  `fritzJohn_C1_of_contDiff` (`C¹` in `(t, x, y)`, as in Theorem 7.6).
+* `fritzJohn_costate_operator`: the costate operator `Λ(t) : ℝ × E →L E`,
+  `Λ(t)(λ₀, ν) = λ(t)` solving the adjoint equation `λ̇ = −(λ₀ ∇ₓf + D_x g* λ)` with
+  `λ(t₁) = ν`, linear in `(λ₀, ν)`.
+* `fritzJohn_fixedEndpoint`: the general vector theorem. The control is perturbed by
+  `ŷ + V(t) ℓ`, `ℓ ∈ ℝ × E`, where `V(t) ℓ` is the gradient in `y` of `λ₀ f + ⟪λ, g⟫` along the
+  costate of `ℓ`. By `sensitivity_hasStrictFDerivAt` the map `ℓ ↦ (W, x(t₁))` is strictly
+  differentiable with derivative `Q`, and the costate gives the Gram identity
+  `⟨ℓ, Q e⟩ = ∫ ⟪V ℓ, V e⟫`. If `Q` is onto, the inverse function theorem
+  (`HasStrictFDerivAt.map_nhds_eq_of_surj`) yields a continuous competitor with the same endpoint
+  and a higher payoff; otherwise some `ℓ ≠ 0` annihilates the range of `Q`, so `∫ ‖V ℓ‖² = 0`,
+  i.e. `D_y(λ₀ f + ⟪λ, g⟫) = 0` on `[0, t₁]`.
+* `theorem_7_6_statement_holds` (Theorem 7.6 corrected, Exercise 7.10) and
+  `theorem_7_2_statement_holds` (Theorem 7.2 corrected, Exercise 7.5).
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology Metric MeasureTheory InnerProductSpace
+
+section FritzJohn
+
+variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+
+/-- `f : ℝ → E → F → W` is continuously differentiable in `(x, y)` with derivative `Df`:
+`f(t, ·, ·)` has Fréchet derivative `Df t p` at every `p`, and `f`, `Df` are jointly continuous
+in `(t, x, y)` (the regularity of §7.1–§7.2; no differentiability in `t` is needed). -/
+def fritzJohn_C1 {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] (f : ℝ → E → F → W)
+    (Df : ℝ → E × F → (E × F →L[ℝ] W)) : Prop :=
+  (∀ t p, HasFDerivAt (fun q : E × F => f t q.1 q.2) (Df t p) p) ∧
+    Continuous (fun q : ℝ × (E × F) => f q.1 q.2.1 q.2.2) ∧
+    Continuous (fun q : ℝ × (E × F) => Df q.1 q.2)
+
+/-- The costate operator: for `a(t) : E →L ℝ` and `A(t) : E →L E` continuous on `[0, T]` there
+is `Λ(t) : ℝ × E →L E` with `Λ(T)(λ₀, ν) = ν` and
+`⟪Λ̇(t) ℓ, u⟫ = −(ℓ₁ a(t) u + ⟪Λ(t) ℓ, A(t) u⟫)`, i.e. `t ↦ Λ(t)(λ₀, ν)` is the costate solving
+`λ̇ = −(λ₀ a + A* λ)`, `λ(T) = ν`. -/
+theorem fritzJohn_costate_operator {a : ℝ → E →L[ℝ] ℝ} {A : ℝ → E →L[ℝ] E} {T : ℝ}
+    (hT : 0 ≤ T) (ha : ContinuousOn a (Icc 0 T)) (hA : ContinuousOn A (Icc 0 T)) :
+    ∃ Λ Λ' : ℝ → (ℝ × E →L[ℝ] E), Λ T = ContinuousLinearMap.snd ℝ ℝ E ∧
+      ContinuousOn Λ (Icc 0 T) ∧ ContinuousOn Λ' (Icc 0 T) ∧
+      (∀ t ∈ Icc 0 T, HasDerivWithinAt Λ (Λ' t) (Icc 0 T) t) ∧
+      ∀ t ∈ Icc 0 T, ∀ (ℓ : ℝ × E) (u : E),
+        inner ℝ (Λ' t ℓ) u = -(ℓ.1 * a t u + inner ℝ (Λ t ℓ) (A t u)) := by
+  have hB : ContinuousOn (fun t => -(ContinuousLinearMap.compL ℝ (ℝ × E) E E
+      (ContinuousLinearMap.adjoint (A t)))) (Icc 0 T) :=
+    ((ContinuousLinearMap.compL ℝ (ℝ × E) E E).continuous.comp_continuousOn
+      ((ContinuousLinearMap.adjoint (𝕜 := ℝ) (E := E) (F := E)).continuous.comp_continuousOn
+        hA)).neg
+  have hc : ContinuousOn (fun t => -(ContinuousLinearMap.smulRightL ℝ (ℝ × E) E
+      (ContinuousLinearMap.fst ℝ ℝ E) ((toDual ℝ E).symm (a t)))) (Icc 0 T) :=
+    ((ContinuousLinearMap.smulRightL ℝ (ℝ × E) E
+      (ContinuousLinearMap.fst ℝ ℝ E)).continuous.comp_continuousOn
+        ((toDual ℝ E).symm.continuous.comp_continuousOn ha)).neg
+  obtain ⟨Λ, hΛT, hΛ⟩ := sensitivity_linear_backward hT hB hc (ContinuousLinearMap.snd ℝ ℝ E)
+  have hΛc : ContinuousOn Λ (Icc 0 T) := fun t ht => (hΛ t ht).continuousWithinAt
+  refine ⟨Λ, _, hΛT, hΛc, (hB.clm_apply hΛc).add hc, hΛ, fun t _ ℓ u => ?_⟩
+  simp [inner_add_left, inner_neg_left, real_inner_smul_left,
+    ContinuousLinearMap.adjoint_inner_left, toDual_symm_apply]
+
+/-- **Fixed-endpoint necessary conditions with an abnormal multiplier** (vector form; Acemoglu,
+Theorems 7.2 and 7.6 corrected). For `f, g` continuously differentiable in `(x, y)`
+(`fritzJohn_C1`) and an optimal uniformly interior continuous control of the fixed-endpoint
+problem, there are `λ₀ ∈ {0, 1}` and a `C¹` costate `λ`, with `λ₀ = 1` or `λ(t₁) ≠ 0`, such
+that `D_y(λ₀ f + ⟪λ, g⟫) = 0` and `⟪λ̇, u⟫ = −D_x(λ₀ f + ⟪λ, g⟫) u` along `(x̂, ŷ)`. -/
+theorem fritzJohn_fixedEndpoint {f : ℝ → E → F → ℝ} {g : ℝ → E → F → E}
+    {Df : ℝ → E × F → (E × F →L[ℝ] ℝ)} {Dg : ℝ → E × F → (E × F →L[ℝ] E)}
+    (hf : fritzJohn_C1 f Df) (hg : fritzJohn_C1 g Dg) {Y : ℝ → Set F} {x0 x1 : E} {t1 : ℝ}
+    (ht1 : 0 < t1) {xh : ℝ → E} {yh : ℝ → F}
+    (had : finiteHorizon_AdmissibleFixed g Y x0 x1 t1 xh yh) (hyc : ContinuousOn yh (Icc 0 t1))
+    (hint : ∃ r > 0, ∀ t ∈ Icc 0 t1, Metric.ball (yh t) r ⊆ Y t)
+    (hopt : ∀ x y, finiteHorizon_AdmissibleFixed g Y x0 x1 t1 x y → ContinuousOn y (Icc 0 t1) →
+      finiteHorizon_W f t1 x y ≤ finiteHorizon_W f t1 xh yh) :
+    ∃ (lam0 : ℝ) (lam lam' : ℝ → E), (lam0 = 0 ∨ lam0 = 1) ∧ (lam0 = 1 ∨ lam t1 ≠ 0) ∧
+      Continuous lam' ∧ (∀ t, HasDerivAt lam (lam' t) t) ∧
+      (∀ t ∈ Icc 0 t1, ∀ v : F,
+        lam0 * Df t (xh t, yh t) (0, v) + inner ℝ (lam t) (Dg t (xh t, yh t) (0, v)) = 0) ∧
+      (∀ t ∈ Icc 0 t1, ∀ u : E,
+        lam0 * Df t (xh t, yh t) (u, 0) + inner ℝ (lam t) (Dg t (xh t, yh t) (u, 0)) =
+          -inner ℝ (lam' t) u) := by
+  classical
+  obtain ⟨hfd, hfc, hDfc⟩ := hf
+  obtain ⟨hgd, hgc, hDgc⟩ := hg
+  obtain ⟨⟨hx0, hxd, -⟩, hx1⟩ := had
+  obtain ⟨r, hr, hball⟩ := hint
+  set S := Icc (0 : ℝ) t1 with hSdef
+  have hT : 0 ≤ t1 := ht1.le
+  have hxc : ContinuousOn xh S := fun t ht => (hxd t ht).continuousWithinAt
+  have hpc : ContinuousOn (fun t => (xh t, yh t)) S := hxc.prodMk hyc
+  have hDfp : ContinuousOn (fun t => Df t (xh t, yh t)) S :=
+    hDfc.comp_continuousOn (continuousOn_id.prodMk hpc)
+  have hDgp : ContinuousOn (fun t => Dg t (xh t, yh t)) S :=
+    hDgc.comp_continuousOn (continuousOn_id.prodMk hpc)
+  set a : ℝ → E →L[ℝ] ℝ := fun t => (Df t (xh t, yh t)).comp (ContinuousLinearMap.inl ℝ E F)
+    with hadef
+  set A : ℝ → E →L[ℝ] E := fun t => (Dg t (xh t, yh t)).comp (ContinuousLinearMap.inl ℝ E F)
+    with hAdef
+  set b : ℝ → F →L[ℝ] ℝ := fun t => (Df t (xh t, yh t)).comp (ContinuousLinearMap.inr ℝ E F)
+    with hbdef
+  set B : ℝ → F →L[ℝ] E := fun t => (Dg t (xh t, yh t)).comp (ContinuousLinearMap.inr ℝ E F)
+    with hBdef
+  have hsplitf : ∀ t (u : E) (v : F), Df t (xh t, yh t) (u, v) = a t u + b t v := by
+    intro t u v
+    rw [hadef, hbdef]
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply,
+      ContinuousLinearMap.inr_apply, ← map_add, Prod.mk_add_mk, add_zero, zero_add]
+  have hsplitg : ∀ t (u : E) (v : F), Dg t (xh t, yh t) (u, v) = A t u + B t v := by
+    intro t u v
+    rw [hAdef, hBdef]
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply,
+      ContinuousLinearMap.inr_apply, ← map_add, Prod.mk_add_mk, add_zero, zero_add]
+  have ha : ContinuousOn a S := hDfp.clm_comp continuousOn_const
+  have hA : ContinuousOn A S := hDgp.clm_comp continuousOn_const
+  have hb : ContinuousOn b S := hDfp.clm_comp continuousOn_const
+  have hB : ContinuousOn B S := hDgp.clm_comp continuousOn_const
+  obtain ⟨Λ, Λ', hΛT, hΛc, hΛ'c, hΛd, hΛkey⟩ := fritzJohn_costate_operator hT ha hA
+  -- the gradient variations
+  set V : ℝ → (ℝ × E) →L[ℝ] F := fun t =>
+    ContinuousLinearMap.smulRightL ℝ (ℝ × E) F (ContinuousLinearMap.fst ℝ ℝ E)
+      ((toDual ℝ F).symm (b t)) + (ContinuousLinearMap.adjoint (B t)).comp (Λ t) with hVdef
+  have hV : ContinuousOn V S :=
+    ((ContinuousLinearMap.smulRightL ℝ (ℝ × E) F
+      (ContinuousLinearMap.fst ℝ ℝ E)).continuous.comp_continuousOn
+        ((toDual ℝ F).symm.continuous.comp_continuousOn hb)).add
+    ((((ContinuousLinearMap.adjoint (𝕜 := ℝ) (E := F) (F := E)).continuous.comp_continuousOn
+      hB)).clm_comp hΛc)
+  have hVinner : ∀ t (ℓ : ℝ × E) (w : F),
+      inner ℝ (V t ℓ) w = ℓ.1 * b t w + inner ℝ (Λ t ℓ) (B t w) := by
+    intro t ℓ w
+    simp [hVdef, inner_add_left, real_inner_smul_left, ContinuousLinearMap.adjoint_inner_left,
+      toDual_symm_apply]
+  -- the augmented system `z = (w, x)`, `ẇ = f`, `ẋ = g`
+  set Lp : (ℝ × E) × F →L[ℝ] E × F :=
+    ((ContinuousLinearMap.snd ℝ ℝ E).comp (ContinuousLinearMap.fst ℝ (ℝ × E) F)).prod
+      (ContinuousLinearMap.snd ℝ (ℝ × E) F) with hLp
+  set G : ℝ → (ℝ × E) × F → ℝ × E := fun t q => (f t q.1.2 q.2, g t q.1.2 q.2) with hGdef
+  set DG : ℝ → (ℝ × E) × F → ((ℝ × E) × F →L[ℝ] ℝ × E) := fun t q =>
+    ((Df t (q.1.2, q.2)).comp Lp).prod ((Dg t (q.1.2, q.2)).comp Lp) with hDGdef
+  have hLq : ∀ q : (ℝ × E) × F, Lp q = (q.1.2, q.2) := fun q => rfl
+  have hG : ∀ t q, HasFDerivAt (G t) (DG t q) q := fun t q => by
+    have h1 := (hfd t (Lp q)).comp q Lp.hasFDerivAt
+    have h2 := (hgd t (Lp q)).comp q Lp.hasFDerivAt
+    rw [hLq] at h1 h2
+    exact h1.prodMk h2
+  have hm : Continuous fun q : ℝ × ((ℝ × E) × F) => (q.1, (q.2.1.2, q.2.2)) := by fun_prop
+  have hGc : Continuous fun q : ℝ × ((ℝ × E) × F) => G q.1 q.2 :=
+    (hfc.comp hm).prodMk (hgc.comp hm)
+  have hDGc : Continuous fun q : ℝ × ((ℝ × E) × F) => DG q.1 q.2 :=
+    (ContinuousLinearMap.prodₗᵢ ℝ).continuous.comp
+      (((hDfc.comp hm).clm_comp continuous_const).prodMk ((hDgc.comp hm).clm_comp
+        continuous_const))
+  -- the reference augmented path
+  set c : ℝ → ℝ := fun t => (projIcc 0 t1 hT t : ℝ) with hcdef
+  have hcc : Continuous c := continuous_subtype_val.comp continuous_projIcc
+  have hcm : ∀ t, c t ∈ S := fun t => (projIcc 0 t1 hT t).2
+  have hct : ∀ t ∈ S, c t = t := fun t ht => by simp [hcdef, projIcc_of_mem hT ht]
+  have hfp : ContinuousOn (fun t => f t (xh t) (yh t)) S :=
+    hfc.comp_continuousOn (continuousOn_id.prodMk hpc)
+  set φ : ℝ → ℝ := fun s => f (c s) (xh (c s)) (yh (c s)) with hφdef
+  have hφc : Continuous φ := hfp.comp_continuous hcc hcm
+  set zh : ℝ → ℝ × E := fun t => (∫ s in (0 : ℝ)..t, φ s, xh t) with hzhdef
+  have hzh : ∀ t ∈ S, HasDerivWithinAt zh (G t (zh t, yh t)) S t := by
+    intro t ht
+    have h := ((hφc.integral_hasStrictDerivAt 0 t).hasDerivAt.hasDerivWithinAt (s := S)).prodMk
+      (hxd t ht)
+    refine h.congr_deriv ?_
+    simp only [hGdef, hzhdef, hφdef, hct t ht]
+  have hW : finiteHorizon_W f t1 xh yh = (zh t1).1 := by
+    simp only [finiteHorizon_W, hzhdef]
+    refine intervalIntegral.integral_congr fun s hs => ?_
+    rw [uIcc_of_le hT] at hs
+    simp only [hφdef, hct s hs]
+  obtain ⟨sol, Ξ, hΞ0, hΞ, hev, hsol0, hstrict⟩ :=
+    sensitivity_hasStrictFDerivAt (P := ℝ × E) hG hGc hDGc hT hzh hyc hV
+  -- the Gram identity `⟨ℓ, Q e⟩ = ∫ ⟪V ℓ, V e⟫`
+  have hDGe : ∀ t (e : ℝ × E) (v : F), DG t (zh t, yh t) (Ξ t e, v) =
+      (a t (Ξ t e).2 + b t v, A t (Ξ t e).2 + B t v) := by
+    intro t e v
+    rw [← hsplitf, ← hsplitg]
+    rfl
+  have hpair : ∀ ℓ e : ℝ × E, ℓ.1 * (Ξ t1 e).1 + inner ℝ ℓ.2 (Ξ t1 e).2 =
+      ∫ t in (0 : ℝ)..t1, inner ℝ (V t ℓ) (V t e) := by
+    intro ℓ e
+    have hΞe : ∀ t ∈ S, HasDerivWithinAt (fun t => Ξ t e)
+        (DG t (zh t, yh t) (Ξ t e, V t e)) S t := fun t ht => by
+      simpa using (hΞ t ht).clm_apply (hasDerivWithinAt_const t S e)
+    have hΛℓ : ∀ t ∈ S, HasDerivWithinAt (fun t => Λ t ℓ) (Λ' t ℓ) S t := fun t ht => by
+      simpa using (hΛd t ht).clm_apply (hasDerivWithinAt_const t S ℓ)
+    have hφ2 : ∀ t ∈ S, HasDerivWithinAt
+        (fun t => ℓ.1 * (Ξ t e).1 + inner ℝ (Λ t ℓ) (Ξ t e).2)
+        (inner ℝ (V t ℓ) (V t e)) S t := by
+      intro t ht
+      have h1 := ((ContinuousLinearMap.fst ℝ ℝ E).hasFDerivAt.comp_hasDerivWithinAt t
+        (hΞe t ht)).const_mul ℓ.1
+      have h2 := (hΛℓ t ht).inner ℝ
+        ((ContinuousLinearMap.snd ℝ ℝ E).hasFDerivAt.comp_hasDerivWithinAt t (hΞe t ht))
+      refine (h1.add h2).congr_deriv ?_
+      simp only [Function.comp_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+        hDGe, hVinner, inner_add_right, hΛkey t ht]
+      ring
+    have hcont : ContinuousOn (fun t => ℓ.1 * (Ξ t e).1 + inner ℝ (Λ t ℓ) (Ξ t e).2) S :=
+      fun t ht => (hφ2 t ht).continuousWithinAt
+    have hint : IntervalIntegrable (fun t => inner ℝ (V t ℓ) (V t e)) volume 0 t1 :=
+      ((hV.clm_apply continuousOn_const).inner
+        (hV.clm_apply continuousOn_const)).intervalIntegrable_of_Icc hT
+    have h := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le hT hcont
+      (fun t ht => ((hφ2 t (Ioo_subset_Icc_self ht)).hasDerivAt
+        (Icc_mem_nhds ht.1 ht.2)).hasDerivWithinAt) hint
+    rw [h, hΛT, hΞ0]
+    simp
+  by_cases hsurj : (Ξ t1).range = ⊤
+  · -- `Q` onto: a continuous competitor with the same endpoint and a higher payoff
+    exfalso
+    obtain ⟨Bv0, hBv0⟩ := (isCompact_Icc : IsCompact S).exists_bound_of_continuousOn (f := V) hV
+    set Bv := max Bv0 0 with hBvdef
+    have hBv : 0 ≤ Bv := le_max_right _ _
+    have hVe : ∀ t ∈ S, ∀ ε : ℝ × E, ‖V t ε‖ ≤ Bv * ‖ε‖ := fun t ht ε =>
+      ((V t).le_opNorm ε).trans
+        (mul_le_mul_of_nonneg_right ((hBv0 t ht).trans (le_max_left _ _)) (norm_nonneg ε))
+    have hU : ∀ᶠ ε : ℝ × E in 𝓝 0, ‖ε‖ < r / (Bv + 1) := by
+      filter_upwards [Metric.ball_mem_nhds (0 : ℝ × E) (by positivity : 0 < r / (Bv + 1))]
+        with ε hε
+      rwa [mem_ball_zero_iff] at hε
+    have himg := image_mem_map (m := fun ε => sol ε t1) (hev.and hU)
+    rw [hstrict.map_nhds_eq_of_surj hsurj, hsol0 t1 ⟨hT, le_rfl⟩] at himg
+    obtain ⟨ρ, hρ, hρsub⟩ := Metric.mem_nhds_iff.1 himg
+    have hq : ((zh t1).1 + ρ / 2, (zh t1).2) ∈ ball (zh t1) ρ := by
+      rw [mem_ball, Prod.dist_eq, dist_self, Real.dist_eq, add_sub_cancel_left,
+        abs_of_pos (half_pos hρ)]
+      exact max_lt (half_lt_self hρ) hρ
+    obtain ⟨ε, ⟨⟨hε0, hεd⟩, hεr⟩, hεq⟩ := hρsub hq
+    have hεq' : sol ε t1 = ((zh t1).1 + ρ / 2, (zh t1).2) := hεq
+    set x : ℝ → E := fun t => (sol ε t).2 with hxdef
+    set y : ℝ → F := fun t => yh t + V t ε with hydef
+    have hyc' : ContinuousOn y S := hyc.add (hV.clm_apply continuousOn_const)
+    have hsx : ∀ t ∈ S, HasDerivWithinAt x (g t (x t) (y t)) S t := fun t ht =>
+      (ContinuousLinearMap.snd ℝ ℝ E).hasFDerivAt.comp_hasDerivWithinAt t (hεd t ht)
+    have hsw : ∀ t ∈ S, HasDerivWithinAt (fun t => (sol ε t).1) (f t (x t) (y t)) S t :=
+      fun t ht => (ContinuousLinearMap.fst ℝ ℝ E).hasFDerivAt.comp_hasDerivWithinAt t (hεd t ht)
+    have hxc' : ContinuousOn x S := fun t ht => (hsx t ht).continuousWithinAt
+    have hadm : finiteHorizon_AdmissibleFixed g Y x0 x1 t1 x y := by
+      refine ⟨⟨?_, hsx, fun t ht => hball t ht ?_⟩, ?_⟩
+      · rw [hxdef]
+        simp only [hε0, hzhdef, hx0]
+      · rw [mem_ball, dist_eq_norm, hydef, add_sub_cancel_left]
+        have h1 := hVe t ht ε
+        have h2 : Bv * ‖ε‖ < r := by
+          have h3 : ‖ε‖ * (Bv + 1) < r := (lt_div_iff₀ (by positivity)).1 hεr
+          nlinarith [norm_nonneg ε]
+        linarith
+      · rw [hxdef]
+        simp only [hεq', hzhdef, hx1]
+    have hWx : finiteHorizon_W f t1 x y = (zh t1).1 + ρ / 2 := by
+      have hcw : ContinuousOn (fun t => (sol ε t).1) S := fun t ht => (hsw t ht).continuousWithinAt
+      have h := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le hT hcw
+        (fun t ht => ((hsw t (Ioo_subset_Icc_self ht)).hasDerivAt
+          (Icc_mem_nhds ht.1 ht.2)).hasDerivWithinAt)
+        ((hfc.comp_continuousOn
+          (continuousOn_id.prodMk (hxc'.prodMk hyc'))).intervalIntegrable_of_Icc hT)
+      rw [finiteHorizon_W, h, hεq', hε0]
+      simp [hzhdef]
+    have := hopt x y hadm hyc'
+    rw [hWx, hW] at this
+    linarith
+  -- `Q` not onto: a nonzero `ℓ = (λ₀, ν)` annihilates its range
+  obtain ⟨φl, hφ0, hφker⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 hsurj)
+  set lam0 : ℝ := φl (1, 0) with hlam0
+  set ν : E := (toDual ℝ E).symm (LinearMap.toContinuousLinearMap (φl ∘ₗ LinearMap.inr ℝ ℝ E))
+    with hν
+  have hφrep : ∀ w : ℝ × E, φl w = lam0 * w.1 + inner ℝ ν w.2 := by
+    intro w
+    rw [hν, toDual_symm_apply]
+    have hw : w = w.1 • ((1 : ℝ), (0 : E)) + ((0 : ℝ), w.2) := by ext <;> simp
+    conv_lhs => rw [hw]
+    rw [map_add, map_smul, smul_eq_mul, hlam0]
+    simp [mul_comm]
+  set ℓ : ℝ × E := (lam0, ν) with hℓdef
+  have hℓ : ℓ ≠ 0 := by
+    intro h0
+    apply hφ0
+    refine LinearMap.ext fun w => ?_
+    rw [hφrep, LinearMap.zero_apply]
+    have h1 : lam0 = 0 := congrArg Prod.fst h0
+    have h2 : ν = 0 := congrArg Prod.snd h0
+    rw [h1, h2, zero_mul, inner_zero_left, add_zero]
+  have hann : ∫ t in (0 : ℝ)..t1, inner ℝ (V t ℓ) (V t ℓ) = 0 := by
+    rw [← hpair ℓ ℓ]
+    have h := hφker (LinearMap.mem_range_self (Ξ t1 : (ℝ × E) →ₗ[ℝ] (ℝ × E)) ℓ)
+    rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, hφrep] at h
+    exact h
+  have hV0 : ∀ t ∈ S, V t ℓ = 0 := by
+    have h := variational_eq_zero_of_integral_sq ht1 (h := fun t => ‖V t ℓ‖)
+      (hV.clm_apply continuousOn_const).norm
+      ((intervalIntegral.integral_congr fun t _ =>
+          (real_inner_self_eq_norm_mul_norm (V t ℓ)).symm).trans hann)
+    exact fun t ht => norm_eq_zero.1 (h t ht)
+  -- normalise `λ₀ ∈ {0, 1}`
+  obtain ⟨ℓ', hℓ'V, hℓ'01, hℓ'nt⟩ : ∃ ℓ' : ℝ × E, (∀ t ∈ S, V t ℓ' = 0) ∧
+      (ℓ'.1 = 0 ∨ ℓ'.1 = 1) ∧ (ℓ'.1 = 1 ∨ ℓ'.2 ≠ 0) := by
+    by_cases h0 : lam0 = 0
+    · refine ⟨ℓ, hV0, Or.inl h0, Or.inr fun h2 => hℓ ?_⟩
+      exact Prod.ext h0 h2
+    · refine ⟨lam0⁻¹ • ℓ, fun t ht => by rw [map_smul, hV0 t ht, smul_zero], Or.inr ?_,
+        Or.inl ?_⟩ <;>
+      · rw [Prod.smul_fst, smul_eq_mul, hℓdef]
+        exact inv_mul_cancel₀ h0
+  obtain ⟨L, L', hL'c, hLd, hLeq⟩ := sensitivity_globalize hT (l := fun t => Λ t ℓ')
+    (l' := fun t => Λ' t ℓ')
+    (fun t ht => by simpa using (hΛd t ht).clm_apply (hasDerivWithinAt_const t S ℓ'))
+    (hΛ'c.clm_apply continuousOn_const)
+  refine ⟨ℓ'.1, L, L', hℓ'01, ?_, hL'c, hLd, fun t ht v => ?_, fun t ht u => ?_⟩
+  · rcases hℓ'nt with h | h
+    · exact Or.inl h
+    · right
+      rw [(hLeq t1 ⟨hT, le_rfl⟩).1, hΛT]
+      exact h
+  · rw [(hLeq t ht).1, hsplitf, hsplitg, map_zero, map_zero, zero_add, zero_add]
+    have h := hVinner t ℓ' v
+    rw [hℓ'V t ht, inner_zero_left] at h
+    exact h.symm
+  · rw [(hLeq t ht).1, (hLeq t ht).2, hsplitf, hsplitg, map_zero, map_zero, add_zero, add_zero,
+      hΛkey t ht, neg_neg]
+
+/-- Non-vacuity of `fritzJohn_C1` (scalar case): the book's `C¹` notion `variational_C1`
+gives it with `Df(t, x, y)(u, v) = f_x u + f_y v`. -/
+theorem fritzJohn_C1_of_variational {f fx fy : ℝ → ℝ → ℝ → ℝ} (hf : variational_C1 f fx fy) :
+    fritzJohn_C1 f (fun t p => fx t p.1 p.2 • ContinuousLinearMap.fst ℝ ℝ ℝ +
+      fy t p.1 p.2 • ContinuousLinearMap.snd ℝ ℝ ℝ) := by
+  refine ⟨fun t p => variational_hasFDerivAt hf t p.1 p.2, hf.2.2.1, ?_⟩
+  exact (hf.2.2.2.1.smul continuous_const).add (hf.2.2.2.2.smul continuous_const)
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] in
+/-- Non-vacuity of `fritzJohn_C1` (the hypothesis of Theorem 7.6): a function `C¹` in
+`(t, x, y)` satisfies it with `Df(t, p) = D f(t, p) ∘ inr`. -/
+theorem fritzJohn_C1_of_contDiff {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
+    {f : ℝ → E → F → W} (hf : ContDiff ℝ 1 (fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)) :
+    fritzJohn_C1 f (fun t p => (fderiv ℝ (fun p : ℝ × E × F => f p.1 p.2.1 p.2.2) (t, p)).comp
+      (ContinuousLinearMap.inr ℝ ℝ (E × F))) := by
+  refine ⟨fun t p => ?_, hf.continuous, ?_⟩
+  · exact ((hf.differentiable one_ne_zero (t, p)).hasFDerivAt).comp p
+      (hasFDerivAt_prodMk_right t p)
+  · exact (hf.continuous_fderiv one_ne_zero).clm_comp continuous_const
+
+/-- **Theorem 7.6 corrected** (Acemoglu, MS p. 272; Exercise 7.10): every optimal uniformly
+interior continuous control of the vector fixed-endpoint problem (7.21)–(7.23) with `C¹` data
+satisfies the multiplier form `theorem_7_6_conclusion`. -/
+theorem theorem_7_6_statement_holds : theorem_7_6_statement := by
+  intro E F _ _ _ _ _ _ f g Y x0 x1 t1 xh yh hf hg ht1 had hyc hint hopt
+  have hf1 := fritzJohn_C1_of_contDiff hf
+  have hg1 := fritzJohn_C1_of_contDiff hg
+  obtain ⟨lam0, lam, lam', h01, hnt, hc, hd, hy, hx⟩ :=
+    fritzJohn_fixedEndpoint hf1 hg1 ht1 had hyc hint hopt
+  refine ⟨lam0, lam, lam', h01, ?_, hc, hd, fun t ht => ?_, fun t ht u => ?_⟩
+  · rcases hnt with h | h
+    · exact Or.inl h
+    · exact Or.inr ⟨t1, ⟨ht1.le, le_rfl⟩, h⟩
+  · have hfv := (hf1.1 t (xh t, yh t)).comp (yh t) (hasFDerivAt_prodMk_right (xh t) (yh t))
+    have hgv := (hg1.1 t (xh t, yh t)).comp (yh t) (hasFDerivAt_prodMk_right (xh t) (yh t))
+    have h : HasFDerivAt (fun v => lam0 * f t (xh t) v + inner ℝ (lam t) (g t (xh t) v))
+        (lam0 • (_ : F →L[ℝ] ℝ) + (innerSL ℝ (lam t)).comp (_ : F →L[ℝ] E)) (yh t) :=
+      (hfv.const_mul lam0).add ((innerSL ℝ (lam t)).hasFDerivAt.comp (yh t) hgv)
+    rw [h.fderiv]
+    ext v
+    have := hy t ht v
+    simpa using this
+  · have hfu := (hf1.1 t (xh t, yh t)).comp (xh t) (hasFDerivAt_prodMk_left (𝕜 := ℝ) (xh t) (yh t))
+    have hgu := (hg1.1 t (xh t, yh t)).comp (xh t) (hasFDerivAt_prodMk_left (𝕜 := ℝ) (xh t) (yh t))
+    have h : HasFDerivAt (fun w => lam0 * f t w (yh t) + inner ℝ (lam t) (g t w (yh t)))
+        (lam0 • (_ : E →L[ℝ] ℝ) + (innerSL ℝ (lam t)).comp (_ : E →L[ℝ] E)) (xh t) :=
+      (hfu.const_mul lam0).add ((innerSL ℝ (lam t)).hasFDerivAt.comp (xh t) hgu)
+    rw [h.fderiv]
+    have := hx t ht u
+    simpa using this
+
+/-- **Theorem 7.2 corrected** (Acemoglu, MS p. 265; Exercise 7.5): every optimal uniformly
+interior continuous control of the scalar fixed-endpoint problem (7.11) satisfies
+`theorem_7_2_conclusion` (`λ₀ ∈ {0, 1}`, `λ₀ = 1` or `λ ≢ 0`, (7.9) and (7.10) with `λ₀`). -/
+theorem theorem_7_2_statement_holds : theorem_7_2_statement := by
+  intro f g fx fy gx gy Y x0 x1 t1 xh yh hf hg ht1 had hyc hint hopt
+  obtain ⟨lam0, lam, lam', h01, hnt, hc, hd, hy, hx⟩ :=
+    fritzJohn_fixedEndpoint (fritzJohn_C1_of_variational hf) (fritzJohn_C1_of_variational hg)
+      ht1 had hyc hint hopt
+  refine ⟨lam0, lam, lam', h01, ?_, hc, hd, fun t ht => ?_, fun t ht => ?_⟩
+  · rcases hnt with h | h
+    · exact Or.inl h
+    · exact Or.inr ⟨t1, ⟨ht1.le, le_rfl⟩, h⟩
+  · have := hy t ht 1
+    simp only [add_apply, smul_apply,
+      ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul,
+      finiteHorizon_inner_real] at this
+    linarith
+  · have := hx t ht 1
+    simp only [add_apply, smul_apply,
+      ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul,
+      finiteHorizon_inner_real] at this
+    linarith
+
+end FritzJohn
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # The maximum condition by continuous needle variations: Theorem 7.3 proved
+
+Acemoglu, *Introduction to Modern Economic Growth*, Theorem 7.3 (Maximum Principle, MS p. 268),
+in the corrected form `theorem_7_3_statement` (constant convex control set `Y`, optimal
+uniformly interior continuous control, competitors with continuous controls).
+
+The costate is that of Theorem 7.1 (`theorem_7_1`). The maximum condition
+`H(t, x̂, v, λ) ≤ H(t, x̂, ŷ, λ)` for `v ∈ Y` is proved with *continuous* needles: on
+`[s, s + ε]` the control `ŷ` is moved to `v` along the segment (which stays in `Y` by
+convexity), with linear ramps of width `ε²` (`needleRamp`).
+* `needleRamp` and its properties (`needleRamp_continuous`, `needleRamp_mem`,
+  `needleRamp_eq_zero`, `needleRamp_eq_one`).
+* `needle_integral_abs_le`, `needle_integral_ge`: integrals of functions supported in a needle.
+* `needle_state`: the `L¹` sensitivity estimate. If `y` differs from `ŷ` only on an interval of
+  length `ε`, with bounded values, the state exists on `[0, t₁]` and `‖x − x̂‖∞ ≤ K ε`.
+* `needle_payoff`: `W(x, y) − W(x̂, ŷ) = ∫ [H(x̂, y) − H(x̂, ŷ)] + ∫ R` (integration by parts
+  against the costate), where `R` is second order.
+* `theorem_7_3_statement_holds`: Theorem 7.3 corrected.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory Acemoglu.DifferentialEquations
+
+section MaximumCondition
+
+/-- The continuous needle profile on `[s, s + ε]`: `0` outside `(s, s + ε)`, `1` on
+`[s + ε², s + ε − ε²]`, linear ramps of width `ε²` in between. -/
+noncomputable def needleRamp (s ε t : ℝ) : ℝ :=
+  max 0 (min 1 (min ((t - s) / ε ^ 2) ((s + ε - t) / ε ^ 2)))
+
+/-- The needle profile is continuous in `t`. -/
+theorem needleRamp_continuous (s ε : ℝ) : Continuous (needleRamp s ε) := by
+  unfold needleRamp
+  fun_prop
+
+/-- The needle profile takes values in `[0, 1]`. -/
+theorem needleRamp_mem (s ε t : ℝ) : needleRamp s ε t ∈ Icc (0 : ℝ) 1 :=
+  ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩
+
+/-- The needle profile vanishes outside `(s, s + ε)`. -/
+theorem needleRamp_eq_zero {s ε t : ℝ} (ht : t ∉ Ioo s (s + ε)) : needleRamp s ε t = 0 := by
+  unfold needleRamp
+  refine max_eq_left (min_le_of_right_le ?_)
+  rcases not_and_or.1 ht with h | h
+  · exact min_le_of_left_le (div_nonpos_of_nonpos_of_nonneg (by linarith [not_lt.1 h])
+      (sq_nonneg ε))
+  · exact min_le_of_right_le (div_nonpos_of_nonpos_of_nonneg (by linarith [not_lt.1 h])
+      (sq_nonneg ε))
+
+/-- The needle profile equals `1` on `[s + ε², s + ε − ε²]`. -/
+theorem needleRamp_eq_one {s ε t : ℝ} (hε : 0 < ε) (ht : t ∈ Icc (s + ε ^ 2) (s + ε - ε ^ 2)) :
+    needleRamp s ε t = 1 := by
+  unfold needleRamp
+  have hε2 : 0 < ε ^ 2 := by positivity
+  rw [min_eq_left (le_min ((one_le_div hε2).2 (by linarith [ht.1]))
+    ((one_le_div hε2).2 (by linarith [ht.2])))]
+  exact max_eq_right zero_le_one
+
+/-- A function continuous on `[0, t₁]` and vanishing outside the needle `(s, s + ε)`, bounded by
+`M` on it, has `∫_a^b |k| ≤ M ε` on every `[a, b] ⊆ [0, t₁]`. -/
+theorem needle_integral_abs_le {k : ℝ → ℝ} {t1 s ε M : ℝ} (hs : 0 ≤ s) (hε : 0 ≤ ε)
+    (hse : s + ε ≤ t1) (hk : ContinuousOn k (Icc 0 t1))
+    (hk0 : ∀ t ∈ Icc 0 t1, t ∉ Ioo s (s + ε) → k t = 0) (hkM : ∀ t ∈ Icc s (s + ε), |k t| ≤ M)
+    {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ t1) :
+    ∫ t in a..b, |k t| ≤ M * ε := by
+  have ht1 : 0 ≤ t1 := by linarith
+  have hka : ContinuousOn (fun t => |k t|) (Icc 0 t1) := hk.abs
+  have hI : ∀ {c d : ℝ}, 0 ≤ c → c ≤ d → d ≤ t1 →
+      IntervalIntegrable (fun t => |k t|) volume c d := fun hc hcd hd =>
+    (hka.mono (Icc_subset_Icc hc hd)).intervalIntegrable_of_Icc hcd
+  have h1 : ∫ t in a..b, |k t| ≤ ∫ t in (0 : ℝ)..t1, |k t| := by
+    refine intervalIntegral.integral_mono_interval ha hab hb ?_ (hI le_rfl ht1 le_rfl)
+    rw [Filter.EventuallyLE, ae_restrict_iff' measurableSet_Ioc]
+    exact Eventually.of_forall fun t _ => abs_nonneg _
+  have hz : ∀ {c d : ℝ}, 0 ≤ c → c ≤ d → d ≤ t1 → (Icc c d ∩ Ioo s (s + ε) = ∅) →
+      ∫ t in c..d, |k t| = 0 := by
+    intro c d hc hcd hd hdisj
+    rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ)) fun t ht => ?_]
+    · simp
+    rw [uIcc_of_le hcd] at ht
+    have : t ∉ Ioo s (s + ε) := fun h' => (Set.eq_empty_iff_forall_notMem.1 hdisj) t ⟨ht, h'⟩
+    simp [hk0 t ⟨hc.trans ht.1, ht.2.trans hd⟩ this]
+  have hsplit : ∫ t in (0 : ℝ)..t1, |k t| = (∫ t in (0 : ℝ)..s, |k t|) +
+      (∫ t in s..(s + ε), |k t|) + ∫ t in (s + ε)..t1, |k t| := by
+    rw [intervalIntegral.integral_add_adjacent_intervals (hI le_rfl hs (by linarith))
+      (hI hs (by linarith) hse), intervalIntegral.integral_add_adjacent_intervals
+      (hI le_rfl (by linarith) hse) (hI (by linarith) hse le_rfl)]
+  have h0 := hz le_rfl hs (by linarith) (by
+    ext t; simp only [mem_inter_iff, mem_Icc, mem_Ioo, mem_empty_iff_false, iff_false]
+    intro ⟨⟨_, h1⟩, h2, _⟩; linarith)
+  have h3 := hz (by linarith) hse le_rfl (by
+    ext t; simp only [mem_inter_iff, mem_Icc, mem_Ioo, mem_empty_iff_false, iff_false]
+    intro ⟨⟨h1, _⟩, _, h2⟩; linarith)
+  have h2 : ∫ t in s..(s + ε), |k t| ≤ ∫ t in s..(s + ε), M := by
+    refine intervalIntegral.integral_mono_on (by linarith) (hI hs (by linarith) hse)
+      intervalIntegrable_const fun t ht => hkM t ht
+  rw [intervalIntegral.integral_const, smul_eq_mul, add_sub_cancel_left] at h2
+  linarith
+
+/-- Lower bound for the main needle term: if `k` is continuous on `[0, t₁]`, vanishes outside
+`(s, s + ε)`, is `≥ c` on `[s + ε², s + ε − ε²]` and `≥ −C` on `[s, s + ε]` (with `2ε² ≤ ε`),
+then `∫_0^{t₁} k ≥ c (ε − 2ε²) − 2 C ε²`. -/
+theorem needle_integral_ge {k : ℝ → ℝ} {t1 s ε c C : ℝ} (hs : 0 ≤ s) (hε : 0 ≤ ε)
+    (hε2 : 2 * ε ^ 2 ≤ ε) (hse : s + ε ≤ t1) (hk : ContinuousOn k (Icc 0 t1))
+    (hk0 : ∀ t ∈ Icc 0 t1, t ∉ Ioo s (s + ε) → k t = 0)
+    (hkc : ∀ t ∈ Icc (s + ε ^ 2) (s + ε - ε ^ 2), c ≤ k t)
+    (hkC : ∀ t ∈ Icc s (s + ε), -C ≤ k t) :
+    c * (ε - 2 * ε ^ 2) - 2 * C * ε ^ 2 ≤ ∫ t in (0 : ℝ)..t1, k t := by
+  have hq : 0 ≤ ε ^ 2 := sq_nonneg ε
+  have hI : ∀ {a b : ℝ}, 0 ≤ a → a ≤ b → b ≤ t1 → IntervalIntegrable k volume a b :=
+    fun ha hab hb => (hk.mono (Icc_subset_Icc ha hb)).intervalIntegrable_of_Icc hab
+  set p1 := s + ε ^ 2
+  set p2 := s + ε - ε ^ 2
+  have hp1 : s ≤ p1 := by simp only [p1]; linarith
+  have hp12 : p1 ≤ p2 := by simp only [p1, p2]; linarith
+  have hp2 : p2 ≤ s + ε := by simp only [p2]; linarith
+  have hsplit : ∫ t in (0 : ℝ)..t1, k t = (∫ t in (0 : ℝ)..s, k t) + (∫ t in s..p1, k t) +
+      (∫ t in p1..p2, k t) + (∫ t in p2..(s + ε), k t) + ∫ t in (s + ε)..t1, k t := by
+    rw [intervalIntegral.integral_add_adjacent_intervals (hI le_rfl hs (by linarith))
+        (hI hs hp1 (by linarith)),
+      intervalIntegral.integral_add_adjacent_intervals (hI le_rfl (by linarith) (by linarith))
+        (hI (by linarith) hp12 (by linarith)),
+      intervalIntegral.integral_add_adjacent_intervals (hI le_rfl (by linarith) (by linarith))
+        (hI (by linarith) hp2 hse),
+      intervalIntegral.integral_add_adjacent_intervals (hI le_rfl (by linarith) hse)
+        (hI (by linarith) hse le_rfl)]
+  have hz1 : ∫ t in (0 : ℝ)..s, k t = 0 := by
+    rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ)) fun t ht => ?_]
+    · simp
+    rw [uIcc_of_le hs] at ht
+    exact hk0 t ⟨ht.1, ht.2.trans (by linarith)⟩ fun h => by linarith [h.1, ht.2]
+  have hz2 : ∫ t in (s + ε)..t1, k t = 0 := by
+    rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ)) fun t ht => ?_]
+    · simp
+    rw [uIcc_of_le hse] at ht
+    exact hk0 t ⟨by linarith [ht.1], ht.2⟩ fun h => by linarith [h.2, ht.1]
+  have hr1 : ∫ t in s..p1, (-C) ≤ ∫ t in s..p1, k t :=
+    intervalIntegral.integral_mono_on hp1 intervalIntegrable_const (hI hs hp1 (by linarith))
+      fun t ht => hkC t ⟨ht.1, ht.2.trans (by linarith)⟩
+  have hm : ∫ t in p1..p2, c ≤ ∫ t in p1..p2, k t :=
+    intervalIntegral.integral_mono_on hp12 intervalIntegrable_const
+      (hI (by linarith) hp12 (by linarith)) fun t ht => hkc t ht
+  have hr2 : ∫ t in p2..(s + ε), (-C) ≤ ∫ t in p2..(s + ε), k t :=
+    intervalIntegral.integral_mono_on hp2 intervalIntegrable_const (hI (by linarith) hp2 hse)
+      fun t ht => hkC t ⟨by linarith [ht.1], ht.2⟩
+  simp only [intervalIntegral.integral_const, smul_eq_mul] at hr1 hm hr2
+  rw [hsplit, hz1, hz2]
+  have e1 : p1 - s = ε ^ 2 := by simp only [p1]; ring
+  have e2 : p2 - p1 = ε - 2 * ε ^ 2 := by simp only [p1, p2]; ring
+  have e3 : s + ε - p2 = ε ^ 2 := by simp only [p2]; ring
+  rw [e1] at hr1
+  rw [e2] at hm
+  rw [e3] at hr2
+  nlinarith
+
+/-- Lipschitz bound in the state from a bound on `G_x` in a tube around `(x̂, ŷ)` (mean value
+theorem on the segment). -/
+theorem needle_lip_x {G Gx : ℝ → ℝ → ℝ → ℝ}
+    (hGx : ∀ t x y, HasDerivAt (fun x => G t x y) (Gx t x y) x) {S : Set ℝ} {xh yh : ℝ → ℝ}
+    {B L : ℝ}
+    (hL : ∀ t ∈ S, ∀ a b, |a - xh t| ≤ 1 → |b - yh t| ≤ B → |Gx t a b| ≤ L) :
+    ∀ t ∈ S, ∀ a a' b, |a - xh t| ≤ 1 → |a' - xh t| ≤ 1 → |b - yh t| ≤ B →
+      |G t a b - G t a' b| ≤ L * |a - a'| := by
+  intro t ht a a' b ha ha' hb
+  have hd : ∀ z ∈ uIcc a' a, HasDerivWithinAt (fun z => G t z b) (Gx t z b) (uIcc a' a) z :=
+    fun z _ => (hGx t z b).hasDerivWithinAt
+  have hbd : ∀ z ∈ uIcc a' a, ‖Gx t z b‖ ≤ L := fun z hz => by
+    have hz' := uIcc_subset_Icc (show a' ∈ Icc (xh t - 1) (xh t + 1) from by
+      rw [abs_le] at ha'; constructor <;> linarith [ha'.1, ha'.2])
+      (show a ∈ Icc (xh t - 1) (xh t + 1) from by
+      rw [abs_le] at ha; constructor <;> linarith [ha.1, ha.2]) hz
+    rw [Real.norm_eq_abs]
+    exact hL t ht z b (by rw [abs_le]; constructor <;> linarith [hz'.1, hz'.2]) hb
+  have := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hd hbd (convex_uIcc _ _)
+    left_mem_uIcc right_mem_uIcc
+  simpa [Real.norm_eq_abs] using this
+
+/-- **`L¹` sensitivity of the state** (the estimate behind needle variations). Let `x̂` solve
+`ẋ = g(t, x, ŷ)` on `[0, t₁]` with `ŷ` continuous, and fix a bound `B`. There are `K` and
+`ε₀ > 0` such that for every continuous control `y` with `|y − ŷ| ≤ B` that differs from `ŷ`
+only on an interval `(s, s + ε) ⊆ [0, t₁]` with `ε ≤ ε₀`, the state `x` driven by `y` from
+`x̂(0)` exists on `[0, t₁]` and `|x − x̂| ≤ K ε` there. (Proof: Grönwall for
+`x − x̂ − ∫_0^t [g(x̂, y) − g(x̂, ŷ)]`, whose forcing is `O(ε)` uniformly.) -/
+theorem needle_state {g gx gy : ℝ → ℝ → ℝ → ℝ} (hg : variational_C1 g gx gy) {t1 x0 : ℝ}
+    (ht1 : 0 ≤ t1) {xh yh : ℝ → ℝ} (hx0 : xh 0 = x0)
+    (hxh : ∀ t ∈ Icc 0 t1, HasDerivWithinAt xh (g t (xh t) (yh t)) (Icc 0 t1) t)
+    (hyh : ContinuousOn yh (Icc 0 t1)) (B : ℝ) :
+    ∃ K ε₀ : ℝ, 0 ≤ K ∧ 0 < ε₀ ∧ ∀ (s ε : ℝ) (y : ℝ → ℝ), 0 ≤ s → 0 ≤ ε → ε ≤ ε₀ →
+      s + ε ≤ t1 → ContinuousOn y (Icc 0 t1) → (∀ t ∈ Icc 0 t1, |y t - yh t| ≤ B) →
+      (∀ t ∈ Icc 0 t1, t ∉ Ioo s (s + ε) → y t = yh t) →
+      ∃ x : ℝ → ℝ, x 0 = x0 ∧
+        (∀ t ∈ Icc 0 t1, HasDerivWithinAt x (g t (x t) (y t)) (Icc 0 t1) t) ∧
+        ∀ t ∈ Icc 0 t1, |x t - xh t| ≤ K * ε := by
+  obtain ⟨hgx, -, hgc, hgxc, -⟩ := hg
+  set S := Icc (0 : ℝ) t1 with hSdef
+  have hS : IsCompact S := isCompact_Icc
+  have hxc : ContinuousOn xh S := fun t ht => (hxh t ht).continuousWithinAt
+  obtain ⟨Lx, hLx0, hLx⟩ := variational_bound_near hgxc hS hxc hyh 1 B
+  obtain ⟨Gb, hGb0, hGb⟩ := variational_bound_near hgc hS hxc hyh 1 B
+  have hlip := needle_lip_x hgx hLx
+  set Γ := gronwallBound 0 Lx 1 t1 with hΓdef
+  have hΓt : ∀ t ∈ S, gronwallBound 0 Lx 1 t ≤ Γ := fun t ht =>
+    gronwallBound_mono le_rfl zero_le_one hLx0 ht.2
+  have hΓ : 0 ≤ Γ := by
+    have := hΓt 0 ⟨le_rfl, ht1⟩
+    rwa [gronwallBound_x0] at this
+  set K := 2 * Gb + Lx * (2 * Gb) * Γ with hKdef
+  have hK : 0 ≤ K := by positivity
+  set ε₀ := 1 / (4 * (K + 1)) with hε₀def
+  refine ⟨K, ε₀, hK, by positivity, fun s ε y hs hε hεε₀ hse hyc hyB hyeq => ?_⟩
+  have hKε : K * ε ≤ 1 / 4 := by
+    have : K * ε ≤ K * ε₀ := mul_le_mul_of_nonneg_left hεε₀ hK
+    have h2 : K * ε₀ ≤ 1 / 4 := by
+      rw [hε₀def, mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+      nlinarith
+    linarith
+  have hyy : ∀ t ∈ S, |y t - yh t| ≤ B := hyB
+  -- the forcing `k = g(x̂, y) − g(x̂, ŷ)` and its primitive
+  set k : ℝ → ℝ := fun t => g t (xh t) (y t) - g t (xh t) (yh t) with hkdef
+  have hkc : ContinuousOn k S :=
+    (variational_continuousOn_comp hgc hxc hyc).sub (variational_continuousOn_comp hgc hxc hyh)
+  have hk0 : ∀ t ∈ S, t ∉ Ioo s (s + ε) → k t = 0 := fun t ht hn => by
+    simp [hkdef, hyeq t ht hn]
+  have hkM : ∀ t ∈ Icc s (s + ε), |k t| ≤ 2 * Gb := by
+    intro t ht
+    have htS : t ∈ S := ⟨hs.trans ht.1, ht.2.trans hse⟩
+    have h1 := hGb t htS (xh t) (y t) (by simp) (hyy t htS)
+    have hB0 : 0 ≤ B := (abs_nonneg _).trans (hyy t htS)
+    have h2 := hGb t htS (xh t) (yh t) (by simp) (by simpa using hB0)
+    calc |k t| ≤ |g t (xh t) (y t)| + |g t (xh t) (yh t)| := abs_sub _ _
+      _ ≤ 2 * Gb := by linarith
+  set cl : ℝ → ℝ := fun t => (projIcc 0 t1 ht1 t : ℝ) with hcldef
+  have hclc : Continuous cl := continuous_subtype_val.comp continuous_projIcc
+  have hclm : ∀ t, cl t ∈ S := fun t => (projIcc 0 t1 ht1 t).2
+  have hclt : ∀ t ∈ S, cl t = t := fun t ht => by simp [hcldef, projIcc_of_mem ht1 ht]
+  have hktc : Continuous fun t => k (cl t) := hkc.comp_continuous hclc hclm
+  set I : ℝ → ℝ := fun t => ∫ τ in (0 : ℝ)..t, k (cl τ) with hIdef
+  have hId : ∀ t ∈ S, HasDerivWithinAt I (k t) S t := fun t ht => by
+    have := (hktc.integral_hasStrictDerivAt 0 t).hasDerivAt.hasDerivWithinAt (s := S)
+    rwa [hclt t ht] at this
+  have hIc : ContinuousOn I S := fun t ht => (hId t ht).continuousWithinAt
+  have hIb : ∀ t ∈ S, |I t| ≤ 2 * Gb * ε := by
+    intro t ht
+    have hcongr : I t = ∫ τ in (0 : ℝ)..t, k τ := intervalIntegral.integral_congr fun τ hτ => by
+      rw [uIcc_of_le ht.1] at hτ
+      simp only [hclt τ ⟨hτ.1, hτ.2.trans ht.2⟩]
+    rw [hcongr]
+    exact (intervalIntegral.abs_integral_le_integral_abs ht.1).trans
+      (needle_integral_abs_le hs hε hse hkc hk0 hkM le_rfl ht.1 ht.2)
+  have hK2 : 2 * Gb ≤ K := by
+    rw [hKdef]
+    have := mul_nonneg (mul_nonneg hLx0 (mul_nonneg zero_le_two hGb0)) hΓ
+    linarith
+  have hIq : ∀ t ∈ S, |I t| ≤ 1 / 4 := fun t ht => (hIb t ht).trans (by
+    have : 2 * Gb * ε ≤ K * ε := mul_le_mul_of_nonneg_right hK2 hε
+    linarith)
+  -- the remaining unknown `w = x − x̂ − I`
+  have hgb : gronwallBound 0 Lx (Lx * (2 * Gb * ε)) t1 < 1 / 2 := by
+    rw [variational_gronwallBound_linear, ← hΓdef]
+    have : Lx * (2 * Gb * ε) * Γ ≤ K * ε := by
+      rw [hKdef]
+      nlinarith [mul_nonneg (mul_nonneg hLx0 hGb0) hΓ]
+    linarith
+  obtain ⟨w, hw0, hw⟩ := sensitivity_exists (Z := ℝ)
+    (H := fun t w => g t (xh t + I t + w) (y t) - g t (xh t) (y t)) (ρ := 1 / 2) (K := Lx)
+    (β := Lx * (2 * Gb * ε)) ht1 (by norm_num) hLx0 (by positivity)
+    (fun w _ => (variational_continuousOn_comp hgc ((hxc.add hIc).add continuousOn_const)
+      hyc).sub (variational_continuousOn_comp hgc hxc hyc))
+    (fun t ht w w' hw hw' => by
+      simp only [Real.norm_eq_abs] at hw hw' ⊢
+      rw [sub_sub_sub_cancel_right]
+      have h1 := hIq t ht
+      have ha : |xh t + I t + w - xh t| ≤ 1 := by
+        rw [add_assoc, add_sub_cancel_left]
+        exact (abs_add_le _ _).trans (by linarith)
+      have ha' : |xh t + I t + w' - xh t| ≤ 1 := by
+        rw [add_assoc, add_sub_cancel_left]
+        exact (abs_add_le _ _).trans (by linarith)
+      refine (hlip t ht _ _ _ ha ha' (hyy t ht)).trans (le_of_eq ?_)
+      congr 2
+      ring)
+    (fun t ht => by
+      rw [Real.norm_eq_abs, add_zero]
+      have h1 := hIq t ht
+      refine (hlip t ht _ _ _ (by rw [add_sub_cancel_left]; linarith) (by simp)
+        (hyy t ht)).trans ?_
+      rw [add_sub_cancel_left]
+      exact mul_le_mul_of_nonneg_left (hIb t ht) hLx0)
+    hgb
+  refine ⟨fun t => xh t + I t + w t, by simp [hx0, hIdef, hw0], fun t ht => ?_, fun t ht => ?_⟩
+  · have := ((hxh t ht).add (hId t ht)).add (hw t ht).1
+    refine this.congr_deriv ?_
+    simp only [hkdef]
+    ring
+  · have h1 := (hw t ht).2
+    rw [Real.norm_eq_abs] at h1
+    have h2 : gronwallBound 0 Lx (Lx * (2 * Gb * ε)) t ≤ Lx * (2 * Gb) * Γ * ε := by
+      rw [variational_gronwallBound_linear]
+      have := hΓt t ht
+      have h3 : 0 ≤ Lx * (2 * Gb * ε) := by positivity
+      calc Lx * (2 * Gb * ε) * gronwallBound 0 Lx 1 t ≤ Lx * (2 * Gb * ε) * Γ :=
+            mul_le_mul_of_nonneg_left this h3
+        _ = Lx * (2 * Gb) * Γ * ε := by ring
+    have h4 := hIb t ht
+    calc |xh t + I t + w t - xh t| = |I t + w t| := by ring_nf
+      _ ≤ |I t| + |w t| := abs_add_le _ _
+      _ ≤ K * ε := by rw [hKdef]; nlinarith
+
+/-- The payoff change along the costate (integration by parts, (7.7)): for two admissible pairs
+from `x₀` with continuous controls and a `C¹` costate with `λ(t₁) = 0` and
+`λ̇ = −(f_x + λ g_x)` along `(x̂, ŷ)`,
+`W(x, y) − W(x̂, ŷ) = ∫ [H(x̂, y) − H(x̂, ŷ)] + ∫ R` with the second-order remainder
+`R = [f(x, y) − f(x̂, y) − f_x (x − x̂)] + λ [g(x, y) − g(x̂, y) − g_x (x − x̂)]`. -/
+theorem needle_payoff {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ} (hf : variational_C1 f fx fy)
+    (hg : variational_C1 g gx gy) {Y : ℝ → Set ℝ} {x0 t1 : ℝ} (ht1 : 0 ≤ t1)
+    {xh yh x y : ℝ → ℝ} (hh : finiteHorizon_Admissible g Y x0 t1 xh yh)
+    (hyh : ContinuousOn yh (Icc 0 t1)) (hxy : finiteHorizon_Admissible g Y x0 t1 x y)
+    (hy : ContinuousOn y (Icc 0 t1)) {lam lam' : ℝ → ℝ} (hlam : ∀ t, HasDerivAt lam (lam' t) t)
+    (hlam' : Continuous lam') (hT : lam t1 = 0)
+    (h710 : ∀ t ∈ Icc 0 t1, lam' t = -(fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) :
+    finiteHorizon_W f t1 x y - finiteHorizon_W f t1 xh yh =
+      (∫ t in (0 : ℝ)..t1, (finiteHorizon_H f g t (xh t) (y t) (lam t) -
+        finiteHorizon_H f g t (xh t) (yh t) (lam t))) +
+      ∫ t in (0 : ℝ)..t1, ((f t (x t) (y t) - f t (xh t) (y t) -
+        fx t (xh t) (yh t) * (x t - xh t)) +
+        lam t * (g t (x t) (y t) - g t (xh t) (y t) - gx t (xh t) (yh t) * (x t - xh t))) := by
+  obtain ⟨-, -, hfc, hfxc, -⟩ := hf
+  obtain ⟨-, -, hgc, hgxc, -⟩ := hg
+  have h1 := equation_7_7 hfc hgc ht1 hxy hy hlam hlam'
+  have h2 := equation_7_7 hfc hgc ht1 hh hyh hlam hlam'
+  have hxc : ContinuousOn x (Icc 0 t1) := fun t ht => (hxy.2.1 t ht).continuousWithinAt
+  have hxhc : ContinuousOn xh (Icc 0 t1) := fun t ht => (hh.2.1 t ht).continuousWithinAt
+  have hlc : Continuous lam := continuous_iff_continuousAt.2 fun t => (hlam t).continuousAt
+  have hI : ∀ {φ : ℝ → ℝ}, ContinuousOn φ (Icc 0 t1) → IntervalIntegrable φ volume 0 t1 :=
+    fun hφ => hφ.intervalIntegrable_of_Icc ht1
+  have hF := variational_continuousOn_comp hfc hxc hy
+  have hG := variational_continuousOn_comp hgc hxc hy
+  have hF0 := variational_continuousOn_comp hfc hxhc hyh
+  have hG0 := variational_continuousOn_comp hgc hxhc hyh
+  have hF1 := variational_continuousOn_comp hfc hxhc hy
+  have hG1 := variational_continuousOn_comp hgc hxhc hy
+  have hFx := variational_continuousOn_comp hfxc hxhc hyh
+  have hGx := variational_continuousOn_comp hgxc hxhc hyh
+  have hl := hlc.continuousOn (s := Icc 0 t1)
+  have hl' := hlam'.continuousOn (s := Icc 0 t1)
+  have hadd := (intervalIntegral.integral_add (hI ((hF1.add (hl.mul hG1)).sub
+      (hF0.add (hl.mul hG0))))
+    (hI (((hF.sub hF1).sub (hFx.mul (hxc.sub hxhc))).add
+      (hl.mul ((hG.sub hG1).sub (hGx.mul (hxc.sub hxhc))))))).symm
+  have hsub : (∫ t in (0 : ℝ)..t1, (f t (x t) (y t) + lam t * g t (x t) (y t) + lam' t * x t)) -
+      (∫ t in (0 : ℝ)..t1, (f t (xh t) (yh t) + lam t * g t (xh t) (yh t) + lam' t * xh t)) =
+      ∫ t in (0 : ℝ)..t1, ((f t (x t) (y t) + lam t * g t (x t) (y t) + lam' t * x t) -
+        (f t (xh t) (yh t) + lam t * g t (xh t) (yh t) + lam' t * xh t)) :=
+    (intervalIntegral.integral_sub (hI ((hF.add (hl.mul hG)).add (hl'.mul hxc)))
+      (hI ((hF0.add (hl.mul hG0)).add (hl'.mul hxhc)))).symm
+  have hcongr : ∫ t in (0 : ℝ)..t1, ((f t (x t) (y t) + lam t * g t (x t) (y t) + lam' t * x t) -
+        (f t (xh t) (yh t) + lam t * g t (xh t) (yh t) + lam' t * xh t)) =
+      ∫ t in (0 : ℝ)..t1, ((finiteHorizon_H f g t (xh t) (y t) (lam t) -
+        finiteHorizon_H f g t (xh t) (yh t) (lam t)) +
+        ((f t (x t) (y t) - f t (xh t) (y t) - fx t (xh t) (yh t) * (x t - xh t)) +
+        lam t * (g t (x t) (y t) - g t (xh t) (y t) - gx t (xh t) (yh t) * (x t - xh t)))) := by
+    refine intervalIntegral.integral_congr fun t ht => ?_
+    rw [uIcc_of_le ht1] at ht
+    simp only [finiteHorizon_H, h710 t ht]
+    ring
+  simp only [finiteHorizon_H] at hadd hcongr ⊢
+  rw [hT] at h1 h2
+  linear_combination h1 - h2 + hsub + hcongr - hadd
+
+/-- **Theorem 7.3 corrected** (Acemoglu, Maximum Principle, MS p. 268): for a constant convex
+control set `Y` and an optimal, uniformly interior, continuous control of the free-endpoint
+problem, the costate of Theorem 7.1 satisfies (7.13), (7.14), `λ(t₁) = 0` and the maximum
+condition `H(t, x̂, v, λ) ≤ H(t, x̂, ŷ, λ)` for all `t ∈ [0, t₁]` and `v ∈ Y`. Proof: if
+`H(s₀, x̂, v, λ) > H(s₀, x̂, ŷ, λ)`, the continuous needle `ŷ + needleRamp s ε (v − ŷ)` on an
+interval `[s, s + ε]` near `s₀` raises the payoff by at least `c ε / 2 − O(ε²)`
+(`needle_state`, `needle_payoff`, `needle_integral_ge`), contradicting optimality. -/
+theorem theorem_7_3_statement_holds : theorem_7_3_statement := by
+  intro f g fx fy gx gy Yc x0 t1 xh yh hf hg ht1 hconv had hyc hint hopt
+  obtain ⟨lam, lam', hlc', hld, h79, h710, hT0⟩ := theorem_7_1 hf hg ht1 had hyc hint hopt
+  refine ⟨lam, lam', hlc', hld, h79, h710, hT0, fun s0 hs0 v hv => ?_⟩
+  by_contra hcon
+  push Not at hcon
+  set S := Icc (0 : ℝ) t1 with hSdef
+  have hS : IsCompact S := isCompact_Icc
+  have hT : 0 ≤ t1 := ht1.le
+  have had' := had
+  obtain ⟨hx0, hxd, hyY⟩ := had'
+  have hxc : ContinuousOn xh S := fun t ht => (hxd t ht).continuousWithinAt
+  have hlc : Continuous lam := continuous_iff_continuousAt.2 fun t => (hld t).continuousAt
+  have hf' := hf
+  have hg' := hg
+  obtain ⟨hfx, -, hfc, hfxc, -⟩ := hf'
+  obtain ⟨hgx, -, hgc, hgxc, -⟩ := hg'
+  -- the gain `Δ(t) = H(t, x̂, v, λ) − H(t, x̂, ŷ, λ)`, positive near `s₀`
+  set Δ : ℝ → ℝ := fun t => finiteHorizon_H f g t (xh t) v (lam t) -
+    finiteHorizon_H f g t (xh t) (yh t) (lam t) with hΔdef
+  have hΔc : ContinuousOn Δ S :=
+    ((variational_continuousOn_comp hfc hxc continuousOn_const).add
+      (hlc.continuousOn.mul (variational_continuousOn_comp hgc hxc continuousOn_const))).sub
+    ((variational_continuousOn_comp hfc hxc hyc).add
+      (hlc.continuousOn.mul (variational_continuousOn_comp hgc hxc hyc)))
+  set c := Δ s0 / 2 with hcdef
+  have hc : 0 < c := by
+    have : 0 < Δ s0 := by simp only [hΔdef]; linarith
+    positivity
+  obtain ⟨δc, hδc, hδcΔ⟩ := Metric.continuousWithinAt_iff.1 (hΔc s0 hs0) c hc
+  obtain ⟨s, η, hs, hη, hsη, hΔs⟩ : ∃ s η : ℝ, 0 ≤ s ∧ 0 < η ∧ s + η ≤ t1 ∧
+      ∀ t ∈ Icc s (s + η), c ≤ Δ t := by
+    set η := min (δc / 2) (t1 / 2) with hηdef
+    have hη : 0 < η := lt_min (by linarith) (by linarith)
+    have hη1 : η ≤ δc / 2 := min_le_left _ _
+    have hη2 : η ≤ t1 / 2 := min_le_right _ _
+    have hnear : ∀ t ∈ S, |t - s0| ≤ η → c ≤ Δ t := by
+      intro t ht htd
+      have h := hδcΔ ht (by rw [Real.dist_eq]; linarith)
+      rw [Real.dist_eq, abs_lt] at h
+      linarith [h.1]
+    by_cases hcase : s0 + η ≤ t1
+    · refine ⟨s0, η, hs0.1, hη, hcase, fun t ht => hnear t ⟨by linarith [hs0.1, ht.1],
+        by linarith [ht.2]⟩ (by rw [abs_le]; constructor <;> linarith [ht.1, ht.2])⟩
+    · push Not at hcase
+      refine ⟨s0 - η, η, by linarith, hη, by linarith [hs0.2], fun t ht => hnear t
+        ⟨by linarith [ht.1], by linarith [ht.2, hs0.2]⟩
+        (by rw [abs_le]; constructor <;> linarith [ht.1, ht.2])⟩
+  -- bounds
+  obtain ⟨Yb0, hYb0⟩ := hS.exists_bound_of_continuousOn hyc
+  set B := |v| + max Yb0 0 with hBdef
+  have hB : 0 ≤ B := by positivity
+  have hvB : ∀ t ∈ S, |v - yh t| ≤ B := fun t ht => by
+    have h1 := (hYb0 t ht).trans (le_max_left Yb0 0)
+    rw [Real.norm_eq_abs] at h1
+    calc |v - yh t| ≤ |v| + |yh t| := abs_sub _ _
+      _ ≤ B := by rw [hBdef]; linarith
+  obtain ⟨Λb0, hΛb0⟩ := hS.exists_bound_of_continuousOn hlc.continuousOn
+  set Λb := max Λb0 0 with hΛbdef
+  have hΛb : 0 ≤ Λb := le_max_right _ _
+  have hlb : ∀ t ∈ S, |lam t| ≤ Λb := fun t ht => by
+    have := hΛb0 t ht
+    rw [Real.norm_eq_abs] at this
+    exact this.trans (le_max_left _ _)
+  obtain ⟨K, ε₀, hK, hε₀, hstate⟩ := needle_state hg hT hx0 hxd hyc B
+  obtain ⟨Fb, hFb0, hFb⟩ := variational_bound_near hfc hS hxc hyc 1 B
+  obtain ⟨Gb, hGb0, hGb⟩ := variational_bound_near hgc hS hxc hyc 1 B
+  obtain ⟨Lf, hLf0, hLf⟩ := variational_bound_near hfxc hS hxc hyc 1 B
+  obtain ⟨Lg, hLg0, hLg⟩ := variational_bound_near hgxc hS hxc hyc 1 B
+  have hlipf := needle_lip_x hfx hLf
+  have hlipg := needle_lip_x hgx hLg
+  set C := 2 * (Fb + Λb * Gb) with hCdef
+  have hC : 0 ≤ C := by positivity
+  set A := 2 * (Lf + Λb * Lg) with hAdef
+  have hA : 0 ≤ A := by positivity
+  set ω := c / (2 * ((1 + Λb) * K * t1 + 1)) with hωdef
+  have hω : 0 < ω := by positivity
+  have hωK : ω * (1 + Λb) * K * t1 ≤ c / 2 := by
+    have h1 : ω * (2 * ((1 + Λb) * K * t1 + 1)) = c := div_mul_cancel₀ c (by positivity)
+    linarith
+  obtain ⟨δf, hδf, hlinf⟩ := variational_linearise hf hS hxc hyc hω
+  obtain ⟨δg, hδg, hling⟩ := variational_linearise hg hS hxc hyc hω
+  set ε := min (min (min η ε₀) (min (1 / 2) (1 / (K + 1))))
+    (min (c / (2 * (2 * c + 2 * C + A * K) + 1)) (min δf δg / (K + 1))) with hεdef
+  have hε : 0 < ε := lt_min (lt_min (lt_min hη hε₀) (lt_min (by norm_num) (by positivity)))
+    (lt_min (by positivity) (div_pos (lt_min hδf hδg) (by positivity)))
+  have hε1 : ε ≤ min (min η ε₀) (min (1 / 2) (1 / (K + 1))) := min_le_left _ _
+  have hε2' : ε ≤ min (c / (2 * (2 * c + 2 * C + A * K) + 1)) (min δf δg / (K + 1)) :=
+    min_le_right _ _
+  have hεη : ε ≤ η := hε1.trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hεε₀ : ε ≤ ε₀ := hε1.trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hε12 : ε ≤ 1 / 2 := hε1.trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hεK : K * ε ≤ 1 := by
+    have h1 : ε ≤ 1 / (K + 1) := hε1.trans ((min_le_right _ _).trans (min_le_right _ _))
+    rw [le_div_iff₀ (by positivity)] at h1
+    linarith
+  have hεδ : K * ε ≤ min δf δg := by
+    have h1 : ε ≤ min δf δg / (K + 1) := hε2'.trans (min_le_right _ _)
+    rw [le_div_iff₀ (by positivity)] at h1
+    linarith
+  have hεc : (2 * c + 2 * C + A * K) * ε < c / 2 := by
+    have h1 : ε ≤ c / (2 * (2 * c + 2 * C + A * K) + 1) := hε2'.trans (min_le_left _ _)
+    rw [le_div_iff₀ (by positivity)] at h1
+    linarith
+  clear_value ε ω C A B Λb c Δ
+  have hse : s + ε ≤ t1 := by linarith
+  have hε2 : 2 * ε ^ 2 ≤ ε := by
+    have h := mul_nonneg hε.le (by linarith : (0 : ℝ) ≤ 1 - 2 * ε)
+    linarith [show 2 * ε ^ 2 = ε - ε * (1 - 2 * ε) by ring]
+  -- the needle control
+  set y : ℝ → ℝ := fun t => yh t + needleRamp s ε t * (v - yh t) with hydef
+  have hyc' : ContinuousOn y S :=
+    hyc.add ((needleRamp_continuous s ε).continuousOn.mul (continuousOn_const.sub hyc))
+  have hyB : ∀ t ∈ S, |y t - yh t| ≤ B := fun t ht => by
+    obtain ⟨h0, h1⟩ := needleRamp_mem s ε t
+    rw [hydef]
+    simp only [add_sub_cancel_left, abs_mul, abs_of_nonneg h0]
+    exact (mul_le_of_le_one_left (abs_nonneg _) h1).trans (hvB t ht)
+  have hyeq : ∀ t ∈ S, t ∉ Ioo s (s + ε) → y t = yh t := fun t _ hn => by
+    simp [hydef, needleRamp_eq_zero hn]
+  have hyY' : ∀ t ∈ S, y t ∈ Yc := fun t ht => by
+    obtain ⟨h0, h1⟩ := needleRamp_mem s ε t
+    have := hconv (hyY t ht) hv (by linarith : 0 ≤ 1 - needleRamp s ε t) h0 (by ring)
+    convert this using 1
+    simp only [hydef, smul_eq_mul]
+    ring
+  clear_value y
+  obtain ⟨x, hx0', hxd', hxK⟩ := hstate s ε y hs hε.le hεε₀ hse hyc' hyB hyeq
+  have hadm : finiteHorizon_Admissible g (fun _ => Yc) x0 t1 x y := ⟨hx0', hxd', hyY'⟩
+  have hle := hopt x y hadm hyc'
+  rw [← sub_nonpos, needle_payoff hf hg hT had hyc hadm hyc' hld hlc' hT0 h710] at hle
+  -- the main term
+  have hk1 : c * (ε - 2 * ε ^ 2) - 2 * C * ε ^ 2 ≤ ∫ t in (0 : ℝ)..t1,
+      (finiteHorizon_H f g t (xh t) (y t) (lam t) -
+        finiteHorizon_H f g t (xh t) (yh t) (lam t)) := by
+    refine needle_integral_ge hs hε.le hε2 hse ?_ (fun t ht hn => by rw [hyeq t ht hn]; ring)
+      (fun t ht => ?_) (fun t ht => ?_)
+    · exact ((variational_continuousOn_comp hfc hxc hyc').add
+        (hlc.continuousOn.mul (variational_continuousOn_comp hgc hxc hyc'))).sub
+        ((variational_continuousOn_comp hfc hxc hyc).add
+        (hlc.continuousOn.mul (variational_continuousOn_comp hgc hxc hyc)))
+    · have hr := needleRamp_eq_one hε ht
+      have htη : t ∈ Icc s (s + η) := ⟨by linarith [ht.1, sq_nonneg ε],
+        by linarith [ht.2, sq_nonneg ε]⟩
+      have := hΔs t htη
+      simp only [hΔdef] at this
+      simp only [hydef, hr, one_mul, add_sub_cancel]
+      exact this
+    · have htS : t ∈ S := ⟨hs.trans ht.1, ht.2.trans hse⟩
+      have hb1 := hFb t htS (xh t) (y t) (by simp) (hyB t htS)
+      have hb2 := hFb t htS (xh t) (yh t) (by simp) (by simpa using hB)
+      have hb3 := hGb t htS (xh t) (y t) (by simp) (hyB t htS)
+      have hb4 := hGb t htS (xh t) (yh t) (by simp) (by simpa using hB)
+      have hl := hlb t htS
+      have e1 : |lam t * g t (xh t) (y t)| ≤ Λb * Gb := by
+        rw [abs_mul]; exact mul_le_mul hl hb3 (abs_nonneg _) hΛb
+      have e2 : |lam t * g t (xh t) (yh t)| ≤ Λb * Gb := by
+        rw [abs_mul]; exact mul_le_mul hl hb4 (abs_nonneg _) hΛb
+      have e3 := neg_abs_le (f t (xh t) (y t))
+      have e4 := le_abs_self (f t (xh t) (yh t))
+      have e5 := neg_abs_le (lam t * g t (xh t) (y t))
+      have e6 := le_abs_self (lam t * g t (xh t) (yh t))
+      simp only [finiteHorizon_H]
+      rw [hCdef]
+      linarith
+  -- the remainder
+  set R : ℝ → ℝ := fun t => (f t (x t) (y t) - f t (xh t) (y t) -
+      fx t (xh t) (yh t) * (x t - xh t)) +
+    lam t * (g t (x t) (y t) - g t (xh t) (y t) - gx t (xh t) (yh t) * (x t - xh t)) with hRdef
+  have hxc' : ContinuousOn x S := fun t ht => (hxd' t ht).continuousWithinAt
+  have hRc : ContinuousOn R S :=
+    (((variational_continuousOn_comp hfc hxc' hyc').sub (variational_continuousOn_comp hfc hxc
+      hyc')).sub ((variational_continuousOn_comp hfxc hxc hyc).mul (hxc'.sub hxc))).add
+    (hlc.continuousOn.mul (((variational_continuousOn_comp hgc hxc' hyc').sub
+      (variational_continuousOn_comp hgc hxc hyc')).sub
+      ((variational_continuousOn_comp hgxc hxc hyc).mul (hxc'.sub hxc))))
+  have hRA : ∀ t ∈ S, |R t| ≤ A * (K * ε) := by
+    intro t ht
+    have hd := hxK t ht
+    have hd1 : |x t - xh t| ≤ 1 := hd.trans hεK
+    have h1 := hlipf t ht (x t) (xh t) (y t) hd1 (by simp) (hyB t ht)
+    have h2 := hlipg t ht (x t) (xh t) (y t) hd1 (by simp) (hyB t ht)
+    have h3 := hLf t ht (xh t) (yh t) (by simp) (by simpa using hB)
+    have h4 := hLg t ht (xh t) (yh t) (by simp) (by simpa using hB)
+    have hl := hlb t ht
+    have e1 : |f t (x t) (y t) - f t (xh t) (y t) - fx t (xh t) (yh t) * (x t - xh t)| ≤
+        2 * Lf * |x t - xh t| := by
+      refine (abs_sub _ _).trans ?_
+      rw [abs_mul]
+      linarith [mul_le_mul_of_nonneg_right h3 (abs_nonneg (x t - xh t))]
+    have e2 : |g t (x t) (y t) - g t (xh t) (y t) - gx t (xh t) (yh t) * (x t - xh t)| ≤
+        2 * Lg * |x t - xh t| := by
+      refine (abs_sub _ _).trans ?_
+      rw [abs_mul]
+      linarith [mul_le_mul_of_nonneg_right h4 (abs_nonneg (x t - xh t))]
+    have e3 : |lam t * (g t (x t) (y t) - g t (xh t) (y t) - gx t (xh t) (yh t) *
+        (x t - xh t))| ≤ Λb * (2 * Lg * |x t - xh t|) := by
+      rw [abs_mul]; exact mul_le_mul hl e2 (abs_nonneg _) hΛb
+    calc |R t| ≤ 2 * Lf * |x t - xh t| + Λb * (2 * Lg * |x t - xh t|) :=
+          (abs_add_le _ _).trans (add_le_add e1 e3)
+      _ = A * |x t - xh t| := by rw [hAdef]; ring
+      _ ≤ A * (K * ε) := mul_le_mul_of_nonneg_left hd hA
+  set ω' := ω * (1 + Λb) * (K * ε) with hω'def
+  have hω' : 0 ≤ ω' := by positivity
+  have hRoff : ∀ t ∈ S, t ∉ Ioo s (s + ε) → |R t| ≤ ω' := by
+    intro t ht hn
+    have hd := hxK t ht
+    have hy0 := hyeq t ht hn
+    have hdf : |x t - xh t| ≤ δf := hd.trans (hεδ.trans (min_le_left _ _))
+    have hdg : |x t - xh t| ≤ δg := hd.trans (hεδ.trans (min_le_right _ _))
+    have h1 := hlinf t ht (x t) (yh t) hdf (by simp [hδf.le])
+    have h2 := hling t ht (x t) (yh t) hdg (by simp [hδg.le])
+    simp only [sub_self, mul_zero, sub_zero, abs_zero, add_zero] at h1 h2
+    have hl := hlb t ht
+    have e3 : |lam t * (g t (x t) (yh t) - g t (xh t) (yh t) - gx t (xh t) (yh t) *
+        (x t - xh t))| ≤ Λb * (ω * |x t - xh t|) := by
+      rw [abs_mul]; exact mul_le_mul hl h2 (abs_nonneg _) hΛb
+    simp only [hRdef, hy0]
+    calc _ ≤ ω * |x t - xh t| + Λb * (ω * |x t - xh t|) := (abs_add_le _ _).trans
+          (add_le_add h1 e3)
+      _ = ω * (1 + Λb) * |x t - xh t| := by ring
+      _ ≤ ω' := mul_le_mul_of_nonneg_left hd (by positivity)
+  set k₂ : ℝ → ℝ := fun t => max 0 (|R t| - ω') with hk₂def
+  have hk₂c : ContinuousOn k₂ S :=
+    ContinuousOn.sup continuousOn_const (hRc.abs.sub continuousOn_const)
+  have hk₂int : ∫ t in (0 : ℝ)..t1, |k₂ t| ≤ A * (K * ε) * ε :=
+    needle_integral_abs_le hs hε.le hse hk₂c
+      (fun t ht hn => by simp only [hk₂def]; exact max_eq_left (by linarith [hRoff t ht hn]))
+      (fun t ht => by
+        have htS : t ∈ S := ⟨hs.trans ht.1, ht.2.trans hse⟩
+        rw [abs_of_nonneg (le_max_left _ _)]
+        exact max_le (by positivity) (by linarith [hRA t htS]))
+      le_rfl hT le_rfl
+  have hRint : -(ω' * t1 + A * (K * ε) * ε) ≤ ∫ t in (0 : ℝ)..t1, R t := by
+    have h1 := intervalIntegral.abs_integral_le_integral_abs (f := R) (μ := volume) hT
+    have h2 : ∫ t in (0 : ℝ)..t1, |R t| ≤ ∫ t in (0 : ℝ)..t1, (ω' + |k₂ t|) :=
+      intervalIntegral.integral_mono_on hT (hRc.abs.intervalIntegrable_of_Icc hT)
+        ((continuousOn_const.add hk₂c.abs).intervalIntegrable_of_Icc hT) fun t _ => by
+          have := le_max_right 0 (|R t| - ω')
+          have h0 := le_abs_self (max 0 (|R t| - ω'))
+          simp only [hk₂def]
+          linarith
+    rw [intervalIntegral.integral_add intervalIntegrable_const
+      (hk₂c.abs.intervalIntegrable_of_Icc hT), intervalIntegral.integral_const, smul_eq_mul,
+      sub_zero] at h2
+    have h3 := neg_abs_le (∫ t in (0 : ℝ)..t1, R t)
+    linarith
+  -- the contradiction: the payoff rises by at least `c ε / 2 − O(ε²) > 0`
+  have hωt : ω' * t1 ≤ c / 2 * ε := by
+    have : ω' * t1 = ω * (1 + Λb) * K * t1 * ε := by rw [hω'def]; ring
+    rw [this]
+    exact mul_le_mul_of_nonneg_right hωK hε.le
+  have hfin : 0 < c * (ε - 2 * ε ^ 2) - 2 * C * ε ^ 2 - (ω' * t1 + A * (K * ε) * ε) := by
+    have h5 := mul_lt_mul_of_pos_right hεc hε
+    have e : c * (ε - 2 * ε ^ 2) - 2 * C * ε ^ 2 - A * (K * ε) * ε =
+        c * ε - (2 * c + 2 * C + A * K) * ε * ε := by ring
+    linarith
+  linarith
+
+end MaximumCondition
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Halkin's infinite-horizon necessary conditions: corrected Theorem 7.9 proved
+
+Acemoglu, *Introduction to Modern Economic Growth*, Theorem 7.9 (MS p. 276), corrected with the
+abnormal multiplier (Halkin 1974; `InfHorizonMaxPrincipleMult`, correction 15).
+
+* `halkin_state_C1`: along an admissible pair with continuous control the state is `C¹` on
+  `[0, T]` (the countable exceptional set of `InfHorizonAdmissible` is removable).
+* `halkin_restrict`: an optimal infinite-horizon pair (optimal among *all* admissible pairs, the
+  project's notion `InfHorizonOptimal`, a finite improper integral) is optimal on `[0, T]` among
+  continuous-control competitors with the endpoint `x(T) = x̂(T)` fixed (glue the competitor
+  with the tail of `x̂`).
+* `halkin_linear_unique`: uniqueness for the scalar linear costate equation.
+* `theorem_7_9_multiplier`: Halkin's theorem without the maximum condition. For each `T` the
+  fixed-endpoint Theorem 7.2 (`theorem_7_2_statement_holds`) gives `(λ₀ᵀ, λᵀ)`; the costate is
+  linear in `(λ₀ᵀ, λᵀ(0))`, so after normalising `‖(λ₀ᵀ, λᵀ(0))‖ = 1` the sets of admissible
+  normalised multipliers on `[0, n]` are a decreasing sequence of nonempty compact sets, and a
+  point of their intersection gives `λ₀ ≥ 0`, `(λ₀, λ(0)) ≠ 0`, `λ₀ f_y + λ g_y = 0` and
+  `λ̇ = −(λ₀ f_x + λ g_x)` on `[0, ∞)`.
+* `theorem_7_9_concave`: the full `InfHorizonMaxPrincipleMult` (with the maximum condition)
+  when `f` is concave and `g` affine in the control.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory Acemoglu.DifferentialEquations
+
+section HalkinNecessity
+
+variable {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ} {x0 x1 : ℝ} {xh yh : ℝ → ℝ}
+
+/-- Along an admissible pair from `(0, x₀)` with continuous control, the state has the one-sided
+derivative `g(t, x̂, ŷ)` at every point of `[0, T]`. -/
+theorem halkin_state_C1 (hg : variational_C1 g gx gy)
+    (hh : InfHorizonAdmissible f g 0 x0 x1 xh yh) (hy : Continuous yh) {T : ℝ} :
+    ∀ t ∈ Icc 0 T, HasDerivWithinAt xh (g t (xh t) (yh t)) (Icc 0 T) t := by
+  obtain ⟨S, hSc, hSd⟩ := hh.deriv
+  have hcl : Continuous fun t : ℝ => max t 0 := by fun_prop
+  have hclm : ∀ t, max t 0 ∈ Ici (0 : ℝ) := fun t => mem_Ici.2 (le_max_right _ _)
+  have hxc : Continuous fun t => xh (max t 0) := hh.cont.comp_continuous hcl hclm
+  set G : ℝ → ℝ := fun t => g (max t 0) (xh (max t 0)) (yh (max t 0)) with hGdef
+  have hGc : Continuous G :=
+    hg.2.2.1.comp (hcl.prodMk (hxc.prodMk (hy.comp hcl)))
+  have hGt : ∀ t, 0 ≤ t → G t = g t (xh t) (yh t) := fun t ht => by
+    simp only [hGdef, max_eq_left ht]
+  have heq : ∀ t ∈ Icc 0 T, xh t = x0 + ∫ s in (0 : ℝ)..t, G s := by
+    intro t ht
+    have h := integral_eq_of_hasDerivAt_off_countable_of_le xh G ht.1 hSc
+      (hh.cont.mono Icc_subset_Ici_self) (fun s hs => by
+        rw [hGt s hs.1.1.le]
+        exact hSd s hs.1.1 hs.2) (hGc.intervalIntegrable _ _)
+    rw [h, hh.init]
+    ring
+  intro t ht
+  have hd := ((hGc.integral_hasStrictDerivAt 0 t).hasDerivAt.const_add x0).hasDerivWithinAt
+    (s := Icc 0 T)
+  rw [hGt t ht.1] at hd
+  exact hd.congr (fun s hs => heq s hs) (heq t ht)
+
+/-- **Restriction to a finite horizon**: an optimal pair of the infinite-horizon problem, with
+continuous control, is optimal on `[0, T]` among pairs with continuous controls and the fixed
+endpoint `x(T) = x̂(T)`. -/
+theorem halkin_restrict (hf : variational_C1 f fx fy) (hg : variational_C1 g gx gy)
+    (hopt : InfHorizonOptimal f g 0 x0 x1 xh yh) (hy : Continuous yh) {T : ℝ} (hT : 0 ≤ T) :
+    finiteHorizon_AdmissibleFixed g (fun _ => univ) x0 (xh T) T xh yh ∧
+      ∀ x y, finiteHorizon_AdmissibleFixed g (fun _ => univ) x0 (xh T) T x y →
+        ContinuousOn y (Icc 0 T) → finiteHorizon_W f T x y ≤ finiteHorizon_W f T xh yh := by
+  classical
+  have hh := hopt.1
+  refine ⟨⟨⟨hh.init, halkin_state_C1 hg hh hy, fun _ _ => mem_univ _⟩, rfl⟩,
+    fun x y hxy hyc => ?_⟩
+  obtain ⟨⟨hx0, hxd, -⟩, hxT⟩ := hxy
+  set I := Icc (0 : ℝ) T with hIdef
+  have hxc : ContinuousOn x I := fun t ht => (hxd t ht).continuousWithinAt
+  have hxhc : ContinuousOn xh I := hh.cont.mono Icc_subset_Ici_self
+  set X : ℝ → ℝ := fun t => if t ∈ I then x t else xh t with hXdef
+  set Yc : ℝ → ℝ := fun t => if t ∈ I then y t else yh t with hYdef
+  -- the integrands differ from those of `(x̂, ŷ)` by an integrable function supported on `[0, T]`
+  have hsplit : ∀ φ : ℝ → ℝ → ℝ → ℝ, Continuous (fun p : ℝ × ℝ × ℝ => φ p.1 p.2.1 p.2.2) →
+      (fun t => φ t (X t) (Yc t)) = fun t => φ t (xh t) (yh t) +
+        I.indicator (fun t => φ t (x t) (y t) - φ t (xh t) (yh t)) t := by
+    intro φ _
+    funext t
+    by_cases ht : t ∈ I <;> simp [hXdef, hYdef, ht]
+  have hdiff_int : ∀ φ : ℝ → ℝ → ℝ → ℝ, Continuous (fun p : ℝ × ℝ × ℝ => φ p.1 p.2.1 p.2.2) →
+      ∀ a b : ℝ, IntervalIntegrable
+        (I.indicator fun t => φ t (x t) (y t) - φ t (xh t) (yh t)) volume a b := by
+    intro φ hφ a b
+    have hon : IntegrableOn (fun t => φ t (x t) (y t) - φ t (xh t) (yh t)) I volume :=
+      ((variational_continuousOn_comp hφ hxc hyc).sub (variational_continuousOn_comp hφ hxhc
+        hy.continuousOn)).integrableOn_Icc
+    exact (hon.integrable_indicator measurableSet_Icc).intervalIntegrable
+  have hint : ∀ φ : ℝ → ℝ → ℝ → ℝ, Continuous (fun p : ℝ × ℝ × ℝ => φ p.1 p.2.1 p.2.2) →
+      (∀ T', IntervalIntegrable (fun t => φ t (xh t) (yh t)) volume 0 T') →
+      ∀ T', IntervalIntegrable (fun t => φ t (X t) (Yc t)) volume 0 T' := by
+    intro φ hφ hφh T'
+    rw [hsplit φ hφ]
+    exact (hφh T').add (hdiff_int φ hφ 0 T')
+  have hind : ∀ T', T ≤ T' → ∫ t in (0 : ℝ)..T',
+      I.indicator (fun t => f t (x t) (y t) - f t (xh t) (yh t)) t =
+      finiteHorizon_W f T x y - finiteHorizon_W f T xh yh := by
+    intro T' hT'
+    rw [← intervalIntegral.integral_add_adjacent_intervals (hdiff_int f hf.2.2.1 0 T)
+      (hdiff_int f hf.2.2.1 T T')]
+    have h1 : ∫ t in (0 : ℝ)..T, I.indicator
+        (fun t => f t (x t) (y t) - f t (xh t) (yh t)) t =
+        ∫ t in (0 : ℝ)..T, (f t (x t) (y t) - f t (xh t) (yh t)) :=
+      intervalIntegral.integral_congr fun t ht => by
+        rw [uIcc_of_le hT] at ht
+        exact indicator_of_mem ht _
+    have h2 : ∫ t in T..T', I.indicator
+        (fun t => f t (x t) (y t) - f t (xh t) (yh t)) t = 0 := by
+      rw [intervalIntegral.integral_congr_ae (g := fun _ => (0 : ℝ))
+        (Eventually.of_forall fun t ht => ?_)]
+      · simp
+      rw [uIoc_of_le hT'] at ht
+      exact indicator_of_notMem (fun h => by linarith [h.2, ht.1]) _
+    rw [h1, h2, add_zero, intervalIntegral.integral_sub
+      ((variational_continuousOn_comp hf.2.2.1 hxc hyc).intervalIntegrable_of_Icc hT)
+      ((variational_continuousOn_comp hf.2.2.1 hxhc hy.continuousOn).intervalIntegrable_of_Icc
+        hT)]
+    rfl
+  -- the glued pair is admissible
+  obtain ⟨S, hSc, hSd⟩ := hh.deriv
+  have hXT : ∀ t, T < t → X t = xh t := fun t ht => by
+    simp [hXdef, hIdef, not_le.2 ht]
+  have hYT : ∀ t, T < t → Yc t = yh t := fun t ht => by
+    simp [hYdef, hIdef, not_le.2 ht]
+  have hadm : InfHorizonAdmissible f g 0 x0 x1 X Yc := by
+    refine ⟨?_, ?_, ⟨S ∪ {T}, hSc.union (countable_singleton T), fun t ht hts => ?_⟩, ?_,
+      hint f hf.2.2.1 hh.intf, hint g hg.2.2.1 hh.intg, ?_⟩
+    · simp [hXdef, hIdef, hT, hx0]
+    · have hIci : Ici (0 : ℝ) = I ∪ Ici T := by
+        ext t; simp only [mem_Ici, mem_union, hIdef, mem_Icc]
+        constructor
+        · intro h; by_cases h' : t ≤ T
+          · exact Or.inl ⟨h, h'⟩
+          · exact Or.inr (le_of_lt (not_le.1 h'))
+        · rintro (h | h)
+          · exact h.1
+          · linarith
+      rw [hIci]
+      refine ContinuousOn.union_of_isClosed ?_ ?_ isClosed_Icc isClosed_Ici
+      · exact hxc.congr fun t ht => by simp [hXdef, ht]
+      · refine (hh.cont.mono (Ici_subset_Ici.2 hT)).congr fun t ht => ?_
+        rcases (mem_Ici.1 ht).eq_or_lt with h | h
+        · subst h
+          simp [hXdef, hIdef, hT, hxT]
+        · exact hXT t h
+    · simp only [mem_union, mem_singleton_iff, not_or] at hts
+      rcases lt_or_gt_of_ne hts.2 with hlt | hgt
+      · have hev : X =ᶠ[𝓝 t] x := Filter.eventually_of_mem (Ioo_mem_nhds ht hlt) fun s hs => by
+          simp [hXdef, hIdef, hs.1.le, hs.2.le]
+        have hxt : HasDerivAt x (g t (x t) (y t)) t :=
+          (hxd t ⟨ht.le, hlt.le⟩).hasDerivAt (Icc_mem_nhds ht hlt)
+        have hXt : X t = x t := by simp [hXdef, hIdef, ht.le, hlt.le]
+        have hYt : Yc t = y t := by simp [hYdef, hIdef, ht.le, hlt.le]
+        rw [hXt, hYt]
+        exact hxt.congr_of_eventuallyEq hev
+      · have hev : X =ᶠ[𝓝 t] xh := Filter.eventually_of_mem (Ioi_mem_nhds hgt) fun s hs =>
+          hXT s hs
+        rw [hXT t hgt, hYT t hgt]
+        exact (hSd t ht hts.1).congr_of_eventuallyEq hev
+    · intro ε hε
+      filter_upwards [hh.limGe ε hε, eventually_gt_atTop T] with t h1 h2
+      rw [hXT t h2]
+      exact h1
+    · refine ⟨infHorizonPayoff f 0 xh yh + (finiteHorizon_W f T x y - finiteHorizon_W f T xh yh),
+        ?_⟩
+      refine (hh.tendsto_payoff.add_const _).congr' ?_
+      filter_upwards [eventually_ge_atTop T] with T' hT'
+      rw [hsplit f hf.2.2.1, intervalIntegral.integral_add (hh.intf T')
+        (hdiff_int f hf.2.2.1 0 T'), hind T' hT']
+  -- compare payoffs
+  have hpay : infHorizonPayoff f 0 X Yc = infHorizonPayoff f 0 xh yh +
+      (finiteHorizon_W f T x y - finiteHorizon_W f T xh yh) := by
+    refine infHorizonPayoff_eq_of_tendsto ((hh.tendsto_payoff.add_const _).congr' ?_)
+    filter_upwards [eventually_ge_atTop T] with T' hT'
+    rw [hsplit f hf.2.2.1, intervalIntegral.integral_add (hh.intf T')
+      (hdiff_int f hf.2.2.1 0 T'), hind T' hT']
+  have := hopt.2 X Yc hadm
+  linarith
+
+/-- Uniqueness for the scalar linear equation `δ̇ = a(t) δ` on `[0, T]` with `δ(0) = 0`
+(Grönwall). -/
+theorem halkin_linear_unique {a δ : ℝ → ℝ} {T : ℝ} (ha : ContinuousOn a (Icc 0 T))
+    (hd : ∀ t ∈ Icc 0 T, HasDerivWithinAt δ (a t * δ t) (Icc 0 T) t) (h0 : δ 0 = 0) :
+    ∀ t ∈ Icc 0 T, δ t = 0 := by
+  obtain ⟨K0, hK0⟩ := isCompact_Icc.exists_bound_of_continuousOn ha
+  set K := max K0 0
+  have hbd := existUniq_norm_sub_le_right (c := 0) (b := T) (x₀ := 0) (α := δ)
+    (v := fun t => a t * δ t) (K := K) (M := 0) hd h0 fun t ht => by
+      rw [sub_zero, add_zero, norm_mul]
+      exact mul_le_mul_of_nonneg_right ((hK0 t ht).trans (le_max_left _ _)) (norm_nonneg _)
+  intro t ht
+  have h := hbd t ht
+  rw [sub_zero, variational_gronwallBound_linear, zero_mul] at h
+  exact norm_le_zero_iff.1 h
+
+/-- **Theorem 7.9 corrected, without the maximum condition** (Halkin 1974; Acemoglu, MS
+p. 276). Let `f, g` be `C¹` (`variational_C1`) and `(x̂, ŷ)` optimal for the infinite-horizon
+problem from `(0, x₀)` (`InfHorizonOptimal`), with `ŷ` continuous. Then there are `λ₀ ≥ 0` and
+a costate `λ`, with `(λ₀, λ(0)) ≠ 0`, such that `λ₀ f_y + λ g_y = 0` and
+`λ̇ = −(λ₀ f_x + λ g_x)` along `(x̂, ŷ)` for all `t ≥ 0`. -/
+theorem theorem_7_9_multiplier (hf : variational_C1 f fx fy) (hg : variational_C1 g gx gy)
+    (hopt : InfHorizonOptimal f g 0 x0 x1 xh yh) (hy : Continuous yh) :
+    ∃ (lam0 : ℝ) (lam : ℝ → ℝ), 0 ≤ lam0 ∧ (lam0 ≠ 0 ∨ lam 0 ≠ 0) ∧
+      (∀ t, 0 ≤ t → lam0 * fy t (xh t) (yh t) + lam t * gy t (xh t) (yh t) = 0) ∧
+      (∀ t, 0 ≤ t →
+        HasDerivAt lam (-(lam0 * fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) t) := by
+  have hh := hopt.1
+  have hcl : Continuous fun t : ℝ => max t 0 := by fun_prop
+  have hclm : ∀ t, max t 0 ∈ Ici (0 : ℝ) := fun t => mem_Ici.2 (le_max_right _ _)
+  have hxc : Continuous fun t => xh (max t 0) := hh.cont.comp_continuous hcl hclm
+  have hpath : Continuous fun t : ℝ => (max t 0, xh (max t 0), yh (max t 0)) :=
+    hcl.prodMk (hxc.prodMk (hy.comp hcl))
+  set A : ℝ → ℝ := fun t => gx (max t 0) (xh (max t 0)) (yh (max t 0)) with hAdef
+  set Bf : ℝ → ℝ := fun t => fx (max t 0) (xh (max t 0)) (yh (max t 0)) with hBdef
+  have hAc : Continuous A := hg.2.2.2.1.comp hpath
+  have hBc : Continuous Bf := hf.2.2.2.1.comp hpath
+  have hAt : ∀ t, 0 ≤ t → A t = gx t (xh t) (yh t) := fun t ht => by
+    simp only [hAdef, max_eq_left ht]
+  have hBt : ∀ t, 0 ≤ t → Bf t = fx t (xh t) (yh t) := fun t ht => by
+    simp only [hBdef, max_eq_left ht]
+  obtain ⟨φ, hφd, hφ0⟩ := variational_linear_solution (a := fun t => -A t) (b := fun _ => 0)
+    hAc.neg continuous_const 0 1
+  obtain ⟨ψ, hψd, hψ0⟩ := variational_linear_solution (a := fun t => -A t)
+    (b := fun t => -Bf t) hAc.neg hBc.neg 0 0
+  set Stat : ℝ → ℝ × ℝ → ℝ := fun t p =>
+    p.1 * fy t (xh t) (yh t) + (p.2 * φ t + p.1 * ψ t) * gy t (xh t) (yh t) with hStat
+  have hStatc : ∀ t, Continuous (Stat t) := fun t => by
+    simp only [hStat]
+    fun_prop
+  -- the normalised multipliers admissible on `[0, n + 1]`
+  set Kn : ℕ → Set (ℝ × ℝ) := fun n => {p | ‖p‖ = 1} ∩ {p | 0 ≤ p.1} ∩
+    ⋂ t ∈ Icc (0 : ℝ) (n + 1), {p | Stat t p = 0} with hKn
+  have hKcl : ∀ n, IsClosed (Kn n) := fun n =>
+    ((isClosed_eq continuous_norm continuous_const).inter
+      (isClosed_le continuous_const continuous_fst)).inter
+      (isClosed_biInter fun t _ => isClosed_eq (hStatc t) continuous_const)
+  have hKmono : ∀ n, Kn (n + 1) ⊆ Kn n := by
+    intro n p hp
+    simp only [hKn, mem_inter_iff, mem_iInter₂, mem_ofPred_eq] at hp ⊢
+    refine ⟨hp.1, fun t ht => hp.2 t ⟨ht.1, ht.2.trans ?_⟩⟩
+    push_cast
+    linarith
+  have hKne : ∀ n, (Kn n).Nonempty := by
+    intro n
+    set T : ℝ := n + 1 with hTdef
+    have hT : 0 < T := by positivity
+    obtain ⟨hadm, hoptT⟩ := halkin_restrict hf hg hopt hy hT.le
+    obtain ⟨lam0, lam, lam', h01, hnt, -, hld, h79, h710⟩ :=
+      theorem_7_2_statement_holds f g fx fy gx gy (fun _ => univ) x0 (xh T) T xh yh hf hg hT
+        hadm hy.continuousOn ⟨1, one_pos, fun _ _ => subset_univ _⟩ hoptT
+    have hδd : ∀ t ∈ Icc 0 T, HasDerivWithinAt (fun t => lam t - (lam 0 * φ t + lam0 * ψ t))
+        (-A t * (lam t - (lam 0 * φ t + lam0 * ψ t))) (Icc 0 T) t := by
+      intro t ht
+      have hd := ((hld t).sub (((hφd t).const_mul (lam 0)).add ((hψd t).const_mul lam0)))
+      refine hd.hasDerivWithinAt.congr_deriv ?_
+      rw [h710 t ht, hAt t ht.1, hBt t ht.1]
+      ring
+    have hrep : ∀ t ∈ Icc 0 T, lam t = lam 0 * φ t + lam0 * ψ t := by
+      have h := halkin_linear_unique (T := T) hAc.neg.continuousOn hδd (by simp [hφ0, hψ0])
+      exact fun t ht => sub_eq_zero.1 (h t ht)
+    have hp0 : (lam0, lam 0) ≠ 0 := by
+      intro h0
+      have h1 : lam0 = 0 := congrArg Prod.fst h0
+      have h2 : lam 0 = 0 := congrArg Prod.snd h0
+      rcases hnt with h | ⟨t, ht, hne⟩
+      · rw [h] at h1; exact one_ne_zero h1
+      · apply hne
+        rw [hrep t ht, h1, h2]
+        ring
+    have hN : 0 < ‖(lam0, lam 0)‖ := norm_pos_iff.2 hp0
+    refine ⟨‖(lam0, lam 0)‖⁻¹ • (lam0, lam 0), ?_⟩
+    simp only [hKn, mem_inter_iff, mem_iInter₂, mem_ofPred_eq]
+    refine ⟨⟨?_, ?_⟩, fun t ht => ?_⟩
+    · rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hN.ne']
+    · simp only [Prod.smul_fst, smul_eq_mul]
+      rcases h01 with h | h <;> rw [h] <;> positivity
+    · simp only [hStat, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
+      have h1 := h79 t ht
+      rw [hrep t ht] at h1
+      linear_combination ‖(lam0, lam 0)‖⁻¹ * h1
+  have hK0 : IsCompact (Kn 0) :=
+    (isCompact_sphere (0 : ℝ × ℝ) 1).of_isClosed_subset (hKcl 0) fun p hp => by
+      simpa using hp.1.1
+  obtain ⟨p, hp⟩ := IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed Kn hKmono
+    hKne hK0 hKcl
+  simp only [mem_iInter, hKn, mem_inter_iff, mem_ofPred_eq] at hp
+  refine ⟨p.1, fun t => p.2 * φ t + p.1 * ψ t, (hp 0).1.2, ?_, fun t ht => ?_, fun t ht => ?_⟩
+  · by_contra hcon
+    push Not at hcon
+    have h1 : p = 0 := Prod.ext hcon.1 (by simpa [hφ0, hψ0] using hcon.2)
+    have h2 := (hp 0).1.1
+    rw [h1, norm_zero] at h2
+    exact zero_ne_one h2
+  · obtain ⟨n, hn⟩ := exists_nat_ge t
+    have h := (hp n).2 t ⟨ht, by linarith⟩
+    simpa [hStat] using h
+  · have hd := ((hφd t).const_mul p.2).add ((hψd t).const_mul p.1)
+    refine hd.congr_deriv ?_
+    rw [hAt t ht, hBt t ht]
+    ring
+
+/-- **Theorem 7.9 corrected, full form** (`InfHorizonMaxPrincipleMult`, with the maximum
+condition) when `f(t, x̂, ·)` is concave and `g(t, x̂, ·)` affine in the control: the maximum
+condition then follows from `λ₀ f_y + λ g_y = 0` and `λ₀ ≥ 0`. -/
+theorem theorem_7_9_concave (hf : variational_C1 f fx fy) (hg : variational_C1 g gx gy)
+    (hopt : InfHorizonOptimal f g 0 x0 x1 xh yh) (hy : Continuous yh)
+    (hfconc : ∀ t, 0 ≤ t → ConcaveOn ℝ univ (fun v => f t (xh t) v))
+    (hgaff : ∀ t, 0 ≤ t → ∀ v, g t (xh t) v =
+      g t (xh t) (yh t) + gy t (xh t) (yh t) * (v - yh t)) :
+    InfHorizonMaxPrincipleMult f g fx fy gx gy 0 xh yh := by
+  obtain ⟨lam0, lam, h0, hnt, h734, h735⟩ := theorem_7_9_multiplier hf hg hopt hy
+  refine ⟨lam0, lam, h0, hnt, fun t ht v => ?_, h734, h735⟩
+  have hc := DPExtensions.EulerTransversality.concave_tangent (hfconc t ht) (mem_univ (yh t))
+    (mem_univ v) (hf.2.1 t (xh t) (yh t))
+  have hst := h734 t ht
+  rw [hgaff t ht v]
+  have : lam0 * (f t (xh t) v - f t (xh t) (yh t) - fy t (xh t) (yh t) * (v - yh t)) ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos h0 (by linarith)
+  have heq : lam0 * fy t (xh t) (yh t) * (v - yh t) +
+      lam t * gy t (xh t) (yh t) * (v - yh t) = 0 := by
+    rw [← add_mul, hst, zero_mul]
+  nlinarith
+
+end HalkinNecessity
+
+end Acemoglu.OptimalControl
+
 set_option linter.style.longLine false
 #print axioms Acemoglu.OptimalControl.variational_C1
 #print axioms Acemoglu.OptimalControl.variational_C1_poly
@@ -10819,3 +12785,35 @@ set_option linter.style.longLine false
 #print axioms Acemoglu.OptimalControl.stableManifoldStatement_holds
 #print axioms Acemoglu.OptimalControl.theorem_7_19_saddle2
 #print axioms Acemoglu.OptimalControl.theorem_7_19_saddle2_instance
+#print axioms Acemoglu.OptimalControl.sensitivity_uniform_near
+#print axioms Acemoglu.OptimalControl.sensitivity_tube
+#print axioms Acemoglu.OptimalControl.sensitivity_retract_coef
+#print axioms Acemoglu.OptimalControl.sensitivity_retract
+#print axioms Acemoglu.OptimalControl.sensitivity_exists
+#print axioms Acemoglu.OptimalControl.sensitivity_linear_exists
+#print axioms Acemoglu.OptimalControl.sensitivity_hasStrictFDerivAt
+#print axioms Acemoglu.OptimalControl.sensitivity_globalize
+#print axioms Acemoglu.OptimalControl.sensitivity_linear_backward
+#print axioms Acemoglu.OptimalControl.fritzJohn_C1
+#print axioms Acemoglu.OptimalControl.fritzJohn_costate_operator
+#print axioms Acemoglu.OptimalControl.fritzJohn_fixedEndpoint
+#print axioms Acemoglu.OptimalControl.fritzJohn_C1_of_variational
+#print axioms Acemoglu.OptimalControl.fritzJohn_C1_of_contDiff
+#print axioms Acemoglu.OptimalControl.theorem_7_6_statement_holds
+#print axioms Acemoglu.OptimalControl.theorem_7_2_statement_holds
+#print axioms Acemoglu.OptimalControl.needleRamp
+#print axioms Acemoglu.OptimalControl.needleRamp_continuous
+#print axioms Acemoglu.OptimalControl.needleRamp_mem
+#print axioms Acemoglu.OptimalControl.needleRamp_eq_zero
+#print axioms Acemoglu.OptimalControl.needleRamp_eq_one
+#print axioms Acemoglu.OptimalControl.needle_integral_abs_le
+#print axioms Acemoglu.OptimalControl.needle_integral_ge
+#print axioms Acemoglu.OptimalControl.needle_lip_x
+#print axioms Acemoglu.OptimalControl.needle_state
+#print axioms Acemoglu.OptimalControl.needle_payoff
+#print axioms Acemoglu.OptimalControl.theorem_7_3_statement_holds
+#print axioms Acemoglu.OptimalControl.halkin_state_C1
+#print axioms Acemoglu.OptimalControl.halkin_restrict
+#print axioms Acemoglu.OptimalControl.halkin_linear_unique
+#print axioms Acemoglu.OptimalControl.theorem_7_9_multiplier
+#print axioms Acemoglu.OptimalControl.theorem_7_9_concave

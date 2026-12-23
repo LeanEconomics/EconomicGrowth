@@ -7,11 +7,11 @@ Every book item is located in the [source map](source-map.md).
 
 **Scope (programme decision 6).** Sufficiency theorems (Mangasarian, Arrow; finite and infinite
 horizon) are proved in full, and so is the free-endpoint necessary condition (Theorem 7.1) and the
-linear saddle-path theorem (Theorem 7.18). The general Pontryagin maximum principle with the abnormal
-multiplier (Theorems 7.2, 7.3, 7.6, 7.9), necessity of transversality conditions (Theorems 7.13–7.14),
-existence (Theorem 7.17) and the stable manifold theorem for flows (Theorem 7.19) are stated in
-corrected form as Prop-valued definitions with proved instances and Lean counterexamples to the
-printed statements; their general proofs are deferred.
+linear saddle-path theorem (Theorem 7.18). Phase 2 proved the maximum principle with the abnormal
+multiplier (Theorems 7.2, 7.3, 7.6; Theorem 7.9 except its general maximum condition), necessity
+of transversality conditions (Theorems 7.13–7.14) and the stable manifold theorem for flows
+(Theorem 7.19). Existence (Theorem 7.17) is stated in corrected form with proved instances; its
+general proof is deferred.
 
 ## Corrections
 
@@ -24,11 +24,13 @@ printed statements; their general proofs are deferred.
 2. **Theorem 7.2 (p. 265) and Theorem 7.6 (p. 272): missing abnormal multiplier**. `f = y`, `ẋ = y²`, `x(0) = x(1) = 0`: `theorem_7_2_printed_false`,
    `theorem_7_6_printed_false`; corrected `theorem_7_2_conclusion`/`theorem_7_6_conclusion` hold
    there with `λ₀ = 0` (`theorem_7_2_abnormal`, `theorem_7_6_abnormal`) and in the normal case `g = y`
-   with `λ₀ = 1` (`theorem_7_2_euler_lagrange`).
+   with `λ₀ = 1` (`theorem_7_2_euler_lagrange`). Proved in general (Phase 2):
+   `theorem_7_2_statement_holds`, `theorem_7_6_statement_holds` (Fritz John argument with the
+   inverse function theorem).
 3. **Theorem 7.3 (p. 268): the maximum condition "for all `t`, all `y ∈ Y(t)`" is false**. With `Y(t) = (−1/2, 1/2)` except `Y(1/2) = ℝ`, `f = y⁴ − y²`,
    `g = 0`, `ŷ = 0` is optimal but `H(2) = 12 > H(0)` at `t = 1/2` (`theorem_7_3_printed_false`).
    Proved when `H` is concave in `y` (`theorem_7_3`); the general statement for a constant convex `Y`
-   is deferred (`theorem_7_3_statement`). Also: the theorem is derived from Theorem 7.1 (it includes
+   is proved (`theorem_7_3_statement_holds`, Phase 2, continuous needle variations). Also: the theorem is derived from Theorem 7.1 (it includes
    `λ(t₁) = 0`), not 7.2 as the text says.
 4. **Theorem 7.5 (p. 270), Theorem 7.8 (p. 273), Exercise 7.8: the maximum condition is missing.**
    Printed (p. 269): an interior pair satisfying (7.13)–(7.15) has `M(t, x̂, λ) = H(t, x̂, ŷ, λ)`.
@@ -71,7 +73,9 @@ printed statements; their general proofs are deferred.
 15. **Thm 7.9, p. 276**. Printed: every optimal pair admits λ with the maximum
    principle and (7.34)–(7.35). True: only with a multiplier λ₀ ≥ 0, (λ₀, λ) ≠ 0 (Halkin). Lean:
    `theorem_7_9_printed_false` (f = y, g = −y², x₀ = x₁ = 0), corrected `InfHorizonMaxPrincipleMult`
-   with instances; general proof deferred.
+   with instances; proved in general without the maximum condition (`theorem_7_9_multiplier`) and in
+   full when `f` is concave and `g` affine in `y` (`theorem_7_9_concave`); the maximum condition in
+   general remains open (see Deferred).
 16. **§7.3.3, p. 283**. Printed: (7.35) follows from differentiating (7.42) with respect to x. But
    (7.42) holds only along x̂; the correct step uses the HJB inequality at all nearby states (it
    comes from the needle/DP inequality from every state) and that x̂(t) maximises it. Lean:
@@ -168,12 +172,10 @@ printed statements; their general proofs are deferred.
 
 ## Deferred and not formalised
 
-* Decision 6 (deferred, stated as Prop-valued defs, not proved in general): the general maximum
-  condition (`theorem_7_3_statement`), the fixed-endpoint necessary conditions with `λ₀`
-  (`theorem_7_2_statement`, Exercise 7.5), their vector form (`theorem_7_6_statement` = Exercise
-  7.10). These need needle/spike variations or a controllability (implicit-function) argument.
-  Instances proved: concave-in-`y` Hamiltonians (`theorem_7_3`), calculus of variations `g = y`
-  (`theorem_7_2_euler_lagrange`), the abnormal counterexamples.
+* Phase 2: the general maximum condition and the fixed-endpoint necessary conditions with `λ₀`,
+  scalar and vector, are proved (`theorem_7_2_statement_holds`, `theorem_7_3_statement_holds`,
+  `theorem_7_6_statement_holds`; Exercises 7.5, 7.10). Necessity holds against continuous-control
+  competitors, which is the stronger form (the optimality hypothesis is weaker).
 * Necessity is proved against continuous-control competitors only (variations of continuous
   controls); piecewise-continuous controls are not modelled. Sufficiency covers any controls with
   integrable payoff, but competitor states must be differentiable at every point of `[0, t₁]`
@@ -182,9 +184,12 @@ printed statements; their general proofs are deferred.
   set without it, which implies optimality with it).
 * No concrete closed-form instance of Example 7.1 with a `C¹` utility on `ℝ` (e.g. CARA) was written;
   Exercise 7.6's closed form is done for log utility as an algebraic consequence of the Euler rule.
-- General necessity (decision 6): Halkin's infinite-horizon maximum principle with λ₀ (corrected
-  Thm 7.9) and Filippov–Cesari existence (corrected 7.17): stated as Prop defs with proved
-  instances only.
+- Halkin's infinite-horizon theorem (corrected Thm 7.9) is proved without the maximum condition
+  (`theorem_7_9_multiplier`), and with it for `f` concave and `g` affine in `y`
+  (`theorem_7_9_concave`), from `t₀ = 0`. Not proved: the maximum condition in general, which needs
+  a fixed-endpoint maximum principle (needle variations combined with the endpoint constraint, a
+  convex-cone / open-mapping argument), and the time-shifted statement for general `t₀`.
+  Filippov–Cesari existence (corrected 7.17) stays stated as a Prop with proved instances.
 - TVC necessity (corrected 7.13/7.14) is proved with the costate taken as a supergradient of the
   value function (`TVCNecessity`), and with finite payoff of the scaled path assumed (Kamihigashi's
   condition). Not proved: that the costate of the maximum principle / Euler equation is such a

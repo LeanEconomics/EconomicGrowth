@@ -1,6 +1,6 @@
 {
-  "checked_at_utc": "2026-12-23T20:43:24.075694+00:00",
-  "theorems": 360,
+  "checked_at_utc": "2026-12-23T21:24:25.338386+00:00",
+  "theorems": 390,
   "module_theorems": {
     "AcemogluOptimalControl/FirstVariation.lean": 15,
     "AcemogluOptimalControl/NecessaryConditions.lean": 9,
@@ -25,9 +25,13 @@
     "AcemogluOptimalControl/TVCNecessity.lean": 17,
     "AcemogluOptimalControl/ExponentialDichotomy.lean": 10,
     "AcemogluOptimalControl/LyapunovPerron.lean": 17,
-    "AcemogluOptimalControl/StableManifoldFlows.lean": 6
+    "AcemogluOptimalControl/StableManifoldFlows.lean": 6,
+    "AcemogluOptimalControl/ControlSensitivity.lean": 9,
+    "AcemogluOptimalControl/FritzJohn.lean": 6,
+    "AcemogluOptimalControl/MaximumCondition.lean": 10,
+    "AcemogluOptimalControl/HalkinNecessity.lean": 5
   },
-  "audited_declarations": 469,
+  "audited_declarations": 501,
   "declarations": [
     {
       "name": "Acemoglu.OptimalControl.variational_C1",
@@ -2373,6 +2377,166 @@
       "name": "Acemoglu.OptimalControl.theorem_7_19_saddle2_instance",
       "kind": "theorem",
       "module": "AcemogluOptimalControl/StableManifoldFlows.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.sensitivity_uniform_near",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ControlSensitivity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.sensitivity_tube",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ControlSensitivity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.sensitivity_retract_coef",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ControlSensitivity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.sensitivity_retract",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ControlSensitivity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.sensitivity_exists",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ControlSensitivity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.sensitivity_linear_exists",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ControlSensitivity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.sensitivity_hasStrictFDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ControlSensitivity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.sensitivity_globalize",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ControlSensitivity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.sensitivity_linear_backward",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ControlSensitivity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.fritzJohn_C1",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/FritzJohn.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.fritzJohn_costate_operator",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FritzJohn.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.fritzJohn_fixedEndpoint",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FritzJohn.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.fritzJohn_C1_of_variational",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FritzJohn.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.fritzJohn_C1_of_contDiff",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FritzJohn.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_6_statement_holds",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FritzJohn.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_2_statement_holds",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FritzJohn.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleRamp",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/MaximumCondition.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleRamp_continuous",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MaximumCondition.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleRamp_mem",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MaximumCondition.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleRamp_eq_zero",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MaximumCondition.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleRamp_eq_one",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MaximumCondition.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needle_integral_abs_le",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MaximumCondition.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needle_integral_ge",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MaximumCondition.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needle_lip_x",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MaximumCondition.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needle_state",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MaximumCondition.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needle_payoff",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MaximumCondition.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_3_statement_holds",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MaximumCondition.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.halkin_state_C1",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/HalkinNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.halkin_restrict",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/HalkinNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.halkin_linear_unique",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/HalkinNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_9_multiplier",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/HalkinNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_9_concave",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/HalkinNecessity.lean"
     }
   ],
   "full_build": "passed",
@@ -4726,6 +4890,166 @@
       "propext",
       "Classical.choice",
       "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.sensitivity_uniform_near": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.sensitivity_tube": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.sensitivity_retract_coef": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.sensitivity_retract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.sensitivity_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.sensitivity_linear_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.sensitivity_hasStrictFDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.sensitivity_globalize": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.sensitivity_linear_backward": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.fritzJohn_C1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.fritzJohn_costate_operator": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.fritzJohn_fixedEndpoint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.fritzJohn_C1_of_variational": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.fritzJohn_C1_of_contDiff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_6_statement_holds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_2_statement_holds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleRamp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleRamp_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleRamp_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleRamp_eq_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleRamp_eq_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needle_integral_abs_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needle_integral_ge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needle_lip_x": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needle_state": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needle_payoff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_3_statement_holds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.halkin_state_C1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.halkin_restrict": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.halkin_linear_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_9_multiplier": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_9_concave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ]
   },
   "source_sha256": {
@@ -4753,15 +5077,19 @@
     "AcemogluOptimalControl/ExponentialDichotomy.lean": "387d790c1f22d53877fc8e6142fe1adc5b1bc895c5686b3b42441a3a735ee4f8",
     "AcemogluOptimalControl/LyapunovPerron.lean": "07c5540410e1b7120ecf940227b06ce6b865e9a618e26bc0ce5005a28807d401",
     "AcemogluOptimalControl/StableManifoldFlows.lean": "5272031131ae11b318371bb1afaabb67c4493f8c4c2154f4824ed3ade9841149",
-    "AcemogluOptimalControl.lean": "fecb8f0a9e3cfc1b65acbdf8d986a0abbaa12a51c86e23752b53849d3edc2864",
+    "AcemogluOptimalControl/ControlSensitivity.lean": "49cdbc594929d989e39ca02bc8d83d5e60fc3706ae91fda7e9735f7d819b3c34",
+    "AcemogluOptimalControl/FritzJohn.lean": "77ce702afa626b4870ff0acb1b22f6d9f591474ecc441c678b5b5cb4d6ff36fe",
+    "AcemogluOptimalControl/MaximumCondition.lean": "8cda75d66f6b03eab61dcbb1b3fabe1718ff6b38f8ddbf9c90535b63b855adb1",
+    "AcemogluOptimalControl/HalkinNecessity.lean": "2b0c90b267fc2ab296b988ebd171293c680314f541e741577c6ede25dec80c65",
+    "AcemogluOptimalControl.lean": "0a0aa326860a515b9313e822b8abfd03c14d408ac9d39f2a2ccf568bb0acaba3",
     "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
     "lakefile.toml": "2db0cb72ea3f51bba5b86141790ea78e6868b655a4a72c25bbad6bde5adb9a4e",
     "lake-manifest.json": "a3048c3fb0478e07ac2b116a76504a443c06a15cb3d9d736b18053277d7448ce",
-    "proof-manifest.json": "47a86b84e83b5880d19f3443e65d8dfc8b24547c2cf598133ad534f9fcd720a0",
+    "proof-manifest.json": "a40a05fd389f33ad2a759649efa66041ee8d34bd2f4407d960c4f6cb916d1f91",
     "scripts/verify.py": "b04c46a7dbcbf2c3fc54dfc3861895ed182e737f3f8eb1a293c808f304075cb9",
     "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
   },
-  "fresh_audit_sha256": "d23558726141146d4bb19aa0de662b681c381c89c359236d06fd8664482a81c6",
+  "fresh_audit_sha256": "cfb9b38b1a4ffead6843ae751bf588d342ae9a310d9fe9c0b2f9f8a9d7263412",
   "lean_toolchain": "leanprover/lean4:v4.34.0",
   "scope": "Acemoglu Chapter 7 (MS pp. 259-306): review of the theory of optimal control.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 7"

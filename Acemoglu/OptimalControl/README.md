@@ -26,9 +26,11 @@ work. What is proved:
 Necessity of the transversality condition (corrected Theorems 7.13–7.14) is proved in general
 (Phase 2) under concave scaling, with the costate a supergradient of the value function. The
 stable manifold theorem for hyperbolic `C¹` flows (Theorem 7.19) is proved in general (Phase 2,
-Lyapunov–Perron). The general maximum principle with the abnormal multiplier (Theorems 7.2, 7.3,
-7.6, 7.9) and existence (Theorem 7.17) are stated in corrected form with proved instances; their
-general proofs are deferred.
+Lyapunov–Perron). The maximum principle with the abnormal multiplier is proved in general for
+Theorems 7.2, 7.3 and 7.6 (Phase 2: Fritz John with the inverse function theorem, and continuous
+needle variations), and Halkin's Theorem 7.9 except its maximum condition (which is proved for
+concave problems). Existence (Theorem 7.17) is stated in corrected form with proved instances; its
+general proof is deferred.
 
 Dependencies: `RamseyCassKoopmans`, `Solow1956`, `UzawaModern`, our `AcemogluSolow` (Chapter 2) and
 `AcemogluDifferentialEquations` (Appendix B) by path; DynamicProgramming's AKMM `ContinuousTime`,
@@ -44,7 +46,7 @@ remarks** are in [corrections](docs/corrections.md), most with a Lean counterexa
 - Theorem 7.17 is false without convexity.
 
 Every numbered item and exercise is located in the [source map](docs/source-map.md). The library
-contains **360 theorems**.
+contains **390 theorems**.
 
 * **FirstVariation**, **NecessaryConditions** (§7.1): Theorem 7.1.
 * **Sufficiency**, **MaximumPrinciple** (§7.2): Mangasarian and Arrow, Theorems 7.3–7.5.
