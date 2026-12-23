@@ -1,0 +1,3388 @@
+{
+  "checked_at_utc": "2026-12-23T05:38:56.842503+00:00",
+  "theorems": 247,
+  "module_theorems": {
+    "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean": 30,
+    "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean": 14,
+    "AcemogluTechnologyDiffusion/TechTransfer.lean": 20,
+    "AcemogluTechnologyDiffusion/TechTransferDynamics.lean": 11,
+    "AcemogluTechnologyDiffusion/WorldGrowth.lean": 25,
+    "AcemogluTechnologyDiffusion/InappropriateTechnology.lean": 8,
+    "AcemogluTechnologyDiffusion/AppropriateTechnology.lean": 57,
+    "AcemogluTechnologyDiffusion/AAHContracting.lean": 71,
+    "AcemogluTechnologyDiffusion/AsymptoticShapley.lean": 11
+  },
+  "audited_declarations": 334,
+  "declarations": [
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusionGapStar",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusionTechGrowth",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusionGapPath",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_1",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_4",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_2_rate",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusionGapStar_pos",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusionGapStar_spec",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusionTechGrowth_star",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusion_gap_closed_form",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusionGapPath_solves",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusion_gap_bounds",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusion_gap_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusion_growth_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusion_growth_strictAnti",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusion_gap_le_one",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_2",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusion_capital_pos",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusion_eventually_le",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusion_eventually_ge",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusion_nonautonomous_convergence",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_1",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_1_instance",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_1_growth",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusionIncomeStar",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusionGapStar_strictMono_sigma",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusionGapStar_strictMono_lambda",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_2",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_2_independent",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.section_18_2_3_nelson_phelps",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_5",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_6",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_6_needs_lambda_zero",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_10",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusionRamseyPath",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.section_18_2_2_resource",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.section_18_2_2_euler",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_3_steady_state",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusion_deriv_limit_zero",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_3_limit",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusionSaddleStatement",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusionSaddleStatement_const",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusion_gap_const",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusionSaddleStatement_at_gap_star",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_3",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_3_instance",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_8_1",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_3_needs_rho_gt_n",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_3_needs_rho_gt_n_params",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_9",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_7",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_8",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_world",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_10",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_world_pos",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_rstar",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_nu",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_nu_pos",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_nu_rpow",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_11",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_11_comparative",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_inv_nu_rpow",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium",
+      "kind": "structure",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.mk",
+      "kind": "constructor",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.init",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.r_cont",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.nj_pos",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.ndot",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.z_nonneg",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.resource",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.c_pos",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.euler",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.value",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.free_entry",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.slack",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.tvc",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransferEquilibrium",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_toLabEquip",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_ofLabEquip",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_steady_core",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_4_unique",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_4",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_book_kappa",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_4_condition_necessary",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_12_1",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_12_2",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_12_2_bounds",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_13",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransfer.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_rpow_div_flip",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransferDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_m_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransferDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_F1",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/TechTransferDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_F2",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/TechTransferDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_reduced_dynamics",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransferDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_mstar",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/TechTransferDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_cstar",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/TechTransferDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_steady_FG",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransferDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_saddle_eigen",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransferDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_jacobian",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransferDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_4_local",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransferDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_GlobalStability",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/TechTransferDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_globalStability_instance",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransferDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.techTransfer_globalStability_instance_nonvacuous",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransferDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_4_stability",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransferDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_11",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/TechTransferDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.worldGrowth_a",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.worldGrowth_Psi",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.worldGrowth_S",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.worldGrowth_gstar",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.worldGrowth_S_pos",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.worldGrowth_Psi_eq_nu",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_12",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_13",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.worldGrowth_Psi_const",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_13_root",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_14",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_14",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.worldGrowth_free_entry_iff",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_14_corner",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.worldGrowth_steadyState",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_5",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_15",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.worldGrowth_gstar_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_5_comparative",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_16",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_17",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_17_world",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.worldGrowth_HD1",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_18_steady",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_18_1",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_18_2",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_19_1",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_19_2",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_19_3",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_19_3_level",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/WorldGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.inappropriate_productivity",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.inappropriate_disease_example",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.basuWeil_A",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.basuWeil_y",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_15",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.basuWeil_y_frontier",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.basuWeil_income_ratio",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.section_18_4_2_example",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.basuWeil_k1",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.basuWeil_k2",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_20_1",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_20_3",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_20_3_mono",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_xL",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_xH",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_xH_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_monopolyPrice",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_18",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_valueAdded",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_relProd",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_relProd_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_threshold",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_6_threshold",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_6_unskilled",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_6_skilled",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_6_prices_L",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_6_prices_H",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_6_labour_L",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_6_labour_H",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_cobbDouglas_optimal",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_aL",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_bH",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_I",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_PL",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_PH",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_price",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_labL",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_labH",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_sectorY",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_output",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_wL",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_wH",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_Pos",
+      "kind": "structure",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_Pos.mk",
+      "kind": "constructor",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_Pos.h\u03b20",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_Pos.h\u03b21",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_Pos.hNL",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_Pos.hNH",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_Pos.h\u03c9",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_Pos.hL",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_Pos.hH",
+      "kind": "projection",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_Pos_instance",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_aL_pos",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_bH_pos",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_aL_sq",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_bH_sq",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_I_mem",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_one_sub_I",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_PL_pow",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_PH_pow",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_price_ratio",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_21",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_20",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_19",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_threshold_indifferent",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_price_pow",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_price_pos",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_expenditure",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_clearing",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_log_integrals",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_logPrice_integrable",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_numeraire",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_22",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_pow_ratio",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_wages_sectors",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_wages_threshold",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_23",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_piL",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_piH",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_piL_integral",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_piH_integral",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_7",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_cs",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_netOutput",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_machine_quantity",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_8_1",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_8_2",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_22_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_worldGap",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_25_gap",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_25_1",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_output_ratio",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_phi_identity",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.appropriateTech_loss_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_25_2",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_26_1",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_26_2",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AppropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_power_strict_max",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_power_max",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_power_foc_point",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_strictMonoOn_of_deriv",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_root_existsUnique",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_root_unique",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_root_lt_of_const_lt",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_reduced_strict_max",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_GammaRestrictions",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_restriction_ii_of_le",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_GammaRestrictions_quadratic",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_GammaRestrictions_impossible",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_35",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_38",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_completeProfit",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_completeConst",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_completeLHS",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_completeLHS_eq",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_completeConst_pos",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_xhat",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_xhat_pos",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_xhat_foc",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_xhat_eq",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_complete_value",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_9",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_9_A",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_9_alpha",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_9_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_gamma",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_a",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_a_eq",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_a_pos",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_a_lt_beta",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_a_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_44_mono_alpha",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_44_anti_beta",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_supplierShapley",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_revenue",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_revenue_eq",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_revenue_pos",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_45",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_46",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_xbar",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_xbar_pos",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_foc_iff_xbar",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_47",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_xbar_strictMono_xc",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_xbar_strictMono_alpha",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_xbar_strictAnti_N",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_xbar_strictMono_N",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_ic_iff_revenue",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_incompleteProfit",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_41",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_42",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_bracket",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_incompleteLHS",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_incompleteLHS_eq",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_ratio",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_bracket_pos",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_bracket_zero",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_bracketLog",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_bracket_eq_exp",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_bracketLog_strictAnti",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_bracket_strictAnti",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_bracket_lt_one",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_bracketLog_strictMono_a",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_bracket_strictMono_a",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_ratio_lt_one",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_ratio_pos",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_ratio_strictAnti_m",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_ratio_strictMono_a",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_bcoef",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_Rhat1",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_revenue_hat",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_revenue_scaling",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_inner_incomplete",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_const_identity",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_11",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_roots_compare",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_11_A",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_11_mu",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_11_alpha",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_11_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_12",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.aah_incompleteLHS_mu_one",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_27",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_34",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_30_2",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AAHContracting.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.shapley_powerSum_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AsymptoticShapley.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.shapley_increment_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AsymptoticShapley.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.shapley_weightedSum_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AsymptoticShapley.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.shapley_FIN",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AsymptoticShapley.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.shapley_FOUT",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AsymptoticShapley.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.shapley_supplierValue",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AsymptoticShapley.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.shapley_limit_constant",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AsymptoticShapley.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_10",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AsymptoticShapley.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.shapley_card_preds",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AsymptoticShapley.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.shapley_card_pair_swap",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AsymptoticShapley.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.shapley_card_fiber_swap",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AsymptoticShapley.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.shapley_card_pair",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AsymptoticShapley.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.shapley_aahGame",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/AsymptoticShapley.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.shapley_position_formula",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AsymptoticShapley.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.equation_18_53",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/AsymptoticShapley.lean"
+    }
+  ],
+  "full_build": "passed",
+  "fresh_source_compilation": "passed",
+  "fresh_source_lint_options": [
+    "-Dlinter.mathlibStandardSet=true",
+    "-Dlinter.style.header=false"
+  ],
+  "axioms": {
+    "Acemoglu.TechnologyDiffusion.diffusionGapStar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusionTechGrowth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusionGapPath": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_2_rate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusionGapStar_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusionGapStar_spec": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusionTechGrowth_star": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusion_gap_closed_form": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusionGapPath_solves": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusion_gap_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusion_gap_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusion_growth_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusion_growth_strictAnti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusion_gap_le_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusion_capital_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusion_eventually_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusion_eventually_ge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusion_nonautonomous_convergence": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_1_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_1_growth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusionIncomeStar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusionGapStar_strictMono_sigma": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusionGapStar_strictMono_lambda": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_2_independent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.section_18_2_3_nelson_phelps": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_6_needs_lambda_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusionRamseyPath": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.section_18_2_2_resource": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.section_18_2_2_euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_3_steady_state": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusion_deriv_limit_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_3_limit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusionSaddleStatement": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusionSaddleStatement_const": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusion_gap_const": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusionSaddleStatement_at_gap_star": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_3_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_8_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_3_needs_rho_gt_n": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_3_needs_rho_gt_n_params": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_world": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_world_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_rstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_nu": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_nu_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_nu_rpow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_11_comparative": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_inv_nu_rpow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.init": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.r_cont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.nj_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.ndot": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.z_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.resource": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.c_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.free_entry": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.slack": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.TechTransferEquilibrium.tvc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransferEquilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_toLabEquip": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_ofLabEquip": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_steady_core": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_4_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_book_kappa": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_4_condition_necessary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_12_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_12_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_12_2_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_rpow_div_flip": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_m_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_F1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_F2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_reduced_dynamics": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_mstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_cstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_steady_FG": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_saddle_eigen": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_jacobian": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_4_local": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_GlobalStability": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_globalStability_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.techTransfer_globalStability_instance_nonvacuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_4_stability": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.worldGrowth_a": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.worldGrowth_Psi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.worldGrowth_S": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.worldGrowth_gstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.worldGrowth_S_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.worldGrowth_Psi_eq_nu": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.worldGrowth_Psi_const": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_13_root": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.worldGrowth_free_entry_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_14_corner": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.worldGrowth_steadyState": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.worldGrowth_gstar_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_5_comparative": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_17_world": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.worldGrowth_HD1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_18_steady": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_18_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_18_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_19_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_19_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_19_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_19_3_level": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.inappropriate_productivity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.inappropriate_disease_example": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.basuWeil_A": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.basuWeil_y": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.basuWeil_y_frontier": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.basuWeil_income_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.section_18_4_2_example": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.basuWeil_k1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.basuWeil_k2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_20_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_20_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_20_3_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_xL": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_xH": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_xH_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_monopolyPrice": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_valueAdded": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_relProd": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_relProd_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_threshold": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_6_threshold": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_6_unskilled": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_6_skilled": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_6_prices_L": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_6_prices_H": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_6_labour_L": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_6_labour_H": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_cobbDouglas_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_aL": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_bH": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_I": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_PL": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_PH": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_price": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_labL": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_labH": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_sectorY": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_output": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_wL": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_wH": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_Pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_Pos.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_Pos.h\u03b20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_Pos.h\u03b21": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_Pos.hNL": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_Pos.hNH": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_Pos.h\u03c9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_Pos.hL": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_Pos.hH": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_Pos_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_aL_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_bH_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_aL_sq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_bH_sq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_I_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_one_sub_I": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_PL_pow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_PH_pow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_price_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_21": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_19": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_threshold_indifferent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_price_pow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_price_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_expenditure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_clearing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_log_integrals": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_logPrice_integrable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_numeraire": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_22": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_pow_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_wages_sectors": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_wages_threshold": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_23": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_piL": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_piH": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_piL_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_piH_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_cs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_netOutput": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_machine_quantity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_8_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_8_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_22_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_worldGap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_25_gap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_25_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_output_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_phi_identity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.appropriateTech_loss_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_25_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_26_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_26_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_power_strict_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_power_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_power_foc_point": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_strictMonoOn_of_deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_root_existsUnique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_root_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_root_lt_of_const_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_reduced_strict_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_GammaRestrictions": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_restriction_ii_of_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_GammaRestrictions_quadratic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_GammaRestrictions_impossible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_35": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_38": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_completeProfit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_completeConst": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_completeLHS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_completeLHS_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_completeConst_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_xhat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_xhat_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_xhat_foc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_xhat_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_complete_value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_9_A": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_9_alpha": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_9_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_gamma": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_a": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_a_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_a_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_a_lt_beta": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_a_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_44_mono_alpha": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_44_anti_beta": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_supplierShapley": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_revenue": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_revenue_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_revenue_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_45": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_46": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_xbar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_xbar_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_foc_iff_xbar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_47": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_xbar_strictMono_xc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_xbar_strictMono_alpha": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_xbar_strictAnti_N": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_xbar_strictMono_N": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_ic_iff_revenue": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_incompleteProfit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_41": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_42": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_bracket": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_incompleteLHS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_incompleteLHS_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_bracket_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_bracket_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_bracketLog": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_bracket_eq_exp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_bracketLog_strictAnti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_bracket_strictAnti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_bracket_lt_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_bracketLog_strictMono_a": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_bracket_strictMono_a": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_ratio_lt_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_ratio_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_ratio_strictAnti_m": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_ratio_strictMono_a": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_bcoef": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_Rhat1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_revenue_hat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_revenue_scaling": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_inner_incomplete": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_const_identity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_roots_compare": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_11_A": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_11_mu": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_11_alpha": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_11_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.aah_incompleteLHS_mu_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_27": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_34": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_30_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.shapley_powerSum_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.shapley_increment_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.shapley_weightedSum_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.shapley_FIN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.shapley_FOUT": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.shapley_supplierValue": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.shapley_limit_constant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.shapley_card_preds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.shapley_card_pair_swap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.shapley_card_fiber_swap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.shapley_card_pair": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.shapley_aahGame": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.shapley_position_formula": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.equation_18_53": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "source_sha256": {
+    "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean": "2bb97678feac2bb40e899c77145cfbf75136a9f954b92275e2c4b7688b84bfa8",
+    "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean": "a45e4a60c9f78645d0a63e1ad8533bd34260e244c4094323d2a8878d8fad2190",
+    "AcemogluTechnologyDiffusion/TechTransfer.lean": "6f7215a51f23164db8884ba30d29103b915cfc9e3d388dfcf122c3253b3eadb1",
+    "AcemogluTechnologyDiffusion/TechTransferDynamics.lean": "b7d727e38a7debf39a4959b8d96c46690c1f0bfe8b2546c95e6886c0b6cb48c6",
+    "AcemogluTechnologyDiffusion/WorldGrowth.lean": "a5e8efb021510664ec66b4f8b734fca3e673216dfe3acf6eff9e9924a4234300",
+    "AcemogluTechnologyDiffusion/InappropriateTechnology.lean": "8fb097676daa8e8ac671388ecefce34ab450916b8d66971586fe076cac1027e4",
+    "AcemogluTechnologyDiffusion/AppropriateTechnology.lean": "80349e5d3ebb1e6090450c8f0dd03a36f10754cf7fea582caf6740951f5030b9",
+    "AcemogluTechnologyDiffusion/AAHContracting.lean": "1ecf4ca719366736a3e3dae52a0c132e3c2f3d60e39f18b251e176e49a224b2b",
+    "AcemogluTechnologyDiffusion/AsymptoticShapley.lean": "58196a53f31f51ed4c9d33c5c5db0ff107d531b10b1f72b6ba017f85d1557a8e",
+    "AcemogluTechnologyDiffusion.lean": "b8a8d340641376da15483b06130e85a7206566acb212c107085e600719afa1f3",
+    "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
+    "lakefile.toml": "1962091f62c3ac58cda129be20e2c57c5d30a27c2e29fc0e30ae171a5fcd807c",
+    "lake-manifest.json": "dc0a3b15f8f12baf96f5d1bef1b6d203bc9075c02f5b34d7d068b079d5c526c5",
+    "proof-manifest.json": "d7ae69f5a4f3b7c68dc0eb6a4da0896a48b2f32c7e7faeeec93e8ee135f88359",
+    "scripts/verify.py": "1ea0a1ad8a6eeadc58e13b9b60f4c0b12cfb69b14c8856dc8098ced3bd32ad33",
+    "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
+  },
+  "fresh_audit_sha256": "1cc1aaf9b1c1cdb155232a0687b11d68c643d91c6dbbe0641d0a9318d026fcd0",
+  "lean_toolchain": "leanprover/lean4:v4.34.0",
+  "scope": "Acemoglu Chapter 18 (MS pp. 699-752): diffusion of technology.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 18"
+}

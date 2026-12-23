@@ -1,0 +1,27 @@
+{
+  "library": "AcemogluTechnologyDiffusion",
+  "modules": [
+    "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean",
+    "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean",
+    "AcemogluTechnologyDiffusion/TechTransfer.lean",
+    "AcemogluTechnologyDiffusion/TechTransferDynamics.lean",
+    "AcemogluTechnologyDiffusion/WorldGrowth.lean",
+    "AcemogluTechnologyDiffusion/InappropriateTechnology.lean",
+    "AcemogluTechnologyDiffusion/AppropriateTechnology.lean",
+    "AcemogluTechnologyDiffusion/AAHContracting.lean",
+    "AcemogluTechnologyDiffusion/AsymptoticShapley.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean": 30,
+    "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean": 14,
+    "AcemogluTechnologyDiffusion/TechTransfer.lean": 20,
+    "AcemogluTechnologyDiffusion/TechTransferDynamics.lean": 11,
+    "AcemogluTechnologyDiffusion/WorldGrowth.lean": 25,
+    "AcemogluTechnologyDiffusion/InappropriateTechnology.lean": 8,
+    "AcemogluTechnologyDiffusion/AppropriateTechnology.lean": 57,
+    "AcemogluTechnologyDiffusion/AAHContracting.lean": 71,
+    "AcemogluTechnologyDiffusion/AsymptoticShapley.lean": 11
+  },
+  "scope": "Acemoglu Chapter 18 (MS pp. 699-752): diffusion of technology.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 18"
+}

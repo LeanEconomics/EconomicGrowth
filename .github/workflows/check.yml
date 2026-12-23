@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [SolowSwan, Uzawa, RamseyCassKoopmans, Acemoglu/RealAnalysis, Acemoglu/DifferentialEquations, Acemoglu/Solow, Acemoglu/SolowData, Acemoglu/Foundations, Acemoglu/DynamicProgramming, Acemoglu/OptimalControl, Acemoglu/NeoclassicalGrowth, Acemoglu/OverlappingGenerations, Acemoglu/HumanCapital, Acemoglu/EndogenousGrowth, Acemoglu/TechnologicalChange, Acemoglu/ExpandingVariety, Acemoglu/Schumpeterian, Acemoglu/DirectedTechnicalChange, Acemoglu/StochasticDynamicProgramming, Acemoglu/StochasticGrowth]
+        project: [SolowSwan, Uzawa, RamseyCassKoopmans, Acemoglu/RealAnalysis, Acemoglu/DifferentialEquations, Acemoglu/Solow, Acemoglu/SolowData, Acemoglu/Foundations, Acemoglu/DynamicProgramming, Acemoglu/OptimalControl, Acemoglu/NeoclassicalGrowth, Acemoglu/OverlappingGenerations, Acemoglu/HumanCapital, Acemoglu/EndogenousGrowth, Acemoglu/TechnologicalChange, Acemoglu/ExpandingVariety, Acemoglu/Schumpeterian, Acemoglu/DirectedTechnicalChange, Acemoglu/StochasticDynamicProgramming, Acemoglu/StochasticGrowth, Acemoglu/TechnologyDiffusion]
     defaults:
       run:
         working-directory: ${{ matrix.project }}
