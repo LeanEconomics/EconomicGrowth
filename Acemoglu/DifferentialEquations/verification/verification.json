@@ -1,14 +1,17 @@
 {
-  "checked_at_utc": "2026-12-11T00:16:13.170216+00:00",
-  "theorems": 125,
+  "checked_at_utc": "2026-12-23T18:59:06.954573+00:00",
+  "theorems": 156,
   "module_theorems": {
     "AcemogluDifferentialEquations/IntegralsEigen.lean": 21,
     "AcemogluDifferentialEquations/LinearODE.lean": 36,
     "AcemogluDifferentialEquations/NonlinearSeparable.lean": 20,
     "AcemogluDifferentialEquations/ExistenceUniqueness.lean": 31,
-    "AcemogluDifferentialEquations/DifferenceEquationsB.lean": 17
+    "AcemogluDifferentialEquations/DifferenceEquationsB.lean": 17,
+    "AcemogluDifferentialEquations/ODECompactness.lean": 6,
+    "AcemogluDifferentialEquations/PeanoExistence.lean": 11,
+    "AcemogluDifferentialEquations/KamkeContinuity.lean": 14
   },
-  "audited_declarations": 138,
+  "audited_declarations": 173,
   "declarations": [
     {
       "name": "Acemoglu.DifferentialEquations.section_B_1_isUnit_iff_det_ne_zero",
@@ -699,6 +702,181 @@
       "name": "Acemoglu.DifferentialEquations.exercise_B_10_autonomous",
       "kind": "theorem",
       "module": "AcemogluDifferentialEquations/DifferenceEquationsB.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.odeCompact_norm_sub_le_of_deriv",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/ODECompactness.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.odeCompact_continuousOn_of_le",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/ODECompactness.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.odeCompact_exists_tendstoUniformlyOn",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/ODECompactness.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.odeCompact_tendsto_integral",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/ODECompactness.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.odeCompact_isIVPSolutionOn",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/ODECompactness.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.odeCompact_norm_sub_integral_le",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/ODECompactness.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.peanoRetract",
+      "kind": "def",
+      "module": "AcemogluDifferentialEquations/PeanoExistence.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.peanoRetract_continuous",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/PeanoExistence.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.peanoRetract_mem",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/PeanoExistence.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.peanoRetract_of_mem",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/PeanoExistence.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.peano_smooth_approx",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/PeanoExistence.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.peano_picard_window",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/PeanoExistence.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.peano_exists_closedBall",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/PeanoExistence.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.peano_existence",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/PeanoExistence.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.peano_existence_of_isOpen",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/PeanoExistence.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.theorem_B_12",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/PeanoExistence.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.theorem_B_12_system_conclusion",
+      "kind": "def",
+      "module": "AcemogluDifferentialEquations/PeanoExistence.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.theorem_B_12_system",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/PeanoExistence.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.theorem_B_12_system_univ",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/PeanoExistence.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.KamkeUniqueness",
+      "kind": "def",
+      "module": "AcemogluDifferentialEquations/KamkeContinuity.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.kamkeClamp",
+      "kind": "def",
+      "module": "AcemogluDifferentialEquations/KamkeContinuity.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.kamkeClamp_mem",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/KamkeContinuity.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.kamkeClamp_of_mem",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/KamkeContinuity.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.kamkeClamp_abs_sub_le",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/KamkeContinuity.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.kamkeClamp_continuous",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/KamkeContinuity.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.kamke_exists_exit",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/KamkeContinuity.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.kamke_continuous_dependence",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/KamkeContinuity.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.kamkeUniqueness_of_lipschitz",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/KamkeContinuity.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.theorem_B_13_kamke",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/KamkeContinuity.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.theorem_B_13_kamke_system",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/KamkeContinuity.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.kamkeUniqueness_of_definition_B_1",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/KamkeContinuity.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.kamke_sqrt_lipschitzOnWith",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/KamkeContinuity.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.kamke_sqrt_solution",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/KamkeContinuity.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.kamkeUniqueness_sqrt",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/KamkeContinuity.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.theorem_B_13_kamke_sqrt",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/KamkeContinuity.lean"
     }
   ],
   "full_build": "passed",
@@ -1397,6 +1575,181 @@
       "propext",
       "Classical.choice",
       "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.odeCompact_norm_sub_le_of_deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.odeCompact_continuousOn_of_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.odeCompact_exists_tendstoUniformlyOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.odeCompact_tendsto_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.odeCompact_isIVPSolutionOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.odeCompact_norm_sub_integral_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.peanoRetract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.peanoRetract_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.peanoRetract_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.peanoRetract_of_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.peano_smooth_approx": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.peano_picard_window": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.peano_exists_closedBall": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.peano_existence": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.peano_existence_of_isOpen": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.theorem_B_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.theorem_B_12_system_conclusion": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.theorem_B_12_system": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.theorem_B_12_system_univ": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.KamkeUniqueness": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.kamkeClamp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.kamkeClamp_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.kamkeClamp_of_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.kamkeClamp_abs_sub_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.kamkeClamp_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.kamke_exists_exit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.kamke_continuous_dependence": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.kamkeUniqueness_of_lipschitz": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.theorem_B_13_kamke": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.theorem_B_13_kamke_system": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.kamkeUniqueness_of_definition_B_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.kamke_sqrt_lipschitzOnWith": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.kamke_sqrt_solution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.kamkeUniqueness_sqrt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.theorem_B_13_kamke_sqrt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ]
   },
   "source_sha256": {
@@ -1405,15 +1758,18 @@
     "AcemogluDifferentialEquations/NonlinearSeparable.lean": "816ea0b836db29167b4091cda110ef1867466c7868e5efcabcc90f5458969818",
     "AcemogluDifferentialEquations/ExistenceUniqueness.lean": "69cc2ae58d9eb97298cb8045b6e795ef89794982790b9e23c96949b4dc063b4d",
     "AcemogluDifferentialEquations/DifferenceEquationsB.lean": "cd1fad0f67d115dbc7c0c44f801440a859ec6e4f82bb5069ce610bfe13023ebd",
-    "AcemogluDifferentialEquations.lean": "55f41516e332a310b296832b0f93c8abcf297df281d5a97fb24fb9623d9f9e43",
+    "AcemogluDifferentialEquations/ODECompactness.lean": "0890fd5af9f8d4c16b27c059226ce3f4cb32eb4a70771465851088e7da279705",
+    "AcemogluDifferentialEquations/PeanoExistence.lean": "c6ac12611a56d200c9614d112379859817c0d89978124958e9982e2fde100b82",
+    "AcemogluDifferentialEquations/KamkeContinuity.lean": "cf72e381f5784911216528fa067b8f13da698b7e4fabed1701613377f7a92863",
+    "AcemogluDifferentialEquations.lean": "ba18d919e19e9d18afacac039cb3479769a96c8399d61b3b1d223c756c9e2bc0",
     "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
     "lakefile.toml": "dafc4a3d07a3d00b3dd3954dbeee85312b296a26969d040f5b0aab0719d704bb",
     "lake-manifest.json": "d042842db0892dd255d0f1feca532b4b6646a24e1b4fa505e8fd94d69f276ebe",
-    "proof-manifest.json": "060164ebd82468fb4bdb09de4e7d11f21b25d5f0cf353ae79bc623c19849ab8e",
+    "proof-manifest.json": "70ebe4514f732e295bcbe5618a7ab1124a9e75dc708875be1ccef6901b35c64b",
     "scripts/verify.py": "b04c46a7dbcbf2c3fc54dfc3861895ed182e737f3f8eb1a293c808f304075cb9",
     "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
   },
-  "fresh_audit_sha256": "8ae2d8499af836ae2e40aaa71b77e6ea18b88a6c3005151855923d0d40f241ba",
+  "fresh_audit_sha256": "899755524b26e5aea4593cda12513bd24130363d8c7d7c68d270856a1f2dae39",
   "lean_toolchain": "leanprover/lean4:v4.34.0",
   "scope": "Acemoglu Appendix B (MS pp. 1160-1178): review of ordinary differential equations.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Appendix Chapter B"

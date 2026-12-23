@@ -18,11 +18,12 @@ and Gronwall come from Mathlib; the scalar difference-equation results reuse Mia
 include global existence and uniqueness on a compact interval for globally Lipschitz fields (any
 normed space), continuous dependence, the corrected Leibniz rule with variable limits, the
 variation-of-constants formula, and local exponential stability of a steady state with a uniformly
-dissipative linearisation. Grobman–Hartman and Peano's theorem are stated precisely and proved in
-concrete instances; their general proofs are deferred. **13 corrections** to the printed text, most
+dissipative linearisation. Peano's theorem (open domains, scalar and systems) and Kamke's continuous
+dependence under uniqueness are proved in general (Phase 2); Grobman–Hartman is stated precisely
+and proved in concrete instances, its general proof deferred. **13 corrections** to the printed text, most
 with a Lean counterexample, are in [corrections](docs/corrections.md); every numbered item and all
 ten exercises are located in the [source map](docs/source-map.md). The library contains
-**125 theorems**.
+**156 theorems**.
 
 * **IntegralsEigen** (§B.1–B.2, Exercise B.1): invertibility and determinants, diagonalisation with
   distinct real eigenvalues, Theorems B.1–B.3, Leibniz's rule (Theorem B.4, corrected, with a
@@ -35,8 +36,11 @@ ten exercises are located in the [source map](docs/source-map.md). The library c
   utility with constant relative risk aversion.
 * **ExistenceUniqueness** (§B.6–B.7): the Lipschitz conditions (Definitions B.1–B.2), Picard's
   theorems (B.8, B.10, corrected to interior initial points), existence and uniqueness on compact
-  intervals (B.9, B.11, corrected to `X = ℝⁿ`), Peano (B.12, stated with instances), continuous
+  intervals (B.9, B.11, corrected to `X = ℝⁿ`), Peano (B.12, corrected to open X), continuous
   dependence (B.13, corrected to Lipschitz fields).
+* **ODECompactness, PeanoExistence, KamkeContinuity** (Phase 2): Arzelà–Ascoli for uniformly
+  Lipschitz curves, Peano's theorem in finite dimensions (Theorem B.12 and its systems form), and
+  Kamke's continuous dependence when the unperturbed solution is unique (Theorem B.13).
 * **DifferenceEquationsB** (§B.8, Exercises B.9–B.10): the scalar linear difference equation,
   systems with distinct eigenvalues (Theorem B.14), the general linear solution with the
   state-transition product (Theorem B.15, corrected), existence and uniqueness (Theorem B.16), the

@@ -20,6 +20,10 @@ import Mathlib.Topology.Order.IntermediateValue
 import DifferenceEquations.Scalar
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
+import Mathlib.Topology.MetricSpace.Equicontinuity
+import Mathlib.Analysis.Calculus.BumpFunction.SmoothApprox
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
 set_option autoImplicit false
 
 /-
@@ -2620,6 +2624,923 @@ end DifferenceEquationsB
 
 end Acemoglu.DifferentialEquations
 
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Compactness tools for ODEs (Arzelà–Ascoli and passing to the limit)
+
+Shared machinery for Peano's theorem (Acemoglu, Theorem B.12) and Kamke's continuous dependence
+theorem (Theorem B.13 with uniqueness), Appendix B, MS p. 1174. Everything is stated for a state
+space `E` that is a real normed space, on a compact time interval `[c, d]`.
+
+* `odeCompact_exists_tendstoUniformlyOn`: Arzelà–Ascoli for sequences: uniformly Lipschitz curves
+  with values in a compact set have a uniformly convergent subsequence (from Mathlib's
+  `BoundedContinuousFunction.arzela_ascoli`); the limit keeps the bound and the values.
+* `odeCompact_tendsto_integral`: if `uₙ → v` uniformly on `[c, d]` inside a compact `K` where `g`
+  is continuous, and `sₙ → s`, then `∫_{t₀}^{sₙ} g(uₙ(r), r) dr → ∫_{t₀}^{s} g(v(r), r) dr`.
+* `odeCompact_isIVPSolutionOn`: a continuous solution of the integral equation
+  `v(t) = x₀ + ∫_{t₀}^t g(v(r), r) dr` solves the initial value problem (FTC).
+* `odeCompact_norm_sub_integral_le`: an approximate solution (derivative within `η` of
+  `g(u(t), t)`) satisfies the integral equation up to `η |t − t₀|` (mean value inequality).
+* `odeCompact_norm_sub_le_of_deriv`: a derivative bound gives a Lipschitz bound, and
+  `odeCompact_continuousOn_of_le`: a Lipschitz bound gives continuity.
+-/
+
+namespace Acemoglu.DifferentialEquations
+
+open Set Metric Filter Topology
+open scoped NNReal BoundedContinuousFunction
+
+section ODECompactness
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- Mean value inequality in the form used below: a derivative bounded by `C` on a convex set
+of times gives `‖u(t) − u(r)‖ ≤ C |t − r|`. -/
+theorem odeCompact_norm_sub_le_of_deriv {u v : ℝ → E} {s : Set ℝ} {C : ℝ} (hs : Convex ℝ s)
+    (hd : ∀ t ∈ s, HasDerivWithinAt u (v t) s t) (hC : ∀ t ∈ s, ‖v t‖ ≤ C) :
+    ∀ t ∈ s, ∀ r ∈ s, ‖u t - u r‖ ≤ C * |t - r| := fun t ht r hr => by
+  simpa [Real.norm_eq_abs] using Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hd hC hs hr ht
+
+omit [NormedSpace ℝ E] in
+/-- A bound `‖u(t) − u(r)‖ ≤ L |t − r|` on a set of times (with `L ≥ 0`) gives continuity. -/
+theorem odeCompact_continuousOn_of_le {u : ℝ → E} {s : Set ℝ} {L : ℝ} (hL : 0 ≤ L)
+    (h : ∀ t ∈ s, ∀ r ∈ s, ‖u t - u r‖ ≤ L * |t - r|) : ContinuousOn u s :=
+  (LipschitzOnWith.of_dist_le_mul (K := L.toNNReal) fun t ht r hr => by
+    rw [dist_eq_norm, Real.dist_eq, Real.coe_toNNReal _ hL]
+    exact h t ht r hr).continuousOn
+
+omit [NormedSpace ℝ E] in
+/-- Arzelà–Ascoli for sequences of curves on `[c, d]`: if every `uₙ` satisfies
+`‖uₙ(t) − uₙ(s)‖ ≤ L |t − s|` and takes values in a compact set `K`, a subsequence converges
+uniformly on `[c, d]` to a curve with the same bound and values in `K`. -/
+theorem odeCompact_exists_tendstoUniformlyOn {u : ℕ → ℝ → E} {c d L : ℝ} {K : Set E}
+    (hK : IsCompact K) (hL : 0 ≤ L)
+    (hlip : ∀ n, ∀ t ∈ Icc c d, ∀ s ∈ Icc c d, ‖u n t - u n s‖ ≤ L * |t - s|)
+    (hmem : ∀ n, ∀ t ∈ Icc c d, u n t ∈ K) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ v : ℝ → E, (∀ t ∈ Icc c d, v t ∈ K) ∧
+      (∀ t ∈ Icc c d, ∀ s ∈ Icc c d, ‖v t - v s‖ ≤ L * |t - s|) ∧
+      TendstoUniformlyOn (fun n => u (φ n)) v atTop (Icc c d) := by
+  have hdist : ∀ n, ∀ t s : Icc c d, dist (u n t) (u n s) ≤ L * dist t s := by
+    intro n t s
+    rw [dist_eq_norm, Subtype.dist_eq, Real.dist_eq]
+    exact hlip n t t.2 s s.2
+  have hcont : ∀ n, Continuous (fun t : Icc c d => u n t) := fun n =>
+    (LipschitzWith.of_dist_le_mul (K := L.toNNReal) fun t s =>
+      (hdist n t s).trans_eq (by rw [Real.coe_toNNReal _ hL])).continuous
+  set F : ℕ → (Icc c d →ᵇ E) := fun n =>
+    BoundedContinuousFunction.mkOfCompact ⟨fun t => u n (t : ℝ), hcont n⟩ with hFdef
+  have hFapp : ∀ n t, F n t = u n t := fun _ _ => rfl
+  have hin : ∀ (f : Icc c d →ᵇ E) (t : Icc c d), f ∈ range F → f t ∈ K := by
+    rintro f t ⟨n, rfl⟩
+    exact hmem n t t.2
+  have hequi : Equicontinuous ((↑) : range F → Icc c d → E) := by
+    refine Metric.equicontinuous_of_continuity_modulus (fun r => L * r) ?_ _ ?_
+    · simpa using (tendsto_id (x := 𝓝 (0 : ℝ))).const_mul L
+    · rintro t s ⟨f, n, rfl⟩
+      exact hdist n t s
+  have hcpt := BoundedContinuousFunction.arzela_ascoli K hK (range F) hin hequi
+  obtain ⟨f, -, φ, hφ, hlim⟩ :=
+    hcpt.tendsto_subseq (x := F) fun n => subset_closure (mem_range_self n)
+  set v : ℝ → E := fun t => if h : t ∈ Icc c d then f ⟨t, h⟩ else 0 with hvdef
+  have hunif : TendstoUniformlyOn (fun n => u (φ n)) v atTop (Icc c d) := by
+    rw [Metric.tendstoUniformlyOn_iff]
+    intro ε hε
+    filter_upwards [Metric.tendsto_nhds.1 hlim ε hε] with n hn t ht
+    have h1 : v t = f ⟨t, ht⟩ := by simp only [hvdef, ht, ↓reduceDIte]
+    rw [h1, ← hFapp (φ n) ⟨t, ht⟩, dist_comm]
+    exact (BoundedContinuousFunction.dist_coe_le_dist _).trans_lt hn
+  refine ⟨φ, hφ, v, fun t ht => ?_, fun t ht s hs => ?_, hunif⟩
+  · exact hK.isClosed.mem_of_tendsto (hunif.tendsto_at ht)
+      (Eventually.of_forall fun n => hmem (φ n) t ht)
+  · exact le_of_tendsto ((hunif.tendsto_at ht).sub (hunif.tendsto_at hs)).norm
+      (Eventually.of_forall fun n => hlip (φ n) t ht s hs)
+
+/-- Passing to the limit in the integral: if `uₙ → v` uniformly on `[c, d]`, with values in a
+compact `K` on which `g` is continuous (jointly in `(x, t)`), and `sₙ → s'` in `[c, d]`, then
+`∫_{t₀}^{sₙ} g(uₙ(r), r) dr → ∫_{t₀}^{s'} g(v(r), r) dr`. -/
+theorem odeCompact_tendsto_integral [CompleteSpace E] {g : E → ℝ → E} {K : Set E}
+    {c d t₀ : ℝ} (hK : IsCompact K)
+    (hg : ContinuousOn (fun p : E × ℝ => g p.1 p.2) (K ×ˢ Icc c d)) (ht₀ : t₀ ∈ Icc c d)
+    {u : ℕ → ℝ → E} {v : ℝ → E} (hu : ∀ n, ContinuousOn (u n) (Icc c d))
+    (hv : ContinuousOn v (Icc c d))
+    (humem : ∀ n, ∀ t ∈ Icc c d, u n t ∈ K) (hvmem : ∀ t ∈ Icc c d, v t ∈ K)
+    (hconv : TendstoUniformlyOn u v atTop (Icc c d)) {s : ℕ → ℝ} {s' : ℝ}
+    (hs : ∀ n, s n ∈ Icc c d) (hs' : Tendsto s atTop (𝓝 s')) :
+    Tendsto (fun n => ∫ r in t₀..s n, g (u n r) r) atTop (𝓝 (∫ r in t₀..s', g (v r) r)) := by
+  have hs'mem : s' ∈ Icc c d :=
+    isClosed_Icc.mem_of_tendsto hs' (Eventually.of_forall hs)
+  have hcpt : IsCompact (K ×ˢ Icc c d) := hK.prod isCompact_Icc
+  obtain ⟨M0, hM0⟩ := hcpt.exists_bound_of_continuousOn hg
+  set M : ℝ := max M0 0 with hMdef
+  have hM : 0 ≤ M := le_max_right _ _
+  have hcu : ∀ n, ContinuousOn (fun r => g (u n r) r) (Icc c d) := fun n =>
+    hg.comp ((hu n).prodMk continuousOn_id) fun r hr => ⟨humem n r hr, hr⟩
+  have hcv : ContinuousOn (fun r => g (v r) r) (Icc c d) :=
+    hg.comp (hv.prodMk continuousOn_id) fun r hr => ⟨hvmem r hr, hr⟩
+  have hint : ∀ {f : ℝ → E} {p q : ℝ}, ContinuousOn f (Icc c d) → p ∈ Icc c d → q ∈ Icc c d →
+      IntervalIntegrable f MeasureTheory.volume p q := fun hf hp hq =>
+    (hf.mono (uIcc_subset_Icc hp hq)).intervalIntegrable
+  have huc := hcpt.uniformContinuousOn_of_continuous hg
+  rw [Metric.tendsto_nhds]
+  intro ε hε
+  set η : ℝ := ε / (2 * (d - c + 1)) with hηdef
+  have hcd : c ≤ d := ht₀.1.trans ht₀.2
+  have hη : 0 < η := by positivity
+  obtain ⟨δ, hδ, hδuc⟩ := Metric.uniformContinuousOn_iff.1 huc η hη
+  have hev1 := Metric.tendstoUniformlyOn_iff.1 hconv δ hδ
+  have hev2 := Metric.tendsto_nhds.1 hs' (ε / (2 * (M + 1))) (by positivity)
+  filter_upwards [hev1, hev2] with n hn1 hn2
+  have hsplit : (∫ r in t₀..s n, g (u n r) r) - ∫ r in t₀..s', g (v r) r =
+      (∫ r in t₀..s n, (g (u n r) r - g (v r) r)) + ∫ r in s'..s n, g (v r) r := by
+    rw [intervalIntegral.integral_sub (hint (hcu n) ht₀ (hs n)) (hint hcv ht₀ (hs n)),
+      ← intervalIntegral.integral_add_adjacent_intervals (hint hcv ht₀ hs'mem)
+        (hint hcv hs'mem (hs n))]
+    abel
+  have hb1 : ‖∫ r in t₀..s n, (g (u n r) r - g (v r) r)‖ ≤ η * |s n - t₀| := by
+    refine intervalIntegral.norm_integral_le_of_norm_le_const fun r hr => ?_
+    have hr' : r ∈ Icc c d := uIcc_subset_Icc ht₀ (hs n) (uIoc_subset_uIcc hr)
+    have hd : dist ((u n r, r) : E × ℝ) (v r, r) < δ := by
+      rw [Prod.dist_eq, dist_self, max_eq_left dist_nonneg, dist_comm]
+      exact hn1 r hr'
+    have := hδuc _ ⟨humem n r hr', hr'⟩ _ ⟨hvmem r hr', hr'⟩ hd
+    rw [dist_eq_norm] at this
+    exact this.le
+  have hb2 : ‖∫ r in s'..s n, g (v r) r‖ ≤ M * |s n - s'| := by
+    refine intervalIntegral.norm_integral_le_of_norm_le_const fun r hr => ?_
+    have hr' : r ∈ Icc c d := uIcc_subset_Icc hs'mem (hs n) (uIoc_subset_uIcc hr)
+    exact (hM0 (v r, r) ⟨hvmem r hr', hr'⟩).trans (le_max_left _ _)
+  have hst : |s n - t₀| ≤ d - c := abs_sub_le_iff.2
+    ⟨by linarith [(hs n).2, ht₀.1], by linarith [(hs n).1, ht₀.2]⟩
+  have hss : |s n - s'| < ε / (2 * (M + 1)) := by rwa [← Real.dist_eq]
+  rw [dist_eq_norm, hsplit]
+  have h3 : η * |s n - t₀| ≤ η * (d - c + 1) :=
+    mul_le_mul_of_nonneg_left (by linarith) hη.le
+  have h4 : η * (d - c + 1) = ε / 2 := by
+    have : d - c + 1 ≠ 0 := by linarith
+    rw [hηdef]
+    field_simp
+  have h5 : M * |s n - s'| ≤ (M + 1) * |s n - s'| :=
+    mul_le_mul_of_nonneg_right (by linarith) (abs_nonneg _)
+  have h6 : (M + 1) * |s n - s'| < (M + 1) * (ε / (2 * (M + 1))) :=
+    mul_lt_mul_of_pos_left hss (by linarith)
+  have h7 : (M + 1) * (ε / (2 * (M + 1))) = ε / 2 := by
+    field_simp
+  calc ‖(∫ r in t₀..s n, (g (u n r) r - g (v r) r)) + ∫ r in s'..s n, g (v r) r‖
+      ≤ ‖∫ r in t₀..s n, (g (u n r) r - g (v r) r)‖ + ‖∫ r in s'..s n, g (v r) r‖ :=
+        norm_add_le _ _
+    _ < ε := by linarith
+
+/-- The integral equation gives the initial value problem: a curve `v`, continuous on `[c, d]`
+with values in `K ⊆ X`, with `v(t) = x₀ + ∫_{t₀}^t g(v(r), r) dr` on `[c, d]` and `g`
+continuous on `K × [c, d]`, solves `ẋ = g(x, t)`, `x(t₀) = x₀` on `[c, d]` within `X`. -/
+theorem odeCompact_isIVPSolutionOn [CompleteSpace E] {g : E → ℝ → E} {X K : Set E}
+    {c d t₀ : ℝ} {x₀ : E} (ht₀ : t₀ ∈ Icc c d)
+    (hg : ContinuousOn (fun p : E × ℝ => g p.1 p.2) (K ×ˢ Icc c d))
+    {v : ℝ → E} (hv : ContinuousOn v (Icc c d)) (hmem : ∀ t ∈ Icc c d, v t ∈ K) (hKX : K ⊆ X)
+    (heq : ∀ t ∈ Icc c d, v t = x₀ + ∫ r in t₀..t, g (v r) r) :
+    IsIVPSolutionOn g X x₀ t₀ (Icc c d) v := by
+  refine ⟨by simpa using heq t₀ ht₀, fun t ht => ⟨?_, hKX (hmem t ht)⟩⟩
+  have hf : ContinuousOn (Function.uncurry fun (t : ℝ) (x : E) => g x t) (Icc c d ×ˢ K) :=
+    hg.comp continuous_swap.continuousOn fun p hp => ⟨hp.2, hp.1⟩
+  exact (ODE.hasDerivWithinAt_picard_Icc ht₀ hf hv hmem x₀ ht).congr_of_mem
+    (fun r hr => heq r hr) ht
+
+/-- An approximate solution satisfies the integral equation approximately: if `u` has
+derivative `v(t)` within `[c, d]` with `‖v(t) − g(u(t), t)‖ ≤ η`, and `g` is continuous on
+`K × [c, d]` with `u` in `K`, then `‖u(t) − u(t₀) − ∫_{t₀}^t g(u(r), r) dr‖ ≤ η |t − t₀|`. -/
+theorem odeCompact_norm_sub_integral_le [CompleteSpace E] {g : E → ℝ → E} {K : Set E}
+    {c d t₀ η : ℝ} (ht₀ : t₀ ∈ Icc c d)
+    (hg : ContinuousOn (fun p : E × ℝ => g p.1 p.2) (K ×ˢ Icc c d)) {u v : ℝ → E}
+    (hmem : ∀ t ∈ Icc c d, u t ∈ K)
+    (hd : ∀ t ∈ Icc c d, HasDerivWithinAt u (v t) (Icc c d) t)
+    (hη : ∀ t ∈ Icc c d, ‖v t - g (u t) t‖ ≤ η) :
+    ∀ t ∈ Icc c d, ‖u t - u t₀ - ∫ r in t₀..t, g (u r) r‖ ≤ η * |t - t₀| := by
+  intro t ht
+  have hf : ContinuousOn (Function.uncurry fun (t : ℝ) (x : E) => g x t) (Icc c d ×ˢ K) :=
+    hg.comp continuous_swap.continuousOn fun p hp => ⟨hp.2, hp.1⟩
+  have hu : ContinuousOn u (Icc c d) := fun r hr => (hd r hr).continuousWithinAt
+  have hφ : ∀ r ∈ Icc c d, HasDerivWithinAt
+      (fun r => u r - ODE.picard (fun t x => g x t) t₀ 0 u r) (v r - g (u r) r) (Icc c d) r :=
+    fun r hr => (hd r hr).sub (ODE.hasDerivWithinAt_picard_Icc ht₀ hf hu hmem 0 hr)
+  have := odeCompact_norm_sub_le_of_deriv (convex_Icc c d) hφ hη t ht t₀ ht₀
+  have e : (u t - ODE.picard (fun t x => g x t) t₀ 0 u t) -
+      (u t₀ - ODE.picard (fun t x => g x t) t₀ 0 u t₀) = u t - u t₀ - ∫ r in t₀..t, g (u r) r := by
+    simp only [ODE.picard_apply, intervalIntegral.integral_same, zero_add, sub_zero]
+    abel
+  rwa [e] at this
+
+end ODECompactness
+
+end Acemoglu.DifferentialEquations
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Peano's existence theorem (Acemoglu, Theorem B.12)
+
+Acemoglu, *Introduction to Modern Economic Growth*, Appendix B, §B.6, MS p. 1174. Peano's
+theorem: if `g` is continuous on `X × [a, b]` with `X` open, a solution of `ẋ = g(x, t)` passes
+through every `(x₀, t₀) ∈ X × [a, b]` (on `[a, b] ∩ [t₀ − δ, t₀ + δ]` for some `δ > 0`).
+
+Proof (any finite-dimensional real normed state space `E`): extend `g` from a closed ball
+`B̄(x₀, ρ) × [a, b]` to a continuous field on `E × ℝ` (radial retraction `peanoRetract` and clamping
+of time), approximate it uniformly on the compact rectangle by smooth fields (Mathlib's
+`Continuous.exists_contDiff_dist_le_of_forall_mem_ball_dist_le`, `peano_smooth_approx`), which are
+Lipschitz there; Picard–Lindelöf gives solutions on a common window of length `ρ / L`
+(`peano_picard_window`); they are uniformly Lipschitz with values in the ball, so Arzelà–Ascoli
+gives a uniformly convergent subsequence, whose limit solves the integral equation
+(`ODECompactness`).
+
+* General theorem: `peano_exists_closedBall` (solution staying in the ball), `peano_existence`
+  (`X` a neighbourhood of `x₀`), `peano_existence_of_isOpen` (`X` open, every point).
+* Theorem B.12 (scalar, book form): `theorem_B_12 : theorem_B_12_conclusion g X a b` for open `X`
+  and continuous `g` (the conclusion is the Prop of `ExistenceUniqueness`).
+* Theorem B.12 for systems ("can also be extended to systems"): `theorem_B_12_system_conclusion`
+  (`ℝⁿ = Fin n → ℝ`), proved by `theorem_B_12_system`.
+-/
+
+namespace Acemoglu.DifferentialEquations
+
+open Set Metric Filter Topology
+open scoped NNReal
+
+section PeanoExistence
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- The radial retraction of `E` onto the closed ball `B̄(x₀, ρ)`:
+`x ↦ x₀ + (ρ / max ρ ‖x − x₀‖) • (x − x₀)`. -/
+noncomputable def peanoRetract (x₀ : E) (ρ : ℝ) (x : E) : E :=
+  x₀ + (ρ / max ρ ‖x - x₀‖) • (x - x₀)
+
+/-- The radial retraction is continuous (for `ρ > 0`). -/
+theorem peanoRetract_continuous (x₀ : E) {ρ : ℝ} (hρ : 0 < ρ) :
+    Continuous (peanoRetract x₀ ρ) := by
+  unfold peanoRetract
+  refine continuous_const.add (Continuous.smul ?_ (continuous_id.sub continuous_const))
+  exact continuous_const.div (continuous_const.max (continuous_id.sub continuous_const).norm)
+    fun x => (hρ.trans_le (le_max_left _ _)).ne'
+
+/-- The radial retraction takes values in the closed ball. -/
+theorem peanoRetract_mem (x₀ : E) {ρ : ℝ} (hρ : 0 < ρ) (x : E) :
+    peanoRetract x₀ ρ x ∈ closedBall x₀ ρ := by
+  have hm : 0 < max ρ ‖x - x₀‖ := hρ.trans_le (le_max_left _ _)
+  rw [mem_closedBall, dist_eq_norm, peanoRetract, add_sub_cancel_left, norm_smul,
+    Real.norm_eq_abs, abs_of_nonneg (div_nonneg hρ.le hm.le), div_mul_eq_mul_div,
+    div_le_iff₀ hm]
+  exact mul_le_mul_of_nonneg_left (le_max_right _ _) hρ.le
+
+/-- The radial retraction fixes the closed ball. -/
+theorem peanoRetract_of_mem (x₀ : E) {ρ : ℝ} (hρ : 0 < ρ) {x : E} (hx : x ∈ closedBall x₀ ρ) :
+    peanoRetract x₀ ρ x = x := by
+  rw [mem_closedBall, dist_eq_norm] at hx
+  rw [peanoRetract, max_eq_left hx, div_self hρ.ne', one_smul, add_sub_cancel]
+
+/-- Smooth approximation on a compact set: a continuous map `G` from a finite-dimensional space
+is within `ε` of a `C¹` map on any compact set `C` (from Mathlib's convolution approximation). -/
+theorem peano_smooth_approx [CompleteSpace E] {V : Type*} [NormedAddCommGroup V]
+    [NormedSpace ℝ V] [FiniteDimensional ℝ V] {G : V → E} (hG : Continuous G) {C : Set V}
+    (hC : IsCompact C) {ε : ℝ} (hε : 0 < ε) :
+    ∃ H : V → E, ContDiff ℝ 1 H ∧ ∀ p ∈ C, ‖H p - G p‖ ≤ ε := by
+  have huc : UniformContinuousOn G (cthickening 1 C) :=
+    hC.cthickening.uniformContinuousOn_of_continuous hG.continuousOn
+  obtain ⟨δ, hδ, hGδ⟩ := Metric.uniformContinuousOn_iff.1 huc ε hε
+  obtain ⟨H, hH, hHG⟩ := hG.exists_contDiff_dist_le_of_forall_mem_ball_dist_le (lt_min one_pos hδ)
+  refine ⟨H, hH.of_le (by exact_mod_cast le_top), fun p hp => ?_⟩
+  rw [← dist_eq_norm]
+  refine hHG p ε fun q hq => ?_
+  rw [mem_ball, lt_min_iff] at hq
+  exact (hGδ q (mem_cthickening_of_dist_le q p 1 C hp hq.1.le) p
+    (self_subset_cthickening C hp) hq.2).le
+
+/-- Picard–Lindelöf with an explicit window: if `h` is continuous on `B̄(x₀, ρ) × [a, b]`,
+`K`-Lipschitz in `x` there and bounded by `L > 0`, a solution through `(x₀, t₀)` exists on
+`[max a (t₀ − ρ/L), min b (t₀ + ρ/L)]` and stays in the ball. -/
+theorem peano_picard_window [CompleteSpace E] (h : E → ℝ → E) {a b t₀ ρ L : ℝ} {x₀ : E}
+    {K : ℝ≥0} (ht₀ : t₀ ∈ Icc a b) (hρ : 0 < ρ) (hL : 0 < L)
+    (hcont : ContinuousOn (fun p : E × ℝ => h p.1 p.2) (closedBall x₀ ρ ×ˢ Icc a b))
+    (hlip : ∀ t ∈ Icc a b, LipschitzOnWith K (fun x => h x t) (closedBall x₀ ρ))
+    (hbd : ∀ x ∈ closedBall x₀ ρ, ∀ t ∈ Icc a b, ‖h x t‖ ≤ L) :
+    ∃ x : ℝ → E, IsIVPSolutionOn h (closedBall x₀ ρ) x₀ t₀
+      (Icc (max a (t₀ - ρ / L)) (min b (t₀ + ρ / L))) x := by
+  set δ : ℝ := ρ / L with hδdef
+  have hδ : 0 < δ := div_pos hρ hL
+  have hLδ : L * δ = ρ := by
+    rw [hδdef]
+    field_simp
+  set lo := max a (t₀ - δ)
+  set hi := min b (t₀ + δ)
+  have ht₀' : t₀ ∈ Icc lo hi := ⟨max_le ht₀.1 (by linarith), le_min ht₀.2 (by linarith)⟩
+  have hsub : Icc lo hi ⊆ Icc a b := Icc_subset_Icc (le_max_left _ _) (min_le_left _ _)
+  have hball : closedBall x₀ (ρ.toNNReal : ℝ) = closedBall x₀ ρ := by
+    rw [Real.coe_toNNReal _ hρ.le]
+  have hf : IsPicardLindelof (fun t x => h x t) (⟨t₀, ht₀'⟩ : Icc lo hi) x₀
+      ρ.toNNReal 0 L.toNNReal K := by
+    refine ⟨fun t ht => by rw [hball]; exact hlip t (hsub ht), fun x hx => ?_,
+      fun t ht x hx => ?_, ?_⟩
+    · rw [hball] at hx
+      have hmaps : MapsTo (fun t => (x, t)) (Icc lo hi) (closedBall x₀ ρ ×ˢ Icc a b) :=
+        fun t ht => ⟨hx, hsub ht⟩
+      exact hcont.comp (continuousOn_const.prodMk continuousOn_id) hmaps
+    · rw [Real.coe_toNNReal _ hL.le]
+      rw [hball] at hx
+      exact hbd x hx t (hsub ht)
+    · change (L.toNNReal : ℝ) * max (hi - t₀) (t₀ - lo) ≤ (ρ.toNNReal : ℝ) - ((0 : ℝ≥0) : ℝ)
+      rw [Real.coe_toNNReal _ hL.le, Real.coe_toNNReal _ hρ.le, NNReal.coe_zero, sub_zero]
+      have : max (hi - t₀) (t₀ - lo) ≤ δ :=
+        max_le (by linarith [min_le_right b (t₀ + δ)]) (by linarith [le_max_right a (t₀ - δ)])
+      rw [← hLδ]
+      exact mul_le_mul_of_nonneg_left this hL.le
+  obtain ⟨α, hα⟩ := ODE.FunSpace.exists_isFixedPt_next hf
+    (mem_closedBall_self le_rfl : x₀ ∈ closedBall x₀ ((0 : ℝ≥0) : ℝ))
+  refine ⟨α.compProj, ?_, fun t ht => ⟨?_, ?_⟩⟩
+  · change α.compProj ((⟨t₀, ht₀'⟩ : Icc lo hi) : ℝ) = x₀
+    rw [ODE.FunSpace.compProj_val, ← hα, ODE.FunSpace.next_apply₀]
+  · apply ODE.hasDerivWithinAt_picard_Icc ht₀' hf.continuousOn_uncurry
+      α.continuous_compProj.continuousOn (fun _ _ => α.compProj_mem_closedBall hf.mul_max_le)
+      x₀ ht |>.congr_of_mem _ ht
+    intro t' ht'
+    nth_rw 1 [← hα]
+    rw [ODE.FunSpace.compProj_of_mem ht', ODE.FunSpace.next_apply]
+  · have := α.compProj_mem_closedBall hf.mul_max_le (t := t)
+    rwa [hball] at this
+
+/-- Peano's theorem, local form (finite-dimensional `E`): if `g` is continuous on
+`B̄(x₀, ρ) × [a, b]` (`ρ > 0`, `t₀ ∈ [a, b]`), there are `δ > 0` and a solution of
+`ẋ = g(x, t)`, `x(t₀) = x₀` on `[max a (t₀ − δ), min b (t₀ + δ)]` staying in the ball. -/
+theorem peano_exists_closedBall [FiniteDimensional ℝ E] {g : E → ℝ → E} {a b t₀ ρ : ℝ}
+    {x₀ : E} (ht₀ : t₀ ∈ Icc a b) (hρ : 0 < ρ)
+    (hg : ContinuousOn (fun p : E × ℝ => g p.1 p.2) (closedBall x₀ ρ ×ˢ Icc a b)) :
+    ∃ δ > 0, ∃ x : ℝ → E,
+      IsIVPSolutionOn g (closedBall x₀ ρ) x₀ t₀ (Icc (max a (t₀ - δ)) (min b (t₀ + δ))) x := by
+  have hab : a ≤ b := ht₀.1.trans ht₀.2
+  set C := closedBall x₀ ρ ×ˢ Icc a b with hCdef
+  have hC : IsCompact C := (isCompact_closedBall x₀ ρ).prod isCompact_Icc
+  have hCconv : Convex ℝ C := (convex_closedBall x₀ ρ).prod (convex_Icc a b)
+  obtain ⟨M0, hM0⟩ := hC.exists_bound_of_continuousOn hg
+  set L : ℝ := max M0 0 + 1 with hLdef
+  have hL : 0 < L := by
+    have := le_max_right M0 0
+    linarith
+  -- a continuous extension of `g` to `E × ℝ`
+  set G : E × ℝ → E := fun p => g (peanoRetract x₀ ρ p.1) (max a (min b p.2)) with hGdef
+  have hGc : Continuous G := hg.comp_continuous
+    (((peanoRetract_continuous x₀ hρ).comp continuous_fst).prodMk
+      (continuous_const.max (continuous_const.min continuous_snd)))
+    fun p => ⟨peanoRetract_mem x₀ hρ p.1, le_max_left _ _, max_le hab (min_le_left _ _)⟩
+  have hGeq : ∀ p ∈ C, G p = g p.1 p.2 := fun p hp => by
+    simp only [hGdef, peanoRetract_of_mem x₀ hρ hp.1, min_eq_right hp.2.2, max_eq_right hp.2.1]
+  -- smooth approximations
+  have happrox : ∀ n : ℕ, ∃ H : E × ℝ → E, ContDiff ℝ 1 H ∧
+      ∀ p ∈ C, ‖H p - G p‖ ≤ 1 / ((n : ℝ) + 1) := fun n =>
+    peano_smooth_approx hGc hC (by positivity)
+  choose H hHc hHG using happrox
+  have hHbd : ∀ n, ∀ x ∈ closedBall x₀ ρ, ∀ t ∈ Icc a b, ‖H n (x, t)‖ ≤ L := by
+    intro n x hx t ht
+    have h1 := hHG n (x, t) ⟨hx, ht⟩
+    have h2 := hM0 (x, t) ⟨hx, ht⟩
+    rw [hGeq (x, t) ⟨hx, ht⟩] at h1
+    have h3 : 1 / ((n : ℝ) + 1) ≤ 1 := by
+      rw [div_le_one (by positivity)]
+      linarith [n.cast_nonneg (α := ℝ)]
+    have h4 := norm_sub_norm_le (H n (x, t)) (g x t)
+    have h5 := le_max_left M0 0
+    simp only at h2
+    linarith
+  have hHlip : ∀ n, ∃ K : ℝ≥0, ∀ t ∈ Icc a b,
+      LipschitzOnWith K (fun x => H n (x, t)) (closedBall x₀ ρ) := by
+    intro n
+    obtain ⟨K, hK⟩ := (hHc n).contDiffOn.exists_lipschitzOnWith one_ne_zero hCconv hC
+    exact ⟨K * 1, fun t ht =>
+      hK.comp (LipschitzWith.prodMk_right t).lipschitzOnWith fun x hx => ⟨hx, ht⟩⟩
+  choose K hK using hHlip
+  have hsol : ∀ n, ∃ x : ℝ → E, IsIVPSolutionOn (fun x t => H n (x, t)) (closedBall x₀ ρ) x₀ t₀
+      (Icc (max a (t₀ - ρ / L)) (min b (t₀ + ρ / L))) x := fun n =>
+    peano_picard_window _ ht₀ hρ hL (hHc n).continuous.continuousOn (hK n) (hHbd n)
+  choose x hx using hsol
+  set lo := max a (t₀ - ρ / L)
+  set hi := min b (t₀ + ρ / L)
+  have hδ : 0 < ρ / L := div_pos hρ hL
+  have ht₀' : t₀ ∈ Icc lo hi := ⟨max_le ht₀.1 (by linarith), le_min ht₀.2 (by linarith)⟩
+  have hsub : Icc lo hi ⊆ Icc a b := Icc_subset_Icc (le_max_left _ _) (min_le_left _ _)
+  have hmemx : ∀ n, ∀ t ∈ Icc lo hi, x n t ∈ closedBall x₀ ρ := fun n t ht => ((hx n).2 t ht).2
+  have hlipx : ∀ n, ∀ t ∈ Icc lo hi, ∀ s ∈ Icc lo hi, ‖x n t - x n s‖ ≤ L * |t - s| := fun n =>
+    odeCompact_norm_sub_le_of_deriv (convex_Icc lo hi) (fun t ht => ((hx n).2 t ht).1)
+      (fun t ht => hHbd n _ (hmemx n t ht) t (hsub ht))
+  have hxcont : ∀ n, ContinuousOn (x n) (Icc lo hi) := fun n t ht =>
+    ((hx n).2 t ht).1.continuousWithinAt
+  obtain ⟨φ, hφ, y, hymem, hylip, hconv⟩ :=
+    odeCompact_exists_tendstoUniformlyOn (isCompact_closedBall x₀ ρ) hL.le hlipx hmemx
+  have hycont : ContinuousOn y (Icc lo hi) := odeCompact_continuousOn_of_le hL.le hylip
+  have hgI : ContinuousOn (fun p : E × ℝ => g p.1 p.2) (closedBall x₀ ρ ×ˢ Icc lo hi) :=
+    hg.mono (prod_mono subset_rfl hsub)
+  have happ : ∀ n, ∀ t ∈ Icc lo hi,
+      ‖x n t - x₀ - ∫ r in t₀..t, g (x n r) r‖ ≤ 1 / ((n : ℝ) + 1) * |t - t₀| := by
+    intro n t ht
+    have hη : ∀ t ∈ Icc lo hi, ‖H n (x n t, t) - g (x n t) t‖ ≤ 1 / ((n : ℝ) + 1) :=
+      fun t ht => by
+        have := hHG n (x n t, t) ⟨hmemx n t ht, hsub ht⟩
+        rwa [hGeq _ ⟨hmemx n t ht, hsub ht⟩] at this
+    have := odeCompact_norm_sub_integral_le ht₀' hgI (hmemx n) (fun t ht => ((hx n).2 t ht).1)
+      hη t ht
+    rwa [(hx n).1] at this
+  have hyeq : ∀ t ∈ Icc lo hi, y t = x₀ + ∫ r in t₀..t, g (y r) r := by
+    intro t ht
+    have hI := odeCompact_tendsto_integral (isCompact_closedBall x₀ ρ) hgI ht₀'
+      (u := fun n => x (φ n)) (fun n => hxcont (φ n)) hycont (fun n => hmemx (φ n)) hymem hconv
+      (s := fun _ => t) (fun _ => ht) tendsto_const_nhds
+    have hA := ((hconv.tendsto_at ht).sub (tendsto_const_nhds (x := x₀))).sub hI
+    have hb : Tendsto (fun n => 1 / ((φ n : ℝ) + 1) * |t - t₀|) atTop (𝓝 0) := by
+      simpa using
+        ((tendsto_one_div_add_atTop_nhds_zero_nat.comp hφ.tendsto_atTop).mul_const |t - t₀|)
+    have hle := le_of_tendsto_of_tendsto' hA.norm hb fun n => happ (φ n) t ht
+    have h0 : y t - x₀ - ∫ r in t₀..t, g (y r) r = 0 := norm_le_zero_iff.1 hle
+    rw [sub_sub, sub_eq_zero] at h0
+    exact h0
+  exact ⟨ρ / L, hδ, y, odeCompact_isIVPSolutionOn ht₀' hgI hycont hymem subset_rfl hyeq⟩
+
+/-- Peano's theorem (finite-dimensional `E`): if `X` is a neighbourhood of `x₀` and `g` is
+continuous on `X × [a, b]`, a solution of `ẋ = g(x, t)` through `(x₀, t₀)`, `t₀ ∈ [a, b]`,
+exists on `[max a (t₀ − δ), min b (t₀ + δ)]` for some `δ > 0` and stays in `X`. -/
+theorem peano_existence [FiniteDimensional ℝ E] {g : E → ℝ → E} {X : Set E} {a b t₀ : ℝ}
+    {x₀ : E} (hX : X ∈ 𝓝 x₀) (ht₀ : t₀ ∈ Icc a b)
+    (hg : ContinuousOn (fun p : E × ℝ => g p.1 p.2) (X ×ˢ Icc a b)) :
+    ∃ δ > 0, ∃ x : ℝ → E,
+      IsIVPSolutionOn g X x₀ t₀ (Icc (max a (t₀ - δ)) (min b (t₀ + δ))) x := by
+  obtain ⟨ρ, hρ, hρX⟩ := Metric.nhds_basis_closedBall.mem_iff.1 hX
+  obtain ⟨δ, hδ, x, hx⟩ := peano_exists_closedBall ht₀ hρ (hg.mono (prod_mono hρX subset_rfl))
+  exact ⟨δ, hδ, x, existUniq_isIVPSolutionOn_mono hx hρX⟩
+
+/-- Peano's theorem for an open state set `X` (finite-dimensional `E`): through every
+`(x₀, t₀) ∈ X × [a, b]` passes a local solution staying in `X`. -/
+theorem peano_existence_of_isOpen [FiniteDimensional ℝ E] {g : E → ℝ → E} {X : Set E}
+    {a b : ℝ} (hX : IsOpen X) (hg : ContinuousOn (fun p : E × ℝ => g p.1 p.2) (X ×ˢ Icc a b)) :
+    ∀ x₀ ∈ X, ∀ t₀ ∈ Icc a b, ∃ δ > 0, ∃ x : ℝ → E,
+      IsIVPSolutionOn g X x₀ t₀ (Icc (max a (t₀ - δ)) (min b (t₀ + δ))) x :=
+  fun _ hx₀ _ ht₀ => peano_existence (hX.mem_nhds hx₀) ht₀ hg
+
+end PeanoExistence
+
+section PeanoBook
+
+/-- Acemoglu, Theorem B.12 (Peano's Theorem), MS p. 1174, scalar case, corrected to an open
+state set `X` (as printed, for arbitrary `X`, it is false: `theorem_B_12_printed_false`): if
+`g` is continuous on `X × [a, b]`, a solution of `ẋ = g(x, t)` passes through every
+`(x₀, t₀) ∈ X × [a, b]`. -/
+theorem theorem_B_12 (g : ℝ → ℝ → ℝ) {X : Set ℝ} (a b : ℝ) (hX : IsOpen X)
+    (hg : ContinuousOn (fun p : ℝ × ℝ => g p.1 p.2) (X ×ˢ Icc a b)) :
+    theorem_B_12_conclusion g X a b :=
+  peano_existence_of_isOpen hX hg
+
+/-- The conclusion of Acemoglu, Theorem B.12, MS p. 1174, for systems ("can also be extended to
+systems"): through every `(x₀, t₀) ∈ X × [a, b]`, `X ⊆ ℝⁿ`, passes a solution of
+`ẋ = G(x, t)` on `[a, b] ∩ [t₀ − δ, t₀ + δ]` for some `δ > 0`, staying in `X`. -/
+def theorem_B_12_system_conclusion {n : ℕ} (G : (Fin n → ℝ) → ℝ → Fin n → ℝ)
+    (X : Set (Fin n → ℝ)) (a b : ℝ) : Prop :=
+  ∀ x₀ ∈ X, ∀ t₀ ∈ Icc a b, ∃ δ > 0, ∃ x : ℝ → Fin n → ℝ,
+    IsIVPSolutionOn G X x₀ t₀ (Icc (max a (t₀ - δ)) (min b (t₀ + δ))) x
+
+/-- Acemoglu, Theorem B.12 (Peano), MS p. 1174, for systems in `ℝⁿ`, for an open state set
+`X`: continuity of `G` on `X × [a, b]` gives a solution through every point. -/
+theorem theorem_B_12_system {n : ℕ} (G : (Fin n → ℝ) → ℝ → Fin n → ℝ)
+    {X : Set (Fin n → ℝ)} (a b : ℝ) (hX : IsOpen X)
+    (hG : ContinuousOn (fun p : (Fin n → ℝ) × ℝ => G p.1 p.2) (X ×ˢ Icc a b)) :
+    theorem_B_12_system_conclusion G X a b :=
+  peano_existence_of_isOpen hX hG
+
+/-- Acemoglu, Theorem B.12, MS p. 1174: the scalar conclusion is the `n = 1` system conclusion
+after identifying `ℝ` with `Fin 1 → ℝ`; directly, the systems conclusion with `X = ℝⁿ` holds
+for every continuous field (no Lipschitz condition), e.g. `G(x, t) = 2√|x₀|` componentwise. -/
+theorem theorem_B_12_system_univ {n : ℕ} (G : (Fin n → ℝ) → ℝ → Fin n → ℝ) (a b : ℝ)
+    (hG : Continuous fun p : (Fin n → ℝ) × ℝ => G p.1 p.2) :
+    theorem_B_12_system_conclusion G univ a b :=
+  theorem_B_12_system G a b isOpen_univ hG.continuousOn
+
+end PeanoBook
+
+end Acemoglu.DifferentialEquations
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Kamke's continuous dependence theorem (Acemoglu, Theorem B.13 with uniqueness)
+
+Acemoglu, *Introduction to Modern Economic Growth*, Appendix B, §B.7, MS pp. 1174–1175. As
+printed (continuity of `g` only) Theorem B.13 is false (`theorem_B_13_printed_false`); the
+first pass proved it under a Lipschitz condition (`theorem_B_13`). Here it is proved under the
+weaker hypothesis that the unperturbed problem has a unique solution (Kamke's theorem), which
+is what Walter's §12 (the book's reference) uses.
+
+Hypothesis (`KamkeUniqueness g x₀ t₀ a b x`): every solution of `ẋ = g(x, t)`, `x(t₀) = x₀` on a
+subinterval `[c, d] ∋ t₀` of `[a, b]` agrees there with the given solution `x`.
+
+Proof by compactness: if the conclusion failed for some `ε`, take perturbed solutions `x̃ₙ` with
+`‖g̃ₙ − g‖, ‖x̃₀ₙ − x₀‖ < δₙ → 0` and a first time `eₙ` (counted from `t₀`) where
+`‖x̃ₙ − x‖ = ε` (`kamke_exists_exit`); clamp `x̃ₙ` to the segment between `t₀` and `eₙ`
+(`kamkeClamp`), so all curves are uniformly Lipschitz in a compact tube; Arzelà–Ascoli and the
+limit lemmas of `ODECompactness` give a solution `w` of the unperturbed problem on the segment
+`[t₀, e]` with `‖w(e) − x(e)‖ ≥ ε`, contradicting uniqueness.
+
+* General theorem (finite-dimensional `E`): `kamke_continuous_dependence`.
+* Book form: `theorem_B_13_kamke` (scalar), `theorem_B_13_kamke_system` (`ℝⁿ`).
+* Non-vacuity: Lipschitz fields satisfy the hypothesis (`kamkeUniqueness_of_lipschitz`); a field
+  that is not Lipschitz on `ℝ × D` (Definition B.1 fails, `existUniq_sqrt_not_lipschitz`) but
+  satisfies it: `ẋ = 2√|x|`, `x(0) = 1` on `[0, 1]` (`kamkeUniqueness_sqrt`,
+  `theorem_B_13_kamke_sqrt`).
+-/
+
+namespace Acemoglu.DifferentialEquations
+
+open Set Metric Filter Topology
+open scoped NNReal
+
+section KamkeContinuity
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- Kamke's uniqueness hypothesis for the solution `x` of `ẋ = g(x, t)`, `x(t₀) = x₀` on
+`[a, b]`: on every subinterval `[c, d] ⊆ [a, b]` containing `t₀`, every solution agrees with
+`x`. -/
+def KamkeUniqueness (g : E → ℝ → E) (x₀ : E) (t₀ a b : ℝ) (x : ℝ → E) : Prop :=
+  ∀ c d, t₀ ∈ Icc c d → Icc c d ⊆ Icc a b → ∀ y : ℝ → E,
+    IsIVPSolutionOn g univ x₀ t₀ (Icc c d) y → EqOn y x (Icc c d)
+
+/-- The projection of `t` onto the segment between `p` and `q`. -/
+def kamkeClamp (p q t : ℝ) : ℝ := max (min p q) (min t (max p q))
+
+theorem kamkeClamp_mem (p q t : ℝ) : kamkeClamp p q t ∈ uIcc p q := by
+  rw [← Icc_min_max]
+  exact ⟨le_max_left _ _, max_le min_le_max (min_le_right _ _)⟩
+
+theorem kamkeClamp_of_mem {p q t : ℝ} (ht : t ∈ uIcc p q) : kamkeClamp p q t = t := by
+  rw [← Icc_min_max] at ht
+  rw [kamkeClamp, min_eq_left ht.2, max_eq_right ht.1]
+
+theorem kamkeClamp_abs_sub_le (p q t s : ℝ) :
+    |kamkeClamp p q t - kamkeClamp p q s| ≤ |t - s| := by
+  unfold kamkeClamp
+  rw [max_comm (min p q), max_comm (min p q)]
+  refine (abs_max_sub_max_le_abs _ _ _).trans ((abs_min_sub_min_le_max _ _ _ _).trans ?_)
+  simp
+
+theorem kamkeClamp_continuous (p t : ℝ) : Continuous fun q => kamkeClamp p q t := by
+  unfold kamkeClamp
+  exact (continuous_const.min continuous_id).max
+    (continuous_const.min (continuous_const.max continuous_id))
+
+/-- The first exit time from `t₀` towards `t₁`: if `h` is continuous on `[a, b]`,
+`h(t₀) < ε ≤ h(t₁)`, there is `e` between `t₀` and `t₁` with `ε ≤ h(e)` and `h ≤ ε` on the
+segment between `t₀` and `e`. -/
+theorem kamke_exists_exit {h : ℝ → ℝ} {a b t₀ t₁ ε : ℝ} (ht₀ : t₀ ∈ Icc a b)
+    (ht₁ : t₁ ∈ Icc a b) (hc : ContinuousOn h (Icc a b)) (h0 : h t₀ < ε) (h1 : ε ≤ h t₁) :
+    ∃ e ∈ uIcc t₀ t₁, ε ≤ h e ∧ ∀ r ∈ uIcc t₀ e, h r ≤ ε := by
+  have hcs : ContinuousOn h (uIcc t₀ t₁) := hc.mono (uIcc_subset_Icc ht₀ ht₁)
+  have hcl : IsClosed (uIcc t₀ t₁ ∩ h ⁻¹' Ici ε) :=
+    hcs.preimage_isClosed_of_isClosed isCompact_uIcc.isClosed isClosed_Ici
+  have hS : IsCompact (uIcc t₀ t₁ ∩ h ⁻¹' Ici ε) :=
+    isCompact_uIcc.of_isClosed_subset hcl inter_subset_left
+  obtain ⟨e, ⟨he, hεe⟩, hmin⟩ := hS.exists_isMinOn ⟨t₁, right_mem_uIcc, h1⟩
+    (show ContinuousOn (fun r : ℝ => |r - t₀|) _ by fun_prop)
+  refine ⟨e, he, hεe, ?_⟩
+  have hne : e ≠ t₀ := fun h' => by
+    rw [h', mem_preimage, mem_Ici] at hεe
+    linarith
+  have hsub : uIcc t₀ e ⊆ uIcc t₀ t₁ := uIcc_subset_uIcc left_mem_uIcc he
+  have hlt : ∀ r ∈ uIcc t₀ e, |r - t₀| < |e - t₀| → h r ≤ ε := by
+    intro r hr hrlt
+    by_contra hcon
+    have := hmin ⟨hsub hr, le_of_lt (not_le.1 hcon)⟩
+    simp only [mem_ofPred_eq] at this
+    linarith
+  have hQ : IsClosed (uIcc t₀ e ∩ h ⁻¹' Iic ε) :=
+    (hcs.mono hsub).preimage_isClosed_of_isClosed isCompact_uIcc.isClosed isClosed_Iic
+  have hfin : ∀ (I : Set ℝ), I ⊆ uIcc t₀ e ∩ h ⁻¹' Iic ε → e ∈ closure I →
+      ∀ r ∈ uIcc t₀ e, h r ≤ ε := by
+    intro I hI heI r hr
+    rcases eq_or_ne r e with rfl | hre
+    · exact (hQ.closure_subset_iff.2 hI heI).2
+    · refine hlt r hr ?_
+      rw [← Icc_min_max] at hr
+      rcases lt_or_gt_of_ne hne with hlt' | hgt'
+      · rw [min_eq_right hlt'.le, max_eq_left hlt'.le] at hr
+        rw [abs_of_nonpos (by linarith [hr.2]), abs_of_neg (by linarith)]
+        have : e < r := lt_of_le_of_ne hr.1 (Ne.symm hre)
+        linarith
+      · rw [min_eq_left hgt'.le, max_eq_right hgt'.le] at hr
+        rw [abs_of_nonneg (by linarith [hr.1]), abs_of_pos (by linarith)]
+        have : r < e := lt_of_le_of_ne hr.2 hre
+        linarith
+  rcases lt_or_gt_of_ne hne with hlt' | hgt'
+  · refine hfin (Ioc e t₀) (fun r hr => ?_) (by rw [closure_Ioc hlt'.ne]; exact ⟨le_rfl, hlt'.le⟩)
+    have hr' : r ∈ uIcc t₀ e := by
+      rw [uIcc_comm, uIcc_of_le hlt'.le]
+      exact Ioc_subset_Icc_self hr
+    refine ⟨hr', hlt r hr' ?_⟩
+    rw [abs_of_nonpos (by linarith [hr.2]), abs_of_neg (by linarith)]
+    linarith [hr.1]
+  · refine hfin (Ico t₀ e) (fun r hr => ?_) (by rw [closure_Ico hgt'.ne]; exact ⟨hgt'.le, le_rfl⟩)
+    have hr' : r ∈ uIcc t₀ e := by
+      rw [uIcc_of_le hgt'.le]
+      exact Ico_subset_Icc_self hr
+    refine ⟨hr', hlt r hr' ?_⟩
+    rw [abs_of_nonneg (by linarith [hr.1]), abs_of_pos (by linarith)]
+    linarith [hr.2]
+
+/-- **Kamke's theorem** (continuous dependence under uniqueness; finite-dimensional `E`): let
+`g` be continuous on `E × [a, b]`, `x` a solution of `ẋ = g(x, t)`, `x(t₀) = x₀` on `[a, b]`,
+and assume Kamke's uniqueness hypothesis. Then for every `ε > 0` there is `δ > 0` such that
+every solution `x̃` on `[a, b]` of any perturbed problem `ẋ = g̃(x, t)`, `x(t₀) = x̃₀`, with
+`‖g̃ − g‖ < δ` on `E × [a, b]` and `‖x̃₀ − x₀‖ < δ`, satisfies `‖x̃ − x‖ < ε` on `[a, b]`. -/
+theorem kamke_continuous_dependence [FiniteDimensional ℝ E] {g : E → ℝ → E} {a b t₀ : ℝ}
+    (ht₀ : t₀ ∈ Icc a b) (hg : ContinuousOn (fun p : E × ℝ => g p.1 p.2) (univ ×ˢ Icc a b))
+    {x₀ : E} {x : ℝ → E} (hx : IsIVPSolutionOn g univ x₀ t₀ (Icc a b) x)
+    (huniq : KamkeUniqueness g x₀ t₀ a b x) :
+    ∀ ε > 0, ∃ δ > 0, ∀ (g' : E → ℝ → E) (x₀' : E),
+      (∀ y, ∀ t ∈ Icc a b, ‖g' y t - g y t‖ < δ) → ‖x₀' - x₀‖ < δ →
+      ∀ x' : ℝ → E, IsIVPSolutionOn g' univ x₀' t₀ (Icc a b) x' →
+      ∀ t ∈ Icc a b, ‖x' t - x t‖ < ε := by
+  intro ε hε
+  by_contra hcon
+  push Not at hcon
+  have hab : a ≤ b := ht₀.1.trans ht₀.2
+  set δs : ℕ → ℝ := fun n => min ε 1 / ((n : ℝ) + 2) with hδsdef
+  have hm1 : 0 < min ε 1 := lt_min hε one_pos
+  have hδpos : ∀ n, 0 < δs n := fun n => div_pos hm1 (by positivity)
+  have hδle : ∀ n, δs n ≤ min ε 1 / 2 := fun n =>
+    div_le_div_of_nonneg_left hm1.le two_pos (by linarith [n.cast_nonneg (α := ℝ)])
+  have hδε : ∀ n, δs n < ε := fun n => by
+    have := hδle n
+    have := min_le_left ε 1
+    linarith
+  have hδ1 : ∀ n, δs n ≤ 1 := fun n => by
+    have := hδle n
+    have := min_le_right ε 1
+    linarith
+  have hδlim : Tendsto δs atTop (𝓝 0) := by
+    have h1 : Tendsto (fun n : ℕ => ((n : ℝ) + 2)) atTop atTop :=
+      tendsto_atTop_add_const_right _ 2 tendsto_natCast_atTop_atTop
+    simpa [hδsdef, div_eq_mul_inv] using h1.inv_tendsto_atTop.const_mul (min ε 1)
+  choose g' x₀' hg' hx₀' x' hx' t' ht' hεt using fun n => hcon (δs n) (hδpos n)
+  -- bounds on the unperturbed solution and on `g` in a compact tube
+  have hxc : ContinuousOn x (Icc a b) := fun t ht => (hx.2 t ht).1.continuousWithinAt
+  obtain ⟨R, hR⟩ := isCompact_Icc.exists_bound_of_continuousOn hxc
+  set K : Set E := closedBall 0 (R + ε) with hKdef
+  have hK : IsCompact K := isCompact_closedBall _ _
+  have hgK : ContinuousOn (fun p : E × ℝ => g p.1 p.2) (K ×ˢ Icc a b) :=
+    hg.mono (prod_mono (subset_univ _) subset_rfl)
+  obtain ⟨M0, hM0⟩ := (hK.prod isCompact_Icc).exists_bound_of_continuousOn hgK
+  set M : ℝ := max M0 0 + 1 with hMdef
+  have hM : 0 ≤ M := by
+    have := le_max_right M0 0
+    linarith
+  have hx'c : ∀ n, ContinuousOn (x' n) (Icc a b) := fun n t ht =>
+    ((hx' n).2 t ht).1.continuousWithinAt
+  -- first exit times
+  have hexit : ∀ n, ∃ e ∈ uIcc t₀ (t' n), ε ≤ ‖x' n e - x e‖ ∧
+      ∀ r ∈ uIcc t₀ e, ‖x' n r - x r‖ ≤ ε := fun n =>
+    kamke_exists_exit (h := fun r => ‖x' n r - x r‖) ht₀ (ht' n) ((hx'c n).sub hxc).norm
+      (by
+        rw [(hx' n).1, hx.1]
+        exact (hx₀' n).trans (hδε n)) (hεt n)
+  choose e he hεe hle using hexit
+  have heab : ∀ n, e n ∈ Icc a b := fun n => uIcc_subset_Icc ht₀ (ht' n) (he n)
+  have hseg : ∀ n, uIcc t₀ (e n) ⊆ Icc a b := fun n => uIcc_subset_Icc ht₀ (heab n)
+  have hsegK : ∀ n, ∀ r ∈ uIcc t₀ (e n), x' n r ∈ K := fun n r hr => by
+    rw [hKdef, mem_closedBall_zero_iff]
+    have := norm_sub_norm_le (x' n r) (x r)
+    linarith [hR r (hseg n hr), hle n r hr]
+  have hsegd : ∀ n, ∀ r ∈ uIcc t₀ (e n), ‖g' n (x' n r) r‖ ≤ M := fun n r hr => by
+    have h1 := hM0 (x' n r, r) ⟨hsegK n r hr, hseg n hr⟩
+    have h2 := (hg' n (x' n r) r (hseg n hr)).le
+    have h3 := norm_sub_norm_le (g' n (x' n r) r) (g (x' n r) r)
+    have h4 := le_max_left M0 0
+    have h5 := hδ1 n
+    simp only at h1
+    linarith
+  have hseglip : ∀ n, ∀ t ∈ uIcc t₀ (e n), ∀ s ∈ uIcc t₀ (e n),
+      ‖x' n t - x' n s‖ ≤ M * |t - s| := fun n =>
+    odeCompact_norm_sub_le_of_deriv (convex_uIcc t₀ (e n))
+      (fun r hr => ((hx' n).2 r (hseg n hr)).1.mono (hseg n)) (hsegd n)
+  -- clamped curves
+  set z : ℕ → ℝ → E := fun n t => x' n (kamkeClamp t₀ (e n) t) with hzdef
+  have hzK : ∀ n t, z n t ∈ K := fun n t => hsegK n _ (kamkeClamp_mem _ _ _)
+  have hzlip : ∀ n, ∀ t ∈ Icc a b, ∀ s ∈ Icc a b, ‖z n t - z n s‖ ≤ M * |t - s| :=
+    fun n t _ s _ => (hseglip n _ (kamkeClamp_mem _ _ _) _ (kamkeClamp_mem _ _ _)).trans
+      (mul_le_mul_of_nonneg_left (kamkeClamp_abs_sub_le _ _ _ _) hM)
+  have hzapp : ∀ n, ∀ t ∈ Icc a b, ‖z n t - x₀' n -
+      ∫ r in t₀..kamkeClamp t₀ (e n) t, g (z n r) r‖ ≤ δs n * (b - a) := by
+    intro n t _
+    set τ := kamkeClamp t₀ (e n) t
+    have hτ : τ ∈ uIcc t₀ (e n) := kamkeClamp_mem _ _ _
+    have hτab : τ ∈ Icc a b := hseg n hτ
+    have happ := odeCompact_norm_sub_integral_le ht₀ hg (fun _ _ => mem_univ _)
+      (fun r hr => ((hx' n).2 r hr).1) (fun r hr => (hg' n (x' n r) r hr).le) τ hτab
+    rw [(hx' n).1] at happ
+    have hcongr : ∫ r in t₀..τ, g (z n r) r = ∫ r in t₀..τ, g (x' n r) r := by
+      refine intervalIntegral.integral_congr fun r hr => ?_
+      have hr' : r ∈ uIcc t₀ (e n) := uIcc_subset_uIcc left_mem_uIcc hτ hr
+      simp only [hzdef, kamkeClamp_of_mem hr']
+    have hzτ : z n t = x' n τ := rfl
+    rw [hzτ, hcongr]
+    refine happ.trans (mul_le_mul_of_nonneg_left ?_ (hδpos n).le)
+    exact abs_sub_le_iff.2 ⟨by linarith [hτab.2, ht₀.1], by linarith [hτab.1, ht₀.2]⟩
+  -- compactness
+  obtain ⟨eL, heL, ψ, hψ, heψ⟩ := isCompact_Icc.tendsto_subseq heab
+  obtain ⟨φ, hφ, w, hwK, hwlip, hconv⟩ := odeCompact_exists_tendstoUniformlyOn hK hM
+    (u := fun n => z (ψ n)) (fun n => hzlip (ψ n)) (fun n t _ => hzK (ψ n) t)
+  set m : ℕ → ℕ := fun n => ψ (φ n) with hmdef
+  have hm : StrictMono m := hψ.comp hφ
+  have hem : Tendsto (fun n => e (m n)) atTop (𝓝 eL) := heψ.comp hφ.tendsto_atTop
+  have hconv' : TendstoUniformlyOn (fun n => z (m n)) w atTop (Icc a b) := hconv
+  have hwc : ContinuousOn w (Icc a b) := odeCompact_continuousOn_of_le hM hwlip
+  have hzc : ∀ n, ContinuousOn (z n) (Icc a b) := fun n =>
+    odeCompact_continuousOn_of_le hM (hzlip n)
+  have hx₀lim : Tendsto (fun n => x₀' (m n)) atTop (𝓝 x₀) := by
+    have h1 : Tendsto x₀' atTop (𝓝 x₀) := by
+      rw [tendsto_iff_norm_sub_tendsto_zero]
+      exact squeeze_zero (fun n => norm_nonneg _) (fun n => (hx₀' n).le) hδlim
+    exact h1.comp hm.tendsto_atTop
+  have hδm : Tendsto (fun n => δs (m n) * (b - a)) atTop (𝓝 0) := by
+    simpa using (hδlim.comp hm.tendsto_atTop).mul_const (b - a)
+  -- the limit solves the integral equation up to the clamped time
+  have hweq : ∀ t ∈ Icc a b, w t = x₀ + ∫ r in t₀..kamkeClamp t₀ eL t, g (w r) r := by
+    intro t ht
+    have hs : Tendsto (fun n => kamkeClamp t₀ (e (m n)) t) atTop (𝓝 (kamkeClamp t₀ eL t)) :=
+      ((kamkeClamp_continuous t₀ t).tendsto eL).comp hem
+    have hI := odeCompact_tendsto_integral hK hgK ht₀ (fun n => hzc (m n)) hwc
+      (fun n t _ => hzK (m n) t) hwK hconv' (fun n => hseg (m n) (kamkeClamp_mem _ _ _)) hs
+    have hA := ((hconv'.tendsto_at ht).sub hx₀lim).sub hI
+    have hle' := le_of_tendsto_of_tendsto' hA.norm hδm fun n => hzapp (m n) t ht
+    have h0 := norm_le_zero_iff.1 hle'
+    rw [sub_sub, sub_eq_zero] at h0
+    exact h0
+  -- `w` solves the unperturbed problem on the segment between `t₀` and `eL`
+  have hsegL : Icc (min t₀ eL) (max t₀ eL) ⊆ Icc a b := by
+    rw [Icc_min_max]
+    exact uIcc_subset_Icc ht₀ heL
+  have ht₀seg : t₀ ∈ Icc (min t₀ eL) (max t₀ eL) := by
+    rw [Icc_min_max]
+    exact left_mem_uIcc
+  have heLseg : eL ∈ Icc (min t₀ eL) (max t₀ eL) := by
+    rw [Icc_min_max]
+    exact right_mem_uIcc
+  have hwsol : IsIVPSolutionOn g univ x₀ t₀ (Icc (min t₀ eL) (max t₀ eL)) w := by
+    refine odeCompact_isIVPSolutionOn ht₀seg (hgK.mono (prod_mono subset_rfl hsegL))
+      (hwc.mono hsegL) (fun t ht => hwK t (hsegL ht)) (subset_univ _) fun t ht => ?_
+    have := hweq t (hsegL ht)
+    rwa [kamkeClamp_of_mem (by rwa [← Icc_min_max])] at this
+  have hweqx := huniq _ _ ht₀seg hsegL w hwsol heLseg
+  -- but `w` is at distance at least `ε` from `x` at `eL`
+  have hwithin : Tendsto (fun n => e (m n)) atTop (𝓝[Icc a b] eL) :=
+    tendsto_nhdsWithin_iff.2 ⟨hem, Eventually.of_forall fun n => heab (m n)⟩
+  have hz1 : Tendsto (fun n => z (m n) (e (m n))) atTop (𝓝 (w eL)) :=
+    hconv'.tendsto_comp (hwc eL heL) hwithin
+  have hx1 : Tendsto (fun n => x (e (m n))) atTop (𝓝 (x eL)) :=
+    (hxc eL heL).tendsto.comp hwithin
+  have hge : ∀ n, ε ≤ ‖z (m n) (e (m n)) - x (e (m n))‖ := fun n => by
+    simp only [hzdef, kamkeClamp_of_mem (right_mem_uIcc : e (m n) ∈ uIcc t₀ (e (m n)))]
+    exact hεe (m n)
+  have hlim := ge_of_tendsto' (hz1.sub hx1).norm hge
+  rw [hweqx, sub_self, norm_zero] at hlim
+  linarith
+
+/-- Lipschitz fields satisfy Kamke's uniqueness hypothesis (Grönwall, `existUniq_eqOn`). -/
+theorem kamkeUniqueness_of_lipschitz {g : E → ℝ → E} {a b t₀ : ℝ} {K : ℝ≥0}
+    (hlip : ∀ t ∈ Icc a b, LipschitzWith K (fun x => g x t)) {x₀ : E} {x : ℝ → E}
+    (hx : IsIVPSolutionOn g univ x₀ t₀ (Icc a b) x) : KamkeUniqueness g x₀ t₀ a b x := by
+  intro c d hcd hsub y hy
+  have hxr : IsIVPSolutionOn g univ x₀ t₀ (Icc c d) x :=
+    ⟨hx.1, fun t ht => ⟨(hx.2 t (hsub ht)).1.mono hsub, mem_univ _⟩⟩
+  exact existUniq_eqOn hcd (fun t ht => (hlip t (hsub ht)).lipschitzOnWith) hy hxr
+
+end KamkeContinuity
+
+section KamkeBook
+
+/-- Acemoglu, Theorem B.13 (Continuity of Solutions), MS pp. 1174–1175, corrected with Kamke's
+uniqueness hypothesis in place of a Lipschitz condition (as printed it is false,
+`theorem_B_13_printed_false`): let `g` be continuous on `ℝ × D`, `D = [a, b]` with `0 ∈ D`, and
+let `x` be a solution of `ẋ = g(x, t)`, `x(0) = x₀` on `D` such that every solution through
+`(x₀, 0)` on a subinterval of `D` agrees with `x`. Then for every `ε > 0` there is `δ > 0` such
+that `|g̃ − g| < δ` on `ℝ × D` and `|x̃₀ − x₀| < δ` force every solution `x̃` of the perturbed
+problem on `D` to satisfy `|x̃(t) − x(t)| < ε` on `D`. (Continuity of `g̃` is not needed.) -/
+theorem theorem_B_13_kamke (g : ℝ → ℝ → ℝ) {a b : ℝ} (h0 : (0 : ℝ) ∈ Icc a b)
+    (hg : ContinuousOn (fun p : ℝ × ℝ => g p.1 p.2) (univ ×ˢ Icc a b)) {x₀ : ℝ} {x : ℝ → ℝ}
+    (hx : IsIVPSolutionOn g univ x₀ 0 (Icc a b) x) (huniq : KamkeUniqueness g x₀ 0 a b x) :
+    ∀ ε > 0, ∃ δ > 0, ∀ (g' : ℝ → ℝ → ℝ) (x₀' : ℝ),
+      (∀ y, ∀ t ∈ Icc a b, |g' y t - g y t| < δ) → |x₀' - x₀| < δ →
+      ∀ x' : ℝ → ℝ, IsIVPSolutionOn g' univ x₀' 0 (Icc a b) x' →
+      ∀ t ∈ Icc a b, |x' t - x t| < ε := by
+  simpa only [Real.norm_eq_abs] using kamke_continuous_dependence h0 hg hx huniq
+
+/-- Acemoglu, Theorem B.13, MS pp. 1174–1175, for systems in `ℝⁿ` ("can also be extended to
+systems"), with Kamke's uniqueness hypothesis. -/
+theorem theorem_B_13_kamke_system {n : ℕ} (G : (Fin n → ℝ) → ℝ → Fin n → ℝ) {a b : ℝ}
+    (h0 : (0 : ℝ) ∈ Icc a b)
+    (hG : ContinuousOn (fun p : (Fin n → ℝ) × ℝ => G p.1 p.2) (univ ×ˢ Icc a b))
+    {x₀ : Fin n → ℝ} {x : ℝ → Fin n → ℝ} (hx : IsIVPSolutionOn G univ x₀ 0 (Icc a b) x)
+    (huniq : KamkeUniqueness G x₀ 0 a b x) :
+    ∀ ε > 0, ∃ δ > 0, ∀ (G' : (Fin n → ℝ) → ℝ → Fin n → ℝ) (x₀' : Fin n → ℝ),
+      (∀ y, ∀ t ∈ Icc a b, ‖G' y t - G y t‖ < δ) → ‖x₀' - x₀‖ < δ →
+      ∀ x' : ℝ → Fin n → ℝ, IsIVPSolutionOn G' univ x₀' 0 (Icc a b) x' →
+      ∀ t ∈ Icc a b, ‖x' t - x t‖ < ε :=
+  kamke_continuous_dependence h0 hG hx huniq
+
+/-- Acemoglu, Theorem B.13 with uniqueness, instance with a Lipschitz field: Definition B.1 on
+`ℝ × D` (with continuity) gives Kamke's hypothesis, so `theorem_B_13_kamke` contains the
+continuous Lipschitz case. -/
+theorem kamkeUniqueness_of_definition_B_1 (g : ℝ → ℝ → ℝ) {a b : ℝ}
+    (hlip : definition_B_1 g univ (Icc a b)) {x₀ : ℝ} {x : ℝ → ℝ}
+    (hx : IsIVPSolutionOn g univ x₀ 0 (Icc a b) x) : KamkeUniqueness g x₀ 0 a b x := by
+  obtain ⟨K, hK⟩ := existUniq_lipschitzOnWith_of_bound (g := g) (X := univ) (D := Icc a b)
+    (by simpa only [Real.norm_eq_abs, definition_B_1] using hlip)
+  exact kamkeUniqueness_of_lipschitz (fun t ht => lipschitzOnWith_univ.1 (hK t ht)) hx
+
+/-- On `[1, ∞)` the field `x ↦ 2√|x|` is `1`-Lipschitz: `|2√x − 2√y| ≤ |x − y|`. -/
+theorem kamke_sqrt_lipschitzOnWith :
+    LipschitzOnWith 1 (fun x : ℝ => 2 * Real.sqrt |x|) (Ici 1) := by
+  refine LipschitzOnWith.of_dist_le_mul fun x hx y hy => ?_
+  have hx1 : (1 : ℝ) ≤ x := hx
+  have hy1 : (1 : ℝ) ≤ y := hy
+  rw [Real.dist_eq, Real.dist_eq, abs_of_nonneg (by linarith : (0 : ℝ) ≤ x),
+    abs_of_nonneg (by linarith : (0 : ℝ) ≤ y), NNReal.coe_one, one_mul]
+  have hp : 1 ≤ Real.sqrt x := by rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hx1
+  have hq : 1 ≤ Real.sqrt y := by rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hy1
+  have hxp : x = Real.sqrt x ^ 2 := (Real.sq_sqrt (by linarith)).symm
+  have hyq : y = Real.sqrt y ^ 2 := (Real.sq_sqrt (by linarith)).symm
+  set p := Real.sqrt x
+  set q := Real.sqrt y
+  have e1 : 2 * p - 2 * q = 2 * (p - q) := by ring
+  have e2 : x - y = (p - q) * (p + q) := by rw [hxp, hyq]; ring
+  rw [e1, e2, abs_mul, abs_mul, abs_of_pos two_pos, abs_of_pos (by linarith : 0 < p + q)]
+  nlinarith [abs_nonneg (p - q)]
+
+/-- `x(t) = (t + 1)²` solves `ẋ = 2√|x|`, `x(0) = 1` on `[0, 1]`. -/
+theorem kamke_sqrt_solution :
+    IsIVPSolutionOn (fun x _ => 2 * Real.sqrt |x|) univ 1 0 (Icc 0 1) (fun t => (t + 1) ^ 2) := by
+  refine ⟨by norm_num, fun t ht => ⟨?_, mem_univ _⟩⟩
+  have hd : HasDerivAt (fun t : ℝ => (t + 1) ^ 2) (2 * (t + 1)) t := by
+    simpa using ((hasDerivAt_id t).add_const (1 : ℝ)).fun_pow 2
+  have hs : Real.sqrt |(t + 1) ^ 2| = t + 1 := by
+    rw [abs_of_nonneg (sq_nonneg _), Real.sqrt_sq (by linarith [ht.1])]
+  change HasDerivWithinAt _ (2 * Real.sqrt |(t + 1) ^ 2|) _ t
+  rw [hs]
+  exact hd.hasDerivWithinAt
+
+/-- Kamke's hypothesis holds for `ẋ = 2√|x|`, `x(0) = 1` on `[0, 1]` (a field that is not
+Lipschitz on `ℝ × [0, 1]`): solutions are nondecreasing, so they stay in `[1, ∞)`, where the
+field is Lipschitz. -/
+theorem kamkeUniqueness_sqrt :
+    KamkeUniqueness (fun x _ => 2 * Real.sqrt |x|) 1 0 0 1 (fun t => (t + 1) ^ 2) := by
+  intro c d hcd hsub y hy
+  have hc : c = 0 := le_antisymm hcd.1 (hsub ⟨le_rfl, hcd.1.trans hcd.2⟩).1
+  subst hc
+  have hyc : ContinuousOn y (Icc 0 d) := fun t ht => (hy.2 t ht).1.continuousWithinAt
+  have hmono : MonotoneOn y (Icc 0 d) := by
+    refine monotoneOn_of_hasDerivWithinAt_nonneg (f' := fun t => 2 * Real.sqrt |y t|)
+      (convex_Icc 0 d) hyc (fun t ht => ?_)
+      (fun t _ => mul_nonneg zero_le_two (Real.sqrt_nonneg _))
+    exact (hy.2 t (interior_subset ht)).1.mono interior_subset
+  have hy1 : ∀ t ∈ Icc 0 d, y t ∈ Ici (1 : ℝ) := fun t ht => by
+    have := hmono hcd ht ht.1
+    rw [hy.1] at this
+    exact this
+  have hyX : IsIVPSolutionOn (fun x _ => 2 * Real.sqrt |x|) (Ici 1) 1 0 (Icc 0 d) y :=
+    ⟨hy.1, fun t ht => ⟨(hy.2 t ht).1, hy1 t ht⟩⟩
+  have hxX : IsIVPSolutionOn (fun x _ => 2 * Real.sqrt |x|) (Ici 1) 1 0 (Icc 0 d)
+      (fun t => (t + 1) ^ 2) :=
+    ⟨kamke_sqrt_solution.1, fun t ht => ⟨(kamke_sqrt_solution.2 t (hsub ht)).1.mono hsub, by
+      change (1 : ℝ) ≤ (t + 1) ^ 2
+      nlinarith [ht.1]⟩⟩
+  exact existUniq_eqOn hcd (fun _ _ => kamke_sqrt_lipschitzOnWith) hyX hxX
+
+/-- Acemoglu, Theorem B.13 with uniqueness (Kamke), MS pp. 1174–1175, applied beyond the
+Lipschitz case: for `ẋ = 2√|x|`, `x(0) = 1` on `D = [0, 1]` the Lipschitz condition of
+Definition B.1 fails on `ℝ × D`, yet solutions depend continuously on `g` and `x₀`. -/
+theorem theorem_B_13_kamke_sqrt :
+    ¬ definition_B_1 (fun x _ => 2 * Real.sqrt |x|) univ (Icc 0 1) ∧
+    ∀ ε > 0, ∃ δ > 0, ∀ (g' : ℝ → ℝ → ℝ) (x₀' : ℝ),
+      (∀ y, ∀ t ∈ Icc (0 : ℝ) 1, |g' y t - 2 * Real.sqrt (abs y)| < δ) → |x₀' - 1| < δ →
+      ∀ x' : ℝ → ℝ, IsIVPSolutionOn g' univ x₀' 0 (Icc 0 1) x' →
+      ∀ t ∈ Icc (0 : ℝ) 1, |x' t - (t + 1) ^ 2| < ε := by
+  refine ⟨existUniq_sqrt_not_lipschitz univ_mem ⟨0, by norm_num⟩, ?_⟩
+  have hcont : ContinuousOn (fun p : ℝ × ℝ => 2 * Real.sqrt |p.1|) (univ ×ˢ Icc 0 1) :=
+    Continuous.continuousOn
+      (continuous_const.mul (Real.continuous_sqrt.comp (continuous_abs.comp continuous_fst)))
+  exact theorem_B_13_kamke (fun x _ => 2 * Real.sqrt |x|) ⟨le_rfl, zero_le_one⟩ hcont
+    kamke_sqrt_solution kamkeUniqueness_sqrt
+
+end KamkeBook
+
+end Acemoglu.DifferentialEquations
+
 set_option linter.style.longLine false
 #print axioms Acemoglu.DifferentialEquations.section_B_1_isUnit_iff_det_ne_zero
 #print axioms Acemoglu.DifferentialEquations.section_B_1_det_ne_zero_iff_ker
@@ -2759,3 +3680,38 @@ set_option linter.style.longLine false
 #print axioms Acemoglu.DifferentialEquations.exerciseB10Solution
 #print axioms Acemoglu.DifferentialEquations.exercise_B_10
 #print axioms Acemoglu.DifferentialEquations.exercise_B_10_autonomous
+#print axioms Acemoglu.DifferentialEquations.odeCompact_norm_sub_le_of_deriv
+#print axioms Acemoglu.DifferentialEquations.odeCompact_continuousOn_of_le
+#print axioms Acemoglu.DifferentialEquations.odeCompact_exists_tendstoUniformlyOn
+#print axioms Acemoglu.DifferentialEquations.odeCompact_tendsto_integral
+#print axioms Acemoglu.DifferentialEquations.odeCompact_isIVPSolutionOn
+#print axioms Acemoglu.DifferentialEquations.odeCompact_norm_sub_integral_le
+#print axioms Acemoglu.DifferentialEquations.peanoRetract
+#print axioms Acemoglu.DifferentialEquations.peanoRetract_continuous
+#print axioms Acemoglu.DifferentialEquations.peanoRetract_mem
+#print axioms Acemoglu.DifferentialEquations.peanoRetract_of_mem
+#print axioms Acemoglu.DifferentialEquations.peano_smooth_approx
+#print axioms Acemoglu.DifferentialEquations.peano_picard_window
+#print axioms Acemoglu.DifferentialEquations.peano_exists_closedBall
+#print axioms Acemoglu.DifferentialEquations.peano_existence
+#print axioms Acemoglu.DifferentialEquations.peano_existence_of_isOpen
+#print axioms Acemoglu.DifferentialEquations.theorem_B_12
+#print axioms Acemoglu.DifferentialEquations.theorem_B_12_system_conclusion
+#print axioms Acemoglu.DifferentialEquations.theorem_B_12_system
+#print axioms Acemoglu.DifferentialEquations.theorem_B_12_system_univ
+#print axioms Acemoglu.DifferentialEquations.KamkeUniqueness
+#print axioms Acemoglu.DifferentialEquations.kamkeClamp
+#print axioms Acemoglu.DifferentialEquations.kamkeClamp_mem
+#print axioms Acemoglu.DifferentialEquations.kamkeClamp_of_mem
+#print axioms Acemoglu.DifferentialEquations.kamkeClamp_abs_sub_le
+#print axioms Acemoglu.DifferentialEquations.kamkeClamp_continuous
+#print axioms Acemoglu.DifferentialEquations.kamke_exists_exit
+#print axioms Acemoglu.DifferentialEquations.kamke_continuous_dependence
+#print axioms Acemoglu.DifferentialEquations.kamkeUniqueness_of_lipschitz
+#print axioms Acemoglu.DifferentialEquations.theorem_B_13_kamke
+#print axioms Acemoglu.DifferentialEquations.theorem_B_13_kamke_system
+#print axioms Acemoglu.DifferentialEquations.kamkeUniqueness_of_definition_B_1
+#print axioms Acemoglu.DifferentialEquations.kamke_sqrt_lipschitzOnWith
+#print axioms Acemoglu.DifferentialEquations.kamke_sqrt_solution
+#print axioms Acemoglu.DifferentialEquations.kamkeUniqueness_sqrt
+#print axioms Acemoglu.DifferentialEquations.theorem_B_13_kamke_sqrt

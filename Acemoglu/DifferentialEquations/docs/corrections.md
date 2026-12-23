@@ -48,12 +48,18 @@ University Press 2009 book), Appendix Chapter B, "Review of Ordinary Differentia
    `D = [-2, 2]`, `x₀ = 0` (and the same with X the unit ball in ℝ¹ for B.11). Corrected (X = ℝ / ℝⁿ):
    `theorem_B_9`, `theorem_B_11`; counterexamples `theorem_B_9_printed_false`, `theorem_B_11_printed_false`.
 9. **Theorem B.12 (Peano, MS p. 1174).** Printed for arbitrary `X`; false unless `X` is open (or x₀
-   interior): `g ≡ −1` on `[0, ∞)` again. Counterexample `theorem_B_12_printed_false`. The general
-   theorem for open X is not proved (decision 6).
+   interior): `g ≡ −1` on `[0, ∞)` again. Counterexample `theorem_B_12_printed_false`. Corrected (X
+   open): `theorem_B_12`; systems `theorem_B_12_system` (Phase 2).
 10. **Theorem B.13 (MS p. 1174)**. False without uniqueness: `ẋ = 2√|x|`,
    `x(0) = 0` on `D = [-1, 1]` has solutions `0` and `t|t|`; with `g̃ = g`, `x̃₀ = x₀` the conclusion fails
    for `ε = 1`. Corrected (Lipschitz g on ℝ × D): `theorem_B_13`, `theorem_B_13_system`; counterexample
    `theorem_B_13_printed_false`. (Note the book's B.13 also says "solution to (B.25)" for a scalar g.)
+   Phase 2: corrected with uniqueness of the unperturbed solution (Kamke), `theorem_B_13_kamke`,
+   `theorem_B_13_kamke_system`. Uniqueness is required on every subinterval `[c, d] ∋ 0` of `D`
+   (`KamkeUniqueness`), not only on `D`: the compactness argument produces a limit solution on a
+   subinterval ending at an exit time, and such a solution need not extend to all of `D` (blow-up).
+   Lipschitz `g` satisfies it (`kamkeUniqueness_of_definition_B_1`); a non-Lipschitz instance is
+   `theorem_B_13_kamke_sqrt`.
 11. **(B.18) for difference equations / Theorem B.15 (MS p. 1176)**.
    `Φ(t, s) = X(t)X(s)⁻¹` and `Φ(t, t) = I` need every `A(t)` invertible: with `n = 1`, `A ≡ 0`,
    `B ≡ 1`, `X(0) = I` the fundamental matrix `X(1) = 0` is singular and the formula with
@@ -103,15 +109,19 @@ exist at every `t`), Lean assumes `a` continuous.
   `Acemoglu.Solow.section_B_4_unit_constant_fails_jordan` (the Hurwitz Jordan block
   `[[−1, 4], [0, −1]]`, every `μ > 0`). Only differentiability at `x*` is used, not the book's C¹.
 
+- Theorem B.12 (Peano) is proved for open `X`, scalar and systems (`theorem_B_12`,
+  `theorem_B_12_system`; general finite-dimensional `peano_existence`), by `C¹` approximation,
+  Picard–Lindelöf on a common window and Arzelà–Ascoli (`ODECompactness`).
+- Theorem B.13 is proved under Kamke's uniqueness hypothesis (`theorem_B_13_kamke`,
+  `theorem_B_13_kamke_system`; general `kamke_continuous_dependence`).
+
 ## Deferred (programme decision 6) and not formalised
 
 - Theorem B.7 (Grobman–Hartman): stated precisely (`GrobmanHartmanConclusion`,
   `GrobmanHartmanStatement`) with two proved instances (`theorem_B_7_linear`, `theorem_B_7_tanh`);
   the general proof is deferred.
-- Theorem B.12 (Peano), scalar and systems: stated (`theorem_B_12_conclusion`) with proved instances
-  for locally Lipschitz `g` and for `ẋ = 2√|x|`; the general proof is deferred.
-- Theorem B.13 with uniqueness of the unperturbed solution in place of a Lipschitz condition (Kamke):
-  deferred.
+- Theorem B.13 under Kamke's hypothesis is proved with state set the whole space; the variant with
+  `g` continuous only on an open `X × D` (solutions kept in `X`) is not formalised.
 - Theorem B.5's "m-dimensional subspace" is proved in coordinates (`theorem_B_5_tendsto_zero_iff`),
   not as a dimension statement.
 - Theorems B.9 and B.11 are proved for `X = ℝ` and `X = ℝⁿ`; the variant where solutions provably stay

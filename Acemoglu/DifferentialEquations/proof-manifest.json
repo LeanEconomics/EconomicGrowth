@@ -5,14 +5,20 @@
     "AcemogluDifferentialEquations/LinearODE.lean",
     "AcemogluDifferentialEquations/NonlinearSeparable.lean",
     "AcemogluDifferentialEquations/ExistenceUniqueness.lean",
-    "AcemogluDifferentialEquations/DifferenceEquationsB.lean"
+    "AcemogluDifferentialEquations/DifferenceEquationsB.lean",
+    "AcemogluDifferentialEquations/ODECompactness.lean",
+    "AcemogluDifferentialEquations/PeanoExistence.lean",
+    "AcemogluDifferentialEquations/KamkeContinuity.lean"
   ],
   "theorem_counts": {
     "AcemogluDifferentialEquations/IntegralsEigen.lean": 21,
     "AcemogluDifferentialEquations/LinearODE.lean": 36,
     "AcemogluDifferentialEquations/NonlinearSeparable.lean": 20,
     "AcemogluDifferentialEquations/ExistenceUniqueness.lean": 31,
-    "AcemogluDifferentialEquations/DifferenceEquationsB.lean": 17
+    "AcemogluDifferentialEquations/DifferenceEquationsB.lean": 17,
+    "AcemogluDifferentialEquations/ODECompactness.lean": 6,
+    "AcemogluDifferentialEquations/PeanoExistence.lean": 11,
+    "AcemogluDifferentialEquations/KamkeContinuity.lean": 14
   },
   "scope": "Acemoglu Appendix B (MS pp. 1160-1178): review of ordinary differential equations.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Appendix Chapter B"
