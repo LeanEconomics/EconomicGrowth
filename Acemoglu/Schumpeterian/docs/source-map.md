@@ -137,7 +137,7 @@ LeanMicroeconomics `MWGMarketPower`). Departures from the book are in
 | Prop 14.11, (14.105)–(14.106), pp. 549–550 | v₋₁ ≤ v₀, (vₙ) bounded, strictly increasing → v∞ > 0 | `proposition_14_11`, `stepByStep_values_nonneg`, `proposition_14_11_bound` (vₙ ≤ 1/ρ, v∞ ∈ (0, 1/ρ]), `stepByStep_increments_tendsto` |
 | Prop 14.12, p. 550 (Ex 14.29) | ∃ n*: zₙ = 0 for n ≥ n* | `proposition_14_12`, `exercise_14_29` |
 | Prop 14.13, (14.107)–(14.111), pp. 550–551 | zₙ₊₁ ≤ zₙ (strict if zₙ > 0), z₀ ≥ z₋₁, z₀ > z₁ | `proposition_14_13`, `proposition_14_13_neck_strict`, `stepByStep_second_diff`, `stepByStep_increments_decreasing`; z₀ > z₁: see Ex 14.30 |
-| Existence remark, p. 552 | a steady-state equilibrium exists (Acemoglu–Akcigit) | `stepByStep_SteadyStateExists` (hypothesis, general proof deferred) with `stepByStep_existence_instance`, `stepByStep_instance_positive` (g = log 2/15 > 0, `stepByStep_instance_positive_growth`), `stepByStep_instance_zero` |
+| Existence remark, p. 552 | a steady-state equilibrium exists (Acemoglu–Akcigit) | `stepByStep_steadyStateExists_holds` (lam > 1, ρ > 0, κ > 0; G convex, continuous on [0,∞), G(0)=0, G ≥ γz, superlinear; Kakutani), `stepByStep_steadyStateExists_quadratic`, `stepByStep_steadyStateExists_instG`; construction `stepByStepEx_F`, `stepByStepEx_K`, `stepByStepEx_fix_eqm`, `stepByStepEx_values_bounds`, `stepByStepEx_isMax_extend`, `stepByStepEx_stationary`; earlier solved instances `stepByStep_existence_instance`, `stepByStep_instance_positive` (g = log 2/15 > 0, `stepByStep_instance_positive_growth`), `stepByStep_instance_zero` |
 
 ## Exercises
 

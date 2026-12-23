@@ -8,7 +8,8 @@
     "AcemogluDynamicGames/C2PunishmentExamples.lean",
     "AcemogluDynamicGames/RepeatedFolk.lean",
     "AcemogluDynamicGames/RepeatedMPE.lean",
-    "AcemogluDynamicGames/CommonPool.lean"
+    "AcemogluDynamicGames/CommonPool.lean",
+    "AcemogluDynamicGames/C2WorstEquilibrium.lean"
   ],
   "theorem_counts": {
     "AcemogluDynamicGames/C1Definitions.lean": 26,
@@ -18,7 +19,8 @@
     "AcemogluDynamicGames/C2PunishmentExamples.lean": 19,
     "AcemogluDynamicGames/RepeatedFolk.lean": 20,
     "AcemogluDynamicGames/RepeatedMPE.lean": 18,
-    "AcemogluDynamicGames/CommonPool.lean": 24
+    "AcemogluDynamicGames/CommonPool.lean": 24,
+    "AcemogluDynamicGames/C2WorstEquilibrium.lean": 12
   },
   "scope": "Acemoglu Appendix C (MS pp. 1179-1190): brief review of dynamic games.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Appendix C"

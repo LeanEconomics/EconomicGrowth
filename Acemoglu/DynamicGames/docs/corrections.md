@@ -21,10 +21,11 @@ map](source-map.md).
    SPE continuation payoff; full-dimensionality-type conditions are one route to such hypotheses but
    give payoffs near, not equal to, the minmax).
 2. **Theorem C.5, MS p. 1186 — missing hypothesis.** (C.3) writes `min` over Σ (undefined; should be
-   Σ*); the proof uses that U_i^N(k) is attained. True with attainment: `theorem_C_5`. For finite
-   games attainment holds by compactness of the SPE payoff set (Abreu 1988 / APS), not formalised
-   (deferred, decision-6 type); instance where it is proved: `dynGame_cexGame_UN_attained`. No
-   counterexample (finite case attainment is true).
+   Σ*); the proof uses that U_i^N(k) is attained. True with attainment: `theorem_C_5`. For the
+   project's finite games the minimum is attained (Phase 2: Σ* is compact in the product topology
+   and payoffs are continuous on feasible profiles): `dynGame_UN_attained_of_spe`,
+   `dynGame_UN_attained`; hence Theorem C.5 holds as printed with min over Σ*:
+   `theorem_C_5_unconditional`. The book does not justify attainment.
 3. **Theorem C.2 proof sketch, MS p. 1184 — gap.** The sketch applies "the standard proof of
    existence of Nash equilibrium" to the extended game with players (i,k). That proof uses linearity
    of payoffs in own mixed strategy; here (i,k)'s payoff is not linear in its own mixed action (the
@@ -98,14 +99,13 @@ map](source-map.md).
 - State-dependent action sets A_i(k) are replaced by constant A_i (the dependent-type version was
   not attempted).
 - Theorem C.2 is fully proved (no deferral under decision 6).
-- Attainment of U_i^N (compactness of the SPE payoff set in finite games) is a hypothesis of
-  `theorem_C_5`, with a proved instance; the general finite-game fact is not formalised.
 - The corrected `theorem_C_6` assumes the minmax payoff is an SPE continuation payoff; no
   full-dimensionality folk-theorem-style sufficient condition is proved (that is the C.7 area).
 - The quasi-concavity repair of the book's C.2 sketch (correction 3) is not formalised.
 - `dynGame_UN` and `dynGame_UM` take the infimum also over histories with current state k (the
-  subgames at state k); equivalence with the [] -rooted version is argued (re-rooting,
-  `dynGame_U_reroot_nil`) but not proved for the strategy sets.
+  subgames at state k); for `dynGame_UN` the equivalence with the [] -rooted version is proved
+  (`dynGame_UN_set_eq_image`, via `dynGame_spe_reroot`); for `dynGame_UM` it is argued
+  (`dynGame_U_reroot_nil`) but not proved for the strategy sets.
 - Reuse: Miao `DynamicGames` (`dg_abs_avg_le`, `dg_avg_le_iSup`, `dg_nonpos_of_le_mul_iSup`),
   Sargent–Stachurski `MarkovDecisionProcesses` (MDP, `vσ`, `vstar`, greedy policies), LeanEconomics
   `kakutani`. Miao's `dg_IsMPE` was not reused directly: its strategies are pure, Markov-only and

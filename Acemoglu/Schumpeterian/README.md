@@ -24,10 +24,11 @@ The chapter's models, all formalised here:
   stationary technology-gap distribution, and Propositions 14.10–14.13.
 
 Aggregate quality is the expected quality of one product line, computed from Mathlib's Poisson
-distribution. Three results are stated precisely, with proved instances, and their general proofs
-are deferred: the exact law of large numbers over a continuum of lines, the existence of a
-stationary firm-size distribution with an entry barrier, and the existence of the step-by-step
-steady-state equilibrium.
+distribution. Existence of the step-by-step steady-state equilibrium is proved in general (Phase 2, by
+Kakutani's theorem from LeanEconomics, which this project reaches through its pinned
+LeanMicroeconomics dependency). Two results are stated precisely, with proved instances, and their
+general proofs are deferred: the exact law of large numbers over a continuum of lines, and the
+existence of a stationary firm-size distribution with an entry barrier.
 
 The results reuse AKMM's `Growth` project (quality ladders) in
 [LeanEconomics/DynamicProgramming](https://github.com/LeanEconomics/DynamicProgramming), Chapter 8's
@@ -46,7 +47,7 @@ Among them:
 - Exercise 14.1(2) is false: the incumbent does R&D exactly when `φ > λ/(λ−1)`.
 
 Every numbered item and exercise is located in the [source map](docs/source-map.md). The library
-contains **265 theorems**.
+contains **310 theorems**.
 
 * **QualityLadderStatic**, **QualityLadderValue**, **QualityLadderEquilibrium**,
   **QualityLadderPlanner**, **QualityLadderPolicy**, **QualityLadderExercises** (§14.1, Exercises

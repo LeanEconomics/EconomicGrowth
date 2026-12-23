@@ -27,8 +27,8 @@ Departures from the book are in [corrections](corrections.md).
 | Σ̂, Σ*, Σ̂', p. 1185 | sets of MPE/SPE/extended MPE | `dynGame_SigmaHat`, `dynGame_SigmaStar`, `dynGame_SigmaHatExt` |
 | Theorem C.4, p. 1185 | Σ̂' ⊂ Σ* | `theorem_C_4` |
 | U_i^M, p. 1186 | minmax payoff | `dynGame_UM`, `dynGame_UM_le_spe`, `dynGame_UM_le_iSup` |
-| (C.3), p. 1186 | minimum SPE payoff U_i^N(k) | `dynGame_UN`, `equation_C_3`, `dynGame_UN_le` |
-| Theorem C.5, p. 1186 | punishment with worst SPE | `theorem_C_5` (hypothesis: U^N attained); construction `dynGame_punish`, `dynGame_punish_spe`, `dynGame_dev`; instance `dynGame_cexGame_UN_attained`, `dynGame_cexGame_theorem_C_5` |
+| (C.3), p. 1186 | minimum SPE payoff U_i^N(k); it is a minimum (attained) | `dynGame_UN`, `equation_C_3`, `dynGame_UN_le`; attained: `dynGame_UN_attained` (nonempty actions), `dynGame_UN_attained_of_spe` (given any SPE); Σ* compact: `dynGame_isCompact_SigmaStar`, `dynGame_isClosed_SigmaStar`, `dynGame_continuousOn_U`, `dynGame_isCompact_profiles`; subgames: `dynGame_spe_reroot`, `dynGame_UN_set_eq_image` |
+| Theorem C.5, p. 1186 | punishment with worst SPE | `theorem_C_5_unconditional`; `theorem_C_5` (hypothesis: U^N attained, discharged by `dynGame_UN_attained_of_spe`); construction `dynGame_punish`, `dynGame_punish_spe`, `dynGame_dev`; instance `dynGame_cexGame_UN_attained`, `dynGame_cexGame_theorem_C_5` |
 | Theorem C.6, p. 1187 | punishment with minmax for β ≥ β̄ | false as printed: `theorem_C_6_printed_false` (`dynGame_cexGame_not_minmaxPunishment`); corrected `theorem_C_6` (hypothesis: U^M attained as an SPE continuation payoff), `dynGame_MinmaxPunishment`; instance `dynGame_zeroGame_UM_attained`, `dynGame_zeroGame_theorem_C_6` |
 | §C.3 (C.4), p. 1187 | repeated game payoff, no state | MWG `osValue`, `stageU` (reused) |
 | §C.3 minmax `mᵢ`, p. 1187 | pure minmax of the stage game | MWG `minimaxValue` (reused) |

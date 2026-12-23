@@ -194,9 +194,11 @@ from other projects are qualified (AKMM = DynamicProgramming `AKMM/*`, MWG = Lea
 (i) firm-size: balance equations, χ-roots, Cor 14.1 (nonexistence, full analytic proof),
 exact-Pareto refutation, Pareto-tail exponent theorem — done; probabilistic link and barrier
 existence deferred (hypothesis + degenerate instance). (ii) gap distribution: fully proved
-(existence, uniqueness, explicit formula, corrected (14.102)). (iii) MPE existence: hypothesis
-`stepByStep_SteadyStateExists` with a solved non-degenerate instance (n* = 1, g = log 2/15) and a
-zero-R&D instance; general existence (fixed point in (v, z, ω, μ)) deferred.
+(existence, uniqueness, explicit formula, corrected (14.102)). (iii) MPE existence: proved in Phase 2,
+`stepByStep_steadyStateExists_holds` (Kakutani on a finite-dimensional system; gaps beyond a fixed
+`N` do no R&D), under κ > 0 (the book allows κ = 0), G convex and continuous on [0, ∞), G(0) = 0,
+G(z) ≥ γz with γ > 0 and G superlinear; solved instances kept (n* = 1, g = log 2/15; zero R&D).
+The theorem does not claim positive growth.
 
 ## Not formalised and limitations
 

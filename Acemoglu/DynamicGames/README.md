@@ -36,7 +36,7 @@ Tirole's repeated-game definitions in LeanMicroeconomics. **19 corrections and n
 - In Exercise C.1(7) the printed strategy implements the planner only when `A = 2`.
 
 Every numbered item and exercise is located in the [source map](docs/source-map.md). The library
-contains **159 theorems**.
+contains **171 theorems**.
 
 * **C1Definitions**, **C2OneStage**, **C2Existence**, **C2Punishment**, **C2PunishmentExamples**
   (§C.1–C.2).

@@ -10,3 +10,4 @@ import AcemogluDynamicGames.C2PunishmentExamples
 import AcemogluDynamicGames.RepeatedFolk
 import AcemogluDynamicGames.RepeatedMPE
 import AcemogluDynamicGames.CommonPool
+import AcemogluDynamicGames.C2WorstEquilibrium
