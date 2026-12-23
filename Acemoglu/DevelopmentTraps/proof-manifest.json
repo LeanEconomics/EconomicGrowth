@@ -14,7 +14,8 @@
     "AcemogluDevelopmentTraps/Benabou.lean",
     "AcemogluDevelopmentTraps/BanerjeeNewman.lean",
     "AcemogluDevelopmentTraps/HumanCapitalMatching.lean",
-    "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    "AcemogluDevelopmentTraps/UnifiedTrap.lean",
+    "AcemogluDevelopmentTraps/CooperativeConvergence.lean"
   ],
   "theorem_counts": {
     "AcemogluDevelopmentTraps/FinancialDevelopment.lean": 34,
@@ -30,7 +31,8 @@
     "AcemogluDevelopmentTraps/Benabou.lean": 24,
     "AcemogluDevelopmentTraps/BanerjeeNewman.lean": 8,
     "AcemogluDevelopmentTraps/HumanCapitalMatching.lean": 5,
-    "AcemogluDevelopmentTraps/UnifiedTrap.lean": 25
+    "AcemogluDevelopmentTraps/UnifiedTrap.lean": 25,
+    "AcemogluDevelopmentTraps/CooperativeConvergence.lean": 10
   },
   "scope": "Acemoglu Chapter 21 (MS pp. 849-923): structural transformations and market failures in development.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 21"

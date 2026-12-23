@@ -158,12 +158,13 @@ located in the [source map](source-map.md).
 - §21.3.2 pathwise comparison in `ξ` assumes the low-`ξ` employment map is continuous (shown for the
   `φ̃(L) = L^{−1/2}` example), not derived from continuity of `φ̃` in general.
 - **Global stability for planar cooperative systems** (§21.7, Figure 21.12; Ex 21.19(3) second
-  part): stated precisely as `unifiedTrap_CooperativeConvergence` (Hirsch's theorem for planar
-  cooperative systems: every orbit staying in a compact subset of the open domain converges to an
-  equilibrium) and used by `exercise_21_19_3_global`; **deferred under programme decision 6**.
-  Proved instance: `unifiedTrap_cooperativeConvergence_fx_zero` (the `f_x ≡ 0` class). A direct
-  proof would need the sign-invariance of `(k̇, ẋ)` along orbits (second derivatives of the path) or
-  Kamke's comparison theorem; it is not attempted here.
+  part): closed in Phase 2. `unifiedTrap_CooperativeConvergence` (Hirsch's theorem for planar
+  cooperative systems: every orbit staying in a compact subset of the domain converges to an
+  equilibrium) is proved exactly as stated, `unifiedTrap_CooperativeConvergence_holds`, and
+  `exercise_21_19_3_global_unconditional` is the unconditional global-stability result. The `C¹`
+  hypotheses suffice: by the chain rule the velocity `(k̇, ẋ)` solves the linear cooperative
+  variational system, whose closed positive and negative quadrants are forward invariant
+  (Gronwall), so each coordinate is eventually monotone.
 - Ex 21.11(2): ergodicity/probability-one claim (only the deterministic core is proved).
 - Ex 21.13(11): output comparison of the two steady states (needs the distribution dynamics).
 - Ex 21.18(1), (3)–(5): Nash-bargaining derivation and the two-group `φ(t)` dynamics; in (2) the

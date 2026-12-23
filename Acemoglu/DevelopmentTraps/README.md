@@ -22,8 +22,7 @@ The chapter's models, all formalised here:
 * **Inequality and human capital** (§21.6): no borrowing, Galor–Zeira, and Bénabou's log-normal
   model on Mathlib's Gaussian distribution.
 * **The unified reduced form** (§21.7): nullclines, local stability by a Lyapunov argument, and
-  global stability when `f_x ≡ 0`; the general case (planar cooperative convergence) is stated
-  precisely with that instance and deferred.
+  global stability by planar cooperative convergence (Hirsch's theorem, proved in Phase 2).
 
 The results reuse the SolowSwan discrete-time library and Solow1956, Chapter 8 and Appendix B.
 **32 corrections and notes** are in [corrections](docs/corrections.md), most with a Lean
@@ -38,7 +37,7 @@ counterexample. Among them:
 - In Bénabou's model the maximum is the limit `σ → 0⁻`, not `σ → −∞`.
 
 Every numbered equation and exercise is located in the [source map](docs/source-map.md). The
-library contains **320 theorems**.
+library contains **330 theorems**.
 
 * **FinancialDevelopment**, **Malthus**, **DemographicTransition** (§21.1–21.2, Exercises
   21.1–21.3).

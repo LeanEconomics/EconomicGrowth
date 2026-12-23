@@ -134,7 +134,7 @@ Departures from the book are in [corrections](corrections.md).
 | p. 909 | `f_x > 0`: `k̇ = 0` locus upward sloping | `exercise_21_19_1`, `unifiedTrap_implicit_slope`, `unifiedTrap_clm_apply` |
 | p. 909–910, Figure 21.11 | multiple steady states, typically locally stable | `exercise_21_19_4` (example), `unifiedTrap_local_stability`, `exercise_21_19_2` |
 | p. 911 | multiplicity needs large `f_x` | contrapositive of `exercise_21_19_3_unique` |
-| p. 911, Figure 21.12 | small `f_x`: unique, globally stable steady state | `exercise_21_19_3_unique`; global part conditional: `exercise_21_19_3_global` from the deferred `unifiedTrap_CooperativeConvergence` (instance `unifiedTrap_cooperativeConvergence_fx_zero`) |
+| p. 911, Figure 21.12 | small `f_x`: unique, globally stable steady state | `exercise_21_19_3_unique`; global: `exercise_21_19_3_global_unconditional` (from `unifiedTrap_CooperativeConvergence_holds`; conditional form `exercise_21_19_3_global`) |
 | p. 912 | cumulative-process discussion | not formalised: narrative |
 | §21.8 Taking Stock, pp. 912–913 | summary | not formalised: narrative |
 | §21.9 References, pp. 913–916 | literature | not formalised: narrative |
@@ -191,5 +191,5 @@ Departures from the book are in [corrections](corrections.md).
 | Ex 21.18(6), p. 923 | compare with §21.6.3 | not formalised: discussion |
 | Ex 21.19(1), p. 923 | `k̇ = 0` locus upward when `f_x > 0` | `exercise_21_19_1` |
 | Ex 21.19(2), p. 923 | local stability for small `f_x` | `exercise_21_19_2`, `unifiedTrap_local_stability`, `unifiedTrap_lyapunov_decay`, `unifiedTrap_V`, `unifiedTrap_dV`, `unifiedTrap_V_bounds`, `unifiedTrap_sos_lower`, `unifiedTrap_cauchy`, `unifiedTrap_dV_split`, `unifiedTrap_dV_bound`, `unifiedTrap_amgm` |
-| Ex 21.19(3), p. 923 | bound on `f_x` ⇒ unique steady state, globally stable | uniqueness `exercise_21_19_3_unique`, `unifiedTrap_locus_deriv`; global: `exercise_21_19_3_global` conditional on `unifiedTrap_CooperativeConvergence` (deferred, decision 6; definition `unifiedTrap_CooperativeConvergenceFor`; proved instance `unifiedTrap_cooperativeConvergence_fx_zero`) |
+| Ex 21.19(3), p. 923 | bound on `f_x` ⇒ unique steady state, globally stable | uniqueness `exercise_21_19_3_unique`, `unifiedTrap_locus_deriv`; global: `exercise_21_19_3_global_unconditional`; planar cooperative convergence (Hirsch) proved as `unifiedTrap_CooperativeConvergence_holds` (definitions `unifiedTrap_CooperativeConvergence`, `unifiedTrap_CooperativeConvergenceFor`; helpers `unifiedTrap_cooperative_quadrant_invariant`, `unifiedTrap_cooperative_eventual_sign`) |
 | Ex 21.19(4), p. 923 | parameterised multiplicity example | `exercise_21_19_4`, `unifiedTrap_example_F_deriv`, `unifiedTrap_example_G_deriv` |

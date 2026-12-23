@@ -16,3 +16,4 @@ import AcemogluDevelopmentTraps.Benabou
 import AcemogluDevelopmentTraps.BanerjeeNewman
 import AcemogluDevelopmentTraps.HumanCapitalMatching
 import AcemogluDevelopmentTraps.UnifiedTrap
+import AcemogluDevelopmentTraps.CooperativeConvergence
