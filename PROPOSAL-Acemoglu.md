@@ -268,3 +268,14 @@ Fubini-extension LLN.
 4. **Cadence:** item by item without asking inside a tier; **ask after tier A**, and before starting
    B4 (the longest item).
 
+
+### Status
+
+Tier A done 2026-12-24 (179 theorems; library total 5,679), one commit per item on stacked
+branches: A3 (Hurwitz stability, Solow), A6 (Hirsch, DevelopmentTraps), A1–A2 (Peano, Kamke,
+DifferentialEquations), A4–A5 (Armington stability for every J, Prop 19.3 existence iff solvency,
+TradeAndGrowth), A7 (TVC necessity with the costate a value supergradient, OptimalControl), A8
+(Props 23.10–23.11 refuted in Lean, Prop 22.23 linked to §22.6, Thm C.5 attainment, step-by-step
+existence by Kakutani). Left open from tier A: the Euler costate as a value supergradient (an
+envelope theorem), Kamke on an open `X × D`, κ = 0 in Ch 14, Prop 23.8 (no game object). Next:
+tier B, starting with B1.
