@@ -44,7 +44,7 @@ theorem and Ramsey's undiscounted bliss criterion are not claimed as completed.
 ## Acemoglu, *Introduction to Modern Economic Growth*
 
 A chapter-by-chapter formalization of Acemoglu's textbook, covering every chapter and appendix
-with formal content (5,679 theorems), is in [`Acemoglu/`](PROPOSAL-Acemoglu.md): one independent Lake project per chapter
+with formal content (5,715 theorems), is in [`Acemoglu/`](PROPOSAL-Acemoglu.md): one independent Lake project per chapter
 (`Acemoglu/<Project>`, library `Acemoglu<Project>`, namespace `Acemoglu.<Project>`),
 built on the three projects above and on the other LeanEconomics repositories as
 Lake dependencies. Each project's `docs/source-map.md` maps every numbered result
@@ -56,7 +56,7 @@ book are in [PROPOSAL-Acemoglu.md](PROPOSAL-Acemoglu.md).
 | --- | --- | --- |
 | 1 | (none: no formal content) | — |
 | A | [RealAnalysis](Acemoglu/RealAnalysis/README.md) | 250 theorems: metric and topological spaces, compactness, product topologies, hemicontinuity and Berge's theorem, Kakutani and Brouwer, one- and several-variable calculus, separating hyperplanes, the Slater saddle point and Kuhn–Tucker with nonnegative multipliers; 28 printed statements corrected |
-| B | [DifferentialEquations](Acemoglu/DifferentialEquations/README.md) | 156 theorems: the integral theorems and a corrected Leibniz rule, linear differential equations and the state-transition matrix, local stability, Picard–Lindelöf on compact intervals, Peano's theorem, continuous dependence (Lipschitz and Kamke), linear difference equations; Grobman–Hartman stated with proved instances; 13 printed statements corrected |
+| B | [DifferentialEquations](Acemoglu/DifferentialEquations/README.md) | 192 theorems: the integral theorems and a corrected Leibniz rule, linear differential equations and the state-transition matrix, local stability, Picard–Lindelöf on compact intervals, Peano's theorem, continuous dependence (Lipschitz and Kamke) and differentiable dependence of the flow, linear difference equations; Grobman–Hartman stated with proved instances; 13 printed statements corrected |
 | C | [DynamicGames](Acemoglu/DynamicGames/README.md) | 171 theorems: dynamic games with a payoff-relevant state, SPE and MPE, the one-stage deviation principle, existence of Markov perfect equilibrium (Fink–Takahashi with Kakutani), punishment strategies with the worst SPE payoff attained (compactness), the folk theorem (refuted for three players; two-player and Nash-reversion versions proved), the repeated prisoners' dilemma and the common-pool game; 19 corrections and notes |
 | 2 | [Solow](Acemoglu/Solow/README.md) | 277 theorems: the book's statements of the Solow results built on SolowSwan and Uzawa, Euler's theorem, the case `f(0) > 0`, stability for maps with spectral radius below one and for Hurwitz linear and linearised systems in `ℝⁿ`, CES and its limits, Uzawa's theorem with corrected Corollary 2.4, comparative dynamics, exponential local stability for Hurwitz linearisations (Phase 2); 22 printed statements corrected |
 | 3–4 | [SolowData](Acemoglu/SolowData/README.md) | 192 theorems: growth accounting, the convergence equation, the algebra of growth-regression biases, the augmented Solow model with global stability for every positive solution, Mankiw–Romer–Weil forms, development accounting, Trefler's system, the Simon–Kremer model; 16 corrections and remarks |

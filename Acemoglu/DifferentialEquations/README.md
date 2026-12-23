@@ -23,7 +23,7 @@ dependence under uniqueness are proved in general (Phase 2); Grobman–Hartman i
 and proved in concrete instances, its general proof deferred. **13 corrections** to the printed text, most
 with a Lean counterexample, are in [corrections](docs/corrections.md); every numbered item and all
 ten exercises are located in the [source map](docs/source-map.md). The library contains
-**156 theorems**.
+**192 theorems**.
 
 * **IntegralsEigen** (§B.1–B.2, Exercise B.1): invertibility and determinants, diagonalisation with
   distinct real eigenvalues, Theorems B.1–B.3, Leibniz's rule (Theorem B.4, corrected, with a
@@ -41,6 +41,9 @@ ten exercises are located in the [source map](docs/source-map.md). The library c
 * **ODECompactness, PeanoExistence, KamkeContinuity** (Phase 2): Arzelà–Ascoli for uniformly
   Lipschitz curves, Peano's theorem in finite dimensions (Theorem B.12 and its systems form), and
   Kamke's continuous dependence when the unperturbed solution is unique (Theorem B.13).
+* **FlowDifferentiability** (Phase 2): the flow of a `C¹` field is `C¹` and strictly
+  differentiable in the initial condition, with derivative the solution of the variational
+  equation.
 * **DifferenceEquationsB** (§B.8, Exercises B.9–B.10): the scalar linear difference equation,
   systems with distinct eigenvalues (Theorem B.14), the general linear solution with the
   state-transition product (Theorem B.15, corrected), existence and uniqueness (Theorem B.16), the

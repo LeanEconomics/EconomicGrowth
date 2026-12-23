@@ -1,6 +1,6 @@
 {
-  "checked_at_utc": "2026-12-23T18:59:06.954573+00:00",
-  "theorems": 156,
+  "checked_at_utc": "2026-12-23T20:36:27.739546+00:00",
+  "theorems": 192,
   "module_theorems": {
     "AcemogluDifferentialEquations/IntegralsEigen.lean": 21,
     "AcemogluDifferentialEquations/LinearODE.lean": 36,
@@ -9,9 +9,10 @@
     "AcemogluDifferentialEquations/DifferenceEquationsB.lean": 17,
     "AcemogluDifferentialEquations/ODECompactness.lean": 6,
     "AcemogluDifferentialEquations/PeanoExistence.lean": 11,
-    "AcemogluDifferentialEquations/KamkeContinuity.lean": 14
+    "AcemogluDifferentialEquations/KamkeContinuity.lean": 14,
+    "AcemogluDifferentialEquations/FlowDifferentiability.lean": 36
   },
-  "audited_declarations": 173,
+  "audited_declarations": 213,
   "declarations": [
     {
       "name": "Acemoglu.DifferentialEquations.section_B_1_isUnit_iff_det_ne_zero",
@@ -877,6 +878,206 @@
       "name": "Acemoglu.DifferentialEquations.theorem_B_13_kamke_sqrt",
       "kind": "theorem",
       "module": "AcemogluDifferentialEquations/KamkeContinuity.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiffRetract",
+      "kind": "def",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiffRetract_of_norm_le",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiffRetract_norm_le",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiffRetract_dist_aux",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiffRetract_lipschitzWith",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiff_exists_bounded",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiff_gronwall",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiff_gronwallBound_le",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiff_gronwallBound_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiff_hasDerivWithinAt_apply",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiff_exists_tube",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiff_lip_ball",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiff_remainder_ball",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiff_tube",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiff_unique",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiff_linear_exists",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.odeFlow",
+      "kind": "def",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.odeFlow_spec",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.odeFlow_eqOn",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.variationalField",
+      "kind": "def",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.variationalFlow",
+      "kind": "def",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.variational_equation",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.variationalFlow_eqOn",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiff_core",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiff_lipschitz_near",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flow_exists_nhds",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flow_domain_isOpen",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flowDiff_near_tube",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flow_strict_estimate",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flow_hasStrictFDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flow_hasFDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flow_fderiv_eq",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flow_hasFDerivAt_uniform",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.variationalFlow_uniform_continuous",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flow_fderiv_continuousOn",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flow_contDiffAt_one",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flow_contDiffOn_one",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flow_linear_solution",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.flow_linear_fderiv",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
+    },
+    {
+      "name": "Acemoglu.DifferentialEquations.equation_B_20_flow_differentiable",
+      "kind": "theorem",
+      "module": "AcemogluDifferentialEquations/FlowDifferentiability.lean"
     }
   ],
   "full_build": "passed",
@@ -1750,6 +1951,206 @@
       "propext",
       "Classical.choice",
       "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiffRetract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiffRetract_of_norm_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiffRetract_norm_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiffRetract_dist_aux": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiffRetract_lipschitzWith": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiff_exists_bounded": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiff_gronwall": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiff_gronwallBound_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiff_gronwallBound_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiff_hasDerivWithinAt_apply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiff_exists_tube": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiff_lip_ball": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiff_remainder_ball": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiff_tube": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiff_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiff_linear_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.odeFlow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.odeFlow_spec": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.odeFlow_eqOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.variationalField": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.variationalFlow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.variational_equation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.variationalFlow_eqOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiff_core": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiff_lipschitz_near": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flow_exists_nhds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flow_domain_isOpen": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flowDiff_near_tube": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flow_strict_estimate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flow_hasStrictFDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flow_hasFDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flow_fderiv_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flow_hasFDerivAt_uniform": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.variationalFlow_uniform_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flow_fderiv_continuousOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flow_contDiffAt_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flow_contDiffOn_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flow_linear_solution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.flow_linear_fderiv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DifferentialEquations.equation_B_20_flow_differentiable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ]
   },
   "source_sha256": {
@@ -1761,15 +2162,16 @@
     "AcemogluDifferentialEquations/ODECompactness.lean": "0890fd5af9f8d4c16b27c059226ce3f4cb32eb4a70771465851088e7da279705",
     "AcemogluDifferentialEquations/PeanoExistence.lean": "c6ac12611a56d200c9614d112379859817c0d89978124958e9982e2fde100b82",
     "AcemogluDifferentialEquations/KamkeContinuity.lean": "cf72e381f5784911216528fa067b8f13da698b7e4fabed1701613377f7a92863",
-    "AcemogluDifferentialEquations.lean": "ba18d919e19e9d18afacac039cb3479769a96c8399d61b3b1d223c756c9e2bc0",
+    "AcemogluDifferentialEquations/FlowDifferentiability.lean": "842e8efe1e80cc6f85049f93ac3f229b40e838ec279752abbc9f36447f9eebf4",
+    "AcemogluDifferentialEquations.lean": "775f872ba3ebb4d61e663387491c0e7d6aaf9b573e354d04fbe1cdc4068df742",
     "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
     "lakefile.toml": "dafc4a3d07a3d00b3dd3954dbeee85312b296a26969d040f5b0aab0719d704bb",
     "lake-manifest.json": "d042842db0892dd255d0f1feca532b4b6646a24e1b4fa505e8fd94d69f276ebe",
-    "proof-manifest.json": "70ebe4514f732e295bcbe5618a7ab1124a9e75dc708875be1ccef6901b35c64b",
+    "proof-manifest.json": "fb9423d2c36c72e7dde5e20bcb4c608f6fe912c692a0d16573bab5e32d4b0f57",
     "scripts/verify.py": "b04c46a7dbcbf2c3fc54dfc3861895ed182e737f3f8eb1a293c808f304075cb9",
     "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
   },
-  "fresh_audit_sha256": "899755524b26e5aea4593cda12513bd24130363d8c7d7c68d270856a1f2dae39",
+  "fresh_audit_sha256": "b877b46583e90ecd2a58a3e9f4da185ca707d7f2c515a7ad9c02c84d9a49de51",
   "lean_toolchain": "leanprover/lean4:v4.34.0",
   "scope": "Acemoglu Appendix B (MS pp. 1160-1178): review of ordinary differential equations.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Appendix Chapter B"

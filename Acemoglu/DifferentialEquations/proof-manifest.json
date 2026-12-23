@@ -8,7 +8,8 @@
     "AcemogluDifferentialEquations/DifferenceEquationsB.lean",
     "AcemogluDifferentialEquations/ODECompactness.lean",
     "AcemogluDifferentialEquations/PeanoExistence.lean",
-    "AcemogluDifferentialEquations/KamkeContinuity.lean"
+    "AcemogluDifferentialEquations/KamkeContinuity.lean",
+    "AcemogluDifferentialEquations/FlowDifferentiability.lean"
   ],
   "theorem_counts": {
     "AcemogluDifferentialEquations/IntegralsEigen.lean": 21,
@@ -18,7 +19,8 @@
     "AcemogluDifferentialEquations/DifferenceEquationsB.lean": 17,
     "AcemogluDifferentialEquations/ODECompactness.lean": 6,
     "AcemogluDifferentialEquations/PeanoExistence.lean": 11,
-    "AcemogluDifferentialEquations/KamkeContinuity.lean": 14
+    "AcemogluDifferentialEquations/KamkeContinuity.lean": 14,
+    "AcemogluDifferentialEquations/FlowDifferentiability.lean": 36
   },
   "scope": "Acemoglu Appendix B (MS pp. 1160-1178): review of ordinary differential equations.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Appendix Chapter B"

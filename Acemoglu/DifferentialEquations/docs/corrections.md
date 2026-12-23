@@ -119,7 +119,9 @@ exist at every `t`), Lean assumes `a` continuous.
 
 - Theorem B.7 (Grobman–Hartman): stated precisely (`GrobmanHartmanConclusion`,
   `GrobmanHartmanStatement`) with two proved instances (`theorem_B_7_linear`, `theorem_B_7_tanh`);
-  the general proof is deferred.
+  the general proof is deferred. Differentiable dependence of the flow on initial conditions, an
+  ingredient of it, is proved (Phase 2) in `FlowDifferentiability` (`flow_hasStrictFDerivAt`,
+  `flow_contDiffAt_one`).
 - Theorem B.13 under Kamke's hypothesis is proved with state set the whole space; the variant with
   `g` continuous only on an open `X × D` (solutions kept in `X`) is not formalised.
 - Theorem B.5's "m-dimensional subspace" is proved in coordinates (`theorem_B_5_tendsto_zero_iff`),
