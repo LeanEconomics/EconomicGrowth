@@ -31,11 +31,11 @@ The results reuse Chapter 22 (`AcemogluPoliticalEconomy`). **27 corrections and 
   23.6(2) is false as printed.
 - The book's best responses in §23.5 are characterised by first- and local second-order
   conditions, which do not give best responses; Propositions 23.9, 23.12 and 23.14 need extra
-  conditions, and a numerical corner equilibrium suggests Propositions 23.10–23.11 fail for
-  `M > 1` (not a Lean theorem).
+  conditions, and a corner equilibrium (logistic distribution, proved exactly in Lean) shows
+  Propositions 23.10–23.11 fail for `M > 1`.
 
 Every numbered item and exercise is located in the [source map](docs/source-map.md). The library
-contains **250 theorems**.
+contains **265 theorems**.
 
 * **PoliticalRegimes** (§23.2, Exercises 23.2–23.4), **SclerosisModel**, **EntryBarrierWages**
   (§23.3.1–23.3.2, Exercises 23.1 and 23.5–23.7, 23.13).

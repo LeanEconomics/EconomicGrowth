@@ -21,3 +21,4 @@ import AcemogluPoliticalEconomy.Lobbying
 import AcemogluPoliticalEconomy.MedianVoterGrowth
 import AcemogluPoliticalEconomy.RedistributionExercises
 import AcemogluPoliticalEconomy.WeakStrongStates
+import AcemogluPoliticalEconomy.MedianVoterLink

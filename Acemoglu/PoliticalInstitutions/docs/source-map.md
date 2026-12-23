@@ -106,10 +106,10 @@ Departures from the book are in [corrections](corrections.md).
 | (23.54)–(23.55), p. 1077 | interior FOCs | `institutionsPersist_mpe_foc` |
 | Condition 23.3, p. 1077 | `min{φ^E_N f(0)ΔR, φ^E_D f(−η)ΔR} > 1` | hypotheses `hcondN`, `hcondD`; instances `institutionsPersist_exampleEconomy_condition`, `proposition_23_11_instance` |
 | (derived) value differences | `ΔV^E = θ_D − θ_N + (p_N − p_D)(ΔR + βΔV^E)` | `deFacto_value_diff`, `institutionsPersist_deltaV` |
-| Prop 23.10, p. 1077 | `φ_N = φ_D`: unique symmetric MPE, `p_D = p_N ∈ (0,1)` | `proposition_23_10` (characterisation), `proposition_23_10_unique` (among MPE with `ΔV^E ≥ 0`), `proposition_23_10_exists`, `proposition_23_10_instance`; sufficiency `institutionsPersist_mpe_of_foc` (Correction 20) |
+| Prop 23.10, p. 1077 | `φ_N = φ_D`: unique symmetric MPE, `p_D = p_N ∈ (0,1)` | corrected: `proposition_23_10` (characterisation), `proposition_23_10_unique` (among MPE with `ΔV^E ≥ 0`), `proposition_23_10_exists`, `proposition_23_10_instance`; sufficiency `institutionsPersist_mpe_of_foc`; printed false for `M > 1`: `proposition_23_10_printed_false` (`p_D ≠ p_N`), `proposition_23_10_printed_not_unique`, `proposition_23_10_corner_instance`, `institutionsPersist_corner_mpe` (Correction 20) |
 | (23.56)–(23.57), pp. 1077–1078 | `f[φMθ_N] = f[φMθ_D − η]`; `θ_D = θ_N + η/(φM)` | `proposition_23_10` (1st conjunct; equality of `p`s) |
 | p. 1078 (weak Pareto dominance) | citizens indifferent, elite better off starting in `N` | `institutionsPersist_pareto` |
-| Prop 23.11, p. 1079 | `φ_N > φ_D`: regime switching, `p_D < p_N`, both in `(0,1)` | `proposition_23_11` (with `ΔV^E ≥ 0`), `proposition_23_11_instance` (Correction 20) |
+| Prop 23.11, p. 1079 | `φ_N > φ_D`: regime switching, `p_D < p_N`, both in `(0,1)` | corrected: `proposition_23_11` (with `ΔV^E ≥ 0`), `proposition_23_11_instance`; printed false for `M > 1`: `proposition_23_11_printed_false` (`p_D = 5/9 > p_N = 2/7`), `proposition_23_11_corner_instance` (Correction 20) |
 | Prop 23.12, (23.58)–(23.59), p. 1080 | absorbing democracy `p_D = 0` | `proposition_23_12` (extra global hypotheses; Correction 21), `proposition_23_12_instance` |
 | p. 1080 remark | with (23.59) the `p_D = p_N` equilibrium may coexist | not formalised separately (follows from `proposition_23_10_exists` when its hypotheses also hold) |
 | (23.60), p. 1080 | `ΔV^E = η/(φM)` | `proposition_23_10` (last conjunct), `proposition_23_10_exists` |

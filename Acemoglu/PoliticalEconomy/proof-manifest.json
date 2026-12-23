@@ -19,7 +19,8 @@
     "AcemogluPoliticalEconomy/Lobbying.lean",
     "AcemogluPoliticalEconomy/MedianVoterGrowth.lean",
     "AcemogluPoliticalEconomy/RedistributionExercises.lean",
-    "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    "AcemogluPoliticalEconomy/WeakStrongStates.lean",
+    "AcemogluPoliticalEconomy/MedianVoterLink.lean"
   ],
   "theorem_counts": {
     "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean": 24,
@@ -40,7 +41,8 @@
     "AcemogluPoliticalEconomy/Lobbying.lean": 8,
     "AcemogluPoliticalEconomy/MedianVoterGrowth.lean": 21,
     "AcemogluPoliticalEconomy/RedistributionExercises.lean": 15,
-    "AcemogluPoliticalEconomy/WeakStrongStates.lean": 31
+    "AcemogluPoliticalEconomy/WeakStrongStates.lean": 31,
+    "AcemogluPoliticalEconomy/MedianVoterLink.lean": 14
   },
   "scope": "Acemoglu Chapter 22 (MS pp. 931-1021): institutions, political economy and growth.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 22"

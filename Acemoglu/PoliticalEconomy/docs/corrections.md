@@ -209,9 +209,12 @@ the [source map](source-map.md).
 - Prop 22.18 differentiability (correction 13(c)): not true in the generality stated; a
   Benveniste–Scheinkman argument in own capital would need differentiable `U`, `f` and an interior
   policy, and was not attempted.
-- Proving that the median voter's ideal tax is the unique MPE outcome (Prop 22.23) and the appeals
-  to Theorems 22.2/22.4/22.5/22.6 in Prop 22.23 and Ex 22.35(4) are not connected to the §22.6
-  results in this library. Here only the single-crossing and ideal-point facts are proved.
+- Prop 22.23 and Ex 22.35(4) are connected to §22.6 for a finite odd electorate (Phase 2:
+  `proposition_22_23_medianVoter`, `proposition_22_23_medianVoter_cd`,
+  `exercise_22_35_4_medianVoter`). The MPE is identified with the period-by-period Condorcet winner
+  (the continuation value does not depend on the current vote), not built as a game object. For
+  general `f`, unique ideal taxes are a hypothesis (Ex 22.33(1): `Ṽ` need not be quasi-concave);
+  for Cobb–Douglas they are proved.
 - Ex 22.31(1) comparative statics in `k` and `λ`, Ex 22.31(2)–(3), Ex 22.35(5), Ex 22.15(4):
   discursive or multidimensional voting; not formalised.
 - (22.50) as a full recursive value function is not built; only its investment part (which is all

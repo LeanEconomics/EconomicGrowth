@@ -107,11 +107,10 @@ located in the [source map](source-map.md).
    `L > L̄`. Corrected: `exercise_23_16_1`, `proposition_23_9`, `exercise_23_16_2` (`L > L̄` and
    `ΔV^E ≥ 0`). No counterexample (equality case and `ΔV^E < 0` case open).
 20. **Props 23.10 and 23.11 (pp. 1077, 1079): uniqueness / `p_D = p_N` / `p_D < p_N` for "any"
-   symmetric MPE — false as printed for `M > 1` (numerical evidence).** The proof's step "Condition
+   symmetric MPE — false as printed for `M > 1`.** The proof's step "Condition
    23.3 implies `θ^E_D = θ^E_N = 0` cannot be part of an equilibrium" assumes `ΔR + βΔV^E ≥ ΔR`.
-   With `ΔV^E < 0` there can be a *corner* symmetric MPE: `θ^E_N = 0`, `θ^E_D > 0`. Numerical
-   counterexample (found numerically and checked by value iteration and a grid search over
-   deviations; numerical evidence, not a Lean theorem): `F` normal with mean `0.5`, s.d. `1`
+   With `ΔV^E < 0` there can be a *corner* symmetric MPE: `θ^E_N = 0`, `θ^E_D > 0`. A first
+   numerical example (value iteration and a grid search over deviations): `F` normal with mean `0.5`, s.d. `1`
    (truncate far below to meet the bounded-support assumption; nothing changes), `φ^E_N = φ^E_D =
    0.5`, `M = 5`, `η = 0.1`, `β = 0.99`, `ΔR = 6.25`, `θ^C = 0` (citizens' condition holds for small
    `Δw`). Condition 23.3 holds (`1.100`, `1.041`); the elite's deviations gain nothing in either
@@ -120,8 +119,17 @@ located in the [source map](source-map.md).
    (Prop 23.11's "`p_D < p_N`" fails). Lean: the corrected statements restrict to MPE with `ΔV^E ≥
    0` (`proposition_23_10`, `proposition_23_10_unique`, `proposition_23_11`); existence is proved
    (`proposition_23_10_exists`, with instances `proposition_23_10_instance`,
-   `proposition_23_11_instance`). The counterexample is numerical only (normal CDF), not a Lean
-   theorem.
+   `proposition_23_11_instance`). Lean counterexample (Phase 2): logistic `F` shifted by `log(5/2)`,
+   `φ^E = 1`, `M = 50`, `η = log(51/50)`, `β = 9/10`, `ΔR = 77/15 − (9/500) log(17/5)`, all
+   inequalities proved exactly. It is a corner symmetric MPE with `θ^E_N = θ^C = 0`,
+   `θ^E_D = log(17/5)/50`, `ΔV^E < 0`, `p_N = 2/7`, `p_D = 4/7`, satisfying the shape assumptions,
+   Condition 23.3 and the citizens' global condition (`proposition_23_10_corner_instance`,
+   `proposition_23_10_printed_false`). The interior MPE of `proposition_23_10_exists` also exists
+   in the same economy, so the MPE is not unique (`proposition_23_10_printed_not_unique`). With
+   `φ^E_N = 245/243 > φ^E_D = 1` a corner MPE has `p_D = 5/9 > p_N = 2/7`
+   (`proposition_23_11_corner_instance`, `proposition_23_11_printed_false`). Sufficient conditions
+   for a corner MPE: `institutionsPersist_corner_mpe`. The refuted statements quantify only over MPE
+   with `θ^C = 0` and include the citizens' condition, so the refutation is of a weaker claim.
 21. **Prop 23.12 (p. 1080).** Printed hypotheses (23.58)–(23.59) only. Missing: (a) the elite's
    marginal benefit at its deviation point `φ^E_N(M − 1)θ̄` is `≥ 1` (otherwise (23.58) may pick a
    local minimum or a non-global maximum); (b) no single elite gains from a large investment in
@@ -188,8 +196,7 @@ located in the [source map](source-map.md).
   in `ΔR, β, M` (only monotonicity in `B`). Numerically it does in the logistic example.
 * Existence for Prop 23.11 in general (`φ_N > φ_D`) is not proved (needs a fixed point in `ΔV^E`); a
   concrete MPE is exhibited (`proposition_23_11_instance`).
-* Lean counterexamples for Corrections 18–4 (they need concrete non-concave CDF computations);
-  Correction 20 is established numerically only.
+* Lean counterexamples for Corrections 18–4 (they need concrete non-concave CDF computations).
 * Reuse: `AcemogluDynamicGames` / Miao `DynamicGames` were not imported: the game has a continuum of
   actions and an i.i.d. continuous shock, so the finite-game MPE existence and one-stage deviation
   theorems do not apply; the MPE is defined directly in its one-stage deviation (Bellman) form, as

@@ -44,7 +44,7 @@ theorem and Ramsey's undiscounted bliss criterion are not claimed as completed.
 ## Acemoglu, *Introduction to Modern Economic Growth*
 
 A chapter-by-chapter formalization of Acemoglu's textbook, covering every chapter and appendix
-with formal content (5,593 theorems), is in [`Acemoglu/`](PROPOSAL-Acemoglu.md): one independent Lake project per chapter
+with formal content (5,622 theorems), is in [`Acemoglu/`](PROPOSAL-Acemoglu.md): one independent Lake project per chapter
 (`Acemoglu/<Project>`, library `Acemoglu<Project>`, namespace `Acemoglu.<Project>`),
 built on the three projects above and on the other LeanEconomics repositories as
 Lake dependencies. Each project's `docs/source-map.md` maps every numbered result
@@ -77,8 +77,8 @@ book are in [PROPOSAL-Acemoglu.md](PROPOSAL-Acemoglu.md).
 | 19 | [TradeAndGrowth](Acemoglu/TradeAndGrowth/README.md) | 278 theorems: the integrated world as one Ramsey economy and international capital flows (transition path exists iff every country is solvent), the Heckscher–Ohlin world, the Acemoglu–Ventura AK Armington model, globally stable for any number of countries, the product cycle, trade with endogenous technical change, and learning by doing; 27 corrections and notes |
 | 20 | [StructuralChange](Acemoglu/StructuralChange/README.md) | 334 theorems: the Kongsamut–Rebelo–Xie demand-side model, capital deepening and the Acemoglu–Guerrieri supply-side model with its non-balanced growth path, and Matsuyama’s agricultural-productivity model in closed, open and expanding-variety versions; 21 corrections and notes |
 | 21 | [DevelopmentTraps](Acemoglu/DevelopmentTraps/README.md) | 330 theorems: financial development, Malthus and the demographic transition (trap condition corrected), surplus labour, community enforcement, the dual-economy LP, distance to the frontier, the big push, Galor–Zeira, Bénabou, and the unified reduced form with local stability; 32 corrections and notes |
-| 22 | [PoliticalEconomy](Acemoglu/PoliticalEconomy/README.md) | 393 theorems: distributional conflict and taxation, oligarchy versus democracy with SPE and MPE of the tax game, inefficient institutions and state capacity, Arrow’s theorem, the median voter, Downsian competition, probabilistic voting and lobbying, redistribution and growth, weak and strong states; 38 corrections and notes |
-| 23 | [PoliticalInstitutions](Acemoglu/PoliticalInstitutions/README.md) | 250 theorems: political regimes and policy, oligarchy with entry barriers and sclerosis, oligarchy versus democracy and regime dynamics, de jure and de facto power with the persistence of institutions, captured democracy, democratisation; 27 corrections and notes |
+| 22 | [PoliticalEconomy](Acemoglu/PoliticalEconomy/README.md) | 407 theorems: distributional conflict and taxation, oligarchy versus democracy with SPE and MPE of the tax game, inefficient institutions and state capacity, Arrow’s theorem, the median voter, Downsian competition, probabilistic voting and lobbying, redistribution and growth with the median voter deciding, weak and strong states; 38 corrections and notes |
+| 23 | [PoliticalInstitutions](Acemoglu/PoliticalInstitutions/README.md) | 265 theorems: political regimes and policy, oligarchy with entry barriers and sclerosis, oligarchy versus democracy and regime dynamics, de jure and de facto power with the persistence of institutions (a corner equilibrium refuting Props 23.10–23.11), captured democracy, democratisation; 27 corrections and notes |
 
 ## Build and verify
 

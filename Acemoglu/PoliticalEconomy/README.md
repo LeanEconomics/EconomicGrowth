@@ -38,7 +38,7 @@ with a Lean counterexample. Among them:
   Exercise 22.22(2) fails under unanimous voting.
 
 Every numbered item and exercise is located in the [source map](docs/source-map.md). The library
-contains **393 theorems**.
+contains **407 theorems**.
 
 * **TaxGrowthCobbDouglas**, **TaxGrowthRomer**, **TaxGrowthBaseline** (§22.2, Exercises
   22.1–22.3).

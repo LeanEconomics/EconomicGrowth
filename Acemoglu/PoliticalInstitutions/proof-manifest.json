@@ -12,7 +12,8 @@
     "AcemogluPoliticalInstitutions/PersistenceEquilibrium.lean",
     "AcemogluPoliticalInstitutions/PersistenceComparativeStatics.lean",
     "AcemogluPoliticalInstitutions/CapturedDemocracy.lean",
-    "AcemogluPoliticalInstitutions/Democratisation.lean"
+    "AcemogluPoliticalInstitutions/Democratisation.lean",
+    "AcemogluPoliticalInstitutions/PersistenceCounterexample.lean"
   ],
   "theorem_counts": {
     "AcemogluPoliticalInstitutions/PoliticalRegimes.lean": 19,
@@ -26,7 +27,8 @@
     "AcemogluPoliticalInstitutions/PersistenceEquilibrium.lean": 31,
     "AcemogluPoliticalInstitutions/PersistenceComparativeStatics.lean": 14,
     "AcemogluPoliticalInstitutions/CapturedDemocracy.lean": 6,
-    "AcemogluPoliticalInstitutions/Democratisation.lean": 12
+    "AcemogluPoliticalInstitutions/Democratisation.lean": 12,
+    "AcemogluPoliticalInstitutions/PersistenceCounterexample.lean": 15
   },
   "scope": "Acemoglu Chapter 23 (MS pp. 1023-1094): political institutions and economic growth.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 23"

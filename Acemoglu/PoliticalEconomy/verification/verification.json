@@ -1,6 +1,6 @@
 {
-  "checked_at_utc": "2026-12-23T10:31:08.966917+00:00",
-  "theorems": 393,
+  "checked_at_utc": "2026-12-23T19:21:02.670211+00:00",
+  "theorems": 407,
   "module_theorems": {
     "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean": 24,
     "AcemogluPoliticalEconomy/TaxGrowthRomer.lean": 3,
@@ -20,9 +20,10 @@
     "AcemogluPoliticalEconomy/Lobbying.lean": 8,
     "AcemogluPoliticalEconomy/MedianVoterGrowth.lean": 21,
     "AcemogluPoliticalEconomy/RedistributionExercises.lean": 15,
-    "AcemogluPoliticalEconomy/WeakStrongStates.lean": 31
+    "AcemogluPoliticalEconomy/WeakStrongStates.lean": 31,
+    "AcemogluPoliticalEconomy/MedianVoterLink.lean": 14
   },
-  "audited_declarations": 536,
+  "audited_declarations": 551,
   "declarations": [
     {
       "name": "Acemoglu.PoliticalEconomy.taxGrowth_G",
@@ -2703,6 +2704,81 @@
       "name": "Acemoglu.PoliticalEconomy.exercise_22_36_3",
       "kind": "theorem",
       "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoterLink_strictConcave_between",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterLink.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoterLink_singlePeaked_of_strictConcave",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterLink.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoterLink_condorcet_unique",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterLink.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoterLink_median_neg",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterLink.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoterLink_median_antitone",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterLink.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_23_medianVoter",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterLink.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoterLink_J_continuousOn",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterLink.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoterLink_J_exists_max",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterLink.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_35_4_medianVoter",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterLink.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoterLink_peak",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/MedianVoterLink.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoterLink_chi_unique",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterLink.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoterLink_cd_Vt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterLink.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoterLink_cd_unique",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterLink.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoterLink_cd_tax",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterLink.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_23_medianVoter_cd",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterLink.lean"
     }
   ],
   "full_build": "passed",
@@ -5265,6 +5341,81 @@
       "propext",
       "Classical.choice",
       "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoterLink_strictConcave_between": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoterLink_singlePeaked_of_strictConcave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoterLink_condorcet_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoterLink_median_neg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoterLink_median_antitone": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_23_medianVoter": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoterLink_J_continuousOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoterLink_J_exists_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_35_4_medianVoter": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoterLink_peak": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoterLink_chi_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoterLink_cd_Vt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoterLink_cd_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoterLink_cd_tax": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_23_medianVoter_cd": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ]
   },
   "source_sha256": {
@@ -5287,15 +5438,16 @@
     "AcemogluPoliticalEconomy/MedianVoterGrowth.lean": "69e92a10683a751e5d2a198a20e275272b305c1690a5195dd89dbba21f6764d1",
     "AcemogluPoliticalEconomy/RedistributionExercises.lean": "880435e4bcec7f65a4eb5584ac65a9618d32a5300fa31b7a49e367150b43e336",
     "AcemogluPoliticalEconomy/WeakStrongStates.lean": "a0b2b665af319bf9820020529dac219bda891b99a46dfcf4eecff1d25ea5a80d",
-    "AcemogluPoliticalEconomy.lean": "6e65cc25b2ab2109edee8855d6ef705f5f4e311412cd3da9aa8341bd9b4e9d83",
+    "AcemogluPoliticalEconomy/MedianVoterLink.lean": "98e2f1ba88b376f96ffda529695f8ac21479e7508deb197c1d9ad8a008189b9e",
+    "AcemogluPoliticalEconomy.lean": "678e1f09718c24f898054005f7b0028f1ab2d3996acd2094497d9e23086825e1",
     "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
     "lakefile.toml": "f62e324a3ecec259062be6709f3da56137aea82c8506f801989dc39ecb0f200e",
     "lake-manifest.json": "73db6b77c7f34dd3e1d648b1f57c28b72dff0eb436c44c5f99b5e7fe772686de",
-    "proof-manifest.json": "09e8fb985e632aa6503eed351e56ecfc3e52abda75a29b01597bd86f15ee48aa",
+    "proof-manifest.json": "44ffdb6f1f50659cfe7e47031adc514c74b7fe35a3c1586d304402746579d965",
     "scripts/verify.py": "1ea0a1ad8a6eeadc58e13b9b60f4c0b12cfb69b14c8856dc8098ced3bd32ad33",
     "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
   },
-  "fresh_audit_sha256": "fb0a835e08882281dbce21b00e6afb32c032c02aa6bdad0d831f302422ce8303",
+  "fresh_audit_sha256": "c717033473923ca9ede35dba529aa88d8580c4019564beb7a9980776e8539ba0",
   "lean_toolchain": "leanprover/lean4:v4.34.0",
   "scope": "Acemoglu Chapter 22 (MS pp. 931-1021): institutions, political economy and growth.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 22"
