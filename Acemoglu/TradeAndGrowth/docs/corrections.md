@@ -52,8 +52,11 @@ from other projects are qualified. Every book item is located in the [source map
 11. **Prop 19.3, p. 756 (missing hypothesis).** "There exists a unique equilibrium path" from
     any initial wealth distribution: existence needs every country solvent, `w₀_j + H > 0` with `H`
     the world's discounted wage integral (human wealth), since `c_j = λ_jc̄` with `λ_j = (w₀_j +
-    H)/(k(0) + H) > 0`. The book omits it. Formalised only in its steady-state form
-    (`proposition_19_2_needs_solvency`); the general existence theorem is deferred (below).
+    H)/(k(0) + H) > 0`. The book omits it. Lean (Phase 2): existence under solvency
+    `proposition_19_3_exists`, necessity `proposition_19_3_needs_solvency`, so existence iff
+    solvency `proposition_19_3_exists_iff` (`H = capitalFlows_humanWealth` along the saddle path);
+    positive initial wealth suffices `proposition_19_3_exists_of_pos`; steady-state form
+    `proposition_19_2_needs_solvency`.
 12. **Exercise 19.10 (2), p. 803 (note).** "derive the equivalent of Proposition 19.4" — in §19.3
     the relevant result is Proposition 19.7 (`exercise_19_10_2`: `p^K = ρ + δ + θg`).
 13. **p. 780, consumption technology.** Printed `C = χ K^C^{(1−τ)(1−γ)} L^{(1−τ)γ}
@@ -146,24 +149,11 @@ from other projects are qualified. Every book item is located in the [source map
 
 ## Not formalised and limitations
 
-* **Existence of the Prop 19.3 transition path (deferred; non-vacuity covered by
-  `proposition_19_3_instance`).** The world saddle path exists (Ch 8 `proposition_8_7`), but the
-  country allocations need the lifetime budget: `c_j = λ_jc̄` with `λ_j = (w₀_j + H)/(k(0) + H)`, `H
-  = ∫_0^∞ e^{−∫(r−g−n)}w`, which requires integrability of the discounted wage (exponential decay of
-  the discount factor) and gluing the paths at `t = 0` for the two-sided derivatives used in the
-  equilibrium fields. It also needs a solvency hypothesis `w₀_j + H > 0` that the book omits (its
-  steady-state shadow is correction 2).
 * Ex 19.4 (2) full constrained dynamics; Ex 19.6 Feldstein–Horioka extension; Ex 19.9 dynamics
   beyond the characterisation; Ex 19.10 (3); Ex 19.3 (3); Ex 19.5; §19.2.2 — discursive, empirical
   or open-ended.
 * Prop 19.2's "output ... per capita grow at the rate `g`": only output per capita is stated
   (consumption per capita `A_je^{gt}c_j` is the same computation).
-- Global stability for J ≥ 3 (both AK and general model): stated as `armingtonGlobalStability` /
-  `armingtonGeneralGlobalStability`, proved for J = 2; deferred under decision 6. The Lyapunov
-  function `Σ s_j* log r_j` (strictly decreasing off the SS, bounded below) is proved for every J in
-  the AK model; turning it into convergence needs a LaSalle/compactness argument (or a quantitative
-  bound V̇ ≤ −c(V−V*)). For the general model the same Lyapunov function does not obviously work
-  (weights e_j differ); a max/min-consensus argument would.
 - Stability theorems assume the rental rates are differentiable in t (the book differentiates along
   the path); they are smooth functions of the capital stocks but this was not proved.
 - (19.42): human wealth is characterised by `Ḣ = iH − w` plus `e^{−ρt}H/(p^C C) → 0`, not by the

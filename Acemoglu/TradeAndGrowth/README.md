@@ -21,10 +21,10 @@ The chapter's models, all formalised here:
   19.13–19.14 on Chapter 13's lab-equipment model), and **learning by doing** (§19.7, Propositions
   19.15–19.16).
 
-Two results are stated precisely, with proved instances, and their general proofs are deferred:
-existence of the transition path in Proposition 19.3 (instances: a world starting at its steady
-state, and a two-country Cobb–Douglas case), and global stability of the Acemoglu–Ventura model
-for three or more countries (proved for two countries).
+Phase 2 proved the two results the first pass deferred: existence of the transition path in
+Proposition 19.3, exactly when every country is solvent, and global stability of the
+Acemoglu–Ventura model (AK and general) for any number of countries, by a max/min consensus
+argument on growth rates.
 
 The results reuse Chapter 8 (the neoclassical growth model), Chapter 11 (the AK model), Chapter 13
 (the lab-equipment model), the repository's RamseyCassKoopmans project, and Obstfeld and Rogoff's
@@ -42,7 +42,7 @@ counterexample. Among them:
   delaying trade does matter at the opening date.
 
 Every numbered item and exercise is located in the [source map](docs/source-map.md). The library
-contains **254 theorems**.
+contains **278 theorems**.
 
 * **CapitalFlows** (§19.1–19.2, Exercises 19.1–19.7), **HeckscherOhlin** (§19.3, Exercises
   19.8–19.10).
