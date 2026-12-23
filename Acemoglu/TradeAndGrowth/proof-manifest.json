@@ -1,0 +1,29 @@
+{
+  "library": "AcemogluTradeAndGrowth",
+  "modules": [
+    "AcemogluTradeAndGrowth/CapitalFlows.lean",
+    "AcemogluTradeAndGrowth/HeckscherOhlin.lean",
+    "AcemogluTradeAndGrowth/ArmingtonHousehold.lean",
+    "AcemogluTradeAndGrowth/ArmingtonPrices.lean",
+    "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean",
+    "AcemogluTradeAndGrowth/ArmingtonStability.lean",
+    "AcemogluTradeAndGrowth/ArmingtonExercises.lean",
+    "AcemogluTradeAndGrowth/ProductCycle.lean",
+    "AcemogluTradeAndGrowth/TradeInnovation.lean",
+    "AcemogluTradeAndGrowth/LearningByDoing.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluTradeAndGrowth/CapitalFlows.lean": 47,
+    "AcemogluTradeAndGrowth/HeckscherOhlin.lean": 22,
+    "AcemogluTradeAndGrowth/ArmingtonHousehold.lean": 16,
+    "AcemogluTradeAndGrowth/ArmingtonPrices.lean": 14,
+    "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean": 27,
+    "AcemogluTradeAndGrowth/ArmingtonStability.lean": 21,
+    "AcemogluTradeAndGrowth/ArmingtonExercises.lean": 17,
+    "AcemogluTradeAndGrowth/ProductCycle.lean": 28,
+    "AcemogluTradeAndGrowth/TradeInnovation.lean": 14,
+    "AcemogluTradeAndGrowth/LearningByDoing.lean": 48
+  },
+  "scope": "Acemoglu Chapter 19 (MS pp. 751-800): trade and growth.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 19"
+}

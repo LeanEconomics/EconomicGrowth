@@ -1,0 +1,3410 @@
+{
+  "checked_at_utc": "2026-12-23T06:28:54.433424+00:00",
+  "theorems": 254,
+  "module_theorems": {
+    "AcemogluTradeAndGrowth/CapitalFlows.lean": 47,
+    "AcemogluTradeAndGrowth/HeckscherOhlin.lean": 22,
+    "AcemogluTradeAndGrowth/ArmingtonHousehold.lean": 16,
+    "AcemogluTradeAndGrowth/ArmingtonPrices.lean": 14,
+    "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean": 27,
+    "AcemogluTradeAndGrowth/ArmingtonStability.lean": 21,
+    "AcemogluTradeAndGrowth/ArmingtonExercises.lean": 17,
+    "AcemogluTradeAndGrowth/ProductCycle.lean": 28,
+    "AcemogluTradeAndGrowth/TradeInnovation.lean": 14,
+    "AcemogluTradeAndGrowth/LearningByDoing.lean": 48
+  },
+  "audited_declarations": 336,
+  "declarations": [
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_scale_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_level_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_4",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_2",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_6",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_tangent",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_firm_iff",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_const_of_deriv_zero",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_eq_of_const_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium",
+      "kind": "structure",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.mk",
+      "kind": "constructor",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.rcont",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.kpos",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.firm",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.capital",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.assets",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.cpos",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.ccont",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.euler",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.npg",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.tvc",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.clear",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.init",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_Stationary",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_nfa_zero",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_concave",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_discount_const",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_2",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_2_exists",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_2_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_2_printed_false_instance",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_2_needs_solvency",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_2",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_4",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_4_needs_zero_assets",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_7",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_forced_upper",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_forced_limit",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_average",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_average_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_marginal_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_household",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_common",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_world",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_euler_ratio",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_3",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_3_instance",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_3_instance_cobbDouglas",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_3_1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_3_2",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_3_4",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_initial_capital",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.corollary_19_1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.capitalFlows_stationary_rate",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_2_heterogeneous_1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_2_heterogeneous_2",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_2_heterogeneous_3",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_2_heterogeneous_3_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_4_1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_4_2",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_6",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/CapitalFlows.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_conditional_fpe",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_15",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_wage_pos",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_5_ratio",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium",
+      "kind": "structure",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.mk",
+      "kind": "constructor",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.pcont",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.kpos",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.xKpos",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.xLpos",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.focK",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.focL",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.trade",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.capital",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.cpos",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.ccont",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.euler",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.tvc",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.clearL",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.clearK",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_Stationary",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_5",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_budget",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_household",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_6",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_6_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_stationary_price",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_7",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_7_exists",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_perA",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_rpow_scale",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.heckscherOhlin_world",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_8",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_9",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_9_medium_run",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_9_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_8",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_9",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_10_1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_10_2",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/HeckscherOhlin.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_ratio_ode",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_wealth_ratio_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_30",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_12_budget",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_12_costate",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_12_euler_of_costate",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_12_tvc",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_12",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_30_optimal",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_total_wealth_ratio_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_42",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_16",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_human_wealth",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_44",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_return_investment_units",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_general_capital_growth",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonHousehold.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armingtonChi",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/ArmingtonPrices.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armingtonChi_pos",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonPrices.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_div_rpow",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonPrices.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_11",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonPrices.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_11_investment",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonPrices.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_32",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonPrices.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_ces_two_country",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonPrices.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_11_ces",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonPrices.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_31",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonPrices.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_13_1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonPrices.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_13_2",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonPrices.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_cobbDouglas3_cost",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonPrices.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_41",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonPrices.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_consumption_technology_printed",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/ArmingtonPrices.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_consumption_technology_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonPrices.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_relative_investment_price",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonPrices.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.ArmingtonWorld",
+      "kind": "structure",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.ArmingtonWorld.mk",
+      "kind": "constructor",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.ArmingtonWorld.K_pos",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.ArmingtonWorld.r_pos",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.ArmingtonWorld.law",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.ArmingtonWorld.trade",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armingtonAKGrowth",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armingtonF",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armingtonSteadyRate",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_exp_solution",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_world_income_pos",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_world_normalisation",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_steady_state_characterisation",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_steady_state_path",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armingtonF_strictAntiOn",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armingtonF_continuousOn",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armingtonF_root_exists",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_37",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_38",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_steady_rate_growth",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_steady_rate_share",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_36",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_39",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_ak_steady_state_path",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_ak_steady_state_characterisation",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_10",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_15_1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_40",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_15_3",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armingtonGeneralIncome",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_general_wage",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_46",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_46_printed",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_46_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_11",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_17",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_12",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_18",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_deriv_zero_of_eventually_const",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_trade_rpow",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_log_derivative_identities",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_world_growth_weighted",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_lyapunov_term",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_14_lyapunov",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_lyapunov_lower_bound",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_growth_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_rpow_tau_lower",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_gap_decay",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_gap_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_two_gap_algebra",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_two_bracket",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armingtonGlobalStability",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_global_stability_two",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_10_stability_two",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_14_two",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_general_income_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_general_log_derivative_identities",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_general_two_gap_algebra",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armingtonGeneralGlobalStability",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_general_global_stability_two",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_18_stability_two",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonStability.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_exponent_lt",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_19_4",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_19_4_lower",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_two_rpow_inv",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_19_1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_consumption_from_capital",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armington_symmetric_world_path",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_19_2_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_20_law",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_20",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_20_printed",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_20_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.armingtonF_strictMonoOn",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_21",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_22_1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_23_2_profit",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_23_2_labour",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_23_3",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ArmingtonExercises.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_rpow_neg_eq_iff",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_ces",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_49",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_omega",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_phi",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.ProductCycleEqm",
+      "kind": "structure",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.ProductCycleEqm.mk",
+      "kind": "constructor",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.ProductCycleEqm.ws_pos",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.ProductCycleEqm.wage_order",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.ProductCycleEqm.share_pos",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.ProductCycleEqm.share_le",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.ProductCycleEqm.equalize",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.ProductCycleEqm.demand",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_omega_lt_one_iff",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_phi_spec",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_phi_lt_one_iff",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_static",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_51",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_exists",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_figure_19_1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_const_ode",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_share_path",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_52",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_imitation_ode_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_53",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_monopoly_price",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_23_1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_24_gap",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_gap_mono_eta",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_priceIndex",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_priceIndex_eq",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.productCycle_real_wages",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_24_north_income",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_24_north_deriv",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_24_north_worse_off",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_25_1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_25_3",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_26_1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_26_2",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_26_3",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/ProductCycle.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.tradeInnovation_condition",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/TradeInnovation.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.tradeInnovation_condition_iff",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/TradeInnovation.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.tradeInnovation_world_demand",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/TradeInnovation.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.tradeInnovation_world_output",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/TradeInnovation.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_13",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/TradeInnovation.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_14",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/TradeInnovation.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_14_tvc",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/TradeInnovation.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.tradeInnovation_spillover_bgp",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/TradeInnovation.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.tradeInnovation_entry_iff",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/TradeInnovation.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_29_1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/TradeInnovation.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_29_1_growth",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/TradeInnovation.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_29_2",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/TradeInnovation.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_30_growth",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/TradeInnovation.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_30_level",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/TradeInnovation.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_L1",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_relative_price",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.equation_19_59",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_L1_mem",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_L1_one",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_L1_lt_half",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_15_initial_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_L1_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_L1_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_G",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_G_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_G_continuous",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_G_le",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_G_surjective",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_G_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_Giso",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_Giso_apply",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_Ginv_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_L1_exp",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_closedPath",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_closedPath_spec",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_closed_invariant",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_closed_unique",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_closedOutput",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_closed_output",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_closedPath_L1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_closedOutput_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_15",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_cd_allocation",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_cdOutput",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_15_cobb_douglas",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_15_cobb_douglas_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_price",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.LBDTradeEqm",
+      "kind": "structure",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.LBDTradeEqm.mk",
+      "kind": "constructor",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.LBDTradeEqm.ln_nonneg",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.LBDTradeEqm.ln_le",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.LBDTradeEqm.ls_nonneg",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.LBDTradeEqm.ls_le",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.LBDTradeEqm.x1_pos",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.LBDTradeEqm.x2_pos",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.LBDTradeEqm.north_one",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.LBDTradeEqm.north_two",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.LBDTradeEqm.south_one",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.LBDTradeEqm.south_two",
+      "kind": "projection",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_price_iff",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_north_specialises",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_trade_static",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_south_learns",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_mono_of_deriv",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_stays_below",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_16",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_16_exists",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_world_price_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_16_income",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_16_divergence",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_16_cobb_douglas",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_16_world_output",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_16_world_growth",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.learningByDoing_worldCD",
+      "kind": "def",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_16_world_cd",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.proposition_19_16_world_growth_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_32_3",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_32_3_incomes",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_32_4",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_33_1",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_33_1_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    },
+    {
+      "name": "Acemoglu.TradeAndGrowth.exercise_19_33_share",
+      "kind": "theorem",
+      "module": "AcemogluTradeAndGrowth/LearningByDoing.lean"
+    }
+  ],
+  "full_build": "passed",
+  "fresh_source_compilation": "passed",
+  "fresh_source_lint_options": [
+    "-Dlinter.mathlibStandardSet=true",
+    "-Dlinter.style.header=false"
+  ],
+  "axioms": {
+    "Acemoglu.TradeAndGrowth.capitalFlows_scale_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_level_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_tangent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_firm_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_const_of_deriv_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_eq_of_const_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.rcont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.kpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.firm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.capital": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.assets": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.cpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.ccont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.npg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.tvc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.clear": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_Equilibrium.init": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_Stationary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_nfa_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_concave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_discount_const": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_2_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_2_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_2_printed_false_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_2_needs_solvency": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_4_needs_zero_assets": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_forced_upper": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_forced_limit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_average": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_average_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_marginal_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_household": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_common": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_world": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_euler_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_3_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_3_instance_cobbDouglas": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_3_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_3_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_3_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_initial_capital": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.corollary_19_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.capitalFlows_stationary_rate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_2_heterogeneous_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_2_heterogeneous_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_2_heterogeneous_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_2_heterogeneous_3_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_4_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_4_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_conditional_fpe": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_wage_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_5_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.pcont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.kpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.xKpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.xLpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.focK": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.focL": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.trade": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.capital": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.cpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.ccont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.tvc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.clearL": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_Equilibrium.clearK": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_Stationary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_budget": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_household": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_6_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_stationary_price": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_7_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_perA": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_rpow_scale": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.heckscherOhlin_world": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_9_medium_run": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_9_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_10_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_10_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_ratio_ode": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_wealth_ratio_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_30": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_12_budget": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_12_costate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_12_euler_of_costate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_12_tvc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_30_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_total_wealth_ratio_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_42": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_human_wealth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_44": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_return_investment_units": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_general_capital_growth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armingtonChi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armingtonChi_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_div_rpow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_11_investment": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_32": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_ces_two_country": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_11_ces": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_31": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_13_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_13_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_cobbDouglas3_cost": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_41": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_consumption_technology_printed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_consumption_technology_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_relative_investment_price": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.ArmingtonWorld": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.ArmingtonWorld.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.ArmingtonWorld.K_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.ArmingtonWorld.r_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.ArmingtonWorld.law": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.ArmingtonWorld.trade": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armingtonAKGrowth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armingtonF": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armingtonSteadyRate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_exp_solution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_world_income_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_world_normalisation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_steady_state_characterisation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_steady_state_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armingtonF_strictAntiOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armingtonF_continuousOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armingtonF_root_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_37": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_38": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_steady_rate_growth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_steady_rate_share": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_36": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_39": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_ak_steady_state_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_ak_steady_state_characterisation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_15_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_40": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_15_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armingtonGeneralIncome": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_general_wage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_46": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_46_printed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_46_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_deriv_zero_of_eventually_const": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_trade_rpow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_log_derivative_identities": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_world_growth_weighted": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_lyapunov_term": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_14_lyapunov": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_lyapunov_lower_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_growth_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_rpow_tau_lower": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_gap_decay": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_gap_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_two_gap_algebra": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_two_bracket": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armingtonGlobalStability": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_global_stability_two": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_10_stability_two": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_14_two": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_general_income_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_general_log_derivative_identities": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_general_two_gap_algebra": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armingtonGeneralGlobalStability": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_general_global_stability_two": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_18_stability_two": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_exponent_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_19_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_19_4_lower": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_two_rpow_inv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_19_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_consumption_from_capital": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armington_symmetric_world_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_19_2_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_20_law": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_20_printed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_20_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.armingtonF_strictMonoOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_21": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_22_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_23_2_profit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_23_2_labour": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_23_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_rpow_neg_eq_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_ces": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_49": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_omega": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_phi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.ProductCycleEqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.ProductCycleEqm.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.ProductCycleEqm.ws_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.ProductCycleEqm.wage_order": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.ProductCycleEqm.share_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.ProductCycleEqm.share_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.ProductCycleEqm.equalize": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.ProductCycleEqm.demand": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_omega_lt_one_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_phi_spec": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_phi_lt_one_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_static": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_51": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_figure_19_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_const_ode": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_share_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_52": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_imitation_ode_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_53": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_monopoly_price": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_23_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_24_gap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_gap_mono_eta": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_priceIndex": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_priceIndex_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.productCycle_real_wages": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_24_north_income": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_24_north_deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_24_north_worse_off": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_25_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_25_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_26_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_26_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_26_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.tradeInnovation_condition": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.tradeInnovation_condition_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.tradeInnovation_world_demand": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.tradeInnovation_world_output": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_14_tvc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.tradeInnovation_spillover_bgp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.tradeInnovation_entry_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_29_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_29_1_growth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_29_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_30_growth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_30_level": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_L1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_relative_price": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.equation_19_59": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_L1_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_L1_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_L1_lt_half": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_15_initial_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_L1_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_L1_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_G": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_G_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_G_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_G_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_G_surjective": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_G_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_Giso": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_Giso_apply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_Ginv_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_L1_exp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_closedPath": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_closedPath_spec": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_closed_invariant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_closed_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_closedOutput": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_closed_output": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_closedPath_L1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_closedOutput_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_cd_allocation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_cdOutput": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_15_cobb_douglas": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_15_cobb_douglas_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_price": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.LBDTradeEqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.LBDTradeEqm.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.LBDTradeEqm.ln_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.LBDTradeEqm.ln_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.LBDTradeEqm.ls_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.LBDTradeEqm.ls_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.LBDTradeEqm.x1_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.LBDTradeEqm.x2_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.LBDTradeEqm.north_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.LBDTradeEqm.north_two": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.LBDTradeEqm.south_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.LBDTradeEqm.south_two": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_price_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_north_specialises": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_trade_static": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_south_learns": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_mono_of_deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_stays_below": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_16_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_world_price_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_16_income": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_16_divergence": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_16_cobb_douglas": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_16_world_output": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_16_world_growth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.learningByDoing_worldCD": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_16_world_cd": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.proposition_19_16_world_growth_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_32_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_32_3_incomes": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_32_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_33_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_33_1_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TradeAndGrowth.exercise_19_33_share": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "source_sha256": {
+    "AcemogluTradeAndGrowth/CapitalFlows.lean": "cbdf2e61b4ad37aa3757365edd97a71b6e22268ccad84e863bf03398450e964e",
+    "AcemogluTradeAndGrowth/HeckscherOhlin.lean": "382db79f104e5b70787aa7d45cd1da8e3cc48511ab65148edc04cbee06dce47a",
+    "AcemogluTradeAndGrowth/ArmingtonHousehold.lean": "a0deca616b60a3d78c43b01f0fb8f052a399dca68681eb5be87030e70efc517c",
+    "AcemogluTradeAndGrowth/ArmingtonPrices.lean": "a46211637a2efbe993ab3208d425257750d01d435c0349eb89088dd1db71b780",
+    "AcemogluTradeAndGrowth/ArmingtonSteadyState.lean": "333191f32fd3231b0851a1681db015be942a6e931f185b1f0905bc8fdf5864f4",
+    "AcemogluTradeAndGrowth/ArmingtonStability.lean": "92ef4661a45be7535794c6b7d34626a594858dbdc4ddd99c3036dff906077ed8",
+    "AcemogluTradeAndGrowth/ArmingtonExercises.lean": "bd805fdf0f9a394a75a46f0042ae211962bf6db76a30f606eee7b3eb8729944f",
+    "AcemogluTradeAndGrowth/ProductCycle.lean": "f99a565590efb81eb7378ec924250a29326f882a79ab6dc5b5b3b270e08a51d7",
+    "AcemogluTradeAndGrowth/TradeInnovation.lean": "dcc18833244b797a70697e16e72e4a152f4c16cad97c494eb8f339825c58ebc5",
+    "AcemogluTradeAndGrowth/LearningByDoing.lean": "29b8bfbb967db712ae7f0b85908533929199907123afec4f38c99405ac374ead",
+    "AcemogluTradeAndGrowth.lean": "d4090007d91e197948c51bb92e65fffa25ff517cf1429682fe9acf67a76b57fd",
+    "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
+    "lakefile.toml": "afa631f07380449cd4d1260d6d4b17b5daf9d36c846763a7e90cf4ab2498fa86",
+    "lake-manifest.json": "0816471dc9b05bbcaf593980b91d0aad3c92c8510b40228a25530f47a756661d",
+    "proof-manifest.json": "be9e43fe940a2abb67ce8d45c61834fdc51ca61e00840f14a3662c9b5ab026af",
+    "scripts/verify.py": "1ea0a1ad8a6eeadc58e13b9b60f4c0b12cfb69b14c8856dc8098ced3bd32ad33",
+    "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
+  },
+  "fresh_audit_sha256": "72d31f89a5e41ef45ec2affc373523ba59fa6446d9834484a3178192849261fb",
+  "lean_toolchain": "leanprover/lean4:v4.34.0",
+  "scope": "Acemoglu Chapter 19 (MS pp. 751-800): trade and growth.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 19"
+}

@@ -44,7 +44,8 @@ continuum LLN, barrier firm-size existence and step-by-step MPE existence deferr
 theorems, 25 corrections; a.s. divergence of consumption deferred) ; Chapter 17 done 2026-12-21 (328 theorems, 32
 corrections and notes; Bewley stationary equilibrium with income risk not exhibited); Chapter 18
 done 2026-12-23 (247 theorems, 13 corrections and notes; non-autonomous saddle path and global
-stability of Prop 18.4 deferred) on branch `acemoglu-ch18-technology-diffusion`; next Chapter 19.
+stability of Prop 18.4 deferred); Chapter 19 done 2026-12-23 (254 theorems, 27 corrections and notes; Prop 19.3 transition existence and
+J ≥ 3 stability deferred) on branch `acemoglu-ch19-trade-and-growth`; next Chapter 20.
 
 ---
 
