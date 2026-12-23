@@ -8,7 +8,7 @@ Every book item is located in the [source map](source-map.md).
 **Scope (programme decision 6).** Sufficiency theorems (Mangasarian, Arrow; finite and infinite
 horizon) are proved in full, and so is the free-endpoint necessary condition (Theorem 7.1) and the
 linear saddle-path theorem (Theorem 7.18). Phase 2 proved the maximum principle with the abnormal
-multiplier (Theorems 7.2, 7.3, 7.6; Theorem 7.9 except its general maximum condition), necessity
+multiplier (Theorems 7.2, 7.3, 7.6, and the corrected Theorem 7.9 in full, from any initial time), necessity
 of transversality conditions (Theorems 7.13–7.14) and the stable manifold theorem for flows
 (Theorem 7.19). Existence (Theorem 7.17) is stated in corrected form with proved instances; its
 general proof is deferred.
@@ -73,9 +73,10 @@ general proof is deferred.
 15. **Thm 7.9, p. 276**. Printed: every optimal pair admits λ with the maximum
    principle and (7.34)–(7.35). True: only with a multiplier λ₀ ≥ 0, (λ₀, λ) ≠ 0 (Halkin). Lean:
    `theorem_7_9_printed_false` (f = y, g = −y², x₀ = x₁ = 0), corrected `InfHorizonMaxPrincipleMult`
-   with instances; proved in general without the maximum condition (`theorem_7_9_multiplier`) and in
-   full when `f` is concave and `g` affine in `y` (`theorem_7_9_concave`); the maximum condition in
-   general remains open (see Deferred).
+   with instances; proved in full, with the maximum condition, from `t₀ = 0` (`theorem_7_9`) and from any
+   `t₀` (`theorem_7_9_general`), via the fixed-endpoint maximum principle with λ₀
+   (`fixedEndpoint_maxPrinciple`). Earlier partial results: `theorem_7_9_multiplier` (no maximum
+   condition) and `theorem_7_9_concave`.
 16. **§7.3.3, p. 283**. Printed: (7.35) follows from differentiating (7.42) with respect to x. But
    (7.42) holds only along x̂; the correct step uses the HJB inequality at all nearby states (it
    comes from the needle/DP inequality from every state) and that x̂(t) maximises it. Lean:
@@ -184,12 +185,11 @@ general proof is deferred.
   set without it, which implies optimality with it).
 * No concrete closed-form instance of Example 7.1 with a `C¹` utility on `ℝ` (e.g. CARA) was written;
   Exercise 7.6's closed form is done for log utility as an algebraic consequence of the Euler rule.
-- Halkin's infinite-horizon theorem (corrected Thm 7.9) is proved without the maximum condition
-  (`theorem_7_9_multiplier`), and with it for `f` concave and `g` affine in `y`
-  (`theorem_7_9_concave`), from `t₀ = 0`. Not proved: the maximum condition in general, which needs
-  a fixed-endpoint maximum principle (needle variations combined with the endpoint constraint, a
-  convex-cone / open-mapping argument), and the time-shifted statement for general `t₀`.
-  Filippov–Cesari existence (corrected 7.17) stays stated as a Prop with proved instances.
+- Theorem 7.9 (corrected) is proved for continuous optimal controls, as are all the necessity
+  results here; the book's piecewise-continuous `ŷ` is not modelled (see the bullet on
+  continuous-control competitors). Vector states are covered for Theorems 7.2 and 7.6 but not for
+  the fixed-endpoint maximum condition. Filippov–Cesari existence (corrected 7.17) stays stated as
+  a Prop with proved instances.
 - TVC necessity (corrected 7.13/7.14) is proved with the costate taken as a supergradient of the
   value function (`TVCNecessity`), and with finite payoff of the scaled path assumed (Kamihigashi's
   condition). Not proved: that the costate of the maximum principle / Euler equation is such a

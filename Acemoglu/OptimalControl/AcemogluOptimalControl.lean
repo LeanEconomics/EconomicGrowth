@@ -30,3 +30,6 @@ import AcemogluOptimalControl.ControlSensitivity
 import AcemogluOptimalControl.FritzJohn
 import AcemogluOptimalControl.MaximumCondition
 import AcemogluOptimalControl.HalkinNecessity
+import AcemogluOptimalControl.MultiNeedle
+import AcemogluOptimalControl.FixedEndpointMaxPrinciple
+import AcemogluOptimalControl.HalkinMaxPrinciple

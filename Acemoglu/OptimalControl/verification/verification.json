@@ -1,6 +1,6 @@
 {
-  "checked_at_utc": "2026-12-23T21:24:25.338386+00:00",
-  "theorems": 390,
+  "checked_at_utc": "2026-12-23T22:04:15.445973+00:00",
+  "theorems": 424,
   "module_theorems": {
     "AcemogluOptimalControl/FirstVariation.lean": 15,
     "AcemogluOptimalControl/NecessaryConditions.lean": 9,
@@ -29,9 +29,12 @@
     "AcemogluOptimalControl/ControlSensitivity.lean": 9,
     "AcemogluOptimalControl/FritzJohn.lean": 6,
     "AcemogluOptimalControl/MaximumCondition.lean": 10,
-    "AcemogluOptimalControl/HalkinNecessity.lean": 5
+    "AcemogluOptimalControl/HalkinNecessity.lean": 5,
+    "AcemogluOptimalControl/MultiNeedle.lean": 19,
+    "AcemogluOptimalControl/FixedEndpointMaxPrinciple.lean": 12,
+    "AcemogluOptimalControl/HalkinMaxPrinciple.lean": 3
   },
-  "audited_declarations": 501,
+  "audited_declarations": 537,
   "declarations": [
     {
       "name": "Acemoglu.OptimalControl.variational_C1",
@@ -2537,6 +2540,186 @@
       "name": "Acemoglu.OptimalControl.theorem_7_9_concave",
       "kind": "theorem",
       "module": "AcemogluOptimalControl/HalkinNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMultiControl",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleRamp_ne_zero_mem",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMulti_active",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMulti_sum",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMulti_abs_sum_le",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMultiControl_continuousOn",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMulti_exists_pos_le",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMulti_sum_le",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needle_integral_approx",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMulti_lip_y",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMulti_W_g",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMulti_state_of_integral",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMulti_gronwall",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMulti_split",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMulti_bound",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMulti_single_dev",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMulti_state",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMulti_main_bound",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMulti_remainder_bound",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleMulti_expansion",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/MultiNeedle.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.coneCrossing",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/FixedEndpointMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.coneCrossing_pair",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FixedEndpointMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.coneCrossing_triple",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FixedEndpointMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.cone_slope_le",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FixedEndpointMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.coneCrossing_of_no_separation",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FixedEndpointMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.coneCrossing_perturb",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FixedEndpointMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needle_disjoint_windows",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FixedEndpointMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleRamp_continuous_param",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FixedEndpointMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.coneCrossing_algebra",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FixedEndpointMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.fixedEndpoint_needle_contradiction",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FixedEndpointMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.fixedEndpoint_stationary",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FixedEndpointMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.fixedEndpoint_maxPrinciple",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FixedEndpointMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.fixedEndpoint_maxPrinciple_full",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/FixedEndpointMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_9",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/HalkinMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.infHorizon_shift_admissible",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/HalkinMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_9_general",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/HalkinMaxPrinciple.lean"
     }
   ],
   "full_build": "passed",
@@ -5050,6 +5233,186 @@
       "propext",
       "Classical.choice",
       "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMultiControl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleRamp_ne_zero_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMulti_active": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMulti_sum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMulti_abs_sum_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMultiControl_continuousOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMulti_exists_pos_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMulti_sum_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needle_integral_approx": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMulti_lip_y": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMulti_W_g": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMulti_state_of_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMulti_gronwall": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMulti_split": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMulti_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMulti_single_dev": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMulti_state": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMulti_main_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMulti_remainder_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleMulti_expansion": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.coneCrossing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.coneCrossing_pair": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.coneCrossing_triple": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.cone_slope_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.coneCrossing_of_no_separation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.coneCrossing_perturb": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needle_disjoint_windows": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleRamp_continuous_param": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.coneCrossing_algebra": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.fixedEndpoint_needle_contradiction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.fixedEndpoint_stationary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.fixedEndpoint_maxPrinciple": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.fixedEndpoint_maxPrinciple_full": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.infHorizon_shift_admissible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_9_general": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ]
   },
   "source_sha256": {
@@ -5081,15 +5444,18 @@
     "AcemogluOptimalControl/FritzJohn.lean": "77ce702afa626b4870ff0acb1b22f6d9f591474ecc441c678b5b5cb4d6ff36fe",
     "AcemogluOptimalControl/MaximumCondition.lean": "8cda75d66f6b03eab61dcbb1b3fabe1718ff6b38f8ddbf9c90535b63b855adb1",
     "AcemogluOptimalControl/HalkinNecessity.lean": "2b0c90b267fc2ab296b988ebd171293c680314f541e741577c6ede25dec80c65",
-    "AcemogluOptimalControl.lean": "0a0aa326860a515b9313e822b8abfd03c14d408ac9d39f2a2ccf568bb0acaba3",
+    "AcemogluOptimalControl/MultiNeedle.lean": "704109120c08e4a86d5f3f60ed7f869dc17d780557bce3e1add1d2781cb3fae2",
+    "AcemogluOptimalControl/FixedEndpointMaxPrinciple.lean": "bebe49b08ff67795cc627f3053b7fa04d81026c24164fd079b4d8957ffe2a696",
+    "AcemogluOptimalControl/HalkinMaxPrinciple.lean": "7289962d8cc9e258d818274f511f958b1baed25a63b6560d725dd88e6bac78b4",
+    "AcemogluOptimalControl.lean": "449857d53f92f58ca6c0270625cbd1de492dae4842bd496d241116f95f6bb762",
     "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
     "lakefile.toml": "2db0cb72ea3f51bba5b86141790ea78e6868b655a4a72c25bbad6bde5adb9a4e",
     "lake-manifest.json": "a3048c3fb0478e07ac2b116a76504a443c06a15cb3d9d736b18053277d7448ce",
-    "proof-manifest.json": "a40a05fd389f33ad2a759649efa66041ee8d34bd2f4407d960c4f6cb916d1f91",
+    "proof-manifest.json": "713fed98482826e6239d4ca138cd0a4901b3f74d579af8310bd540101774b61e",
     "scripts/verify.py": "b04c46a7dbcbf2c3fc54dfc3861895ed182e737f3f8eb1a293c808f304075cb9",
     "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
   },
-  "fresh_audit_sha256": "cfb9b38b1a4ffead6843ae751bf588d342ae9a310d9fe9c0b2f9f8a9d7263412",
+  "fresh_audit_sha256": "da5ace26b031fa0e215b2768182e8cbf90c4528821d69c31f2f3b83079137510",
   "lean_toolchain": "leanprover/lean4:v4.34.0",
   "scope": "Acemoglu Chapter 7 (MS pp. 259-306): review of the theory of optimal control.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 7"
