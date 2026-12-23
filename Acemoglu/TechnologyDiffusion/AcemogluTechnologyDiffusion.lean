@@ -11,3 +11,4 @@ import AcemogluTechnologyDiffusion.InappropriateTechnology
 import AcemogluTechnologyDiffusion.AppropriateTechnology
 import AcemogluTechnologyDiffusion.AAHContracting
 import AcemogluTechnologyDiffusion.AsymptoticShapley
+import AcemogluTechnologyDiffusion.DiffusionSaddleLocal

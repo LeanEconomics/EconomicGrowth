@@ -74,13 +74,18 @@ map](source-map.md).
 
 - `diffusionSaddleStatement` (Prop 18.3, Ex 18.8 (2), Ex 18.9 (3)): existence, from every `k(0) >
   0`, of a solution of the non-autonomous normalised Ramsey system converging to `(k*, c*)`, for the
-  country's own `gⱼ(t) = σ(1/a(t) − 1) + λ`. This is a stable-manifold result for an asymptotically
-  autonomous planar flow (programme decision 6). Proved instances: constant `gⱼ ≡ g`
-  (`diffusionSaddleStatement_const`, Ch 8 `proposition_8_7`) and hence any country with `aⱼ(0) =
-  aⱼ*` (`diffusionSaddleStatement_at_gap_star`). Proved unconditionally: the steady state, gap
-  convergence, and that `(k*, c*)` is the only possible limit of a convergent path
-  (`proposition_18_3_limit`). Not attempted: uniqueness of the convergent path and household
-  optimality (Mangasarian/TVC) for the non-autonomous problem.
+  country's own `gⱼ(t) = σ(1/a(t) − 1) + λ`. **Local part proved** (Phase 2, B3):
+  `diffusionSaddleStatement_local` gives, for every solution `a` of the gap equation, `T₀` and
+  `η > 0` such that from every date `T ≥ T₀` and every `|k(T) − k*| ≤ η` there is a convergent
+  solution on `[T, ∞)`; it needs `f''(k*) < 0` (Acemoglu's Assumption 1; `CassPrimitives` has only
+  strict concavity). Proved via the autonomous system in `(e^{−βt/2}, k, c)` and OptimalControl's
+  `lyapunovPerron_stable`. Still deferred: the global statement from every `k(0) > 0` at date 0
+  (shooting with global continuation and continuous dependence for the non-autonomous system).
+  Proved instances of the global statement unchanged: `diffusionSaddleStatement_const`,
+  `diffusionSaddleStatement_at_gap_star`. Not attempted: uniqueness of the convergent path and
+  household optimality for the non-autonomous problem.
+  The local result's `f''(k*) < 0` is a hypothesis note, not a printed error; non-vacuity
+  `dsl_cobbDouglas_second_neg` (`k^α`, `0 < α < 1`).
 - `proposition_18_1` assumes a solution `k` of the non-autonomous (18.1) (no existence theorem for
   non-autonomous ODEs is used); existence is shown in `proposition_18_1_instance` for `a(0) = a*`
   and `f = k^α`. The convergence itself is proved for every positive solution with no extra

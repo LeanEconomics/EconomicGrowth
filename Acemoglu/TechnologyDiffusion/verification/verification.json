@@ -1,6 +1,6 @@
 {
-  "checked_at_utc": "2026-12-23T05:38:56.842503+00:00",
-  "theorems": 247,
+  "checked_at_utc": "2026-12-23T21:09:00.541371+00:00",
+  "theorems": 288,
   "module_theorems": {
     "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean": 30,
     "AcemogluTechnologyDiffusion/BenchmarkDiffusionRamsey.lean": 14,
@@ -10,9 +10,10 @@
     "AcemogluTechnologyDiffusion/InappropriateTechnology.lean": 8,
     "AcemogluTechnologyDiffusion/AppropriateTechnology.lean": 57,
     "AcemogluTechnologyDiffusion/AAHContracting.lean": 71,
-    "AcemogluTechnologyDiffusion/AsymptoticShapley.lean": 11
+    "AcemogluTechnologyDiffusion/AsymptoticShapley.lean": 11,
+    "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean": 41
   },
-  "audited_declarations": 334,
+  "audited_declarations": 384,
   "declarations": [
     {
       "name": "Acemoglu.TechnologyDiffusion.diffusionGapStar",
@@ -1683,6 +1684,256 @@
       "name": "Acemoglu.TechnologyDiffusion.equation_18_53",
       "kind": "theorem",
       "module": "AcemogluTechnologyDiffusion/AsymptoticShapley.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_exp_diagonal",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_diag_apply",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_coord_bound",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_dichotomy",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_linear_unique",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslSmallLip",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslLocLip",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslX",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslY",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslN",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_comp_le",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_coords_le",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_combo",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_N_lipschitz",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_lip1_of_deriv",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_small1",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_loc1",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_max_ge1",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_max_ge2",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_max_ge3",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslSmallLip_of_x",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslSmallLip_of_q",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslLocLip_of_x",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslLocLip_of_q",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslLocLip_x",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslLocLip_y",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslSmallLip.add",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslSmallLip.neg",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslSmallLip.const_mul",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslSmallLip_mul",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslSmallLip.locLip",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_saddle_roots",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_stable_vec_continuous",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_stable_vec_norm",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_planar_local",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslPhi",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslF1",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslF2",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslPhi_small",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_r1_small",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_r2_small",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_r3_loc",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslF1_smallLip",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dslF2_smallLip",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusionSaddleLocalStatement",
+      "kind": "def",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.diffusionSaddleStatement_local",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_3_local",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.exercise_18_9_3_local",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.dsl_cobbDouglas_second_neg",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    },
+    {
+      "name": "Acemoglu.TechnologyDiffusion.proposition_18_3_local_instance",
+      "kind": "theorem",
+      "module": "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
     }
   ],
   "full_build": "passed",
@@ -3361,6 +3612,256 @@
       "propext",
       "Classical.choice",
       "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_exp_diagonal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_diag_apply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_coord_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_dichotomy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_linear_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslSmallLip": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslLocLip": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslX": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslY": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_comp_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_coords_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_combo": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_N_lipschitz": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_lip1_of_deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_small1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_loc1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_max_ge1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_max_ge2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_max_ge3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslSmallLip_of_x": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslSmallLip_of_q": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslLocLip_of_x": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslLocLip_of_q": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslLocLip_x": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslLocLip_y": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslSmallLip.add": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslSmallLip.neg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslSmallLip.const_mul": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslSmallLip_mul": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslSmallLip.locLip": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_saddle_roots": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_stable_vec_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_stable_vec_norm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_planar_local": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslPhi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslF1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslF2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslPhi_small": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_r1_small": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_r2_small": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_r3_loc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslF1_smallLip": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dslF2_smallLip": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusionSaddleLocalStatement": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.diffusionSaddleStatement_local": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_3_local": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.exercise_18_9_3_local": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.dsl_cobbDouglas_second_neg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.TechnologyDiffusion.proposition_18_3_local_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ]
   },
   "source_sha256": {
@@ -3373,15 +3874,16 @@
     "AcemogluTechnologyDiffusion/AppropriateTechnology.lean": "80349e5d3ebb1e6090450c8f0dd03a36f10754cf7fea582caf6740951f5030b9",
     "AcemogluTechnologyDiffusion/AAHContracting.lean": "1ecf4ca719366736a3e3dae52a0c132e3c2f3d60e39f18b251e176e49a224b2b",
     "AcemogluTechnologyDiffusion/AsymptoticShapley.lean": "58196a53f31f51ed4c9d33c5c5db0ff107d531b10b1f72b6ba017f85d1557a8e",
-    "AcemogluTechnologyDiffusion.lean": "b8a8d340641376da15483b06130e85a7206566acb212c107085e600719afa1f3",
+    "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean": "707da64288fe00a707e9f1fe555021f308878bb04d8994d7ab54f1032834a0bf",
+    "AcemogluTechnologyDiffusion.lean": "87135175a3241803647537a739400d5f3ced2fab25208125410678ea582f30b8",
     "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
     "lakefile.toml": "1962091f62c3ac58cda129be20e2c57c5d30a27c2e29fc0e30ae171a5fcd807c",
     "lake-manifest.json": "dc0a3b15f8f12baf96f5d1bef1b6d203bc9075c02f5b34d7d068b079d5c526c5",
-    "proof-manifest.json": "d7ae69f5a4f3b7c68dc0eb6a4da0896a48b2f32c7e7faeeec93e8ee135f88359",
+    "proof-manifest.json": "36f1cac13724ec8088ef7fb33886f44d4a67638f2e417e9a00b14042864acc86",
     "scripts/verify.py": "1ea0a1ad8a6eeadc58e13b9b60f4c0b12cfb69b14c8856dc8098ced3bd32ad33",
     "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
   },
-  "fresh_audit_sha256": "1cc1aaf9b1c1cdb155232a0687b11d68c643d91c6dbbe0641d0a9318d026fcd0",
+  "fresh_audit_sha256": "5c0256addd56bf94ab71104e0e2e7d81cbb5591ef9e64135ec62576795512cd9",
   "lean_toolchain": "leanprover/lean4:v4.34.0",
   "scope": "Acemoglu Chapter 18 (MS pp. 699-752): diffusion of technology.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 18"
