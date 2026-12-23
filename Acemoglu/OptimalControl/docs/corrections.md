@@ -98,8 +98,11 @@ printed statements; their general proofs are deferred.
    Printed: with weakly monotone f, g, lim e^{−ρt}μx̂ = 0. False whenever the terminal constraint
    binds at x₁ ≠ 0: max ∫e^{−t}y, ẋ = −e^y, x(0) = 1, lim x ≥ 1/2 (F, G weakly monotone and C¹, Ĥ
    concave): the unique multiplier is μ = 2eᵗ and e^{−t}μx̂ → 1. Lean: `theorem_7_14_printed_false`.
-   The proof's step "κ lim x̂ = 0" fails. Corrected form: lim e^{−ρt}μ(x̂ − x₁) = 0 (instance
-   `theorem_7_14_corrected_tvc_instance`; general conditions: Kamihigashi 2001, deferred).
+   The proof's step "κ lim x̂ = 0" fails. Corrected form: lim e^{−ρt}μ(x̂ − x₁) = 0, proved in general (Phase 2)
+   under concave scaling about `x₁` (Kamihigashi 2001), with μ(t) a supergradient of `V(0, ·)` at
+   `x̂(t)`: `theorem_7_14_corrected` (and `_limsup`, `_concave`, `_growth`); general problems
+   `theorem_7_13_corrected`. The instance `theorem_7_14_corrected_tvc_instance` follows from it
+   (`theorem_7_14_corrected_tvc_instance_general`).
 21. **Thms 7.15, 7.16, p. 288**. Printed:
    (7.52)–(7.54), (7.56), concavity, weak monotonicity and existence of lim V give the unique
    global maximum. False: same problem with x₁ = −1/2 and candidate exhausting to 0
@@ -180,8 +183,12 @@ printed statements; their general proofs are deferred.
 * No concrete closed-form instance of Example 7.1 with a `C¹` utility on `ℝ` (e.g. CARA) was written;
   Exercise 7.6's closed form is done for log utility as an algebraic consequence of the Euler rule.
 - General necessity (decision 6): Halkin's infinite-horizon maximum principle with λ₀ (corrected
-  Thm 7.9), Michel/Kamihigashi transversality necessity (corrected 7.13/7.14), Filippov–Cesari
-  existence (corrected 7.17): stated as Prop defs with proved instances only.
+  Thm 7.9) and Filippov–Cesari existence (corrected 7.17): stated as Prop defs with proved
+  instances only.
+- TVC necessity (corrected 7.13/7.14) is proved with the costate taken as a supergradient of the
+  value function (`TVCNecessity`), and with finite payoff of the scaled path assumed (Kamihigashi's
+  condition). Not proved: that the costate of the maximum principle / Euler equation is such a
+  supergradient (an envelope / Benveniste–Scheinkman result, as for (7.67)).
 - Ex 7.14(2)–(4) (free-terminal-time variational derivation), Ex 7.20(2), Example 7.2's claim that
   optimal paths converge to the golden rule, Ex 7.19(1) non-differentiability of √y at 0.
 - Ex 7.21(2): "proportional weights" is taken as the definition of time consistency

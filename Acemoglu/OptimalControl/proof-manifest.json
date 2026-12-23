@@ -20,7 +20,8 @@
     "AcemogluOptimalControl/FiniteHorizonExercises.lean",
     "AcemogluOptimalControl/OptimalGrowth.lean",
     "AcemogluOptimalControl/LinearSaddle.lean",
-    "AcemogluOptimalControl/QTheory.lean"
+    "AcemogluOptimalControl/QTheory.lean",
+    "AcemogluOptimalControl/TVCNecessity.lean"
   ],
   "theorem_counts": {
     "AcemogluOptimalControl/FirstVariation.lean": 15,
@@ -42,7 +43,8 @@
     "AcemogluOptimalControl/FiniteHorizonExercises.lean": 7,
     "AcemogluOptimalControl/OptimalGrowth.lean": 13,
     "AcemogluOptimalControl/LinearSaddle.lean": 38,
-    "AcemogluOptimalControl/QTheory.lean": 34
+    "AcemogluOptimalControl/QTheory.lean": 34,
+    "AcemogluOptimalControl/TVCNecessity.lean": 17
   },
   "scope": "Acemoglu Chapter 7 (MS pp. 259-306): review of the theory of optimal control.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 7"

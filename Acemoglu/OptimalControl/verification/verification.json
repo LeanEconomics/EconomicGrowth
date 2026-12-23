@@ -1,6 +1,6 @@
 {
-  "checked_at_utc": "2026-12-14T01:20:09.633629+00:00",
-  "theorems": 310,
+  "checked_at_utc": "2026-12-23T19:13:01.641155+00:00",
+  "theorems": 327,
   "module_theorems": {
     "AcemogluOptimalControl/FirstVariation.lean": 15,
     "AcemogluOptimalControl/NecessaryConditions.lean": 9,
@@ -21,9 +21,10 @@
     "AcemogluOptimalControl/FiniteHorizonExercises.lean": 7,
     "AcemogluOptimalControl/OptimalGrowth.lean": 13,
     "AcemogluOptimalControl/LinearSaddle.lean": 38,
-    "AcemogluOptimalControl/QTheory.lean": 34
+    "AcemogluOptimalControl/QTheory.lean": 34,
+    "AcemogluOptimalControl/TVCNecessity.lean": 17
   },
-  "audited_declarations": 414,
+  "audited_declarations": 433,
   "declarations": [
     {
       "name": "Acemoglu.OptimalControl.variational_C1",
@@ -2094,6 +2095,101 @@
       "name": "Acemoglu.OptimalControl.exercise_7_24_4_instance",
       "kind": "theorem",
       "module": "AcemogluOptimalControl/QTheory.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.InfHorizonValueSupergradient",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.tvcNecessity_tail_payoff_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.tvcNecessity_tail_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.tvcNecessity_scaled_payoff_ge",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.tvcNecessity_bound",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_13_corrected_limsup",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_13_corrected",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.infHorizon_scaled_admissible",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.DiscountedValueSupergradient",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.discountedValueSupergradient_shift",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.tvcNecessity_discount_const_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_14_corrected_limsup",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_14_corrected",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_14_corrected_concave",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_14_corrected_growth",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.exhaust_shift_state",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.exhaust_payoff_le",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.exhaust_value_supergradient",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_14_corrected_tvc_instance_general",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/TVCNecessity.lean"
     }
   ],
   "full_build": "passed",
@@ -4172,6 +4268,101 @@
       "propext",
       "Classical.choice",
       "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.InfHorizonValueSupergradient": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.tvcNecessity_tail_payoff_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.tvcNecessity_tail_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.tvcNecessity_scaled_payoff_ge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.tvcNecessity_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_13_corrected_limsup": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_13_corrected": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.infHorizon_scaled_admissible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.DiscountedValueSupergradient": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.discountedValueSupergradient_shift": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.tvcNecessity_discount_const_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_14_corrected_limsup": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_14_corrected": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_14_corrected_concave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_14_corrected_growth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.exhaust_shift_state": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.exhaust_payoff_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.exhaust_value_supergradient": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_14_corrected_tvc_instance_general": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ]
   },
   "source_sha256": {
@@ -4195,15 +4386,16 @@
     "AcemogluOptimalControl/OptimalGrowth.lean": "eeef34939ecf1c4e73885de91ca16807bc7536b57d4256a7cd73c9ec15b81168",
     "AcemogluOptimalControl/LinearSaddle.lean": "4040d6765f2dac000ed5f31ba6b501f51bc4fed30fdaebcb1f2c640ec48ca252",
     "AcemogluOptimalControl/QTheory.lean": "7e9b8fb718769cb554c4caf258e84f79f66227ff3aec2315fa3374170afd3b01",
-    "AcemogluOptimalControl.lean": "8143e1763eb1aa07946179f7e7f2a934a07c1d841990347de015457ef1ad4508",
+    "AcemogluOptimalControl/TVCNecessity.lean": "25af77653e7425c8dd2fe4c5e898b41a60ac52cc43d9a856a221e9ab98ab1016",
+    "AcemogluOptimalControl.lean": "78fbc09e6ffb89b22f6397c359b834e33ea48fafac9e50e036f9c3ae2c64598e",
     "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
     "lakefile.toml": "2db0cb72ea3f51bba5b86141790ea78e6868b655a4a72c25bbad6bde5adb9a4e",
     "lake-manifest.json": "a3048c3fb0478e07ac2b116a76504a443c06a15cb3d9d736b18053277d7448ce",
-    "proof-manifest.json": "3aaf374560b32e5b5afbfe1de583afc53ac4696927ba03cb9058a18957de7075",
+    "proof-manifest.json": "f6458bfdbabc84db3a6dde4236dc01e5aa0a71fe2ca121a0238d7500cc3e2f38",
     "scripts/verify.py": "b04c46a7dbcbf2c3fc54dfc3861895ed182e737f3f8eb1a293c808f304075cb9",
     "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
   },
-  "fresh_audit_sha256": "5e16ad4698e54c227aa1c603d032ceb1778f95ea7894b3ff6d44fbf5ff13b4f6",
+  "fresh_audit_sha256": "f88e7496bb65628c41704d2e0d7d07d0553669903ee9fc646b4722f7d30d1e3d",
   "lean_toolchain": "leanprover/lean4:v4.34.0",
   "scope": "Acemoglu Chapter 7 (MS pp. 259-306): review of the theory of optimal control.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 7"
