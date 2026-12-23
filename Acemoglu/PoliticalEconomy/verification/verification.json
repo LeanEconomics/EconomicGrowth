@@ -1,0 +1,5302 @@
+{
+  "checked_at_utc": "2026-12-23T10:31:08.966917+00:00",
+  "theorems": 393,
+  "module_theorems": {
+    "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean": 24,
+    "AcemogluPoliticalEconomy/TaxGrowthRomer.lean": 3,
+    "AcemogluPoliticalEconomy/EliteCompetition.lean": 29,
+    "AcemogluPoliticalEconomy/OligarchyGames.lean": 23,
+    "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean": 28,
+    "AcemogluPoliticalEconomy/EliteReplacement.lean": 11,
+    "AcemogluPoliticalEconomy/EliteTechnology.lean": 6,
+    "AcemogluPoliticalEconomy/PowerProducts.lean": 30,
+    "AcemogluPoliticalEconomy/InefficientInstitutions.lean": 25,
+    "AcemogluPoliticalEconomy/ConcavePreferences.lean": 16,
+    "AcemogluPoliticalEconomy/SocialChoice.lean": 17,
+    "AcemogluPoliticalEconomy/Voting.lean": 39,
+    "AcemogluPoliticalEconomy/Downs.lean": 23,
+    "AcemogluPoliticalEconomy/DownsUniform.lean": 22,
+    "AcemogluPoliticalEconomy/ProbabilisticVoting.lean": 22,
+    "AcemogluPoliticalEconomy/Lobbying.lean": 8,
+    "AcemogluPoliticalEconomy/MedianVoterGrowth.lean": 21,
+    "AcemogluPoliticalEconomy/RedistributionExercises.lean": 15,
+    "AcemogluPoliticalEconomy/WeakStrongStates.lean": 31
+  },
+  "audited_declarations": 536,
+  "declarations": [
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_G",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_peak",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_G_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_G_continuous",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_peak_mem",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_G_strictMonoOn",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_G_strictAntiOn",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_G_lt_min",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_cdF",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_cdKhat",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_exp",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_cdKhat_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_cdF_khat",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_cdKhat_rpow",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_cd_profit_le",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_peak_laffer",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_G_zero",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_laffer_lt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_17",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_cdF_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_cd_wage",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_18",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_18_foc",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_cdRevenue",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_cdRevenue_eq",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_2_tauHat",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_mcValue",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_mcValue_eq",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_3",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_3_everybody",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_2_return",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthRomer.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_2_linear",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthRomer.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_2_growth",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthRomer.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_netRev",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_netRev_eq",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_netRev_max",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_netRev_eq'",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_output_eq",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_netRev_strictAnti",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_netRev_pos",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_21",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_IsLabourEqm",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_3",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_3_no_condition",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_22_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_output_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_selfTax_lt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_payoffRE",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_4",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_transfers",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_4_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.condition_22_2",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.condition_22_2_iff",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_payoffFPM",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_profit_eqm",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_5",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_5_3",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_payoffCOM",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_29",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_tauCOM",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_tauCOM_eq",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_kappa_facts",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_frac_lt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_tauCOM_statics",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_RN_irrelevant",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_6",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_half_netRev",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_half_output",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_6_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_6_printed_false_cap",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteCompetition.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.oligarchy_U_le",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.oligarchy_spe_iff",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.oligarchy_unique_spe",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.oligarchy_abs_le",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.oligarchy_netRev_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_2_cd",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_7_RE",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_7_FPM",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_7_COM",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.oligarchy_const_spe_iff",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.oligarchy_trigger",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.oligarchy_trigger_path",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.oligarchy_trigger_U_on",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.oligarchy_trigger_off",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.oligarchy_trigger_spe_iff",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.oligarchy_holdupR",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.oligarchy_holdupC",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.oligarchy_holdupR_abs",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_8",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_31_22_32",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.oligarchy_laffer_le",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_9",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_9_improves",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_11_worst",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_11_stationary",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_11_best",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/OligarchyGames.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_Neoclassical",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_fp_surj",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_fp_inj",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_cost_pos",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_khat",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_11",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_4",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_10",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_sqrt_neoclassical",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_invest",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_invest_continuousOn",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_invest_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_khat_max",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_9",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_IsEcoEqm",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_1",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_inv_facts",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_inv_continuousAt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_khat_strictAnti",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_khat_continuousAt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_12",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_khat_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_wage",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_wage_pos",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_wage_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_f_pos",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_revenue",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_revenue_continuousAt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_1",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_16",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_2",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_2_spe",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_not_pareto",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.taxGrowth_not_pareto_seq",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_replacementJ",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/EliteReplacement.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_eta_antitone",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteReplacement.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_replacement_foc",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteReplacement.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_laffer_deriv_zero",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteReplacement.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_replacement_ge",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteReplacement.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_replacement_gt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteReplacement.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_7_mpe",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteReplacement.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_VE",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/EliteReplacement.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_7_gap",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteReplacement.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_7_statics",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteReplacement.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_8_le",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteReplacement.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_8_lt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteReplacement.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_8_noBlock",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteReplacement.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_tech_value",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_33",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_tech_dA",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.elite_tech_dA_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_10",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_11",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/EliteTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_powProd",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_powProd_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_powProd_continuousOn",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_powProd_pos",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_powProd_zero",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_powProd_one",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_peak_mem",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_lin_pos_iff",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_lin_neg_iff",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_powProd_strictMonoOn",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_powProd_strictAntiOn",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_powProd_lt_peak",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_capped_max",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_Pi",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_kappa",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_kappa_pos",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_peak_lt_one",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_Pi_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_Pi_continuousOn",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_Pi_lin_eq",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_Pi_strictMonoOn",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_Pi_strictAntiOn",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_Pi_lt_peak",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_kappa_peak_zero",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_kappa_peak_gt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_rpow_tangent_le",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_rpow_tangent_lt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_rpow_tangent_ge",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_rpow_tangent_gt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_invest_max",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_invest_max_le",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_linPow_max",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_linPow_max_le",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/PowerProducts.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_capitalLabour",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_eliteCOM",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_kappaBook",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_pCOM",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_qCOM",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_eliteCOM_eq_Pi",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_kappa_eq_book",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_tauCOM",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_qCOM_pos",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_pCOM_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_12",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_12_competition",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_holdup_unique_br",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_13",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_12",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_tauCOM_indep_Am",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_14",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_13",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_technology_choice",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_14_instance",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_wage_zero",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_15",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_eliteFPM",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_16",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_14",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_VE",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_VE_rec",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_VE_gt_iff",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.commitment_VE_strictAnti",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_17",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_15_1",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_15_2",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_15_3",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/InefficientInstitutions.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_35",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.persistence_I",
+      "kind": "abbrev",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.persistence_J",
+      "kind": "abbrev",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.persistence_S",
+      "kind": "abbrev",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.persistence_cons",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.persistence_next",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.persistence_entrepreneurDP",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_18",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_16",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.persistence_slice",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_18_policy",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_18_instance",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.persistence_T",
+      "kind": "abbrev",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.persistence_eliteDP",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_19",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_17",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_38_foc",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_38_envelope_k",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_38_envelope_tau",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_38_euler",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.persistence_Uex",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.persistence_Wex",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.persistence_Uex_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.persistence_Wex_bellman",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_38_envelope_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.persistence_K",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_18_producers",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.persistence_Vlog",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_18",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ConcavePreferences.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_rational_of_represents",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_19",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_19_finite",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_19_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_IsSocialOrdering",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_Transitive",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_WeaklyParetian",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_DecisiveBetween",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_DictatorialBetween",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_IsDictatorialSet",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_Dictatorial",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_IIA",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_StronglyDecisiveBetween",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_isSWF_iff",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_weaklyParetian_iff",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_stronglyDecisive_iff",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_IIA_iff",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_isDictatorialSet_singleton_iff",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_dictatorial_iff",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_1_step_1",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_1_step_2",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_1",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_1_nonvacuous",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_1_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_ultrafilterRule",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_1_infinite_society",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_1_step_1_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/SocialChoice.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_support",
+      "kind": "abbrev",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_Beats",
+      "kind": "abbrev",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.definition_22_1",
+      "kind": "abbrev",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_beats_asymm",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_rel",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_rel_strict",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_rel_rational",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_majorityRel_iff",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_SinglePeaked",
+      "kind": "abbrev",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_SinglePeaked.bliss",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_SinglePeaked.isPeak",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_SinglePeaked.middle",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.definition_22_2_iff_quasiconcave",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.definition_22_2_of_strictConcave",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_convexPeak",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.definition_22_2_not_concave",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_2",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_2_nonvacuous",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_2_proof_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_23",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_23_no_strict_winner",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_majorityRule",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_majorityRule_cases",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_majorityRule_mono",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_3_dominant",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_3",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_condorcetU",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.example_22_1",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_not_all_singlePeaked",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_21",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_agendaOutcome",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_agendaOutcome_condorcet",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_22_2",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_example222U",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_TwoStageStrategy",
+      "kind": "abbrev",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_maj3",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_twoStageOutcome",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_IsTwoStageSPNE",
+      "kind": "abbrev",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_sincere222",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.example_22_2",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_spne222",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_IsSophisticated222",
+      "kind": "abbrev",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_22_1",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_24",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_allA222",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_allC222",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_22_1_all_outcomes",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_22_2_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_sincereAgendaOutcome",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.example_22_3",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_Ranking3",
+      "kind": "abbrev",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_IsLinear3",
+      "kind": "abbrev",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_Paretian3",
+      "kind": "abbrev",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_IIA3",
+      "kind": "abbrev",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_20_1",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_mixedRule3",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_20_1_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_20_1_nonvacuous",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.arrow_scoreTotal",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_20_2",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_20_3",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_ex2220U",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_20_4",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_20_4_arrow",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_ex2220U5",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_20_5",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_20_6",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Voting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_IsNash",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_MedianWins",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_nash_iff",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_25",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_25_unique",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_25_not_unique",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_beats_of_coalition",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.socialChoice_beats_congr",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_winProb",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_40",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_no_nash_of_cycle",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_condorcet_no_nash",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_4",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_4_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.definition_22_3",
+      "kind": "abbrev",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_5",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_6",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_27",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_ex224U",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_ex224Uprinted",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.example_22_4",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.example_22_4_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_5_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_28",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_28_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_Simplex",
+      "kind": "abbrev",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_share",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_29_2",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_dollarBliss",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_dollarBliss_spec",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_29_1_singleCrossing",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_29_1_intermediate",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Downs.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_share2",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_share2_add",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_share2_eq_volume",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_share2_copy",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_share2_improve",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_share2_half",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_26_1_share",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_win2",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_win2_add",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_26_1_prob",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_lowB",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_highB",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_share3",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_share3_left",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_share3_right",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_share3_mid",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_share3_pairLeft",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_share3_pairRight",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_share3_all",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_share3_comm",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_win3",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_win3_le_one",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_win3_zero",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_winAt3",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_IsNash3",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_26_2_no_convergence",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_26_2_example",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_share3_moveRight",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.downs_share3_moveLeft",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_26_3",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/DownsUniform.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_voteShareA",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_IsSymmetricEqm",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_welfare",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_concave_max",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_vote",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_43",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_hasFDerivAt_voteShareA",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_45",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_46_foc",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_7",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_H0",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_h0",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_H0_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_h0_pos",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_H0_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_ratio_pos",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_H0_atTop",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_H0_neg",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_H0_atBot",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_H0_val",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.theorem_22_7_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_second_deriv_nonpos",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_localMax_line",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_30_1",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_30_2",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_30_3",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_30_3_no_cdf",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_30_3_uniform",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/ProbabilisticVoting.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_lobbyV",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Lobbying.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_IsLobbyingSPNE",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/Lobbying.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.probVoting_lobbyV_update",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Lobbying.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_20",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Lobbying.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_20_necessary",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Lobbying.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_20_nonvacuous",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Lobbying.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_49",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Lobbying.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_49_critical",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Lobbying.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_49_weights",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Lobbying.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_49_truthful",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/Lobbying.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_obj",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_21",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_32",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_52",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_53",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_g",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_Vt",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_54",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_Optimal",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_g_strictAnti",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_singleCrossing",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_22",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_33_2",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_fEx",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_fExDeriv",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_pow12_rpow",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_fEx_unique",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_fEx_value",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_33_1",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_Regular",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_kh_one",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_fpos",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_kh_ne",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_Vt_continuousOn",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_envelope",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_foc",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_23",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_cdK",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_cd_regular",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.medianVoter_cd_singleCrossing",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/MedianVoterGrowth.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.redistribution_W",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_31_concave",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_31_zero",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_31_pos",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_31_mono",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.redistribution_mean",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.redistribution_S",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.redistribution_IsMPS",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_34_1",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_34_2",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.redistribution_R",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.redistribution_\u03c9",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.redistribution_factorPrices",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.redistribution_Kbar",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.redistribution_c",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_35_1",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_35_2",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.redistribution_J",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_35_3",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.redistribution_log_strictConcave",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.redistribution_R_pos",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.redistribution_affine_rpow_strictConcave",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.redistribution_ratio_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_35_4",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/RedistributionExercises.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_G",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_58",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_Afb",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_netReturn",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_59",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_59_k",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_59_Y",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_revenue",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_60",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_k",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_61",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_output_eq",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_c",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_62",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_Abar",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_D",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_Ve",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_Abar_eq",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_63",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_64_65",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_66",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_67",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_bellman_unique",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_24",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_36_1",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_Y",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_68",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_eliteSS",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_citizenSS",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_B",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_B_pos",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_Abar_rep",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_Y_eq",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_elite_eq",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_citizen_eq",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_tauStar",
+      "kind": "def",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_peak_Y",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_peak_elite",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_peak_citizen",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.equation_22_69",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_36_2",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.stateCapacity_sum_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.proposition_22_25",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    },
+    {
+      "name": "Acemoglu.PoliticalEconomy.exercise_22_36_3",
+      "kind": "theorem",
+      "module": "AcemogluPoliticalEconomy/WeakStrongStates.lean"
+    }
+  ],
+  "full_build": "passed",
+  "fresh_source_compilation": "passed",
+  "fresh_source_lint_options": [
+    "-Dlinter.mathlibStandardSet=true",
+    "-Dlinter.style.header=false"
+  ],
+  "axioms": {
+    "Acemoglu.PoliticalEconomy.taxGrowth_G": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_peak": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_G_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_G_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_peak_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_G_strictMonoOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_G_strictAntiOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_G_lt_min": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_cdF": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_cdKhat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_exp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_cdKhat_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_cdF_khat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_cdKhat_rpow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_cd_profit_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_peak_laffer": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_G_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_laffer_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_cdF_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_cd_wage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_18_foc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_cdRevenue": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_cdRevenue_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_2_tauHat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_mcValue": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_mcValue_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_3_everybody": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_2_return": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_2_linear": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_2_growth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_netRev": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_netRev_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_netRev_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_netRev_eq'": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_output_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_netRev_strictAnti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_netRev_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_21": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_IsLabourEqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_3_no_condition": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_22_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_output_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_selfTax_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_payoffRE": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_transfers": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_4_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.condition_22_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.condition_22_2_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_payoffFPM": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_profit_eqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_5_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_payoffCOM": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_29": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_tauCOM": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_tauCOM_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_kappa_facts": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_frac_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_tauCOM_statics": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_RN_irrelevant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_half_netRev": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_half_output": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_6_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_6_printed_false_cap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.oligarchy_U_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.oligarchy_spe_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.oligarchy_unique_spe": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.oligarchy_abs_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.oligarchy_netRev_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_2_cd": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_7_RE": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_7_FPM": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_7_COM": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.oligarchy_const_spe_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.oligarchy_trigger": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.oligarchy_trigger_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.oligarchy_trigger_U_on": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.oligarchy_trigger_off": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.oligarchy_trigger_spe_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.oligarchy_holdupR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.oligarchy_holdupC": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.oligarchy_holdupR_abs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_31_22_32": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.oligarchy_laffer_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_9_improves": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_11_worst": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_11_stationary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_11_best": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_Neoclassical": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_fp_surj": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_fp_inj": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_cost_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_khat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_sqrt_neoclassical": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_invest": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_invest_continuousOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_invest_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_khat_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_IsEcoEqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_inv_facts": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_inv_continuousAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_khat_strictAnti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_khat_continuousAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_khat_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_wage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_wage_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_wage_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_f_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_revenue": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_revenue_continuousAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_2_spe": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_not_pareto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.taxGrowth_not_pareto_seq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_replacementJ": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_eta_antitone": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_replacement_foc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_laffer_deriv_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_replacement_ge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_replacement_gt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_7_mpe": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_VE": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_7_gap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_7_statics": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_8_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_8_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_8_noBlock": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_tech_value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_33": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_tech_dA": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.elite_tech_dA_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_powProd": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_powProd_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_powProd_continuousOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_powProd_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_powProd_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_powProd_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_peak_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_lin_pos_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_lin_neg_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_powProd_strictMonoOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_powProd_strictAntiOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_powProd_lt_peak": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_capped_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_Pi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_kappa": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_kappa_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_peak_lt_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_Pi_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_Pi_continuousOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_Pi_lin_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_Pi_strictMonoOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_Pi_strictAntiOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_Pi_lt_peak": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_kappa_peak_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_kappa_peak_gt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_rpow_tangent_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_rpow_tangent_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_rpow_tangent_ge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_rpow_tangent_gt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_invest_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_invest_max_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_linPow_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_linPow_max_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_capitalLabour": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_eliteCOM": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_kappaBook": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_pCOM": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_qCOM": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_eliteCOM_eq_Pi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_kappa_eq_book": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_tauCOM": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_qCOM_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_pCOM_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_12_competition": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_holdup_unique_br": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_tauCOM_indep_Am": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_technology_choice": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_14_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_wage_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_eliteFPM": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_VE": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_VE_rec": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_VE_gt_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.commitment_VE_strictAnti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_15_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_15_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_15_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_35": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.persistence_I": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.persistence_J": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.persistence_S": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.persistence_cons": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.persistence_next": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.persistence_entrepreneurDP": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.persistence_slice": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_18_policy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_18_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.persistence_T": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.persistence_eliteDP": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_19": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_38_foc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_38_envelope_k": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_38_envelope_tau": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_38_euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.persistence_Uex": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.persistence_Wex": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.persistence_Uex_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.persistence_Wex_bellman": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_38_envelope_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.persistence_K": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_18_producers": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.persistence_Vlog": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_rational_of_represents": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_19": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_19_finite": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_19_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.arrow_IsSocialOrdering": [],
+    "Acemoglu.PoliticalEconomy.arrow_Transitive": [],
+    "Acemoglu.PoliticalEconomy.arrow_WeaklyParetian": [],
+    "Acemoglu.PoliticalEconomy.arrow_DecisiveBetween": [],
+    "Acemoglu.PoliticalEconomy.arrow_DictatorialBetween": [],
+    "Acemoglu.PoliticalEconomy.arrow_IsDictatorialSet": [],
+    "Acemoglu.PoliticalEconomy.arrow_Dictatorial": [],
+    "Acemoglu.PoliticalEconomy.arrow_IIA": [],
+    "Acemoglu.PoliticalEconomy.arrow_StronglyDecisiveBetween": [],
+    "Acemoglu.PoliticalEconomy.arrow_isSWF_iff": [],
+    "Acemoglu.PoliticalEconomy.arrow_weaklyParetian_iff": [],
+    "Acemoglu.PoliticalEconomy.arrow_stronglyDecisive_iff": [],
+    "Acemoglu.PoliticalEconomy.arrow_IIA_iff": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.arrow_isDictatorialSet_singleton_iff": [],
+    "Acemoglu.PoliticalEconomy.arrow_dictatorial_iff": [],
+    "Acemoglu.PoliticalEconomy.theorem_22_1_step_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_1_step_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_1_nonvacuous": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_1_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.arrow_ultrafilterRule": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_1_infinite_society": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_1_step_1_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_support": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_Beats": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.definition_22_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_beats_asymm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_rel": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_rel_strict": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_rel_rational": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_majorityRel_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_SinglePeaked": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_SinglePeaked.bliss": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_SinglePeaked.isPeak": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_SinglePeaked.middle": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.definition_22_2_iff_quasiconcave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.definition_22_2_of_strictConcave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_convexPeak": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.definition_22_2_not_concave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_2_nonvacuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_2_proof_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_23": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_23_no_strict_winner": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_majorityRule": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_majorityRule_cases": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_majorityRule_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_3_dominant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_condorcetU": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.example_22_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_not_all_singlePeaked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_21": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_agendaOutcome": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_agendaOutcome_condorcet": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_22_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_example222U": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_TwoStageStrategy": [],
+    "Acemoglu.PoliticalEconomy.socialChoice_maj3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_twoStageOutcome": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_IsTwoStageSPNE": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_sincere222": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.example_22_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_spne222": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_IsSophisticated222": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_22_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_24": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_allA222": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_allC222": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_22_1_all_outcomes": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_22_2_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_sincereAgendaOutcome": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.example_22_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.arrow_Ranking3": [],
+    "Acemoglu.PoliticalEconomy.arrow_IsLinear3": [],
+    "Acemoglu.PoliticalEconomy.arrow_Paretian3": [],
+    "Acemoglu.PoliticalEconomy.arrow_IIA3": [],
+    "Acemoglu.PoliticalEconomy.exercise_22_20_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.arrow_mixedRule3": [],
+    "Acemoglu.PoliticalEconomy.exercise_22_20_1_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_20_1_nonvacuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.arrow_scoreTotal": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_20_2": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_20_3": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_ex2220U": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_20_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_20_4_arrow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_ex2220U5": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_20_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_20_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_IsNash": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_MedianWins": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_nash_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_25": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_25_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_25_not_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_beats_of_coalition": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.socialChoice_beats_congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_winProb": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_40": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_no_nash_of_cycle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_condorcet_no_nash": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_4_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.definition_22_3": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_27": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_ex224U": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_ex224Uprinted": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.example_22_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.example_22_4_printed_false": [
+      "propext"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_5_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_28": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_28_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_Simplex": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_share": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_29_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_dollarBliss": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_dollarBliss_spec": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_29_1_singleCrossing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_29_1_intermediate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_share2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_share2_add": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_share2_eq_volume": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_share2_copy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_share2_improve": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_share2_half": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_26_1_share": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_win2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_win2_add": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_26_1_prob": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_lowB": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_highB": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_share3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_share3_left": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_share3_right": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_share3_mid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_share3_pairLeft": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_share3_pairRight": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_share3_all": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_share3_comm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_win3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_win3_le_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_win3_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_winAt3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_IsNash3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_26_2_no_convergence": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_26_2_example": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_share3_moveRight": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.downs_share3_moveLeft": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_26_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_voteShareA": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_IsSymmetricEqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_welfare": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_concave_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_vote": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_43": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_hasFDerivAt_voteShareA": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_45": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_46_foc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_H0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_h0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_H0_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_h0_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_H0_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_ratio_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_H0_atTop": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_H0_neg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_H0_atBot": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_H0_val": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.theorem_22_7_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_second_deriv_nonpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_localMax_line": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_30_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_30_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_30_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_30_3_no_cdf": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_30_3_uniform": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_lobbyV": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_IsLobbyingSPNE": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.probVoting_lobbyV_update": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_20_necessary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_20_nonvacuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_49": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_49_critical": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_49_weights": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_49_truthful": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_obj": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_21": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_32": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_52": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_53": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_g": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_Vt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_54": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_Optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_g_strictAnti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_singleCrossing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_22": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_33_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_fEx": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_fExDeriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_pow12_rpow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_fEx_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_fEx_value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_33_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_Regular": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_kh_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_fpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_kh_ne": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_Vt_continuousOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_envelope": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_foc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_23": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_cdK": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_cd_regular": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.medianVoter_cd_singleCrossing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.redistribution_W": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_31_concave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_31_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_31_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_31_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.redistribution_mean": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.redistribution_S": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.redistribution_IsMPS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_34_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_34_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.redistribution_R": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.redistribution_\u03c9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.redistribution_factorPrices": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.redistribution_Kbar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.redistribution_c": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_35_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_35_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.redistribution_J": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_35_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.redistribution_log_strictConcave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.redistribution_R_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.redistribution_affine_rpow_strictConcave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.redistribution_ratio_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_35_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_G": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_58": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_Afb": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_netReturn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_59": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_59_k": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_59_Y": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_revenue": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_60": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_k": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_61": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_output_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_c": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_62": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_Abar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_D": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_Ve": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_Abar_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_63": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_64_65": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_66": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_67": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_bellman_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_24": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_36_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_Y": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_68": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_eliteSS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_citizenSS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_B": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_B_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_Abar_rep": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_Y_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_elite_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_citizen_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_tauStar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_peak_Y": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_peak_elite": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_peak_citizen": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.equation_22_69": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_36_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.stateCapacity_sum_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.proposition_22_25": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.PoliticalEconomy.exercise_22_36_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "source_sha256": {
+    "AcemogluPoliticalEconomy/TaxGrowthCobbDouglas.lean": "50a0c62ea26a275efe116223431ac412ee3c7add29bb2f5b5adc56e41c5db3e4",
+    "AcemogluPoliticalEconomy/TaxGrowthRomer.lean": "4c28ee14fa153cf740b7434a3e832f63fe85c0fcebb67b112816e8c0224f0048",
+    "AcemogluPoliticalEconomy/EliteCompetition.lean": "74b372ef1df6aa395f05f4f0c8cbc50a9a5df5e27f7d19850c90c673fd14ef4d",
+    "AcemogluPoliticalEconomy/OligarchyGames.lean": "6a8f7579ad8fae786f8130f3785b795a890ec6b802045b684c2aa360218404f4",
+    "AcemogluPoliticalEconomy/TaxGrowthBaseline.lean": "a5d6286b588e6c22db9fe96d4382816626e752613c5f3682c1dda815c781f5ea",
+    "AcemogluPoliticalEconomy/EliteReplacement.lean": "f7e828bf17b63feff55030d4b3c2a731db223003d1e850a390d3915d9d3726d2",
+    "AcemogluPoliticalEconomy/EliteTechnology.lean": "0252dcdf22558febb9e9fe60c93c01c1832b6cee2b6f41fcef29e34ded0d8c49",
+    "AcemogluPoliticalEconomy/PowerProducts.lean": "b0993c2ff38d7853e5a52715371bd616110a5df5fb3fcd34da2a10ff649c61ec",
+    "AcemogluPoliticalEconomy/InefficientInstitutions.lean": "473c875a2472fe750bfc7976d2ce395bab06875e20c088d4848f07db76584c02",
+    "AcemogluPoliticalEconomy/ConcavePreferences.lean": "cc17174747a2d863ee105d04df63701d90b79b0d392625959bb5e26ba8f8f0ab",
+    "AcemogluPoliticalEconomy/SocialChoice.lean": "133ff18c525dbc34070da32fb5ef81ce87f9c9cca1779ce52972f2a0995c9540",
+    "AcemogluPoliticalEconomy/Voting.lean": "d9318e0a3ec351e360cf5170283cc8bba32f1beed6e110462bde338782aaae2e",
+    "AcemogluPoliticalEconomy/Downs.lean": "5ce659653cb97a8d072ee6a11a02af17855b9f0f4ec9537ab1dd27a6207646dc",
+    "AcemogluPoliticalEconomy/DownsUniform.lean": "08d63db2c3c7753bb6f84be1d2c8a0e65cc226fd6e22ebb947ed45f519fa70a7",
+    "AcemogluPoliticalEconomy/ProbabilisticVoting.lean": "06fe6e763db93d903e0e9ee3ec6d3dd83cb249f0722402cd2d94de5658216b08",
+    "AcemogluPoliticalEconomy/Lobbying.lean": "0b0b11ae2c1b28b58c03f908a9487c5ae034f798db46d6ca5bc758b240169c72",
+    "AcemogluPoliticalEconomy/MedianVoterGrowth.lean": "69e92a10683a751e5d2a198a20e275272b305c1690a5195dd89dbba21f6764d1",
+    "AcemogluPoliticalEconomy/RedistributionExercises.lean": "880435e4bcec7f65a4eb5584ac65a9618d32a5300fa31b7a49e367150b43e336",
+    "AcemogluPoliticalEconomy/WeakStrongStates.lean": "a0b2b665af319bf9820020529dac219bda891b99a46dfcf4eecff1d25ea5a80d",
+    "AcemogluPoliticalEconomy.lean": "6e65cc25b2ab2109edee8855d6ef705f5f4e311412cd3da9aa8341bd9b4e9d83",
+    "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
+    "lakefile.toml": "f62e324a3ecec259062be6709f3da56137aea82c8506f801989dc39ecb0f200e",
+    "lake-manifest.json": "73db6b77c7f34dd3e1d648b1f57c28b72dff0eb436c44c5f99b5e7fe772686de",
+    "proof-manifest.json": "09e8fb985e632aa6503eed351e56ecfc3e52abda75a29b01597bd86f15ee48aa",
+    "scripts/verify.py": "1ea0a1ad8a6eeadc58e13b9b60f4c0b12cfb69b14c8856dc8098ced3bd32ad33",
+    "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
+  },
+  "fresh_audit_sha256": "fb0a835e08882281dbce21b00e6afb32c032c02aa6bdad0d831f302422ce8303",
+  "lean_toolchain": "leanprover/lean4:v4.34.0",
+  "scope": "Acemoglu Chapter 22 (MS pp. 931-1021): institutions, political economy and growth.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 22"
+}

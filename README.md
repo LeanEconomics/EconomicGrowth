@@ -77,6 +77,7 @@ book are in [PROPOSAL-Acemoglu.md](PROPOSAL-Acemoglu.md).
 | 19 | [TradeAndGrowth](Acemoglu/TradeAndGrowth/README.md) | 254 theorems: the integrated world as one Ramsey economy and international capital flows, the Heckscher–Ohlin world, the Acemoglu–Ventura AK Armington model with a Lyapunov function, the product cycle, trade with endogenous technical change, and learning by doing; 27 corrections and notes |
 | 20 | [StructuralChange](Acemoglu/StructuralChange/README.md) | 334 theorems: the Kongsamut–Rebelo–Xie demand-side model, capital deepening and the Acemoglu–Guerrieri supply-side model with its non-balanced growth path, and Matsuyama’s agricultural-productivity model in closed, open and expanding-variety versions; 21 corrections and notes |
 | 21 | [DevelopmentTraps](Acemoglu/DevelopmentTraps/README.md) | 320 theorems: financial development, Malthus and the demographic transition (trap condition corrected), surplus labour, community enforcement, the dual-economy LP, distance to the frontier, the big push, Galor–Zeira, Bénabou, and the unified reduced form with local stability; 32 corrections and notes |
+| 22 | [PoliticalEconomy](Acemoglu/PoliticalEconomy/README.md) | 393 theorems: distributional conflict and taxation, oligarchy versus democracy with SPE and MPE of the tax game, inefficient institutions and state capacity, Arrow’s theorem, the median voter, Downsian competition, probabilistic voting and lobbying, redistribution and growth, weak and strong states; 38 corrections and notes |
 
 ## Build and verify
 
