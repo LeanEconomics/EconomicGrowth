@@ -176,19 +176,20 @@ general proof is deferred.
 * Phase 2: the general maximum condition and the fixed-endpoint necessary conditions with `λ₀`,
   scalar and vector, are proved (`theorem_7_2_statement_holds`, `theorem_7_3_statement_holds`,
   `theorem_7_6_statement_holds`; Exercises 7.5, 7.10). Necessity holds against continuous-control
-  competitors, which is the stronger form (the optimality hypothesis is weaker).
-* Necessity is proved against continuous-control competitors only (variations of continuous
-  controls); piecewise-continuous controls are not modelled. Sufficiency covers any controls with
-  integrable payoff, but competitor states must be differentiable at every point of `[0, t₁]`
-  (one-sided at the ends), so kinked states from piecewise-continuous controls are not covered.
+  competitors (a weaker optimality hypothesis). With piecewise-continuous controls, vector states,
+  any `Y(t)` and any linear terminal condition: `piecewise_maxPrinciple`.
+* Piecewise-continuous controls are covered for Theorems 7.2, 7.3, 7.6, 7.9 (necessity) and 7.4,
+  7.5, 7.7, 7.8 (sufficiency, with kinked states); see the `_piecewise` theorems. For a fixed
+  terminal state, optimality among continuous controls does not imply optimality among
+  piecewise-continuous ones (`fixedEndpoint_continuous_not_piecewise`), so both sets of theorems are
+  kept; neither contains the other. Not proved: the maximum condition for a vector state with a
+  fixed endpoint when the control is optimal among continuous competitors only.
 * The state constraint `a(t) ≥ 0` of Example 7.1 is not modelled (optimality is proved in the larger
   set without it, which implies optimality with it).
 * No concrete closed-form instance of Example 7.1 with a `C¹` utility on `ℝ` (e.g. CARA) was written;
   Exercise 7.6's closed form is done for log utility as an algebraic consequence of the Euler rule.
-- Theorem 7.9 (corrected) is proved for continuous optimal controls, as are all the necessity
-  results here; the book's piecewise-continuous `ŷ` is not modelled (see the bullet on
-  continuous-control competitors). Vector states are covered for Theorems 7.2 and 7.6 but not for
-  the fixed-endpoint maximum condition. Filippov–Cesari existence (corrected 7.17) stays stated as
+- Theorem 7.9 (corrected) is proved for continuous controls (`theorem_7_9`) and, with vector states,
+  for piecewise-continuous ones (`theorem_7_9_piecewise`). Filippov–Cesari existence (corrected 7.17) stays stated as
   a Prop with proved instances.
 - TVC necessity (corrected 7.13/7.14) is proved with the costate taken as a supergradient of the
   value function (`TVCNecessity`), and with finite payoff of the scaled path assumed (Kamihigashi's

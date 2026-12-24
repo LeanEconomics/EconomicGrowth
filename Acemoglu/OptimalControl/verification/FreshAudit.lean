@@ -15347,6 +15347,4179 @@ end StableManifoldForced
 
 end Acemoglu.OptimalControl
 
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Piecewise-continuous controls: integrals, existence, Grönwall
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.1 (MS pp. 259–262): the book lets the
+control `y` be piecewise continuous. This module sets up that class.
+
+* `PiecewiseCont y a b`: `y` is continuous at every point of `(a, b)` outside a finite set and has
+  one-sided limits at every point of `[a, b]` (from inside). Closure: `PiecewiseCont.prod`,
+  `PiecewiseCont.comp`, `piecewiseCont_of_continuousOn`, `PiecewiseCont.mono`,
+  `PiecewiseCont.congr`; boundedness `PiecewiseCont.bounded`; integrability
+  `PiecewiseCont.intervalIntegrable`.
+* `piecewise_hasDerivAt_integral`, `piecewise_integral_eq_sub`: both halves of the fundamental
+  theorem of calculus, the second one for a continuous function differentiable off a finite set.
+* `caratheodory_exists`: a state equation `ẇ = H(t, w)` with `H` Lipschitz in `w` and only
+  integrable in `t` has a solution in integral form on `[0, T]` (weighted sup-norm contraction).
+* `integral_gronwall`: Grönwall's inequality in integral form.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory
+
+section PiecewiseControl
+
+/-- Piecewise continuity on `[a, b]` (Acemoglu, §7.1): continuity at every point of `(a, b)`
+outside a finite set, and one-sided limits (from inside `[a, b]`) at every point. The values at
+the exceptional points are arbitrary. -/
+def PiecewiseCont {F : Type*} [TopologicalSpace F] (y : ℝ → F) (a b : ℝ) : Prop :=
+  (∃ S : Finset ℝ, ∀ t ∈ Ioo a b, t ∉ S → ContinuousAt y t) ∧
+    (∀ t ∈ Ico a b, ∃ r, Tendsto y (𝓝[>] t) (𝓝 r)) ∧
+    ∀ t ∈ Ioc a b, ∃ l, Tendsto y (𝓝[<] t) (𝓝 l)
+
+variable {F W : Type*} [TopologicalSpace F] [TopologicalSpace W] {a b : ℝ}
+
+/-- A continuous function on `[a, b]` is piecewise continuous. -/
+theorem piecewiseCont_of_continuousOn {y : ℝ → F} (hy : ContinuousOn y (Icc a b)) :
+    PiecewiseCont y a b := by
+  refine ⟨⟨∅, fun t ht _ => (hy t (Ioo_subset_Icc_self ht)).continuousAt
+    (Icc_mem_nhds ht.1 ht.2)⟩, fun t ht => ⟨y t, ?_⟩, fun t ht => ⟨y t, ?_⟩⟩
+  · refine (hy t ⟨ht.1, ht.2.le⟩).mono_left (nhdsWithin_le_of_mem ?_)
+    exact mem_of_superset (Ioo_mem_nhdsGT ht.2) fun s hs => ⟨ht.1.trans hs.1.le, hs.2.le⟩
+  · refine (hy t ⟨ht.1.le, ht.2⟩).mono_left (nhdsWithin_le_of_mem ?_)
+    exact mem_of_superset (Ioo_mem_nhdsLT ht.1) fun s hs => ⟨hs.1.le, hs.2.le.trans ht.2⟩
+
+/-- Pairs of piecewise-continuous functions. -/
+theorem PiecewiseCont.prod {y : ℝ → F} {z : ℝ → W} (hy : PiecewiseCont y a b)
+    (hz : PiecewiseCont z a b) : PiecewiseCont (fun t => (y t, z t)) a b := by
+  classical
+  obtain ⟨⟨S, hS⟩, hr, hl⟩ := hy
+  obtain ⟨⟨S', hS'⟩, hr', hl'⟩ := hz
+  refine ⟨⟨S ∪ S', fun t ht hts => ?_⟩, fun t ht => ?_, fun t ht => ?_⟩
+  · rw [Finset.notMem_union] at hts
+    exact (hS t ht hts.1).prodMk (hS' t ht hts.2)
+  · obtain ⟨r, h⟩ := hr t ht
+    obtain ⟨r', h'⟩ := hr' t ht
+    exact ⟨(r, r'), h.prodMk_nhds h'⟩
+  · obtain ⟨r, h⟩ := hl t ht
+    obtain ⟨r', h'⟩ := hl' t ht
+    exact ⟨(r, r'), h.prodMk_nhds h'⟩
+
+/-- A continuous function of a piecewise-continuous one is piecewise continuous. -/
+theorem PiecewiseCont.comp {y : ℝ → F} (hy : PiecewiseCont y a b) {h : F → W}
+    (hh : Continuous h) : PiecewiseCont (fun t => h (y t)) a b := by
+  obtain ⟨⟨S, hS⟩, hr, hl⟩ := hy
+  refine ⟨⟨S, fun t ht hts => hh.continuousAt.comp (hS t ht hts)⟩, fun t ht => ?_,
+    fun t ht => ?_⟩
+  · obtain ⟨r, h'⟩ := hr t ht
+    exact ⟨h r, (hh.tendsto r).comp h'⟩
+  · obtain ⟨r, h'⟩ := hl t ht
+    exact ⟨h r, (hh.tendsto r).comp h'⟩
+
+/-- Restriction to a smaller interval. -/
+theorem PiecewiseCont.mono {y : ℝ → F} (hy : PiecewiseCont y a b) {c d : ℝ} (hac : a ≤ c)
+    (hdb : d ≤ b) : PiecewiseCont y c d := by
+  obtain ⟨⟨S, hS⟩, hr, hl⟩ := hy
+  exact ⟨⟨S, fun t ht hts => hS t ⟨hac.trans_lt ht.1, ht.2.trans_le hdb⟩ hts⟩,
+    fun t ht => hr t ⟨hac.trans ht.1, ht.2.trans_le hdb⟩,
+    fun t ht => hl t ⟨hac.trans_lt ht.1, ht.2.trans hdb⟩⟩
+
+/-- Piecewise continuity on `[a, b]` only depends on the values on `(a, b)`. -/
+theorem PiecewiseCont.congr {y z : ℝ → F} (hy : PiecewiseCont y a b)
+    (h : ∀ t ∈ Ioo a b, z t = y t) : PiecewiseCont z a b := by
+  obtain ⟨⟨S, hS⟩, hr, hl⟩ := hy
+  refine ⟨⟨S, fun t ht hts => (hS t ht hts).congr ?_⟩, fun t ht => ?_, fun t ht => ?_⟩
+  · filter_upwards [Ioo_mem_nhds ht.1 ht.2] with s hs using (h s hs).symm
+  · obtain ⟨r, h'⟩ := hr t ht
+    refine ⟨r, h'.congr' ?_⟩
+    filter_upwards [Ioo_mem_nhdsGT ht.2] with s hs using (h s ⟨ht.1.trans_lt hs.1, hs.2⟩).symm
+  · obtain ⟨r, h'⟩ := hl t ht
+    refine ⟨r, h'.congr' ?_⟩
+    filter_upwards [Ioo_mem_nhdsLT ht.1] with s hs using (h s ⟨hs.1, hs.2.trans_le ht.2⟩).symm
+
+/-- Gluing two piecewise-continuous functions at `c`. -/
+theorem PiecewiseCont.glue {y z : ℝ → F} {c : ℝ} (hy : PiecewiseCont y a c)
+    (hz : PiecewiseCont z c b) : PiecewiseCont (fun t => if t ≤ c then y t else z t) a b := by
+  classical
+  obtain ⟨⟨S, hS⟩, hr, hl⟩ := hy
+  obtain ⟨⟨S', hS'⟩, hr', hl'⟩ := hz
+  have hlt : ∀ t < c, (fun t => if t ≤ c then y t else z t) =ᶠ[𝓝 t] y := fun t ht => by
+    filter_upwards [Iio_mem_nhds ht] with s hs using ite_eq_left (le_of_lt hs)
+  have hgt : ∀ t, c < t → (fun t => if t ≤ c then y t else z t) =ᶠ[𝓝 t] z := fun t ht => by
+    filter_upwards [Ioi_mem_nhds ht] with s hs using ite_eq_right (not_le.2 hs)
+  refine ⟨⟨insert c (S ∪ S'), fun t ht hts => ?_⟩, fun t ht => ?_, fun t ht => ?_⟩
+  · simp only [Finset.mem_insert, Finset.mem_union, not_or] at hts
+    rcases lt_or_gt_of_ne hts.1 with h | h
+    · exact (hS t ⟨ht.1, h⟩ hts.2.1).congr (hlt t h).symm
+    · exact (hS' t ⟨h, ht.2⟩ hts.2.2).congr (hgt t h).symm
+  · rcases lt_or_ge t c with h | h
+    · obtain ⟨r, h'⟩ := hr t ⟨ht.1, h⟩
+      exact ⟨r, h'.congr' ((hlt t h).filter_mono nhdsWithin_le_nhds).symm⟩
+    · obtain ⟨r, h'⟩ := hr' t ⟨h, ht.2⟩
+      refine ⟨r, h'.congr' ?_⟩
+      filter_upwards [self_mem_nhdsWithin] with s hs
+      exact (ite_eq_right (not_le.2 (h.trans_lt hs))).symm
+  · rcases le_or_gt t c with h | h
+    · obtain ⟨r, h'⟩ := hl t ⟨ht.1, h⟩
+      refine ⟨r, h'.congr' ?_⟩
+      filter_upwards [self_mem_nhdsWithin] with s hs
+      exact (ite_eq_left (le_of_lt (lt_of_lt_of_le hs h))).symm
+    · obtain ⟨r, h'⟩ := hl' t ⟨h, ht.2⟩
+      exact ⟨r, h'.congr' ((hgt t h).filter_mono nhdsWithin_le_nhds).symm⟩
+
+variable {V : Type*} [NormedAddCommGroup V]
+
+/-- A piecewise-continuous function is bounded on `[a, b]`. -/
+theorem PiecewiseCont.bounded {y : ℝ → V} (hy : PiecewiseCont y a b) :
+    ∃ R, 0 ≤ R ∧ ∀ t ∈ Icc a b, ‖y t‖ ≤ R := by
+  obtain ⟨-, hr, hl⟩ := hy
+  have hlim : ∀ {l : Filter ℝ} {r : V}, Tendsto y l (𝓝 r) → ∀ᶠ s in l, ‖y s‖ ≤ ‖r‖ + 1 :=
+    fun h => (h.norm.eventually (gt_mem_nhds (lt_add_one _))).mono fun _ => le_of_lt
+  have key : ∃ R, ∀ t ∈ Icc a b, ‖y t‖ ≤ R := by
+    refine isCompact_Icc.induction_on (p := fun s => ∃ R, ∀ t ∈ s, ‖y t‖ ≤ R) ⟨0, by simp⟩
+      (fun s t hst ⟨R, h⟩ => ⟨R, fun x hx => h x (hst hx)⟩)
+      (fun s t ⟨R, h⟩ ⟨R', h'⟩ => ⟨max R R', fun x hx => hx.elim
+        (fun hx => (h x hx).trans (le_max_left _ _))
+        fun hx => (h' x hx).trans (le_max_right _ _)⟩) fun t ht => ?_
+    have h1 : ∃ R, ∀ᶠ s in 𝓝[>] t, s ∈ Icc a b → ‖y s‖ ≤ R := by
+      rcases ht.2.lt_or_eq with h | h
+      · obtain ⟨r, hr⟩ := hr t ⟨ht.1, h⟩
+        exact ⟨_, (hlim hr).mono fun s hs _ => hs⟩
+      · refine ⟨0, ?_⟩
+        filter_upwards [self_mem_nhdsWithin] with s hs hs'
+        exact absurd hs'.2 (not_le.2 (h ▸ hs))
+    have h2 : ∃ R, ∀ᶠ s in 𝓝[<] t, s ∈ Icc a b → ‖y s‖ ≤ R := by
+      rcases ht.1.lt_or_eq with h | h
+      · obtain ⟨r, hr⟩ := hl t ⟨h, ht.2⟩
+        exact ⟨_, (hlim hr).mono fun s hs _ => hs⟩
+      · refine ⟨0, ?_⟩
+        filter_upwards [self_mem_nhdsWithin] with s hs hs'
+        exact absurd hs'.1 (not_le.2 (h ▸ hs))
+    obtain ⟨R1, h1⟩ := h1
+    obtain ⟨R2, h2⟩ := h2
+    have h3 : ∀ᶠ s in 𝓝 t, s ∈ Icc a b → ‖y s‖ ≤ max (max R1 R2) ‖y t‖ := by
+      rw [eventually_nhdsWithin_iff] at h1 h2
+      filter_upwards [h1, h2] with s hs1 hs2 hs
+      rcases lt_trichotomy s t with h | h | h
+      · exact (hs2 h hs).trans ((le_max_right _ _).trans (le_max_left _ _))
+      · rw [h]; exact le_max_right _ _
+      · exact (hs1 h hs).trans ((le_max_left _ _).trans (le_max_left _ _))
+    exact ⟨{s | s ∈ Icc a b → ‖y s‖ ≤ max (max R1 R2) ‖y t‖} ∩ Icc a b,
+      inter_mem (mem_nhdsWithin_of_mem_nhds h3) self_mem_nhdsWithin, _, fun s hs => hs.1 hs.2⟩
+  obtain ⟨R, hR⟩ := key
+  exact ⟨max R 0, le_max_right _ _, fun t ht => (hR t ht).trans (le_max_left _ _)⟩
+
+/-- A piecewise-continuous function is integrable. -/
+theorem PiecewiseCont.intervalIntegrable {y : ℝ → V} (hy : PiecewiseCont y a b)
+    (hab : a ≤ b) : IntervalIntegrable y volume a b := by
+  obtain ⟨R, -, hR⟩ := hy.bounded
+  obtain ⟨⟨S, hS⟩, -, -⟩ := hy
+  rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hab]
+  have hm : AEStronglyMeasurable y (volume.restrict (Ioo a b)) := by
+    have hae : (Ioo a b \ (S : Set ℝ) : Set ℝ) =ᵐ[volume] Ioo a b :=
+      sdiff_null_ae_eq_self (S.finite_toSet.measure_zero _)
+    rw [← Measure.restrict_congr_set hae]
+    refine ContinuousOn.aestronglyMeasurable (fun t ht => ?_)
+      (measurableSet_Ioo.diff S.finite_toSet.measurableSet)
+    exact (hS t ht.1 (by simpa using ht.2)).continuousWithinAt
+  refine Integrable.of_bound hm R ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht using hR t (Ioo_subset_Icc_self ht)
+
+variable [NormedSpace ℝ V]
+
+/-- FTC, first half: the integral of a piecewise-continuous function is differentiable at the
+continuity points. -/
+theorem piecewise_hasDerivAt_integral [CompleteSpace V] {q : ℝ → V} (hq : PiecewiseCont q a b)
+    {t : ℝ} (ht : t ∈ Ioo a b) (hc : ContinuousAt q t) :
+    HasDerivAt (fun t => ∫ s in a..t, q s) (q t) t := by
+  have hI := hq.intervalIntegrable (ht.1.trans ht.2).le
+  refine intervalIntegral.integral_hasDerivAt_right
+    (hI.mono_set ?_) ⟨Ioo a b, Ioo_mem_nhds ht.1 ht.2, ?_⟩ hc
+  · rw [uIcc_of_le ht.1.le, uIcc_of_le (ht.1.trans ht.2).le]
+    exact Icc_subset_Icc_right ht.2.le
+  · exact (((intervalIntegrable_iff_integrableOn_Ioo_of_le (ht.1.trans ht.2).le).1 hI)).1
+
+/-- The integral of a piecewise-continuous function is continuous. -/
+theorem piecewise_continuousOn_integral {q : ℝ → V} (hq : PiecewiseCont q a b) (hab : a ≤ b) :
+    ContinuousOn (fun t => ∫ s in a..t, q s) (Icc a b) := by
+  have h := intervalIntegral.continuousOn_primitive_interval (μ := volume) (f := q) (a := a)
+    (b := b) (by
+      rw [uIcc_of_le hab]
+      exact (intervalIntegrable_iff_integrableOn_Icc_of_le hab).1 (hq.intervalIntegrable hab))
+  rwa [uIcc_of_le hab] at h
+
+/-- FTC, second half: a continuous function with derivative `q` off a finite set, `q` piecewise
+continuous, is the integral of `q`. -/
+theorem piecewise_integral_eq_sub [CompleteSpace V] {x q : ℝ → V} (hq : PiecewiseCont q a b)
+    (hx : ContinuousOn x (Icc a b)) {S : Finset ℝ}
+    (hd : ∀ t ∈ Ioo a b, t ∉ S → HasDerivAt x (q t) t) {t : ℝ} (ht : t ∈ Icc a b) :
+    ∫ s in a..t, q s = x t - x a := by
+  refine integral_eq_of_hasDerivAt_off_countable_of_le x q ht.1 S.countable_toSet
+    (hx.mono (Icc_subset_Icc_right ht.2)) (fun s hs => hd s ⟨hs.1.1, hs.1.2.trans_le ht.2⟩ ?_)
+    ((hq.mono le_rfl ht.2).intervalIntegrable ht.1)
+  simpa using hs.2
+
+/-- **Existence for a state equation with an integrable right-hand side** (used with
+piecewise-continuous controls): if `H(t, ·)` is `K`-Lipschitz on `[0, T]` and `t ↦ H(t, w(t))` is
+integrable for every continuous `w`, then `w(t) = z₀ + ∫₀ᵗ H(s, w(s)) ds` has a continuous
+solution on `[0, T]`. -/
+theorem caratheodory_exists [CompleteSpace V] {H : ℝ → V → V} {T K : ℝ} (hT : 0 ≤ T)
+    (hK : 0 ≤ K) (hl : ∀ t ∈ Icc 0 T, ∀ w w', ‖H t w - H t w'‖ ≤ K * ‖w - w'‖)
+    (hint : ∀ w : ℝ → V, Continuous w → IntervalIntegrable (fun t => H t (w t)) volume 0 T)
+    (z0 : V) : ∃ w : ℝ → V, Continuous w ∧
+      ∀ t ∈ Icc 0 T, w t = z0 + ∫ s in (0 : ℝ)..t, H s (w s) := by
+  set c : ℝ := 2 * (K + 1) with hc
+  have hc0 : 0 < c := by positivity
+  -- the path `e^{c s} v(s)` attached to `v ∈ C([0, T])`
+  let P : C(Icc (0 : ℝ) T, V) → ℝ → V := fun v s => Real.exp (c * s) • v (projIcc 0 T hT s)
+  have hP : ∀ v, Continuous (P v) := fun v =>
+    (by fun_prop : Continuous fun s : ℝ => Real.exp (c * s)).smul
+      (v.continuous.comp continuous_projIcc)
+  have hprim : ∀ v, ContinuousOn (fun t => ∫ s in (0 : ℝ)..t, H s (P v s)) (Icc 0 T) := by
+    intro v
+    have h := intervalIntegral.continuousOn_primitive_interval (μ := volume)
+      (f := fun s => H s (P v s)) (a := 0) (b := T) (by
+        rw [uIcc_of_le hT]
+        exact (intervalIntegrable_iff_integrableOn_Icc_of_le hT).1 (hint _ (hP v)))
+    rwa [uIcc_of_le hT] at h
+  let Ψ : C(Icc (0 : ℝ) T, V) → C(Icc (0 : ℝ) T, V) := fun v =>
+    ⟨fun t => Real.exp (-(c * t)) • (z0 + ∫ s in (0 : ℝ)..t, H s (P v s)),
+      (by fun_prop : Continuous fun t : Icc (0 : ℝ) T => Real.exp (-(c * t))).smul
+        (continuous_const.add (continuousOn_iff_continuous_domRestrict.1 (hprim v)))⟩
+  have hsub : ∀ v, ∀ t ∈ Icc 0 T, IntervalIntegrable (fun s => H s (P v s)) volume 0 t :=
+    fun v t ht => (hint _ (hP v)).mono_set (by
+      rw [uIcc_of_le ht.1, uIcc_of_le hT]; exact Icc_subset_Icc_right ht.2)
+  have hcontr : ContractingWith (1 / 2 : NNReal) Ψ := by
+    refine ⟨by
+      rw [← NNReal.coe_lt_coe]; norm_num, LipschitzWith.of_dist_le_mul fun v v' => ?_⟩
+    rw [ContinuousMap.dist_le (by positivity)]
+    intro t
+    have hbd : ∀ s ∈ Icc (0 : ℝ) t, ‖H s (P v s) - H s (P v' s)‖ ≤
+        K * dist v v' * Real.exp (c * s) := by
+      intro s hs
+      refine (hl s ⟨hs.1, hs.2.trans t.2.2⟩ _ _).trans ?_
+      have : P v s - P v' s = Real.exp (c * s) •
+          (v (projIcc 0 T hT s) - v' (projIcc 0 T hT s)) := (smul_sub _ _ _).symm
+      rw [this, norm_smul, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), ← dist_eq_norm]
+      have h1 := ContinuousMap.dist_apply_le_dist (f := v) (g := v') (projIcc 0 T hT s)
+      calc K * (Real.exp (c * s) * dist (v (projIcc 0 T hT s)) (v' (projIcc 0 T hT s)))
+          ≤ K * (Real.exp (c * s) * dist v v') := by gcongr
+        _ = _ := by ring
+    have hexp : ∫ s in (0 : ℝ)..t, K * dist v v' * Real.exp (c * s) =
+        K * dist v v' * ((Real.exp (c * t) - 1) / c) := by
+      rw [intervalIntegral.integral_const_mul]
+      congr 1
+      have := intervalIntegral.integral_comp_mul_left (a := 0) (b := t) Real.exp hc0.ne'
+      rw [this, integral_exp, mul_zero, Real.exp_zero, smul_eq_mul]
+      ring
+    have hI : ‖(∫ s in (0 : ℝ)..t, H s (P v s)) - ∫ s in (0 : ℝ)..t, H s (P v' s)‖ ≤
+        K * dist v v' * ((Real.exp (c * t) - 1) / c) := by
+      rw [← intervalIntegral.integral_sub (hsub v t t.2) (hsub v' t t.2), ← hexp]
+      refine intervalIntegral.norm_integral_le_of_norm_le t.2.1 ?_
+        ((by fun_prop : Continuous fun s : ℝ => K * dist v v' * Real.exp (c * s)
+          ).intervalIntegrable _ _)
+      exact Eventually.of_forall fun s hs => hbd s (Ioc_subset_Icc_self hs)
+    change dist (Real.exp (-(c * t)) • (z0 + ∫ s in (0 : ℝ)..t, H s (P v s)))
+      (Real.exp (-(c * t)) • (z0 + ∫ s in (0 : ℝ)..t, H s (P v' s))) ≤ _
+    rw [dist_eq_norm, ← smul_sub, add_sub_add_left_eq_sub, norm_smul, Real.norm_eq_abs,
+      abs_of_pos (Real.exp_pos _)]
+    have he : Real.exp (-(c * t)) * Real.exp (c * t) = 1 := by
+      rw [← Real.exp_add]; simp
+    have hep := Real.exp_pos (-(c * (t : ℝ)))
+    have hd := dist_nonneg (x := v) (y := v')
+    calc Real.exp (-(c * t)) * _ ≤ Real.exp (-(c * t)) *
+          (K * dist v v' * ((Real.exp (c * t) - 1) / c)) := by gcongr
+      _ = K * dist v v' * ((Real.exp (-(c * t)) * Real.exp (c * t) - Real.exp (-(c * t))) / c) :=
+          by ring
+      _ ≤ K * dist v v' * (1 / c) := by rw [he]; gcongr; linarith
+      _ = (K / c) * dist v v' := by ring
+      _ ≤ (1 / 2 : NNReal) * dist v v' := by
+          have : K / c ≤ 1 / 2 := by rw [div_le_div_iff₀ hc0 two_pos, hc]; linarith
+          have h2 : ((1 / 2 : NNReal) : ℝ) = 1 / 2 := by simp
+          rw [h2]
+          gcongr
+  obtain ⟨v, hv⟩ : ∃ v, Ψ v = v := ⟨_, hcontr.fixedPoint_isFixedPt⟩
+  refine ⟨P v, hP v, fun t ht => ?_⟩
+  have h1 : v ⟨t, ht⟩ = Real.exp (-(c * t)) • (z0 + ∫ s in (0 : ℝ)..t, H s (P v s)) := by
+    conv_lhs => rw [← hv]
+    rfl
+  change Real.exp (c * t) • v (projIcc 0 T hT t) = _
+  rw [projIcc_of_mem hT ht, h1, smul_smul, ← Real.exp_add]
+  simp
+
+/-- Grönwall's inequality in integral form: `φ(t) ≤ a + K ∫₀ᵗ φ` implies `φ(t) ≤ a e^{Kt}`. -/
+theorem integral_gronwall {φ : ℝ → ℝ} {T a K : ℝ} (hT : 0 ≤ T) (hφ : ContinuousOn φ (Icc 0 T))
+    (hφ0 : ∀ t ∈ Icc 0 T, 0 ≤ φ t) (ha : 0 ≤ a) (hK : 0 ≤ K)
+    (h : ∀ t ∈ Icc 0 T, φ t ≤ a + K * ∫ s in (0 : ℝ)..t, φ s) :
+    ∀ t ∈ Icc 0 T, φ t ≤ a * Real.exp (K * t) := by
+  have hpc := piecewiseCont_of_continuousOn hφ
+  set R : ℝ → ℝ := fun t => a + K * ∫ s in (0 : ℝ)..t, φ s with hR
+  have hRc : ContinuousOn R (Icc 0 T) :=
+    continuousOn_const.add (continuousOn_const.mul (piecewise_continuousOn_integral hpc hT))
+  have hR0 : ∀ t ∈ Icc 0 T, 0 ≤ R t := fun t ht => (hφ0 t ht).trans (h t ht)
+  have hd : ∀ t ∈ Ico 0 T, HasDerivWithinAt R (K * φ t) (Ici t) t := by
+    intro t ht
+    have h1 : HasDerivWithinAt (fun u => ∫ s in (0 : ℝ)..u, φ s) (φ t) (Ici t) t := by
+      refine intervalIntegral.integral_hasDerivWithinAt_right
+        ((hpc.mono le_rfl ht.2.le).intervalIntegrable ht.1) (t := Ioi t) ?_ ?_
+      · refine ⟨Ioo t T, Ioo_mem_nhdsGT ht.2, ?_⟩
+        refine ((hφ.mono ?_).aestronglyMeasurable measurableSet_Ioo)
+        exact fun s hs => ⟨ht.1.trans hs.1.le, hs.2.le⟩
+      · refine (hφ t ⟨ht.1, ht.2.le⟩).mono_of_mem_nhdsWithin ?_
+        exact mem_of_superset (Ioo_mem_nhdsGT ht.2) fun s hs => ⟨ht.1.trans hs.1.le, hs.2.le⟩
+    exact (h1.const_mul K).const_add a
+  intro t ht
+  have := norm_le_gronwallBound_of_norm_deriv_right_le (f := R) (f' := fun t => K * φ t)
+    (δ := a) (K := K) (ε := 0) hRc hd (by simp [hR, abs_of_nonneg ha]) (fun s hs => by
+      have hs' : s ∈ Icc 0 T := ⟨hs.1, hs.2.le⟩
+      rw [add_zero, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (hR0 s hs'),
+        abs_of_nonneg (mul_nonneg hK (hφ0 s hs'))]
+      exact mul_le_mul_of_nonneg_left (h s hs') hK) t ht
+  rw [gronwallBound_ε0, sub_zero, Real.norm_eq_abs, abs_of_nonneg (hR0 t ht)] at this
+  exact (h t ht).trans this
+
+end PiecewiseControl
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Sensitivity of a vector state to a piecewise-continuous control
+
+Tools for the maximum principle of Acemoglu, *Introduction to Modern Economic Growth*, §7.1–§7.3
+(MS pp. 262–276), with vector states and piecewise-continuous controls. State equation
+`ż = G(t, z, u)`, `G` and `D_z G` jointly continuous (nothing is assumed about `u ↦ G`
+beyond continuity).
+
+* `PiecewiseSolves G z₀ T x u`: `x` is continuous on `[0, T]` and `x(t) = z₀ + ∫₀ᵗ G(s, x, u) ds`;
+  `piecewiseSolves_iff_hasDerivAt`: for piecewise-continuous `u` this is the same as
+  `x(0) = z₀` and `ẋ = G(t, x, u)` off a finite set.
+* `piecewise_tube`: Lipschitz and uniform-continuity constants in a tube around the reference.
+* `piecewise_state_near`: a control whose field is `L¹`-close to the reference one along `x̂` has a
+  state on `[0, T]`, within a constant times that distance of `x̂`.
+* `piecewise_adjoint_exists`, `piecewise_adjoint_duhamel`: the transition operator `M(t)`,
+  `Ṁ = −M D_zG`, `M(T) = 1`, and variation of constants `D(T) = ∫ M (Ḋ − D_zG D)`.
+* `piecewise_strict_estimate`: first-order comparison of two perturbed endpoints with an error
+  proportional to the `L¹` distance of the two fields.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory
+
+section PiecewiseSensitivity
+
+variable {Z F : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z] [NormedAddCommGroup F]
+
+/-- `x` solves `ẋ = G(t, x, u)`, `x(0) = z₀` on `[0, T]` in integral form. -/
+def PiecewiseSolves (G : ℝ → Z → F → Z) (z0 : Z) (T : ℝ) (x : ℝ → Z) (u : ℝ → F) : Prop :=
+  ContinuousOn x (Icc 0 T) ∧ ∀ t ∈ Icc 0 T, x t = z0 + ∫ s in (0 : ℝ)..t, G s (x s) (u s)
+
+omit [NormedSpace ℝ Z] in
+/-- A jointly continuous field along a continuous state and a piecewise-continuous control is
+piecewise continuous. -/
+theorem piecewiseCont_field {W : Type*} [TopologicalSpace W] {G : ℝ → Z → F → W}
+    (hG : Continuous fun p : ℝ × Z × F => G p.1 p.2.1 p.2.2) {a b : ℝ} {x : ℝ → Z} {u : ℝ → F}
+    (hx : ContinuousOn x (Icc a b)) (hu : PiecewiseCont u a b) :
+    PiecewiseCont (fun t => G t (x t) (u t)) a b :=
+  ((piecewiseCont_of_continuousOn continuousOn_id).prod
+    ((piecewiseCont_of_continuousOn hx).prod hu)).comp hG
+
+/-- Integral form and differential form (off a finite set) of the state equation agree. -/
+theorem piecewiseSolves_iff_hasDerivAt [CompleteSpace Z] {G : ℝ → Z → F → Z}
+    (hG : Continuous fun p : ℝ × Z × F => G p.1 p.2.1 p.2.2) {z0 : Z} {T : ℝ} (hT : 0 ≤ T)
+    {x : ℝ → Z} {u : ℝ → F} (hu : PiecewiseCont u 0 T) :
+    PiecewiseSolves G z0 T x u ↔ x 0 = z0 ∧ ContinuousOn x (Icc 0 T) ∧
+      ∃ S : Finset ℝ, ∀ t ∈ Ioo 0 T, t ∉ S → HasDerivAt x (G t (x t) (u t)) t := by
+  constructor
+  · rintro ⟨hx, h⟩
+    have hq := piecewiseCont_field hG hx hu
+    obtain ⟨S, hS⟩ := hq.1
+    refine ⟨by simpa using h 0 ⟨le_rfl, hT⟩, hx, S, fun t ht hts => ?_⟩
+    refine ((piecewise_hasDerivAt_integral hq ht (hS t ht hts)).const_add z0
+      ).congr_of_eventuallyEq ?_
+    filter_upwards [Ioo_mem_nhds ht.1 ht.2] with s hs using h s (Ioo_subset_Icc_self hs)
+  · rintro ⟨h0, hx, S, hS⟩
+    refine ⟨hx, fun t ht => ?_⟩
+    rw [piecewise_integral_eq_sub (piecewiseCont_field hG hx hu) hx hS ht, h0]
+    abel
+
+/-- Constants in the unit tube around a continuous path, for controls bounded by `R`: a bound for
+the field, a Lipschitz constant in the state, and uniform continuity in the state. -/
+theorem piecewise_tube [ProperSpace Z] [ProperSpace F] {G : ℝ → Z → F → Z}
+    {DG : ℝ → Z → F → Z →L[ℝ] Z} (hG : Continuous fun p : ℝ × Z × F => G p.1 p.2.1 p.2.2)
+    (hD : ∀ t z u, HasFDerivAt (fun z => G t z u) (DG t z u) z)
+    (hDG : Continuous fun p : ℝ × Z × F => DG p.1 p.2.1 p.2.2) {T : ℝ} {xh : ℝ → Z}
+    (hxh : ContinuousOn xh (Icc 0 T)) (R : ℝ) :
+    ∃ B, 0 ≤ B ∧
+      (∀ t ∈ Icc 0 T, ∀ z u, ‖z - xh t‖ ≤ 1 → ‖u‖ ≤ R → ‖G t z u‖ ≤ B ∧ ‖DG t z u‖ ≤ B) ∧
+      (∀ t ∈ Icc 0 T, ∀ z z' u, ‖z - xh t‖ ≤ 1 → ‖z' - xh t‖ ≤ 1 → ‖u‖ ≤ R →
+        ‖G t z u - G t z' u‖ ≤ B * ‖z - z'‖) ∧
+      ∀ ω > 0, ∃ δ > 0, ∀ t ∈ Icc 0 T, ∀ z u, ‖z - xh t‖ ≤ δ → ‖u‖ ≤ R →
+        ‖G t z u - G t (xh t) u‖ ≤ ω ∧ ‖DG t z u - DG t (xh t) u‖ ≤ ω := by
+  set K : Set (ℝ × Z × F) := (fun p : ℝ × Z × F => (p.1, xh p.1 + p.2.1, p.2.2)) ''
+    (Icc 0 T ×ˢ Metric.closedBall 0 1 ×ˢ Metric.closedBall 0 R) with hKdef
+  have hK : IsCompact K := by
+    refine (isCompact_Icc.prod ((isCompact_closedBall 0 1).prod
+      (isCompact_closedBall 0 R))).image_of_continuousOn ?_
+    refine continuousOn_fst.prodMk (ContinuousOn.prodMk (ContinuousOn.add ?_ ?_) ?_)
+    · exact hxh.comp continuousOn_fst fun p hp => hp.1
+    · fun_prop
+    · fun_prop
+  have hKm : ∀ t ∈ Icc 0 T, ∀ z u, ‖z - xh t‖ ≤ 1 → ‖u‖ ≤ R → (t, z, u) ∈ K :=
+    fun t ht z u hz hu => ⟨(t, z - xh t, u), ⟨ht, by simpa using hz, by simpa using hu⟩, by simp⟩
+  obtain ⟨B1, hB1⟩ := hK.exists_bound_of_continuousOn hG.continuousOn
+  obtain ⟨B2, hB2⟩ := hK.exists_bound_of_continuousOn hDG.continuousOn
+  have hb1 : ∀ t ∈ Icc 0 T, ∀ z u, ‖z - xh t‖ ≤ 1 → ‖u‖ ≤ R →
+      ‖G t z u‖ ≤ max 0 (max B1 B2) ∧ ‖DG t z u‖ ≤ max 0 (max B1 B2) :=
+    fun t ht z u hz hu => ⟨(hB1 _ (hKm t ht z u hz hu)).trans
+      ((le_max_left _ _).trans (le_max_right _ _)), (hB2 _ (hKm t ht z u hz hu)).trans
+      ((le_max_right _ _).trans (le_max_right _ _))⟩
+  refine ⟨max 0 (max B1 B2), le_max_left _ _, hb1, fun t ht z z' u hz hz' hu => ?_,
+    fun ω hω => ?_⟩
+  · refine (convex_closedBall (xh t) 1).norm_image_sub_le_of_norm_hasFDerivWithin_le
+      (f := fun z => G t z u) (fun w _ => (hD t w u).hasFDerivWithinAt)
+      (fun w hw => (hb1 t ht w u (by simpa [dist_eq_norm] using hw) hu).2) ?_ ?_
+    · simpa [dist_eq_norm] using hz'
+    · simpa [dist_eq_norm] using hz
+  · obtain ⟨δ1, h1, hu1⟩ := sensitivity_uniform_near hK (fun _ _ => hG.continuousAt) hω
+    obtain ⟨δ2, h2, hu2⟩ := sensitivity_uniform_near hK (fun _ _ => hDG.continuousAt) hω
+    refine ⟨min δ1 δ2 / 2, by positivity, fun t ht z u hz hu => ?_⟩
+    have hm : (t, xh t, u) ∈ K := hKm t ht _ u (by simp) hu
+    have hd : dist (t, xh t, u) (t, z, u) < min δ1 δ2 := by
+      rw [Prod.dist_eq, Prod.dist_eq, dist_self, dist_self, dist_comm, dist_eq_norm]
+      simp only
+      rw [max_eq_left (norm_nonneg _), max_eq_right (norm_nonneg _)]
+      have : 0 < min δ1 δ2 := lt_min h1 h2
+      linarith
+    constructor
+    · have := hu1 _ hm (t, z, u) (hd.trans_le (min_le_left _ _))
+      rw [dist_comm, dist_eq_norm] at this
+      exact this.le
+    · have := hu2 _ hm (t, z, u) (hd.trans_le (min_le_right _ _))
+      rw [dist_comm, dist_eq_norm] at this
+      exact this.le
+
+/-- **State of a nearby control.** Around a solution `(x̂, û)`, for controls bounded by `R`:
+if `θ = ∫ ‖G(s, x̂, u) − G(s, x̂, û)‖` is small then `u` has a state `x` on `[0, T]` from the
+same initial value and `‖x − x̂‖ ≤ C θ`. -/
+theorem piecewise_state_near [ProperSpace Z] [ProperSpace F] {G : ℝ → Z → F → Z}
+    {DG : ℝ → Z → F → Z →L[ℝ] Z} (hG : Continuous fun p : ℝ × Z × F => G p.1 p.2.1 p.2.2)
+    (hD : ∀ t z u, HasFDerivAt (fun z => G t z u) (DG t z u) z)
+    (hDG : Continuous fun p : ℝ × Z × F => DG p.1 p.2.1 p.2.2) {T : ℝ} (hT : 0 ≤ T) {z0 : Z}
+    {xh : ℝ → Z} {uh : ℝ → F} (hs : PiecewiseSolves G z0 T xh uh) (huh : PiecewiseCont uh 0 T)
+    (R : ℝ) :
+    ∃ C > 0, ∃ η > 0, ∀ u : ℝ → F, PiecewiseCont u 0 T → (∀ t ∈ Icc 0 T, ‖u t‖ ≤ R) →
+      ∫ s in (0 : ℝ)..T, ‖G s (xh s) (u s) - G s (xh s) (uh s)‖ ≤ η →
+      ∃ x, PiecewiseSolves G z0 T x u ∧ ∀ t ∈ Icc 0 T, ‖x t - xh t‖ ≤
+        C * ∫ s in (0 : ℝ)..T, ‖G s (xh s) (u s) - G s (xh s) (uh s)‖ := by
+  obtain ⟨B, hB, -, hlip, -⟩ := piecewise_tube hG hD hDG hs.1 R
+  obtain ⟨r, hrl, hr1, hrn, hrf⟩ := sensitivity_retract (Z := Z) one_pos
+  refine ⟨Real.exp (B * T), Real.exp_pos _, Real.exp (-(B * T)), Real.exp_pos _,
+    fun u hu huR hθ => ?_⟩
+  set θ := ∫ s in (0 : ℝ)..T, ‖G s (xh s) (u s) - G s (xh s) (uh s)‖ with hθdef
+  have hrc : Continuous r := (LipschitzWith.of_dist_le_mul (K := 2) fun w w' => by
+    rw [dist_eq_norm, dist_eq_norm]; exact hrl w w').continuous
+  set H : ℝ → Z → Z := fun t w => G t (xh t + r w) (u t) - G t (xh t) (uh t) with hH
+  have hHpc : ∀ w : ℝ → Z, ContinuousOn w (Icc 0 T) →
+      PiecewiseCont (fun t => H t (w t)) 0 T := fun w hw =>
+    ((piecewiseCont_field hG (hs.1.add (hrc.comp_continuousOn hw)) hu).prod
+      (piecewiseCont_field hG hs.1 huh)).comp (continuous_fst.sub continuous_snd)
+  have hdpc : PiecewiseCont (fun s => ‖G s (xh s) (u s) - G s (xh s) (uh s)‖) 0 T :=
+    ((piecewiseCont_field hG hs.1 hu).prod (piecewiseCont_field hG hs.1 huh)).comp
+      (continuous_fst.sub continuous_snd).norm
+  have hb : ∀ t w, ‖xh t + r w - xh t‖ ≤ 1 := fun t w => by
+    rw [add_sub_cancel_left]; exact hr1 w
+  obtain ⟨w, hwc, hw⟩ := caratheodory_exists (H := H) (K := B * 2) hT (by positivity)
+    (fun t ht w w' => by
+      have h1 := hlip t ht _ _ (u t) (hb t w) (hb t w') (huR t ht)
+      simp only [hH, sub_sub_sub_cancel_right]
+      refine h1.trans ?_
+      rw [add_sub_add_left_eq_sub]
+      nlinarith [hrl w w'])
+    (fun w hw => (hHpc w hw.continuousOn).intervalIntegrable hT) 0
+  have hwn := (piecewiseCont_of_continuousOn (hwc.norm.continuousOn (s := Icc 0 T)))
+  have hbound : ∀ t ∈ Icc 0 T, ‖w t‖ ≤ θ * Real.exp (B * t) := by
+    refine integral_gronwall hT hwc.norm.continuousOn (fun _ _ => norm_nonneg _)
+      (intervalIntegral.integral_nonneg hT fun _ _ => norm_nonneg _) hB fun t ht => ?_
+    have hwt := hwn.mono le_rfl ht.2
+    have hdt := hdpc.mono le_rfl ht.2
+    rw [hw t ht, zero_add]
+    refine (intervalIntegral.norm_integral_le_of_norm_le (g := fun s =>
+      ‖G s (xh s) (u s) - G s (xh s) (uh s)‖ + B * ‖w s‖) ht.1
+      (Eventually.of_forall fun s hs => ?_)
+      ((hdt.intervalIntegrable ht.1).add ((hwt.intervalIntegrable ht.1).const_mul B))).trans ?_
+    · have hsI : s ∈ Icc 0 T := ⟨hs.1.le, hs.2.trans ht.2⟩
+      have h1 := hlip s hsI (xh s + r (w s)) (xh s) (u s) (hb s _) (by simp) (huR s hsI)
+      rw [add_sub_cancel_left] at h1
+      have h2 : H s (w s) = (G s (xh s + r (w s)) (u s) - G s (xh s) (u s)) +
+          (G s (xh s) (u s) - G s (xh s) (uh s)) := by simp [hH]
+      rw [h2]
+      refine (norm_add_le _ _).trans ?_
+      nlinarith [hrn (w s)]
+    · rw [intervalIntegral.integral_add (hdt.intervalIntegrable ht.1)
+        ((hwt.intervalIntegrable ht.1).const_mul B), intervalIntegral.integral_const_mul]
+      gcongr
+      exact intervalIntegral.integral_mono_interval le_rfl ht.1 ht.2
+        (Eventually.of_forall fun _ => norm_nonneg _) (hdpc.intervalIntegrable hT)
+  have hθ0 : 0 ≤ θ := intervalIntegral.integral_nonneg hT fun _ _ => norm_nonneg _
+  have hbound' : ∀ t ∈ Icc 0 T, ‖w t‖ ≤ Real.exp (B * T) * θ := fun t ht => by
+    refine (hbound t ht).trans ?_
+    rw [mul_comm]
+    gcongr
+    exact ht.2
+  have hw1 : ∀ t ∈ Icc 0 T, r (w t) = w t := fun t ht => by
+    refine hrf _ ((hbound' t ht).trans ?_)
+    calc Real.exp (B * T) * θ ≤ Real.exp (B * T) * Real.exp (-(B * T)) := by gcongr
+      _ = 1 := by rw [← Real.exp_add]; simp
+  refine ⟨fun t => xh t + w t, ⟨hs.1.add hwc.continuousOn, fun t ht => ?_⟩, fun t ht => ?_⟩
+  · have hI1 := ((hHpc w hwc.continuousOn).mono le_rfl ht.2).intervalIntegrable ht.1
+    have hI2 := ((piecewiseCont_field hG hs.1 huh).mono le_rfl ht.2).intervalIntegrable ht.1
+    change xh t + w t = z0 + ∫ s in (0 : ℝ)..t, G s (xh s + w s) (u s)
+    rw [hs.2 t ht, hw t ht, zero_add, add_assoc, ← intervalIntegral.integral_add hI2 hI1]
+    congr 1
+    refine intervalIntegral.integral_congr fun s hs' => ?_
+    rw [uIcc_of_le ht.1] at hs'
+    simp only [hH]
+    rw [hw1 s ⟨hs'.1, hs'.2.trans ht.2⟩]
+    abel
+  · rw [add_sub_cancel_left]
+    exact hbound' t ht
+
+/-- The transition operator: for piecewise-continuous `A(t) : Z →L Z` there is a continuous `M`
+with `M(T) = 1` and `M(t) = 1 + ∫ₜᵀ M A`. -/
+theorem piecewise_adjoint_exists [CompleteSpace Z] {A : ℝ → Z →L[ℝ] Z} {T : ℝ} (hT : 0 ≤ T)
+    (hA : PiecewiseCont A 0 T) :
+    ∃ M : ℝ → Z →L[ℝ] Z, ContinuousOn M (Icc 0 T) ∧ M T = 1 ∧
+      ∀ t ∈ Ioo 0 T, ContinuousAt A t → HasDerivAt M (-(M t).comp (A t)) t := by
+  obtain ⟨K, hK, hAK⟩ := hA.bounded
+  have hmul : Continuous fun p : (Z →L[ℝ] Z) × (Z →L[ℝ] Z) => p.1.comp p.2 := by fun_prop
+  have hpc : ∀ w : ℝ → Z →L[ℝ] Z, ContinuousOn w (Icc 0 T) →
+      PiecewiseCont (fun t => (w t).comp (A t)) 0 T := fun w hw =>
+    ((piecewiseCont_of_continuousOn hw).prod hA).comp hmul
+  obtain ⟨X, hXc, hX⟩ := caratheodory_exists (V := Z →L[ℝ] Z)
+    (H := fun s X => X.comp (A (T - s))) (K := K) hT hK
+    (fun t ht w w' => by
+      rw [← ContinuousLinearMap.sub_comp, mul_comm]
+      refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+      gcongr
+      exact hAK _ ⟨by linarith [ht.2], by linarith [ht.1]⟩)
+    (fun w hw => by
+      have h := ((hpc (fun t => w (T - t)) (by fun_prop)).intervalIntegrable hT).comp_sub_left T
+      simpa using h.symm) 1
+  have hMc : Continuous fun t => X (T - t) := by fun_prop
+  refine ⟨fun t => X (T - t), hMc.continuousOn, ?_, fun t ht hc => ?_⟩
+  · have := hX 0 ⟨le_rfl, hT⟩
+    simpa using this
+  · have hq := hpc _ hMc.continuousOn
+    have hform : ∀ s ∈ Icc 0 T, X (T - s) = (1 + ∫ r in (0 : ℝ)..T, (X (T - r)).comp (A r)) -
+        ∫ r in (0 : ℝ)..s, (X (T - r)).comp (A r) := by
+      intro s hs
+      rw [hX (T - s) ⟨by linarith [hs.2], by linarith [hs.1]⟩, add_sub_assoc,
+        intervalIntegral.integral_interval_sub_left (hq.intervalIntegrable hT)
+          ((hq.mono le_rfl hs.2).intervalIntegrable hs.1)]
+      congr 1
+      have := intervalIntegral.integral_comp_sub_left (a := s) (b := T)
+        (fun r => (X r).comp (A (T - r))) T
+      simp only [sub_self, sub_sub_cancel] at this
+      exact this.symm
+    have hd := (piecewise_hasDerivAt_integral hq ht (hmul.continuousAt.comp
+      (hMc.continuousAt.prodMk hc))).const_sub (1 + ∫ r in (0 : ℝ)..T, (X (T - r)).comp (A r))
+    refine hd.congr_of_eventuallyEq ?_
+    filter_upwards [Ioo_mem_nhds ht.1 ht.2] with s hs using hform s (Ioo_subset_Icc_self hs)
+
+/-- Variation of constants: if `D(t) = ∫₀ᵗ q` then `D(T) = ∫₀ᵀ M (q − A D)`. -/
+theorem piecewise_adjoint_duhamel [CompleteSpace Z] {A M : ℝ → Z →L[ℝ] Z} {T : ℝ} (hT : 0 ≤ T)
+    (hA : PiecewiseCont A 0 T) (hMc : ContinuousOn M (Icc 0 T)) (hMT : M T = 1)
+    (hMd : ∀ t ∈ Ioo 0 T, ContinuousAt A t → HasDerivAt M (-(M t).comp (A t)) t)
+    {q D : ℝ → Z} (hq : PiecewiseCont q 0 T)
+    (hD : ∀ t ∈ Icc 0 T, D t = ∫ s in (0 : ℝ)..t, q s) :
+    D T = ∫ s in (0 : ℝ)..T, M s (q s - A s (D s)) := by
+  have hDc : ContinuousOn D (Icc 0 T) := (piecewise_continuousOn_integral hq hT).congr hD
+  obtain ⟨S, hS⟩ := (hA.prod hq).1
+  have hpc : PiecewiseCont (fun s => M s (q s - A s (D s))) 0 T :=
+    (((piecewiseCont_of_continuousOn hMc).prod hq).prod
+      (hA.prod (piecewiseCont_of_continuousOn hDc))).comp
+      (h := fun p : ((Z →L[ℝ] Z) × Z) × ((Z →L[ℝ] Z) × Z) => p.1.1 (p.1.2 - p.2.1 p.2.2))
+      (by fun_prop)
+  have h := piecewise_integral_eq_sub (x := fun s => M s (D s)) hpc (hMc.clm_apply hDc)
+    (S := S) (fun t ht hts => by
+      have hc := hS t ht hts
+      have hAc : ContinuousAt A t := continuousAt_fst.comp hc
+      have hqc : ContinuousAt q t := continuousAt_snd.comp hc
+      have hd : HasDerivAt D (q t) t := by
+        refine (piecewise_hasDerivAt_integral hq ht hqc).congr_of_eventuallyEq ?_
+        filter_upwards [Ioo_mem_nhds ht.1 ht.2] with s hs using hD s (Ioo_subset_Icc_self hs)
+      refine ((hMd t ht hAc).clm_apply hd).congr_deriv ?_
+      simp only [map_sub, neg_apply, ContinuousLinearMap.comp_apply]
+      abel) (t := T) ⟨hT, le_rfl⟩
+  have hD0 : D 0 = 0 := by simpa using hD 0 ⟨le_rfl, hT⟩
+  rw [h, hMT, hD0]
+  simp
+
+/-- **First-order comparison of two perturbed endpoints.** Around a reference `(x̂, û)` with
+transition operator `M`: for every `ω > 0` there is `δ > 0` such that for two controls `u, u'`
+(bounded by `R`) with states `x, x'` within `δ` of `x̂`, and `u` changing `D_zG` along `x̂` by at
+most `δ` in `L¹`,
+`‖x(T) − x'(T) − ∫ M (G(s, x', u) − G(s, x', u'))‖ ≤ ω ∫ ‖G(s, x', u) − G(s, x', u')‖`. -/
+theorem piecewise_strict_estimate [ProperSpace Z] [ProperSpace F] {G : ℝ → Z → F → Z}
+    {DG : ℝ → Z → F → Z →L[ℝ] Z} (hG : Continuous fun p : ℝ × Z × F => G p.1 p.2.1 p.2.2)
+    (hD : ∀ t z u, HasFDerivAt (fun z => G t z u) (DG t z u) z)
+    (hDG : Continuous fun p : ℝ × Z × F => DG p.1 p.2.1 p.2.2) {T : ℝ} (hT : 0 ≤ T) {z0 : Z}
+    {xh : ℝ → Z} {uh : ℝ → F} (hxh : ContinuousOn xh (Icc 0 T)) (huh : PiecewiseCont uh 0 T)
+    {M : ℝ → Z →L[ℝ] Z} (hMc : ContinuousOn M (Icc 0 T)) (hMT : M T = 1)
+    (hMd : ∀ t ∈ Ioo 0 T, ContinuousAt (fun t => DG t (xh t) (uh t)) t →
+      HasDerivAt M (-(M t).comp (DG t (xh t) (uh t))) t) (R : ℝ) {ω : ℝ} (hω : 0 < ω) :
+    ∃ δ > 0, ∀ u u' x x', PiecewiseCont u 0 T → PiecewiseCont u' 0 T →
+      (∀ t ∈ Icc 0 T, ‖u t‖ ≤ R) → (∀ t ∈ Icc 0 T, ‖u' t‖ ≤ R) →
+      PiecewiseSolves G z0 T x u → PiecewiseSolves G z0 T x' u' →
+      (∀ t ∈ Icc 0 T, ‖x t - xh t‖ ≤ δ) → (∀ t ∈ Icc 0 T, ‖x' t - xh t‖ ≤ δ) →
+      ∫ s in (0 : ℝ)..T, ‖DG s (xh s) (u s) - DG s (xh s) (uh s)‖ ≤ δ →
+      ‖x T - x' T - ∫ s in (0 : ℝ)..T, M s (G s (x' s) (u s) - G s (x' s) (u' s))‖ ≤
+        ω * ∫ s in (0 : ℝ)..T, ‖G s (x' s) (u s) - G s (x' s) (u' s)‖ := by
+  obtain ⟨B, hB, -, hlip, hunif⟩ := piecewise_tube hG hD hDG hxh R
+  obtain ⟨m, hm0, hm⟩ := (piecewiseCont_of_continuousOn hMc).bounded
+  set c : ℝ := m * Real.exp (B * T) + 1 with hc
+  have hc0 : 0 < c := by positivity
+  set ω' : ℝ := ω / (c * (T + 1)) with hω'
+  have hω'0 : 0 < ω' := by positivity
+  obtain ⟨δ0, hδ0, hu0⟩ := hunif ω' hω'0
+  refine ⟨min (min δ0 1) ω', by positivity,
+    fun u u' x x' hu hu' huR hu'R hx hx' hxd hx'd hDd => ?_⟩
+  have hd0 : min (min δ0 1) ω' ≤ δ0 := (min_le_left _ _).trans (min_le_left _ _)
+  have hd1 : min (min δ0 1) ω' ≤ 1 := (min_le_left _ _).trans (min_le_right _ _)
+  have hd2 : min (min δ0 1) ω' ≤ ω' := min_le_right _ _
+  set Θ := ∫ s in (0 : ℝ)..T, ‖G s (x' s) (u s) - G s (x' s) (u' s)‖ with hΘ
+  have hΘ0 : 0 ≤ Θ := intervalIntegral.integral_nonneg hT fun _ _ => norm_nonneg _
+  set D : ℝ → Z := fun t => x t - x' t with hDdef
+  set A : ℝ → Z →L[ℝ] Z := fun t => DG t (xh t) (uh t) with hAdef
+  have hA : PiecewiseCont A 0 T := piecewiseCont_field hDG hxh huh
+  have hAu : PiecewiseCont (fun t => DG t (xh t) (u t)) 0 T := piecewiseCont_field hDG hxh hu
+  have h1 := piecewiseCont_field hG hx.1 hu
+  have h2 := piecewiseCont_field hG hx'.1 hu'
+  have h3 := piecewiseCont_field hG hx'.1 hu
+  have hDc : ContinuousOn D (Icc 0 T) := hx.1.sub hx'.1
+  set q : ℝ → Z := fun s => G s (x s) (u s) - G s (x' s) (u' s) with hq
+  have hqpc : PiecewiseCont q 0 T := (h1.prod h2).comp (continuous_fst.sub continuous_snd)
+  have hepc : PiecewiseCont (fun s => G s (x' s) (u s) - G s (x' s) (u' s)) 0 T :=
+    (h3.prod h2).comp (continuous_fst.sub continuous_snd)
+  have hDi : ∀ t ∈ Icc 0 T, D t = ∫ s in (0 : ℝ)..t, q s := by
+    intro t ht
+    simp only [hDdef, hq]
+    rw [intervalIntegral.integral_sub ((h1.mono le_rfl ht.2).intervalIntegrable ht.1)
+      ((h2.mono le_rfl ht.2).intervalIntegrable ht.1), hx.2 t ht, hx'.2 t ht]
+    abel
+  have hDnpc : PiecewiseCont (fun s => ‖D s‖) 0 T := piecewiseCont_of_continuousOn hDc.norm
+  -- Grönwall
+  have hDb : ∀ t ∈ Icc 0 T, ‖D t‖ ≤ Θ * Real.exp (B * T) := by
+    have hg := integral_gronwall (φ := fun t => ‖D t‖) (a := Θ) (K := B) hT hDc.norm
+      (fun _ _ => norm_nonneg _) hΘ0 hB fun t ht => by
+        have hI1 := (hepc.comp continuous_norm).mono le_rfl ht.2 |>.intervalIntegrable ht.1
+        have hI2 := (hDnpc.mono le_rfl ht.2).intervalIntegrable ht.1
+        rw [hDi t ht]
+        refine (intervalIntegral.norm_integral_le_of_norm_le (g := fun s =>
+          ‖G s (x' s) (u s) - G s (x' s) (u' s)‖ + B * ‖D s‖) ht.1
+          (Eventually.of_forall fun s hs => ?_) (hI1.add (hI2.const_mul B))).trans ?_
+        · have hsI : s ∈ Icc 0 T := ⟨hs.1.le, hs.2.trans ht.2⟩
+          have hl := hlip s hsI (x s) (x' s) (u s) ((hxd s hsI).trans hd1)
+            ((hx'd s hsI).trans hd1) (huR s hsI)
+          have : q s = (G s (x' s) (u s) - G s (x' s) (u' s)) +
+              (G s (x s) (u s) - G s (x' s) (u s)) := by simp [hq]
+          rw [this]
+          exact (norm_add_le _ _).trans (add_le_add le_rfl hl)
+        · rw [intervalIntegral.integral_add hI1 (hI2.const_mul B),
+            intervalIntegral.integral_const_mul]
+          gcongr
+          exact intervalIntegral.integral_mono_interval le_rfl ht.1 ht.2
+            (Eventually.of_forall fun _ => norm_nonneg _)
+            ((hepc.comp continuous_norm).intervalIntegrable hT)
+    intro t ht
+    refine (hg t ht).trans ?_
+    gcongr
+    exact ht.2
+  have hduh := piecewise_adjoint_duhamel hT hA hMc hMT hMd hqpc hDi
+  have hMe : PiecewiseCont (fun s => M s (G s (x' s) (u s) - G s (x' s) (u' s))) 0 T :=
+    ((piecewiseCont_of_continuousOn hMc).prod hepc).comp
+      (h := fun p : (Z →L[ℝ] Z) × Z => p.1 p.2) (by fun_prop)
+  have hMq : PiecewiseCont (fun s => M s (q s - A s (D s))) 0 T :=
+    (((piecewiseCont_of_continuousOn hMc).prod hqpc).prod
+      (hA.prod (piecewiseCont_of_continuousOn hDc))).comp
+      (h := fun p : ((Z →L[ℝ] Z) × Z) × ((Z →L[ℝ] Z) × Z) => p.1.1 (p.1.2 - p.2.1 p.2.2))
+      (by fun_prop)
+  change ‖D T - _‖ ≤ _
+  rw [hduh, ← intervalIntegral.integral_sub (hMq.intervalIntegrable hT)
+    (hMe.intervalIntegrable hT)]
+  have hApc : PiecewiseCont (fun s => ‖DG s (xh s) (u s) - DG s (xh s) (uh s)‖) 0 T :=
+    (hAu.prod hA).comp (continuous_fst.sub continuous_snd).norm
+  have hAI := hApc.intervalIntegrable hT
+  refine (intervalIntegral.norm_integral_le_of_norm_le (g := fun s =>
+    m * (Θ * Real.exp (B * T)) * (ω' + ‖DG s (xh s) (u s) - DG s (xh s) (uh s)‖)) hT
+    (Eventually.of_forall fun s hs => ?_)
+    ((intervalIntegrable_const.add hAI).const_mul _)).trans ?_
+  · have hsI : s ∈ Icc 0 T := ⟨hs.1.le, hs.2⟩
+    have hmv : ‖G s (x s) (u s) - G s (x' s) (u s) - A s (x s - x' s)‖ ≤
+        (ω' + ‖DG s (xh s) (u s) - DG s (xh s) (uh s)‖) * ‖x s - x' s‖ := by
+      refine (convex_closedBall (xh s) (min (min δ0 1) ω')
+        ).norm_image_sub_le_of_norm_hasFDerivWithin_le' (f := fun z => G s z (u s))
+        (fun w _ => (hD s w (u s)).hasFDerivWithinAt) (fun w hw => ?_) ?_ ?_
+      · rw [Metric.mem_closedBall, dist_eq_norm] at hw
+        have h4 := (hu0 s hsI w (u s) (hw.trans hd0) (huR s hsI)).2
+        have : DG s w (u s) - A s = (DG s w (u s) - DG s (xh s) (u s)) +
+            (DG s (xh s) (u s) - DG s (xh s) (uh s)) := by simp [hAdef]
+        rw [this]
+        exact (norm_add_le _ _).trans (add_le_add h4 le_rfl)
+      · rw [Metric.mem_closedBall, dist_eq_norm]; exact hx'd s hsI
+      · rw [Metric.mem_closedBall, dist_eq_norm]; exact hxd s hsI
+    have heq : M s (q s - A s (D s)) - M s (G s (x' s) (u s) - G s (x' s) (u' s)) =
+        M s (G s (x s) (u s) - G s (x' s) (u s) - A s (x s - x' s)) := by
+      rw [← map_sub]
+      congr 1
+      simp only [hq, hDdef]
+      abel
+    rw [heq]
+    refine ((M s).le_opNorm _).trans ?_
+    calc ‖M s‖ * _ ≤ m * ((ω' + ‖DG s (xh s) (u s) - DG s (xh s) (uh s)‖) *
+          (Θ * Real.exp (B * T))) := by
+          gcongr
+          · exact hm s hsI
+          · exact hmv.trans (mul_le_mul_of_nonneg_left (hDb s hsI) (by positivity))
+      _ = _ := by ring
+  · rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add
+      intervalIntegrable_const hAI, intervalIntegral.integral_const, smul_eq_mul, sub_zero]
+    calc m * (Θ * Real.exp (B * T)) * (T * ω' + _) ≤
+          m * (Θ * Real.exp (B * T)) * (T * ω' + ω') := by
+          gcongr
+          exact hDd.trans hd2
+      _ = (m * Real.exp (B * T)) * ((T + 1) * ω') * Θ := by ring
+      _ ≤ c * ((T + 1) * ω') * Θ := by gcongr; rw [hc]; linarith
+      _ = ω * Θ := by rw [hω']; field_simp
+
+end PiecewiseSensitivity
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Needle variations and the endpoint map
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.2 (MS pp. 266–270): the variations behind
+the maximum condition, here genuine (discontinuous) needles, for a vector state and a
+piecewise-continuous reference control.
+
+* `needleCtrl σ v û ε`: the control equal to `vᵢ` on `(σᵢ, σᵢ + εᵢ]` and to `û` elsewhere;
+  `needleCtrl_mem`, `needleCtrl_notMem`, `needleCtrl_piecewiseCont`, `needleCtrl_sub`.
+* `needleWindow_integral`: integrals against differences of window indicators.
+* `needle_endpoint`: finitely many needles at distinct times give an endpoint map `ε ↦ x_ε(T)`
+  that is `c`-close, in the Lipschitz sense (`ApproximatesLinearOn`), to the linear map
+  `ε ↦ ∑ εᵢ M(σᵢ)(G(σᵢ, x̂, vᵢ) − G(σᵢ, x̂, û(σᵢ⁺)))` on a small box of the orthant `ε ≥ 0`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory
+
+section NeedleEndpoint
+
+variable {ι : Type*} {F : Type*}
+
+open Classical in
+/-- The control equal to `vᵢ` on the window `(σᵢ, σᵢ + εᵢ]` and to `û` outside all windows. -/
+noncomputable def needleCtrl (σ : ι → ℝ) (v : ι → F) (uh : ℝ → F) (ε : ι → ℝ) (t : ℝ) : F :=
+  if h : ∃ i, t ∈ Ioc (σ i) (σ i + ε i) then v h.choose else uh t
+
+/-- The windows of length `ρ` are pairwise disjoint. -/
+def needleDisjoint (σ : ι → ℝ) (ρ : ℝ) : Prop :=
+  ∀ i j t, t ∈ Ioc (σ i) (σ i + ρ) → t ∈ Ioc (σ j) (σ j + ρ) → i = j
+
+/-- Outside the windows the control is unchanged. -/
+theorem needleCtrl_notMem {σ : ι → ℝ} {v : ι → F} {uh : ℝ → F} {ε : ι → ℝ} {t : ℝ}
+    (h : ∀ i, t ∉ Ioc (σ i) (σ i + ε i)) : needleCtrl σ v uh ε t = uh t := by
+  unfold needleCtrl
+  rw [dite_eq_right]
+  push Not
+  exact h
+
+/-- In window `i` the control is `vᵢ`. -/
+theorem needleCtrl_mem {σ : ι → ℝ} {v : ι → F} {uh : ℝ → F} {ε : ι → ℝ} {ρ t : ℝ}
+    (hd : needleDisjoint σ ρ) (hε : ∀ i, ε i ≤ ρ) {i : ι} (h : t ∈ Ioc (σ i) (σ i + ε i)) :
+    needleCtrl σ v uh ε t = v i := by
+  have hex : ∃ i, t ∈ Ioc (σ i) (σ i + ε i) := ⟨i, h⟩
+  unfold needleCtrl
+  rw [dite_eq_left hex]
+  congr 1
+  exact hd _ _ t ⟨hex.choose_spec.1, hex.choose_spec.2.trans (by linarith [hε hex.choose])⟩
+    ⟨h.1, h.2.trans (by linarith [hε i])⟩
+
+/-- The needle control takes only values of `û` and, inside the windows, of `v`. -/
+theorem needleCtrl_cases {σ : ι → ℝ} {v : ι → F} {uh : ℝ → F} {ε : ι → ℝ} {ρ : ℝ}
+    (hd : needleDisjoint σ ρ) (hε : ∀ i, ε i ≤ ρ) (t : ℝ) :
+    needleCtrl σ v uh ε t = uh t ∨
+      ∃ i, t ∈ Ioc (σ i) (σ i + ε i) ∧ needleCtrl σ v uh ε t = v i := by
+  by_cases h : ∃ i, t ∈ Ioc (σ i) (σ i + ε i)
+  · obtain ⟨i, hi⟩ := h
+    exact Or.inr ⟨i, hi, needleCtrl_mem hd hε hi⟩
+  · push Not at h
+    exact Or.inl (needleCtrl_notMem h)
+
+/-- Needle variations of a piecewise-continuous control are piecewise continuous. -/
+theorem needleCtrl_piecewiseCont [Finite ι] [TopologicalSpace F] {σ : ι → ℝ} {v : ι → F}
+    {uh : ℝ → F} {ε : ι → ℝ} {ρ a b : ℝ} (hd : needleDisjoint σ ρ) (hε : ∀ i, ε i ≤ ρ)
+    (huh : PiecewiseCont uh a b) : PiecewiseCont (needleCtrl σ v uh ε) a b := by
+  classical
+  have := Fintype.ofFinite ι
+  obtain ⟨⟨S, hS⟩, hr, hl⟩ := huh
+  refine ⟨⟨S ∪ (Finset.univ.image σ ∪ Finset.univ.image fun i => σ i + ε i),
+    fun t ht hts => ?_⟩, fun t ht => ?_, fun t ht => ?_⟩
+  · simp only [Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and, not_or,
+      not_exists] at hts
+    by_cases h : ∃ i, t ∈ Ioc (σ i) (σ i + ε i)
+    · obtain ⟨i, hi⟩ := h
+      refine (continuousAt_const (y := v i)).congr ?_
+      filter_upwards [Ioo_mem_nhds hi.1 (lt_of_le_of_ne hi.2 (Ne.symm (hts.2.2 i)))] with s hs
+      exact (needleCtrl_mem hd hε (Ioo_subset_Ioc_self hs)).symm
+    · push Not at h
+      refine (hS t ht hts.1).congr ?_
+      have : ∀ i, ∀ᶠ s in 𝓝 t, s ∉ Ioc (σ i) (σ i + ε i) := fun i => by
+        rcases lt_or_gt_of_ne (hts.2.1 i) with h1 | h1
+        · have h2 : σ i + ε i < t := by
+            by_contra h3
+            exact h i ⟨h1, not_lt.1 h3⟩
+          filter_upwards [Ioi_mem_nhds h2] with s hs hs'
+          exact absurd hs'.2 (not_le.2 hs)
+        · filter_upwards [Iio_mem_nhds h1] with s hs hs'
+          exact absurd hs'.1 (not_lt.2 (le_of_lt hs))
+      filter_upwards [eventually_all.2 this] with s hs using (needleCtrl_notMem hs).symm
+  · by_cases h : ∃ i, t ∈ Ico (σ i) (σ i + ε i)
+    · obtain ⟨i, hi⟩ := h
+      refine ⟨v i, (tendsto_const_nhds (x := v i)).congr' ?_⟩
+      filter_upwards [Ioo_mem_nhdsGT hi.2] with s hs
+      exact (needleCtrl_mem hd hε ⟨hi.1.trans_lt hs.1, hs.2.le⟩).symm
+    · push Not at h
+      obtain ⟨r, hr⟩ := hr t ht
+      refine ⟨r, hr.congr' ?_⟩
+      have : ∀ i, ∀ᶠ s in 𝓝[>] t, s ∉ Ioc (σ i) (σ i + ε i) := fun i => by
+        rcases le_or_gt (σ i) t with h1 | h1
+        · have h2 : σ i + ε i ≤ t := by
+            by_contra h3
+            exact h i ⟨h1, not_le.1 h3⟩
+          filter_upwards [self_mem_nhdsWithin] with s hs hs'
+          exact absurd hs'.2 (not_le.2 (h2.trans_lt hs))
+        · filter_upwards [Ioo_mem_nhdsGT h1] with s hs hs'
+          exact absurd hs'.1 (not_lt.2 hs.2.le)
+      filter_upwards [eventually_all.2 this] with s hs using (needleCtrl_notMem hs).symm
+  · by_cases h : ∃ i, t ∈ Ioc (σ i) (σ i + ε i)
+    · obtain ⟨i, hi⟩ := h
+      refine ⟨v i, (tendsto_const_nhds (x := v i)).congr' ?_⟩
+      filter_upwards [Ioo_mem_nhdsLT hi.1] with s hs
+      exact (needleCtrl_mem hd hε ⟨hs.1, hs.2.le.trans hi.2⟩).symm
+    · push Not at h
+      obtain ⟨r, hr⟩ := hl t ht
+      refine ⟨r, hr.congr' ?_⟩
+      have : ∀ i, ∀ᶠ s in 𝓝[<] t, s ∉ Ioc (σ i) (σ i + ε i) := fun i => by
+        rcases lt_or_ge (σ i) t with h1 | h1
+        · have h2 : σ i + ε i < t := by
+            by_contra h3
+            exact h i ⟨h1, not_lt.1 h3⟩
+          filter_upwards [Ioo_mem_nhdsLT h2] with s hs hs'
+          exact absurd hs'.2 (not_le.2 hs.1)
+        · filter_upwards [self_mem_nhdsWithin] with s hs hs'
+          exact absurd hs'.1 (not_lt.2 ((le_of_lt hs).trans h1))
+      filter_upwards [eventually_all.2 this] with s hs using (needleCtrl_notMem hs).symm
+
+variable [Fintype ι]
+
+/-- The signed indicator of the part of the window `(σ, σ + ρ]` between `σ + ε'` and `σ + ε`. -/
+noncomputable def needleWindow (σ ε ε' t : ℝ) : ℝ :=
+  (Ioc σ (σ + ε)).indicator (fun _ => (1 : ℝ)) t - (Ioc σ (σ + ε')).indicator (fun _ => 1) t
+
+/-- Any function of the needle control: the difference between two needle lengths is a sum over
+the needles. -/
+theorem needleCtrl_sub {V : Type*} [AddCommGroup V] [Module ℝ V] {σ : ι → ℝ} {v : ι → F}
+    {uh : ℝ → F} {ε ε' : ι → ℝ} {ρ : ℝ} (hd : needleDisjoint σ ρ) (hε : ∀ i, ε i ≤ ρ)
+    (hε' : ∀ i, ε' i ≤ ρ) (Φ : F → V) (t : ℝ) :
+    Φ (needleCtrl σ v uh ε t) - Φ (needleCtrl σ v uh ε' t) =
+      ∑ i, needleWindow (σ i) (ε i) (ε' i) t • (Φ (v i) - Φ (uh t)) := by
+  classical
+  have key : ∀ e : ι → ℝ, (∀ i, e i ≤ ρ) → Φ (needleCtrl σ v uh e t) = Φ (uh t) +
+      ∑ i, (Ioc (σ i) (σ i + e i)).indicator (fun _ => (1 : ℝ)) t • (Φ (v i) - Φ (uh t)) := by
+    intro e he
+    by_cases h : ∃ i, t ∈ Ioc (σ i) (σ i + e i)
+    · obtain ⟨i, hi⟩ := h
+      rw [needleCtrl_mem hd he hi, Finset.sum_eq_single i]
+      · rw [indicator_of_mem hi, one_smul]; abel
+      · intro j _ hj
+        rw [indicator_of_notMem, zero_smul]
+        intro hj'
+        exact hj (hd j i t ⟨hj'.1, hj'.2.trans (by linarith [he j])⟩
+          ⟨hi.1, hi.2.trans (by linarith [he i])⟩)
+      · exact fun h => absurd (Finset.mem_univ i) h
+    · push Not at h
+      rw [needleCtrl_notMem h, Finset.sum_eq_zero, add_zero]
+      intro i _
+      rw [indicator_of_notMem (h i), zero_smul]
+  rw [key ε hε, key ε' hε', add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib]
+  simp only [needleWindow, sub_smul]
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+/-- Integration against a window: `∫₀ᵀ χ φ = ∫_{σ + ε'}^{σ + ε} φ`. -/
+theorem needleWindow_integral {φ : ℝ → V} {T σ ε ε' : ℝ} (hφ : IntervalIntegrable φ volume 0 T)
+    (hσ : 0 ≤ σ) (hε : 0 ≤ ε) (hε' : 0 ≤ ε') (hT : σ + ε ≤ T) (hT' : σ + ε' ≤ T) :
+    IntervalIntegrable (fun t => needleWindow σ ε ε' t • φ t) volume 0 T ∧
+      ∫ t in (0 : ℝ)..T, needleWindow σ ε ε' t • φ t = ∫ t in (σ + ε')..(σ + ε), φ t := by
+  have hT0 : 0 ≤ T := by linarith
+  have h1 : ∀ e, 0 ≤ e → σ + e ≤ T →
+      (fun t => (Ioc σ (σ + e)).indicator (fun _ => (1 : ℝ)) t • φ t) =
+        (Ioc σ (σ + e)).indicator φ := by
+    intro e _ _
+    funext t
+    by_cases h : t ∈ Ioc σ (σ + e) <;> simp [h]
+  have hsub : ∀ e, σ + e ≤ T → Ioc σ (σ + e) ⊆ Ioc 0 T := fun e he =>
+    Ioc_subset_Ioc hσ he
+  have h2 : ∀ e, 0 ≤ e → σ + e ≤ T → IntervalIntegrable
+      (fun t => (Ioc σ (σ + e)).indicator (fun _ => (1 : ℝ)) t • φ t) volume 0 T ∧
+      ∫ t in (0 : ℝ)..T, (Ioc σ (σ + e)).indicator (fun _ => (1 : ℝ)) t • φ t =
+        ∫ t in σ..(σ + e), φ t := by
+    intro e he heT
+    rw [h1 e he heT]
+    constructor
+    · rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hT0] at hφ ⊢
+      exact hφ.indicator measurableSet_Ioc
+    · rw [intervalIntegral.integral_of_le hT0, intervalIntegral.integral_of_le (by linarith),
+        setIntegral_indicator measurableSet_Ioc, inter_eq_self_of_subset_right (hsub e heT)]
+  have hi : ∀ e, 0 ≤ e → σ + e ≤ T → IntervalIntegrable φ volume σ (σ + e) := fun e he heT =>
+    hφ.mono_set (by
+      rw [uIcc_of_le (by linarith), uIcc_of_le hT0]; exact Icc_subset_Icc hσ heT)
+  simp only [needleWindow, sub_smul]
+  refine ⟨(h2 ε hε hT).1.sub (h2 ε' hε' hT').1, ?_⟩
+  rw [intervalIntegral.integral_sub (h2 ε hε hT).1 (h2 ε' hε' hT').1, (h2 ε hε hT).2,
+    (h2 ε' hε' hT').2, intervalIntegral.integral_interval_sub_left (hi ε hε hT) (hi ε' hε' hT')]
+
+/-- If `φ` is `ω`-close to `c` on the window then `∫ χ φ` is `ω |ε − ε'|`-close to `(ε − ε') c`. -/
+theorem needleWindow_integral_near [CompleteSpace V] {φ : ℝ → V} {T σ ε ε' ρ ω : ℝ} {c : V}
+    (hφ : IntervalIntegrable φ volume 0 T) (hσ : 0 ≤ σ) (hε : ε ∈ Icc 0 ρ) (hε' : ε' ∈ Icc 0 ρ)
+    (hT : σ + ρ ≤ T) (hc : ∀ t ∈ Ioc σ (σ + ρ), ‖φ t - c‖ ≤ ω) :
+    ‖(∫ t in (0 : ℝ)..T, needleWindow σ ε ε' t • φ t) - (ε - ε') • c‖ ≤ ω * |ε - ε'| := by
+  have h1 : σ + ε ≤ T := by linarith [hε.2]
+  have h2 : σ + ε' ≤ T := by linarith [hε'.2]
+  rw [(needleWindow_integral hφ hσ hε.1 hε'.1 h1 h2).2]
+  have hi : IntervalIntegrable φ volume (σ + ε') (σ + ε) := hφ.mono_set (by
+    rw [uIcc_of_le (by linarith [hε.1] : (0 : ℝ) ≤ T)]
+    exact uIcc_subset_Icc ⟨by linarith [hε'.1], h2⟩ ⟨by linarith [hε.1], h1⟩)
+  have h3 : (ε - ε') • c = ∫ _ in (σ + ε')..(σ + ε), c := by
+    rw [intervalIntegral.integral_const, add_sub_add_left_eq_sub]
+  rw [h3, ← intervalIntegral.integral_sub hi intervalIntegrable_const]
+  have := intervalIntegral.norm_integral_le_of_norm_le_const (a := σ + ε') (b := σ + ε)
+    (f := fun t => φ t - c) (C := ω) fun t ht => hc t ?_
+  · rwa [add_sub_add_left_eq_sub] at this
+  · rcases le_total ε ε' with h | h
+    · rw [uIoc_of_ge (by linarith)] at ht
+      exact ⟨by linarith [ht.1, hε.1], by linarith [ht.2, hε'.2]⟩
+    · rw [uIoc_of_le (by linarith)] at ht
+      exact ⟨by linarith [ht.1, hε'.1], by linarith [ht.2, hε.2]⟩
+
+/-- The `L¹` size of a window difference is `|ε − ε'|`. -/
+theorem needleWindow_integral_abs {T σ ε ε' : ℝ} (hσ : 0 ≤ σ) (hε : 0 ≤ ε) (hε' : 0 ≤ ε')
+    (hT : σ + ε ≤ T) (hT' : σ + ε' ≤ T) :
+    IntervalIntegrable (fun t => |needleWindow σ ε ε' t|) volume 0 T ∧
+      ∫ t in (0 : ℝ)..T, |needleWindow σ ε ε' t| = |ε - ε'| := by
+  have key : ∀ e e' : ℝ, 0 ≤ e → 0 ≤ e' → σ + e ≤ T → σ + e' ≤ T → e' ≤ e →
+      IntervalIntegrable (fun t => |needleWindow σ e e' t|) volume 0 T ∧
+      ∫ t in (0 : ℝ)..T, |needleWindow σ e e' t| = |e - e'| := by
+    intro e e' he he' h1 h2 hle
+    have habs : (fun t => |needleWindow σ e e' t|) =
+        fun t => needleWindow σ e e' t • (1 : ℝ) := by
+      funext t
+      rw [smul_eq_mul, mul_one, abs_of_nonneg]
+      refine sub_nonneg.2 (indicator_le_indicator_of_subset
+        (Ioc_subset_Ioc_right (by linarith)) (fun _ => zero_le_one) t)
+    have := needleWindow_integral (φ := fun _ => (1 : ℝ)) (T := T) (by simp) hσ he he' h1 h2
+    rw [habs]
+    refine ⟨this.1, this.2.trans ?_⟩
+    rw [abs_of_nonneg (by linarith)]
+    simp
+  rcases le_total ε' ε with h | h
+  · exact key ε ε' hε hε' hT hT' h
+  · have hs : ∀ t, |needleWindow σ ε ε' t| = |needleWindow σ ε' ε t| := fun t => by
+      rw [needleWindow, needleWindow, abs_sub_comm]
+    simp_rw [hs]
+    rw [abs_sub_comm]
+    exact key ε' ε hε' hε hT' hT h
+
+/-- `L¹` distance of a bounded function of two needle controls. -/
+theorem needleCtrl_integral_norm_sub {σ : ι → ℝ} {v : ι → F} {uh : ℝ → F} {ε ε' : ι → ℝ}
+    {ρ T B : ℝ} (hd : needleDisjoint σ ρ) (hε : ∀ i, ε i ∈ Icc 0 ρ) (hε' : ∀ i, ε' i ∈ Icc 0 ρ)
+    (hσ : ∀ i, 0 ≤ σ i) (hσT : ∀ i, σ i + ρ ≤ T) (hT : 0 ≤ T) {Φ : ℝ → F → V}
+    (hv : ∀ i, ∀ t ∈ Icc 0 T, ‖Φ t (v i)‖ ≤ B) (hu : ∀ t ∈ Icc 0 T, ‖Φ t (uh t)‖ ≤ B)
+    (hI : IntervalIntegrable (fun t => Φ t (needleCtrl σ v uh ε t) -
+      Φ t (needleCtrl σ v uh ε' t)) volume 0 T) :
+    ∫ t in (0 : ℝ)..T, ‖Φ t (needleCtrl σ v uh ε t) - Φ t (needleCtrl σ v uh ε' t)‖ ≤
+      2 * B * ∑ i, |ε i - ε' i| := by
+  have hw := fun i => needleWindow_integral_abs (T := T) (hσ i) (hε i).1 (hε' i).1
+    (by linarith [hσT i, (hε i).2]) (by linarith [hσT i, (hε' i).2])
+  have hsum : IntervalIntegrable (fun t => ∑ i, 2 * B * |needleWindow (σ i) (ε i) (ε' i) t|)
+      volume 0 T := by
+    have := IntervalIntegrable.sum Finset.univ fun i (_ : i ∈ Finset.univ) =>
+      (hw i).1.const_mul (2 * B)
+    refine this.congr fun t _ => ?_
+    simp
+  refine (intervalIntegral.integral_mono_on hT hI.norm hsum fun t ht => ?_).trans ?_
+  · rw [needleCtrl_sub hd (fun i => (hε i).2) (fun i => (hε' i).2) (Φ t) t]
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+    rw [norm_smul, Real.norm_eq_abs, mul_comm]
+    refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
+    linarith [norm_sub_le (Φ t (v i)) (Φ t (uh t)), hv i t ht, hu t ht]
+  · rw [intervalIntegral.integral_finsetSum fun i _ => (hw i).1.const_mul (2 * B),
+      Finset.mul_sum]
+    refine Finset.sum_le_sum fun i _ => ?_
+    rw [intervalIntegral.integral_const_mul, (hw i).2]
+
+/-- The linear map `ε ↦ ∑ εᵢ eᵢ`. -/
+noncomputable def needleLinear (e : ι → V) : (ι → ℝ) →L[ℝ] V :=
+  ∑ i, (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι => ℝ) i).smulRight (e i)
+
+/-- Evaluation of `needleLinear`. -/
+theorem needleLinear_apply (e : ι → V) (a : ι → ℝ) : needleLinear e a = ∑ i, a i • e i := by
+  simp [needleLinear, sum_apply]
+
+/-- **The endpoint map of a family of needles.** Reference solution `(x̂, û)` with `û` piecewise
+continuous, transition operator `M`; needles at distinct times `σᵢ ∈ [0, T)` with values `vᵢ`;
+`rᵢ = û(σᵢ⁺)`. For every `c > 0` there is a box `[0, ρ]^ι` on which all needle controls have
+states on `[0, T]` and `ε ↦ x_ε(T)` is approximated with Lipschitz constant `c` by
+`ε ↦ ∑ εᵢ M(σᵢ)(G(σᵢ, x̂, vᵢ) − G(σᵢ, x̂, rᵢ))`. -/
+theorem needle_endpoint {Z F : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z] [ProperSpace Z]
+    [NormedAddCommGroup F] [ProperSpace F] {G : ℝ → Z → F → Z}
+    {DG : ℝ → Z → F → Z →L[ℝ] Z} (hG : Continuous fun p : ℝ × Z × F => G p.1 p.2.1 p.2.2)
+    (hD : ∀ t z u, HasFDerivAt (fun z => G t z u) (DG t z u) z)
+    (hDG : Continuous fun p : ℝ × Z × F => DG p.1 p.2.1 p.2.2) {T : ℝ} (hT : 0 ≤ T) {z0 : Z}
+    {xh : ℝ → Z} {uh : ℝ → F} (hs : PiecewiseSolves G z0 T xh uh) (huh : PiecewiseCont uh 0 T)
+    {M : ℝ → Z →L[ℝ] Z} (hMc : ContinuousOn M (Icc 0 T)) (hMT : M T = 1)
+    (hMd : ∀ t ∈ Ioo 0 T, ContinuousAt (fun t => DG t (xh t) (uh t)) t →
+      HasDerivAt M (-(M t).comp (DG t (xh t) (uh t))) t)
+    {σ : ι → ℝ} (hσ : ∀ i, σ i ∈ Ico 0 T) (hinj : Function.Injective σ) (v r : ι → F)
+    (hr : ∀ i, Tendsto uh (𝓝[>] σ i) (𝓝 (r i))) {c : NNReal} (hc : 0 < c) {ρ0 : ℝ}
+    (hρ0 : 0 < ρ0) :
+    ∃ ρ > 0, ρ ≤ ρ0 ∧ needleDisjoint σ ρ ∧ (∀ i, σ i + ρ ≤ T) ∧ ∃ sol : (ι → ℝ) → ℝ → Z,
+      (∀ ε ∈ Icc (0 : ι → ℝ) (fun _ => ρ),
+        PiecewiseSolves G z0 T (sol ε) (needleCtrl σ v uh ε)) ∧ sol 0 T = xh T ∧
+      ApproximatesLinearOn (fun ε => sol ε T) (needleLinear fun i =>
+        M (σ i) (G (σ i) (xh (σ i)) (v i) - G (σ i) (xh (σ i)) (r i)))
+        (Icc (0 : ι → ℝ) (fun _ => ρ)) c := by
+  classical
+  obtain ⟨R0, hR0, hR⟩ := huh.bounded
+  set R : ℝ := R0 + ∑ i, ‖v i‖ with hRdef
+  have huR : ∀ t ∈ Icc 0 T, ‖uh t‖ ≤ R := fun t ht =>
+    (hR t ht).trans (le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ => norm_nonneg _))
+  have hvR : ∀ i, ‖v i‖ ≤ R := fun i => by
+    have := Finset.single_le_sum (f := fun i => ‖v i‖) (fun _ _ => norm_nonneg _)
+      (Finset.mem_univ i)
+    linarith
+  obtain ⟨B, hB, hbd, -, hunif⟩ := piecewise_tube hG hD hDG hs.1 R
+  obtain ⟨C, hC, η, hη, hnear⟩ := piecewise_state_near hG hD hDG hT hs huh R
+  obtain ⟨m, hm0, hm⟩ := (piecewiseCont_of_continuousOn hMc).bounded
+  set n : ℝ := (Fintype.card ι : ℝ) with hn
+  have hn0 : 0 ≤ n := Nat.cast_nonneg _
+  have hc' : (0 : ℝ) < c := hc
+  set ω : ℝ := c / (4 * (n + 1)) with hω
+  have hω0 : 0 < ω := by positivity
+  set ω2 : ℝ := c / (4 * (n + 1) * (B + 1)) with hω2
+  have hω20 : 0 < ω2 := by positivity
+  obtain ⟨δ1, hδ1, hstrict⟩ :=
+    piecewise_strict_estimate hG hD hDG hT (z0 := z0) hs.1 huh hMc hMT hMd R hω20
+  obtain ⟨δ2, hδ2, hu2⟩ := hunif (ω / (4 * (m + 1))) (by positivity)
+  set δ := min 1 (min δ1 δ2) with hδ
+  have hδ0 : 0 < δ := by positivity
+  set e : ι → Z := fun i => M (σ i) (G (σ i) (xh (σ i)) (v i) - G (σ i) (xh (σ i)) (r i))
+    with he
+  -- the integrand along `x̂` near a needle
+  have hlim : ∀ i, ∀ᶠ t in 𝓝[>] σ i,
+      ‖M t (G t (xh t) (v i) - G t (xh t) (uh t)) - e i‖ ≤ ω / 2 := by
+    intro i
+    have hIcc : 𝓝[>] σ i ≤ 𝓝[Icc 0 T] σ i := nhdsWithin_le_of_mem
+      (mem_of_superset (Ioo_mem_nhdsGT (hσ i).2) fun s hs' =>
+        ⟨(hσ i).1.trans hs'.1.le, hs'.2.le⟩)
+    have hσI : σ i ∈ Icc 0 T := Ico_subset_Icc_self (hσ i)
+    have h1 : Tendsto M (𝓝[>] σ i) (𝓝 (M (σ i))) := (hMc _ hσI).mono_left hIcc
+    have h2 : Tendsto xh (𝓝[>] σ i) (𝓝 (xh (σ i))) := (hs.1 _ hσI).mono_left hIcc
+    have h3 : Tendsto (fun t : ℝ => t) (𝓝[>] σ i) (𝓝 (σ i)) := nhdsWithin_le_nhds
+    have h4 : Tendsto (fun t => G t (xh t) (v i)) (𝓝[>] σ i)
+        (𝓝 (G (σ i) (xh (σ i)) (v i))) :=
+      (hG.tendsto (σ i, xh (σ i), v i)).comp
+        (h3.prodMk_nhds (h2.prodMk_nhds tendsto_const_nhds))
+    have h5 : Tendsto (fun t => G t (xh t) (uh t)) (𝓝[>] σ i)
+        (𝓝 (G (σ i) (xh (σ i)) (r i))) :=
+      (hG.tendsto (σ i, xh (σ i), r i)).comp (h3.prodMk_nhds (h2.prodMk_nhds (hr i)))
+    have hap : Continuous fun p : (Z →L[ℝ] Z) × Z => p.1 p.2 := by fun_prop
+    have h6 := (((hap.tendsto _).comp (h1.prodMk_nhds (h4.sub h5))).sub_const (e i)).norm
+    rw [he, sub_self, norm_zero] at h6
+    exact (h6.eventually (gt_mem_nhds (half_pos hω0))).mono fun _ => le_of_lt
+  have hlim' : ∀ i, ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ∀ t ∈ Ioc (σ i) (σ i + ρ),
+      ‖M t (G t (xh t) (v i) - G t (xh t) (uh t)) - e i‖ ≤ ω / 2 := by
+    intro i
+    obtain ⟨w, hw, hwsub⟩ := mem_nhdsGT_iff_exists_Ioc_subset.1 (hlim i)
+    have hw' : σ i < w := hw
+    filter_upwards [Ioo_mem_nhdsGT (sub_pos.2 hw')] with ρ hρ t ht
+    exact hwsub ⟨ht.1, by linarith [ht.2, hρ.2]⟩
+  have hdisj : ∀ᶠ ρ in 𝓝[>] (0 : ℝ), needleDisjoint σ ρ := by
+    have : ∀ i j, ∀ᶠ ρ in 𝓝[>] (0 : ℝ), i ≠ j → ρ ≤ |σ i - σ j| := by
+      intro i j
+      by_cases h : i = j
+      · exact Eventually.of_forall fun _ h' => absurd h h'
+      · have : 0 < |σ i - σ j| := abs_pos.2 (sub_ne_zero.2 (hinj.ne h))
+        filter_upwards [Ioo_mem_nhdsGT this] with ρ hρ _ using hρ.2.le
+    filter_upwards [eventually_all.2 fun i => eventually_all.2 (this i)] with ρ hρ i j t hi hj
+    by_contra hij
+    have := hρ i j hij
+    rcases le_total (σ i) (σ j) with h | h
+    · rw [abs_of_nonpos (by linarith)] at this
+      linarith [hi.2, hj.1]
+    · rw [abs_of_nonneg (by linarith)] at this
+      linarith [hj.2, hi.1]
+  have hTρ : ∀ i, ∀ᶠ ρ in 𝓝[>] (0 : ℝ), σ i + ρ ≤ T := fun i => by
+    filter_upwards [Ioo_mem_nhdsGT (sub_pos.2 (hσ i).2)] with ρ hρ
+    linarith [hρ.2]
+  have hsmall : ∀ q > 0, ∀ᶠ ρ in 𝓝[>] (0 : ℝ), 2 * B * (n * ρ) ≤ q := by
+    intro q hq
+    have : Tendsto (fun ρ : ℝ => 2 * B * (n * ρ)) (𝓝[>] 0) (𝓝 (2 * B * (n * 0))) :=
+      (Continuous.tendsto (by fun_prop) 0).mono_left nhdsWithin_le_nhds
+    rw [mul_zero, mul_zero] at this
+    exact (this.eventually (gt_mem_nhds hq)).mono fun _ => le_of_lt
+  have hev0 : ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ρ ∈ Ioo 0 ρ0 := Ioo_mem_nhdsGT hρ0
+  obtain ⟨ρ, hρl, hρd, hρT, hρη, hρC, hρδ, hρ0', hρpos⟩ := ((eventually_all.2 hlim').and
+    (hdisj.and ((eventually_all.2 hTρ).and ((hsmall η hη).and ((hsmall (δ / C)
+    (by positivity)).and ((hsmall δ hδ0).and (hev0.and
+    self_mem_nhdsWithin))))))).exists
+  have hρpos : 0 < ρ := hρpos
+  set box := Icc (0 : ι → ℝ) (fun _ => ρ) with hbox
+  have hboxm : ∀ ε ∈ box, ∀ i, ε i ∈ Icc 0 ρ := fun ε hε i => ⟨hε.1 i, hε.2 i⟩
+  have hpc : ∀ ε ∈ box, PiecewiseCont (needleCtrl σ v uh ε) 0 T := fun ε hε =>
+    needleCtrl_piecewiseCont hρd (fun i => (hboxm ε hε i).2) huh
+  have hcR : ∀ ε ∈ box, ∀ t ∈ Icc 0 T, ‖needleCtrl σ v uh ε t‖ ≤ R := fun ε hε t ht => by
+    rcases needleCtrl_cases (v := v) (uh := uh) hρd (fun i => (hboxm ε hε i).2) t with h | ⟨i, -, h⟩
+    · rw [h]; exact huR t ht
+    · rw [h]; exact hvR i
+  have h0box : (0 : ι → ℝ) ∈ box := ⟨le_rfl, fun _ => hρpos.le⟩
+  have hctrl0 : needleCtrl σ v uh 0 = uh := by
+    funext t
+    exact needleCtrl_notMem fun i h => by simp at h
+  have hsumn : ∀ ε ∈ box, ∀ ε' ∈ box, ∑ i, |ε i - ε' i| ≤ n * ‖ε - ε'‖ := by
+    intro ε _ ε' _
+    refine (Finset.sum_le_card_nsmul Finset.univ _ ‖ε - ε'‖ fun i _ => ?_).trans ?_
+    · simpa using norm_le_pi_norm (ε - ε') i
+    · simp [hn]
+  have hsum0 : ∀ ε ∈ box, ∑ i, |ε i - (0 : ι → ℝ) i| ≤ n * ρ := by
+    intro ε hε
+    refine (hsumn ε hε 0 h0box).trans ?_
+    gcongr
+    rw [sub_zero, pi_norm_le_iff_of_nonneg hρpos.le]
+    intro i
+    rw [Real.norm_eq_abs, abs_of_nonneg (hboxm ε hε i).1]
+    exact (hboxm ε hε i).2
+  -- `L¹` distances
+  have hL1 : ∀ x' : ℝ → Z, ContinuousOn x' (Icc 0 T) → (∀ t ∈ Icc 0 T, ‖x' t - xh t‖ ≤ 1) →
+      ∀ ε ∈ box, ∀ ε' ∈ box, ∫ t in (0 : ℝ)..T, ‖G t (x' t) (needleCtrl σ v uh ε t) -
+        G t (x' t) (needleCtrl σ v uh ε' t)‖ ≤ 2 * B * ∑ i, |ε i - ε' i| := by
+    intro x' hx' hx'1 ε hε ε' hε'
+    refine needleCtrl_integral_norm_sub (Φ := fun t w => G t (x' t) w) hρd (hboxm ε hε)
+      (hboxm ε' hε') (fun i => (hσ i).1) hρT hT
+      (fun i t ht => (hbd t ht _ _ (hx'1 t ht) (hvR i)).1)
+      (fun t ht => (hbd t ht _ _ (hx'1 t ht) (huR t ht)).1) ?_
+    exact (((piecewiseCont_field hG hx' (hpc ε hε)).prod (piecewiseCont_field hG hx'
+      (hpc ε' hε'))).comp (continuous_fst.sub continuous_snd)).intervalIntegrable hT
+  have hL1D : ∀ ε ∈ box, ∫ t in (0 : ℝ)..T, ‖DG t (xh t) (needleCtrl σ v uh ε t) -
+      DG t (xh t) (uh t)‖ ≤ 2 * B * (n * ρ) := by
+    intro ε hε
+    have h := needleCtrl_integral_norm_sub (v := v) (uh := uh) (Φ := fun t w => DG t (xh t) w)
+      hρd (hboxm ε hε) (hboxm 0 h0box) (fun i => (hσ i).1) hρT hT
+      (fun i t ht => (hbd t ht _ _ (by simp) (hvR i)).2)
+      (fun t ht => (hbd t ht _ _ (by simp) (huR t ht)).2)
+      ((((piecewiseCont_field hDG hs.1 (hpc ε hε)).prod (piecewiseCont_field hDG hs.1
+        (hpc 0 h0box))).comp (continuous_fst.sub continuous_snd)).intervalIntegrable hT)
+    rw [hctrl0] at h
+    refine h.trans ?_
+    gcongr
+    exact hsum0 ε hε
+  have hex : ∀ ε ∈ box, ∃ x, PiecewiseSolves G z0 T x (needleCtrl σ v uh ε) ∧
+      (∀ t ∈ Icc 0 T, ‖x t - xh t‖ ≤ δ) ∧ (ε = 0 → x T = xh T) := by
+    intro ε hε
+    have h := hL1 xh hs.1 (by simp) ε hε 0 h0box
+    rw [hctrl0] at h
+    have h' : 2 * B * ∑ i, |ε i - (0 : ι → ℝ) i| ≤ 2 * B * (n * ρ) := by
+      gcongr
+      exact hsum0 ε hε
+    obtain ⟨x, hx, hxd⟩ := hnear _ (hpc ε hε) (hcR ε hε) (h.trans (h'.trans hρη))
+    refine ⟨x, hx, fun t ht => (hxd t ht).trans ?_, fun h0 => ?_⟩
+    · calc C * _ ≤ C * (δ / C) := by gcongr; exact h.trans (h'.trans hρC)
+        _ = δ := by field_simp
+    · subst h0
+      have := hxd T ⟨hT, le_rfl⟩
+      rw [hctrl0] at this
+      simp only [sub_self, norm_zero, intervalIntegral.integral_zero, mul_zero] at this
+      exact sub_eq_zero.1 (norm_le_zero_iff.1 this)
+  choose! sol hsol hsold hsol0 using hex
+  refine ⟨ρ, hρpos, hρ0'.2.le, hρd, hρT, sol, hsol, hsol0 0 h0box rfl, ?_⟩
+  have hδ1' : δ ≤ 1 := min_le_left _ _
+  have hδδ1 : δ ≤ δ1 := (min_le_right _ _).trans (min_le_left _ _)
+  have hδδ2 : δ ≤ δ2 := (min_le_right _ _).trans (min_le_right _ _)
+  intro ε hε ε' hε'
+  set x := sol ε
+  set x' := sol ε'
+  have hx' := hsol ε' hε'
+  have hst := hstrict _ _ x x' (hpc ε hε) (hpc ε' hε') (hcR ε hε) (hcR ε' hε') (hsol ε hε) hx'
+    (fun t ht => (hsold ε hε t ht).trans hδδ1) (fun t ht => (hsold ε' hε' t ht).trans hδδ1)
+    ((hL1D ε hε).trans (hρδ.trans hδδ1))
+  have hΘ := hL1 x' hx'.1 (fun t ht => (hsold ε' hε' t ht).trans hδ1') ε hε ε' hε'
+  set φ : ι → ℝ → Z := fun i t => M t (G t (x' t) (v i) - G t (x' t) (uh t)) with hφ
+  have hφpc : ∀ i, PiecewiseCont (φ i) 0 T := fun i =>
+    ((piecewiseCont_of_continuousOn hMc).prod ((piecewiseCont_field hG hx'.1
+      (piecewiseCont_of_continuousOn (continuousOn_const (c := v i)))).prod
+      (piecewiseCont_field hG hx'.1 huh))).comp
+      (h := fun p : (Z →L[ℝ] Z) × (Z × Z) => p.1 (p.2.1 - p.2.2)) (by fun_prop)
+  have hφc : ∀ i, ∀ t ∈ Ioc (σ i) (σ i + ρ), ‖φ i t - e i‖ ≤ ω := by
+    intro i t ht
+    have htI : t ∈ Icc 0 T := ⟨(hσ i).1.trans ht.1.le, ht.2.trans (hρT i)⟩
+    have hd2 := (hsold ε' hε' t htI).trans hδδ2
+    have h1 := (hu2 t htI (x' t) (v i) hd2 (hvR i)).1
+    have h2 := (hu2 t htI (x' t) (uh t) hd2 (huR t htI)).1
+    have h3 := hρl i t ht
+    have heq : φ i t - e i = M t ((G t (x' t) (v i) - G t (xh t) (v i)) -
+        (G t (x' t) (uh t) - G t (xh t) (uh t))) +
+        (M t (G t (xh t) (v i) - G t (xh t) (uh t)) - e i) := by
+      simp only [hφ, map_sub]
+      abel
+    rw [heq]
+    refine (norm_add_le _ _).trans ?_
+    have h4 : ‖M t ((G t (x' t) (v i) - G t (xh t) (v i)) -
+        (G t (x' t) (uh t) - G t (xh t) (uh t)))‖ ≤
+        (m + 1) * (ω / (4 * (m + 1)) + ω / (4 * (m + 1))) := by
+      refine ((M t).le_opNorm _).trans ?_
+      gcongr
+      · linarith [hm t htI]
+      · exact (norm_sub_le _ _).trans (add_le_add h1 h2)
+    have h5 : (m + 1) * (ω / (4 * (m + 1)) + ω / (4 * (m + 1))) = ω / 2 := by
+      field_simp; norm_num
+    linarith
+  have hint : ∫ s in (0 : ℝ)..T, M s (G s (x' s) (needleCtrl σ v uh ε s) -
+      G s (x' s) (needleCtrl σ v uh ε' s)) =
+      ∑ i, ∫ t in (0 : ℝ)..T, needleWindow (σ i) (ε i) (ε' i) t • φ i t := by
+    rw [← intervalIntegral.integral_finsetSum fun i _ => (needleWindow_integral
+      ((hφpc i).intervalIntegrable hT) (hσ i).1 (hboxm ε hε i).1 (hboxm ε' hε' i).1
+      (by linarith [hρT i, (hboxm ε hε i).2]) (by linarith [hρT i, (hboxm ε' hε' i).2])).1]
+    refine intervalIntegral.integral_congr fun t _ => ?_
+    have := needleCtrl_sub (v := v) (uh := uh) hρd (fun i => (hboxm ε hε i).2)
+      (fun i => (hboxm ε' hε' i).2) (fun w => M t (G t (x' t) w)) t
+    simp only [hφ, map_sub] at this ⊢
+    exact this
+  have hsumb := hsumn ε hε ε' hε'
+  have hS0 : 0 ≤ ∑ i, |ε i - ε' i| := Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hlin : ‖(∫ s in (0 : ℝ)..T, M s (G s (x' s) (needleCtrl σ v uh ε s) -
+      G s (x' s) (needleCtrl σ v uh ε' s))) - needleLinear e (ε - ε')‖ ≤
+      ω * ∑ i, |ε i - ε' i| := by
+    rw [hint, needleLinear_apply, ← Finset.sum_sub_distrib, Finset.mul_sum]
+    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+    exact needleWindow_integral_near ((hφpc i).intervalIntegrable hT) (hσ i).1 (hboxm ε hε i)
+      (hboxm ε' hε' i) (hρT i) (hφc i)
+  have heq : x T - x' T - needleLinear e (ε - ε') =
+      (x T - x' T - ∫ s in (0 : ℝ)..T, M s (G s (x' s) (needleCtrl σ v uh ε s) -
+        G s (x' s) (needleCtrl σ v uh ε' s))) +
+      ((∫ s in (0 : ℝ)..T, M s (G s (x' s) (needleCtrl σ v uh ε s) -
+        G s (x' s) (needleCtrl σ v uh ε' s))) - needleLinear e (ε - ε')) := by
+    abel
+  change ‖x T - x' T - needleLinear e (ε - ε')‖ ≤ _
+  rw [heq]
+  refine (norm_add_le _ _).trans ?_
+  calc _ ≤ ω2 * (2 * B * ∑ i, |ε i - ε' i|) + ω * ∑ i, |ε i - ε' i| :=
+        add_le_add (hst.trans (mul_le_mul_of_nonneg_left hΘ hω20.le)) hlin
+    _ = (ω2 * (2 * B) + ω) * ∑ i, |ε i - ε' i| := by ring
+    _ ≤ (ω2 * (2 * (B + 1)) + ω) * ((n + 1) * ‖ε - ε'‖) := by
+        gcongr
+        · linarith
+        · exact hsumb.trans (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _))
+    _ = 3 / 4 * c * ‖ε - ε'‖ := by rw [hω2, hω]; field_simp; norm_num; ring
+    _ ≤ c * ‖ε - ε'‖ := by
+        have := mul_nonneg hc'.le (norm_nonneg (ε - ε'))
+        linarith
+
+end NeedleEndpoint
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Cones of first-order effects: separation or attainment
+
+The finite-dimensional step in the proof of the maximum principle with terminal constraints
+(Acemoglu, *Introduction to Modern Economic Growth*, Theorems 7.2, 7.6, 7.9, MS pp. 265–276),
+for any number of states. No fixed-point theorem is used: the endpoint map of
+`needle_endpoint` is Lipschitz-close to a linear map, so the quantitative open-mapping argument
+(`ApproximatesLinearOn.surjOn_closedBall_of_nonlinearRightInverse`) replaces Brouwer's theorem.
+
+* `cone_separation_or_interior`: for a set `S` of effects and a direction `e`, either a nonzero
+  functional is `≤ 0` on `S` and `≥ 0` at `e`, or `e` is a strictly positive combination of
+  finitely many elements of `S` that span the space.
+* `cone_perturb`: the second alternative is stable under small perturbations of the effects.
+* `cone_reach`: a map close to the linear map on the orthant reaches `f(0) + τ e`, `τ > 0`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory
+open scoped NNReal
+
+section ConeAttainment
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+
+/-- **Separation or interior representation.** Either some `ℓ ≠ 0` has `ℓ e ≥ 0` and `ℓ ≤ 0` on
+`S`, or `e = ∑ aᵢ sᵢ` with finitely many `sᵢ ∈ S` spanning `V` and all `aᵢ > 0`. -/
+theorem cone_separation_or_interior (S : Set V) (e : V) :
+    (∃ ℓ : V →L[ℝ] ℝ, ℓ ≠ 0 ∧ 0 ≤ ℓ e ∧ ∀ s ∈ S, ℓ s ≤ 0) ∨
+      ∃ (n : ℕ) (s : Fin n → V) (a : Fin n → ℝ), (∀ i, s i ∈ S) ∧ (∀ i, 0 < a i) ∧
+        ∑ i, a i • s i = e ∧ Submodule.span ℝ (range s) = ⊤ := by
+  classical
+  by_cases hspan : Submodule.span ℝ S = ⊤
+  swap
+  · left
+    obtain ⟨f, hf0, hf⟩ := Submodule.exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.2 hspan)
+    have hfS : ∀ s ∈ S, f s = 0 := fun s hs => hf (Submodule.subset_span hs)
+    have hne : LinearMap.toContinuousLinearMap f ≠ 0 := by simpa using hf0
+    rcases le_total 0 (f e) with h | h
+    · exact ⟨LinearMap.toContinuousLinearMap f, hne, h, fun s hs => (hfS s hs).le⟩
+    · refine ⟨-LinearMap.toContinuousLinearMap f, neg_ne_zero.2 hne, ?_, fun s hs => ?_⟩
+      · simpa using h
+      · simp [hfS s hs]
+  set K : Submodule ℝ≥0 V := Submodule.span ℝ≥0 S with hK
+  have hSK : S ⊆ K := Submodule.subset_span
+  have hKsm : ∀ c : ℝ, 0 ≤ c → ∀ x ∈ K, c • x ∈ K := fun c hc x hx =>
+    K.smul_mem ⟨c, hc⟩ hx
+  have hconv : Convex ℝ (K : Set V) := fun x hx y hy a b ha hb _ =>
+    K.add_mem (hKsm a ha x hx) (hKsm b hb y hy)
+  have hint : (interior (K : Set V)).Nonempty := by
+    rw [hconv.interior_nonempty_iff_affineSpan_eq_top,
+      AffineSubspace.affineSpan_eq_top_iff_vectorSpan_eq_top_of_nonempty ℝ V V
+        ⟨0, K.zero_mem⟩, vectorSpan_eq_span_vsub_set_right ℝ (p := (0 : V)) K.zero_mem,
+      eq_top_iff, ← hspan]
+    refine Submodule.span_mono fun s hs => ⟨s, hSK hs, by simp⟩
+  by_cases he : e ∈ interior (K : Set V)
+  · right
+    obtain ⟨b, hbS, hbspan, hbli⟩ := exists_linearIndependent ℝ S
+    have hbfin : b.Finite := hbli.setFinite
+    set u : V := ∑ x ∈ hbfin.toFinset, x with hu
+    have hev : ∀ᶠ δ : ℝ in 𝓝[>] 0, e - δ • u ∈ K := by
+      have hc : Tendsto (fun δ : ℝ => e - δ • u) (𝓝[>] 0) (𝓝 (e - (0 : ℝ) • u)) :=
+        (Continuous.tendsto (by fun_prop) 0).mono_left nhdsWithin_le_nhds
+      rw [zero_smul, sub_zero] at hc
+      exact hc.eventually (mem_interior_iff_mem_nhds.1 he)
+    obtain ⟨δ, hδK, hδ⟩ := (hev.and self_mem_nhdsWithin).exists
+    have hδ : 0 < δ := hδ
+    obtain ⟨m, c, w, hw⟩ := Submodule.mem_span_set'.1 hδK
+    set J := {i : Fin m // 0 < c i}
+    have hsum : ∑ i : J, (c i : ℝ) • (w i : V) = e - δ • u := by
+      rw [← hw, ← Finset.sum_subtype (Finset.univ.filter fun i => 0 < c i)
+        (p := fun i => 0 < c i) (by simp) (fun i => (c i : ℝ) • (w i : V))]
+      refine (Finset.sum_filter_of_ne fun i _ hi => ?_)
+      refine pos_iff_ne_zero.2 fun h0 => hi ?_
+      rw [h0]
+      simp
+    set I := hbfin.toFinset ⊕ J with hI
+    set s : I → V := Sum.elim (fun x => (x : V)) fun i => (w i : V) with hs
+    set a : I → ℝ := Sum.elim (fun _ => δ) fun i => (c i : ℝ) with ha
+    let E := (Fintype.equivFin I).symm
+    refine ⟨Fintype.card I, s ∘ E, a ∘ E, fun i => ?_, fun i => ?_, ?_, ?_⟩
+    · have : ∀ j : I, s j ∈ S := by
+        rintro (x | i)
+        · exact hbS (hbfin.mem_toFinset.1 x.2)
+        · exact (w i).2
+      exact this _
+    · have : ∀ j : I, 0 < a j := by
+        rintro (x | i)
+        · exact hδ
+        · exact i.2
+      exact this _
+    · rw [show ∑ i, (a ∘ E) i • (s ∘ E) i = ∑ j, a j • s j from
+        E.sum_comp fun j => a j • s j, Fintype.sum_sum_type]
+      simp only [ha, hs, Sum.elim_inl, Sum.elim_inr]
+      rw [hsum, ← Finset.smul_sum, Finset.sum_coe_sort hbfin.toFinset fun x => x]
+      abel
+    · rw [EquivLike.range_comp, eq_top_iff, ← hspan, ← hbspan]
+      exact Submodule.span_mono fun x hx => ⟨Sum.inl ⟨x, hbfin.mem_toFinset.2 hx⟩, rfl⟩
+  · left
+    obtain ⟨ℓ, hℓ⟩ := geometric_hahn_banach_open_point hconv.interior isOpen_interior he
+    have hle : ∀ x ∈ K, ℓ x ≤ ℓ e := by
+      intro x hx
+      have hcl : x ∈ closure (interior (K : Set V)) := by
+        rw [hconv.closure_interior_eq_closure_of_nonempty_interior hint]
+        exact subset_closure hx
+      exact closure_minimal (fun y hy => (hℓ y hy).le)
+        (isClosed_le ℓ.continuous continuous_const) hcl
+    refine ⟨ℓ, ?_, by simpa using hle 0 K.zero_mem, fun s hs => ?_⟩
+    · rintro rfl
+      obtain ⟨y, hy⟩ := hint
+      simpa using hℓ y hy
+    · by_contra hpos
+      push Not at hpos
+      obtain ⟨n, hn⟩ := exists_nat_gt (ℓ e / ℓ s)
+      have := hle _ (hKsm n (Nat.cast_nonneg n) s (hSK hs))
+      rw [map_smul, smul_eq_mul] at this
+      rw [div_lt_iff₀ hpos] at hn
+      linarith
+
+variable {ι : Type*} [Fintype ι]
+
+omit [FiniteDimensional ℝ V] in
+/-- The linear map of a spanning family is onto. -/
+theorem needleLinear_surjective {s : ι → V} (h : Submodule.span ℝ (range s) = ⊤) :
+    Function.Surjective (needleLinear s) := by
+  intro y
+  have hy : y ∈ Submodule.span ℝ (range s) := h ▸ Submodule.mem_top
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1 hy
+  exact ⟨c, by rw [needleLinear_apply, hc]⟩
+
+/-- **Stability of an interior representation**: if `e = ∑ aᵢ sᵢ` with `aᵢ > 0` and the `sᵢ`
+span, then nearby families `s'` also represent `e` with positive weights and span. -/
+theorem cone_perturb {α : Type*} {l : Filter α} {s : ι → V} {a : ι → ℝ} {e : V}
+    (ha : ∀ i, 0 < a i) (he : ∑ i, a i • s i = e) (hspan : Submodule.span ℝ (range s) = ⊤)
+    {s' : α → ι → V} (hs' : ∀ i, Tendsto (fun τ => s' τ i) l (𝓝 (s i))) :
+    ∀ᶠ τ in l, Function.Surjective (needleLinear (s' τ)) ∧
+      ∃ a' : ι → ℝ, (∀ i, 0 < a' i) ∧ needleLinear (s' τ) a' = e := by
+  obtain ⟨R, hR⟩ := (needleLinear s : (ι → ℝ) →ₗ[ℝ] V).exists_rightInverse_of_surjective
+    (LinearMap.range_eq_top.2 (needleLinear_surjective hspan))
+  set Rc : V →L[ℝ] (ι → ℝ) := LinearMap.toContinuousLinearMap R with hRc
+  have hLR : (needleLinear s).comp Rc = 1 := by
+    ext x
+    exact LinearMap.congr_fun hR x
+  have hcont : Tendsto (fun τ => needleLinear (s' τ)) l (𝓝 (needleLinear s)) := by
+    unfold needleLinear
+    refine tendsto_finsetSum _ fun i _ => ?_
+    have : Continuous fun v : V => (ContinuousLinearMap.proj (R := ℝ)
+        (φ := fun _ : ι => ℝ) i).smulRight v :=
+      ((ContinuousLinearMap.smulRightL ℝ (ι → ℝ) V)
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι => ℝ) i)).continuous
+    exact (this.tendsto _).comp (hs' i)
+  set Q : α → V →L[ℝ] V := fun τ => (needleLinear (s' τ)).comp Rc with hQ
+  have hcomp : Continuous fun L : (ι → ℝ) →L[ℝ] V => L.comp Rc := by fun_prop
+  have hQ1 : Tendsto Q l (𝓝 1) := by
+    have := (hcomp.tendsto (needleLinear s)).comp hcont
+    rwa [hLR] at this
+  have hinv : Tendsto (fun τ => Ring.inverse (Q τ)) l (𝓝 1) := by
+    have h := (NormedRing.inverse_continuousAt (1 : (V →L[ℝ] V)ˣ)).tendsto
+    rw [Ring.inverse_unit] at h
+    rw [Units.val_one, inv_one, Units.val_one] at h
+    exact h.comp hQ1
+  have hunit : ∀ᶠ τ in l, IsUnit (Q τ) :=
+    hQ1.eventually (Units.isOpen.mem_nhds isUnit_one)
+  have hap : Continuous fun p : (V →L[ℝ] V) × V => Rc (p.1 p.2) := by fun_prop
+  have hap' : Continuous fun L : (ι → ℝ) →L[ℝ] V => L a := by fun_prop
+  have hLa : Tendsto (fun τ => needleLinear (s' τ) a) l (𝓝 e) := by
+    have := (hap'.tendsto _).comp hcont
+    rwa [needleLinear_apply, he] at this
+  have hlim : Tendsto (fun τ => a + Rc (Ring.inverse (Q τ) (e - needleLinear (s' τ) a))) l
+      (𝓝 a) := by
+    have h1 := (hap.tendsto _).comp (hinv.prodMk_nhds (hLa.const_sub e))
+    have h2 := h1.const_add a
+    simpa using h2
+  have hpos : ∀ᶠ τ in l, ∀ i, 0 < (a + Rc (Ring.inverse (Q τ)
+      (e - needleLinear (s' τ) a))) i :=
+    eventually_all.2 fun i => (tendsto_pi_nhds.1 hlim i).eventually (lt_mem_nhds (ha i))
+  filter_upwards [hunit, hpos] with τ hu hp
+  have hQi : ∀ y, needleLinear (s' τ) (Rc (Ring.inverse (Q τ) y)) = y := fun y => by
+    have := Ring.mul_inverse_cancel _ hu
+    exact congrArg (fun L : V →L[ℝ] V => L y) this
+  refine ⟨fun y => ⟨_, hQi y⟩, _, hp, ?_⟩
+  rw [map_add, hQi]
+  abel
+
+/-- **Attainment**: let `L a = e` with `a > 0` and `L` onto. There is `c > 0` such that any `f`
+that is `c`-close to `L` on a box `[0, ρ]^ι` takes the value `f(0) + τ e` for some `τ > 0`. -/
+theorem cone_reach {L : (ι → ℝ) →L[ℝ] V} (hL : Function.Surjective L) {a : ι → ℝ}
+    (ha : ∀ i, 0 < a i) {e : V} (hLa : L a = e) :
+    ∃ c : ℝ≥0, 0 < c ∧ ∀ ρ > 0, ∀ f : (ι → ℝ) → V,
+      ApproximatesLinearOn f L (Icc 0 fun _ => ρ) c →
+      ∃ ε ∈ Icc (0 : ι → ℝ) (fun _ => ρ), ∃ τ : ℝ, 0 < τ ∧ f ε = f 0 + τ • e := by
+  have hLr : L.range = ⊤ := LinearMap.range_eq_top.2 hL
+  set N := L.nonlinearRightInverseOfSurjective hLr with hN
+  have hNpos : 0 < N.nnnorm := L.nonlinearRightInverseOfSurjective_nnnorm_pos hLr
+  set κ : ℝ := (N.nnnorm : ℝ)⁻¹ with hκ
+  have hκ0 : 0 < κ := inv_pos.2 hNpos
+  obtain ⟨m, hm0, hm⟩ : ∃ m > 0, ∀ i, m ≤ a i := by
+    have : ∀ᶠ m in 𝓝[>] (0 : ℝ), ∀ i, m ≤ a i := eventually_all.2 fun i => by
+      filter_upwards [Ioo_mem_nhdsGT (ha i)] with m hm using hm.2.le
+    obtain ⟨m, h1, h2⟩ := (this.and self_mem_nhdsWithin).exists
+    exact ⟨m, h2, h1⟩
+  have hA0 : 0 ≤ ‖a‖ := norm_nonneg a
+  obtain ⟨c, hc⟩ : ∃ c : ℝ≥0, (c : ℝ) = κ * m / (‖a‖ + m) :=
+    ⟨Real.toNNReal _, Real.coe_toNNReal _ (by positivity)⟩
+  refine ⟨c, ?_, fun ρ hρ f hf => ?_⟩
+  · rw [← NNReal.coe_pos, hc]
+    positivity
+  set τ : ℝ := ρ / (‖a‖ + m) with hτ
+  have hτ0 : 0 < τ := by positivity
+  have hτρ : τ * (‖a‖ + m) = ρ := by rw [hτ]; field_simp
+  have hai : ∀ i, a i ≤ ‖a‖ := fun i => (le_abs_self _).trans (norm_le_pi_norm a i)
+  have h0 : (0 : ι → ℝ) ∈ Icc (0 : ι → ℝ) (fun _ => ρ) := ⟨le_rfl, fun _ => hρ.le⟩
+  have hball : Metric.closedBall (τ • a) (τ * m) ⊆ Icc (0 : ι → ℝ) (fun _ => ρ) := by
+    intro ε hε
+    have h1 : ∀ i, |ε i - τ * a i| ≤ τ * m := fun i => by
+      rw [Metric.mem_closedBall, dist_eq_norm] at hε
+      simpa using (norm_le_pi_norm (ε - τ • a) i).trans hε
+    refine ⟨fun i => ?_, fun i => ?_⟩
+    · have := (abs_le.1 (h1 i)).1
+      have h2 := mul_le_mul_of_nonneg_left (hm i) hτ0.le
+      change 0 ≤ ε i
+      linarith
+    · have := (abs_le.1 (h1 i)).2
+      have h2 := mul_le_mul_of_nonneg_left (hai i) hτ0.le
+      change ε i ≤ ρ
+      linarith
+  have hsurj := hf.surjOn_closedBall_of_nonlinearRightInverse N (b := τ • a)
+    (ε := τ * m) (by positivity) hball
+  have hmem : f 0 + τ • e ∈ Metric.closedBall (f (τ • a))
+      (((N.nnnorm : ℝ)⁻¹ - c) * (τ * m)) := by
+    have h1 := hf (τ • a) (hball (Metric.mem_closedBall_self (by positivity))) 0 h0
+    rw [sub_zero, map_smul, hLa, norm_smul, Real.norm_eq_abs, abs_of_pos hτ0] at h1
+    rw [Metric.mem_closedBall, dist_comm, dist_eq_norm, ← sub_sub]
+    refine h1.trans (le_of_eq ?_)
+    rw [← hκ, hc]
+    field_simp
+    ring
+  obtain ⟨ε, hε, hfε⟩ := hsurj hmem
+  exact ⟨ε, hball hε, τ, hτ0, hfε⟩
+
+end ConeAttainment
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # The maximum principle: vector states, piecewise-continuous controls, terminal constraints
+
+Acemoglu, *Introduction to Modern Economic Growth*, Theorems 7.1–7.3 and 7.6 (MS pp. 264–272),
+in one general theorem. States live in a finite-dimensional inner product space `E`, controls in
+a proper normed space `F` (e.g. `ℝᵐ`) and take values in an arbitrary set `Y(t)`; the optimal
+control is piecewise continuous and optimal among piecewise-continuous competitors; the terminal
+condition is `C x(t₁) = c` for any linear map `C` (`C = 1`: fixed endpoint; `C = 0`: free
+endpoint; a projection: some components fixed, some free).
+
+* `mayer_maxPrinciple`: the statement in Mayer form (no direction `e` of improvement can be
+  attained at the terminal date).
+* `PiecewiseAdmissible`: the book's admissible pairs with piecewise-continuous controls.
+* `PiecewiseMaxPrinciple`: multiplier `λ₀`, continuous costate `λ`, `λ̇ = −D_x H` at every
+  continuity point of `ŷ`, and the maximum condition at both one-sided limits of `ŷ`.
+* `piecewise_maxPrinciple`: the general theorem, with `λ₀ ∈ {0, 1}`, `(λ₀, λ(t₁)) ≠ 0` and
+  transversality `λ(t₁) ⊥ ker C`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory
+open scoped NNReal
+
+section VectorMaxPrinciple
+
+/-- **The maximum principle in Mayer form.** `ż = G(t, z, u)` on `[0, T]`, reference `(ẑ, û)`
+with `û` piecewise continuous, terminal observation `Θ z(T)` (`Θ` linear and onto) and a direction
+`e`; suppose no admissible pair with piecewise-continuous control reaches `Θ ẑ(T) + τ e` with
+`τ > 0`. Then there are `ℓ ≠ 0` with `ℓ e ≥ 0` and an adjoint path `p` with `p(T) = ℓ ∘ Θ`,
+`ṗ = −p ∘ D_z G` at the continuity points of `û`, and `p(σ) G(σ, ẑ, v) ≤ p(σ) G(σ, ẑ, û(σ⁺))` for
+every `σ ∈ [0, T)` and every `v` that is feasible just after `σ`. -/
+theorem mayer_maxPrinciple {Z F V : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
+    [ProperSpace Z] [NormedAddCommGroup F] [ProperSpace F] [NormedAddCommGroup V]
+    [NormedSpace ℝ V] [FiniteDimensional ℝ V] {G : ℝ → Z → F → Z}
+    {DG : ℝ → Z → F → Z →L[ℝ] Z} (hG : Continuous fun p : ℝ × Z × F => G p.1 p.2.1 p.2.2)
+    (hD : ∀ t z u, HasFDerivAt (fun z => G t z u) (DG t z u) z)
+    (hDG : Continuous fun p : ℝ × Z × F => DG p.1 p.2.1 p.2.2) {T : ℝ} (hT : 0 ≤ T) {z0 : Z}
+    {zh : ℝ → Z} {uh : ℝ → F} (hs : PiecewiseSolves G z0 T zh uh) (huh : PiecewiseCont uh 0 T)
+    {Y : ℝ → Set F} (hY : ∀ t ∈ Icc 0 T, uh t ∈ Y t) (Θ : Z →L[ℝ] V) (e : V)
+    (hopt : ∀ z u, PiecewiseCont u 0 T → PiecewiseSolves G z0 T z u →
+      (∀ t ∈ Icc 0 T, u t ∈ Y t) → ∀ τ : ℝ, 0 < τ → Θ (z T) ≠ Θ (zh T) + τ • e) :
+    ∃ (ℓ : V →L[ℝ] ℝ) (p : ℝ → Z →L[ℝ] ℝ), ℓ ≠ 0 ∧ 0 ≤ ℓ e ∧ ContinuousOn p (Icc 0 T) ∧
+      p T = ℓ.comp Θ ∧ (∀ t ∈ Ioo 0 T, ContinuousAt uh t →
+        HasDerivAt p (-(p t).comp (DG t (zh t) (uh t))) t) ∧
+      ∀ σ ∈ Ico 0 T, ∀ r, Tendsto uh (𝓝[>] σ) (𝓝 r) → ∀ v, (∀ᶠ t in 𝓝[>] σ, v ∈ Y t) →
+        p σ (G σ (zh σ) v) ≤ p σ (G σ (zh σ) r) := by
+  classical
+  obtain ⟨M, hMc, hMT, hMd⟩ := piecewise_adjoint_exists hT (piecewiseCont_field hDG hs.1 huh)
+  set S : Set V := {s | ∃ σ ∈ Ico 0 T, ∃ r v, Tendsto uh (𝓝[>] σ) (𝓝 r) ∧
+    (∀ᶠ t in 𝓝[>] σ, v ∈ Y t) ∧ s = Θ (M σ (G σ (zh σ) v - G σ (zh σ) r))} with hS
+  have hfield : ∀ t ∈ Ioo 0 T, ContinuousAt uh t →
+      ContinuousAt (fun t => DG t (zh t) (uh t)) t := fun t ht hc =>
+    hDG.continuousAt.comp (continuousAt_id.prodMk
+      (((hs.1 t (Ioo_subset_Icc_self ht)).continuousAt (Icc_mem_nhds ht.1 ht.2)).prodMk hc))
+  rcases cone_separation_or_interior S e with ⟨ℓ, hℓ0, hℓe, hℓS⟩ | ⟨n, s, a, hsS, ha, hae, hsp⟩
+  · have hcomp : Continuous fun L : Z →L[ℝ] Z => (ℓ.comp Θ).comp L := by fun_prop
+    refine ⟨ℓ, fun t => (ℓ.comp Θ).comp (M t), hℓ0, hℓe, hcomp.comp_continuousOn hMc, ?_,
+      fun t ht hc => ?_, fun σ hσ r hr v hv => ?_⟩
+    · ext x; simp [hMT]
+    · have h := (((ContinuousLinearMap.compL ℝ Z Z ℝ) (ℓ.comp Θ)).hasFDerivAt (x := M t)
+        ).comp_hasDerivAt t (hMd t ht (hfield t ht hc))
+      refine h.congr_deriv ?_
+      ext x
+      simp
+    · have := hℓS _ ⟨σ, hσ, r, v, hr, hv, rfl⟩
+      rw [map_sub, map_sub, map_sub, sub_nonpos] at this
+      exact this
+  · exfalso
+    choose σ hσ r v hr hv hsdef using hsS
+    -- move the needle times to distinct continuity points
+    set σ' : ℝ → Fin n → ℝ := fun τ i => σ i + τ * ((i : ℕ) + 1) with hσ'
+    have hσ'lim : ∀ i, Tendsto (fun τ => σ' τ i) (𝓝[>] 0) (𝓝[>] σ i) := by
+      intro i
+      refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+      · have : Tendsto (fun τ : ℝ => σ i + τ * ((i : ℕ) + 1)) (𝓝[>] 0)
+            (𝓝 (σ i + 0 * ((i : ℕ) + 1))) :=
+          (Continuous.tendsto (by fun_prop) 0).mono_left nhdsWithin_le_nhds
+        simpa using this
+      · filter_upwards [self_mem_nhdsWithin] with τ hτ
+        have hτ : 0 < τ := hτ
+        change σ i < σ i + τ * ((i : ℕ) + 1)
+        have : 0 < τ * ((i : ℕ) + 1) := by positivity
+        linarith
+    obtain ⟨⟨Sf, hSf⟩, -, -⟩ := huh.prod huh
+    have huh' : ∀ t ∈ Ioo 0 T, t ∉ Sf → ContinuousAt uh t := fun t ht hts =>
+      continuousAt_fst.comp (hSf t ht hts)
+    have hgood : ∀ i, ∀ᶠ t in 𝓝[>] σ i, t ∈ Ioo 0 T ∧ ContinuousAt uh t := by
+      intro i
+      have h1 : ∀ᶠ t in 𝓝[>] σ i, t ∈ Ioo (σ i) T := Ioo_mem_nhdsGT (hσ i).2
+      have h2 : ∀ᶠ t in 𝓝[>] σ i, t ∉ Sf := by
+        have : ((Sf : Set ℝ) \ {σ i})ᶜ ∈ 𝓝 (σ i) :=
+          (Sf.finite_toSet.subset sdiff_subset).isClosed.compl_mem_nhds (by simp)
+        filter_upwards [mem_nhdsWithin_of_mem_nhds this, self_mem_nhdsWithin] with t ht ht' hmem
+        exact ht ⟨hmem, ne_of_gt ht'⟩
+      filter_upwards [h1, h2] with t ht1 ht2
+      have : t ∈ Ioo 0 T := ⟨(hσ i).1.trans_lt ht1.1, ht1.2⟩
+      exact ⟨this, huh' t this ht2⟩
+    have hYw : ∀ i, ∃ w > σ i, ∀ t ∈ Ioc (σ i) w, v i ∈ Y t := by
+      intro i
+      obtain ⟨w, hw, hwsub⟩ := mem_nhdsGT_iff_exists_Ioc_subset.1 (hv i)
+      exact ⟨w, hw, fun t ht => hwsub ht⟩
+    choose w hw hwY using hYw
+    have hσw : ∀ i, ∀ᶠ t in 𝓝[>] σ i, t < w i := fun i =>
+      mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (hw i))
+    have hinj : ∀ᶠ τ in 𝓝[>] (0 : ℝ), Function.Injective (σ' τ) := by
+      have : ∀ i j, ∀ᶠ τ in 𝓝[>] (0 : ℝ), σ' τ i = σ' τ j → i = j := by
+        intro i j
+        by_cases hij : i = j
+        · exact Eventually.of_forall fun _ _ => hij
+        by_cases hσij : σ i = σ j
+        · filter_upwards [self_mem_nhdsWithin] with τ hτ h
+          have hτ : 0 < τ := hτ
+          simp only [hσ', hσij, add_right_inj, mul_eq_mul_left_iff, hτ.ne', or_false,
+            add_left_inj, Nat.cast_inj] at h
+          exact Fin.ext h
+        · have h1 := ((hσ'lim i).mono_right nhdsWithin_le_nhds).sub
+            ((hσ'lim j).mono_right nhdsWithin_le_nhds)
+          filter_upwards [h1.eventually_ne (sub_ne_zero.2 hσij)] with τ hτ h
+          exact absurd (sub_eq_zero.2 h) hτ
+      filter_upwards [eventually_all.2 fun i => eventually_all.2 (this i)] with τ hτ i j h
+      exact hτ i j h
+    set s' : ℝ → Fin n → V := fun τ i => Θ (M (σ' τ i)
+      (G (σ' τ i) (zh (σ' τ i)) (v i) - G (σ' τ i) (zh (σ' τ i)) (uh (σ' τ i)))) with hs'
+    have hs'lim : ∀ i, Tendsto (fun τ => s' τ i) (𝓝[>] 0) (𝓝 (s i)) := by
+      intro i
+      have hσI : σ i ∈ Icc 0 T := Ico_subset_Icc_self (hσ i)
+      have hIcc : 𝓝[>] σ i ≤ 𝓝[Icc 0 T] σ i := nhdsWithin_le_of_mem
+        (mem_of_superset (Ioo_mem_nhdsGT (hσ i).2) fun s hs' =>
+          ⟨(hσ i).1.trans hs'.1.le, hs'.2.le⟩)
+      have h1 : Tendsto M (𝓝[>] σ i) (𝓝 (M (σ i))) := (hMc _ hσI).mono_left hIcc
+      have h2 : Tendsto zh (𝓝[>] σ i) (𝓝 (zh (σ i))) := (hs.1 _ hσI).mono_left hIcc
+      have h3 : Tendsto (fun t : ℝ => t) (𝓝[>] σ i) (𝓝 (σ i)) := nhdsWithin_le_nhds
+      have hc : Continuous fun q : (Z →L[ℝ] Z) × ℝ × Z × F × F =>
+          Θ (q.1 (G q.2.1 q.2.2.1 q.2.2.2.1 - G q.2.1 q.2.2.1 q.2.2.2.2)) := by
+        refine Θ.continuous.comp ?_
+        have ha1 : Continuous fun q : (Z →L[ℝ] Z) × ℝ × Z × F × F =>
+            G q.2.1 q.2.2.1 q.2.2.2.1 := hG.comp
+          (f := fun q : (Z →L[ℝ] Z) × ℝ × Z × F × F => (q.2.1, q.2.2.1, q.2.2.2.1))
+          (by fun_prop)
+        have ha2 : Continuous fun q : (Z →L[ℝ] Z) × ℝ × Z × F × F =>
+            G q.2.1 q.2.2.1 q.2.2.2.2 := hG.comp
+          (f := fun q : (Z →L[ℝ] Z) × ℝ × Z × F × F => (q.2.1, q.2.2.1, q.2.2.2.2))
+          (by fun_prop)
+        exact continuous_fst.clm_apply (ha1.sub ha2)
+      have h4 := (hc.tendsto (M (σ i), σ i, zh (σ i), v i, r i)).comp
+        (h1.prodMk_nhds (h3.prodMk_nhds (h2.prodMk_nhds
+          ((tendsto_const_nhds (x := v i)).prodMk_nhds (hr i)))))
+      rw [hsdef i]
+      exact h4.comp (hσ'lim i)
+    obtain ⟨τ, ⟨hsurj, a', ha', hae'⟩, hinjτ, hg, hwτ⟩ := ((cone_perturb ha hae hsp hs'lim).and
+      (hinj.and ((eventually_all.2 fun i => (hσ'lim i).eventually (hgood i)).and
+        (eventually_all.2 fun i => (hσ'lim i).eventually
+          ((hσw i).and self_mem_nhdsWithin))))).exists
+    obtain ⟨c, hc, hreach⟩ := cone_reach hsurj ha' hae'
+    obtain ⟨ρ0, hρ0, hρ0w⟩ : ∃ ρ0 > 0, ∀ i, σ' τ i + ρ0 ≤ w i := by
+      have : ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ∀ i, σ' τ i + ρ ≤ w i := eventually_all.2 fun i => by
+        filter_upwards [Ioo_mem_nhdsGT (sub_pos.2 (hwτ i).1)] with ρ hρ
+        linarith [hρ.2]
+      obtain ⟨ρ, h1, h2⟩ := (this.and self_mem_nhdsWithin).exists
+      exact ⟨ρ, h2, h1⟩
+    have hcΘ : 0 < c / (‖Θ‖₊ + 1) := by positivity
+    obtain ⟨ρ, hρ, hρρ0, hdisj, -, sol, hsol, hsol0, happ⟩ := needle_endpoint hG hD hDG hT hs huh
+      hMc hMT (fun t ht hc => hMd t ht hc) (σ := σ' τ) (fun i => Ioo_subset_Ico_self (hg i).1)
+      hinjτ v (fun i => uh (σ' τ i)) (fun i => (hg i).2.tendsto.mono_left nhdsWithin_le_nhds)
+      hcΘ hρ0
+    have happ' : ApproximatesLinearOn (fun ε => Θ (sol ε T)) (needleLinear (s' τ))
+        (Icc (0 : Fin n → ℝ) (fun _ => ρ)) c := by
+      intro ε hε ε' hε'
+      have h1 := happ ε hε ε' hε'
+      have h2 : Θ (sol ε T) - Θ (sol ε' T) - needleLinear (s' τ) (ε - ε') =
+          Θ (sol ε T - sol ε' T - needleLinear (fun i => M (σ' τ i)
+            (G (σ' τ i) (zh (σ' τ i)) (v i) - G (σ' τ i) (zh (σ' τ i)) (uh (σ' τ i))))
+            (ε - ε')) := by
+        rw [needleLinear_apply, needleLinear_apply, map_sub, map_sub, map_sum]
+        simp only [hs', map_smul]
+      rw [h2]
+      refine (Θ.le_opNorm _).trans ?_
+      calc ‖Θ‖ * _ ≤ (‖Θ‖ + 1) * ((c / (‖Θ‖₊ + 1) : ℝ≥0) * ‖ε - ε'‖) := by
+            gcongr
+            linarith
+        _ = c * ‖ε - ε'‖ := by
+            push_cast
+            field_simp
+    obtain ⟨ε, hε, κ, hκ, hval⟩ := hreach ρ hρ _ happ'
+    have hεi : ∀ i, ε i ≤ ρ := fun i => hε.2 i
+    rw [hsol0] at hval
+    refine hopt (sol ε) _ (needleCtrl_piecewiseCont hdisj hεi huh) (hsol ε hε)
+      (fun t ht => ?_) κ hκ hval
+    rcases needleCtrl_cases (v := v) (uh := uh) hdisj hεi t with h | ⟨i, hti, h⟩
+    · rw [h]; exact hY t ht
+    · rw [h]
+      refine hwY i t ⟨lt_trans (hwτ i).2 hti.1, hti.2.trans ?_⟩
+      linarith [hρ0w i, hεi i]
+
+variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [NormedAddCommGroup F]
+
+section PiecewiseAdmissibleDef
+
+variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [TopologicalSpace F] (g : ℝ → E → F → E) (Y : ℝ → Set F) (x0 : E) (T : ℝ) (x : ℝ → E)
+  (y : ℝ → F)
+
+/-- An admissible pair in the book's sense (Acemoglu, (7.2)–(7.3), (7.22)–(7.23)) with a
+piecewise-continuous control: `y` is piecewise continuous with `y(t) ∈ Y(t)`, `x` is continuous,
+`x(0) = x₀`, and `ẋ = g(t, x, y)` except at finitely many times. -/
+structure PiecewiseAdmissible : Prop where
+  ctrl : PiecewiseCont y 0 T
+  mem : ∀ t ∈ Icc 0 T, y t ∈ Y t
+  init : x 0 = x0
+  cont : ContinuousOn x (Icc 0 T)
+  deriv : ∃ S : Finset ℝ, ∀ t ∈ Ioo 0 T, t ∉ S → HasDerivAt x (g t (x t) (y t)) t
+
+end PiecewiseAdmissibleDef
+
+/-- Admissibility in integral form. -/
+theorem piecewiseAdmissible_iff_solves {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] [NormedAddCommGroup F] {g : ℝ → E → F → E}
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2) {Y : ℝ → Set F} {x0 : E} {T : ℝ}
+    (hT : 0 ≤ T) {x : ℝ → E} {y : ℝ → F} :
+    PiecewiseAdmissible g Y x0 T x y ↔ PiecewiseCont y 0 T ∧ (∀ t ∈ Icc 0 T, y t ∈ Y t) ∧
+      PiecewiseSolves g x0 T x y := by
+  constructor
+  · intro h
+    exact ⟨h.ctrl, h.mem, (piecewiseSolves_iff_hasDerivAt hg hT h.ctrl).2
+      ⟨h.init, h.cont, h.deriv⟩⟩
+  · rintro ⟨h1, h2, h3⟩
+    obtain ⟨h4, h5, h6⟩ := (piecewiseSolves_iff_hasDerivAt hg hT h1).1 h3
+    exact ⟨h1, h2, h4, h5, h6⟩
+
+/-- An admissible pair of the earlier modules (state differentiable on all of `[0, T]`) with a
+continuous control is admissible here. -/
+theorem piecewiseAdmissible_of_continuous {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace F] {g : ℝ → E → F → E} {Y : ℝ → Set F} {x0 : E} {T : ℝ} {x : ℝ → E}
+    {y : ℝ → F} (h : finiteHorizon_Admissible g Y x0 T x y) (hy : ContinuousOn y (Icc 0 T)) :
+    PiecewiseAdmissible g Y x0 T x y :=
+  ⟨piecewiseCont_of_continuousOn hy, h.2.2, h.1, fun t ht => (h.2.1 t ht).continuousWithinAt,
+    ∅, fun t ht _ => (h.2.1 t (Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds ht.1 ht.2)⟩
+
+section PiecewiseMaxPrincipleDef
+
+variable (f : ℝ → E → F → ℝ) (g : ℝ → E → F → E)
+  (fx : ℝ → E → F → E →L[ℝ] ℝ) (gx : ℝ → E → F → E →L[ℝ] E) (Y : ℝ → Set F) (T : ℝ)
+  (xh : ℝ → E) (yh : ℝ → F) (lam0 : ℝ) (lam : ℝ → E)
+
+/-- **The conditions of the maximum principle** on `[0, T]` for a piecewise-continuous `ŷ`, with
+`H(t, x, y) = λ₀ f(t, x, y) + ⟪λ(t), g(t, x, y)⟫`: the costate `λ` is continuous and satisfies
+`λ̇ = −D_x H` ((7.14), (7.26), (7.35)) at every continuity point of `ŷ`; `H(t, x̂(t), ·)` is
+maximised by `ŷ(t⁺)` over the `v` that are feasible just after `t`, and by `ŷ(t⁻)` over the `v`
+that are feasible just before `t`. -/
+structure PiecewiseMaxPrinciple : Prop where
+  cont : ContinuousOn lam (Icc 0 T)
+  adj : ∀ t ∈ Ioo 0 T, ContinuousAt yh t → HasDerivAt lam
+    (-(lam0 • (InnerProductSpace.toDual ℝ E).symm (fx t (xh t) (yh t)) +
+      (gx t (xh t) (yh t)).adjoint (lam t))) t
+  max_right : ∀ t ∈ Ico 0 T, ∀ r, Tendsto yh (𝓝[>] t) (𝓝 r) → ∀ v, (∀ᶠ s in 𝓝[>] t, v ∈ Y s) →
+    lam0 * f t (xh t) v + inner ℝ (lam t) (g t (xh t) v) ≤
+      lam0 * f t (xh t) r + inner ℝ (lam t) (g t (xh t) r)
+  max_left : ∀ t ∈ Ioc 0 T, ∀ l, Tendsto yh (𝓝[<] t) (𝓝 l) → ∀ v, (∀ᶠ s in 𝓝[<] t, v ∈ Y s) →
+    lam0 * f t (xh t) v + inner ℝ (lam t) (g t (xh t) v) ≤
+      lam0 * f t (xh t) l + inner ℝ (lam t) (g t (xh t) l)
+
+end PiecewiseMaxPrincipleDef
+
+variable {f : ℝ → E → F → ℝ} {g : ℝ → E → F → E} {fx : ℝ → E → F → E →L[ℝ] ℝ}
+  {gx : ℝ → E → F → E →L[ℝ] E} {Y : ℝ → Set F} {T : ℝ} {xh : ℝ → E} {yh : ℝ → F} {lam0 : ℝ}
+  {lam : ℝ → E}
+
+/-- The maximum principle is homogeneous in the multipliers. -/
+theorem PiecewiseMaxPrinciple.const_smul
+    (h : PiecewiseMaxPrinciple f g fx gx Y T xh yh lam0 lam) {c : ℝ} (hc : 0 ≤ c) :
+    PiecewiseMaxPrinciple f g fx gx Y T xh yh (c * lam0) (fun t => c • lam t) := by
+  refine ⟨h.cont.const_smul c, fun t ht hy => ?_, fun t ht r hr v hv => ?_,
+    fun t ht r hr v hv => ?_⟩
+  · refine ((h.adj t ht hy).const_smul c).congr_deriv ?_
+    rw [map_smul]
+    module
+  · have := mul_le_mul_of_nonneg_left (h.max_right t ht r hr v hv) hc
+    simp only [inner_smul_left, RCLike.conj_to_real]
+    linarith
+  · have := mul_le_mul_of_nonneg_left (h.max_left t ht r hr v hv) hc
+    simp only [inner_smul_left, RCLike.conj_to_real]
+    linarith
+
+/-- The payoff as an extra state: integral form of the augmented system `(ẇ, ẋ) = (f, g)`. -/
+theorem piecewiseSolves_payoff_state (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2) {x0 : E}
+    {z : ℝ → ℝ × E} {y : ℝ → F} (hy : PiecewiseCont y 0 T) :
+    PiecewiseSolves (fun t (z : ℝ × E) u => (f t z.2 u, g t z.2 u)) (0, x0) T z y ↔
+      (ContinuousOn z (Icc 0 T) ∧ ∀ t ∈ Icc 0 T,
+        (z t).1 = ∫ s in (0 : ℝ)..t, f s (z s).2 (y s)) ∧
+      PiecewiseSolves g x0 T (fun t => (z t).2) y := by
+  have key : ContinuousOn z (Icc 0 T) → ∀ t ∈ Icc 0 T,
+      ∫ s in (0 : ℝ)..t, (f s (z s).2 (y s), g s (z s).2 (y s)) =
+        (∫ s in (0 : ℝ)..t, f s (z s).2 (y s), ∫ s in (0 : ℝ)..t, g s (z s).2 (y s)) := by
+    intro hz t ht
+    have h2 : ContinuousOn (fun t => (z t).2) (Icc 0 T) := continuous_snd.comp_continuousOn hz
+    have hI := (((piecewiseCont_field hf h2 hy).prod (piecewiseCont_field hg h2 hy)).mono le_rfl
+      ht.2).intervalIntegrable ht.1
+    refine Prod.ext ?_ ?_
+    · exact ((ContinuousLinearMap.fst ℝ ℝ E).intervalIntegral_comp_comm hI).symm
+    · exact ((ContinuousLinearMap.snd ℝ ℝ E).intervalIntegral_comp_comm hI).symm
+  constructor
+  · rintro ⟨hz, h⟩
+    refine ⟨⟨hz, fun t ht => ?_⟩, continuous_snd.comp_continuousOn hz, fun t ht => ?_⟩
+    · rw [h t ht, key hz t ht]; simp
+    · change (z t).2 = _
+      rw [h t ht, key hz t ht]; simp
+  · rintro ⟨⟨hz, h1⟩, -, h2⟩
+    refine ⟨hz, fun t ht => ?_⟩
+    rw [key hz t ht]
+    refine Prod.ext ?_ ?_
+    · simpa using h1 t ht
+    · simpa using h2 t ht
+
+/-- **The maximum principle for vector states and piecewise-continuous controls** (Acemoglu,
+Theorems 7.1–7.3 and 7.6, MS pp. 264–272, corrected with the multiplier `λ₀`). Let `f, g` and
+their `x`-derivatives `fx, gx` be jointly continuous, `(x̂, ŷ)` admissible with `ŷ` piecewise
+continuous, and optimal among admissible pairs with piecewise-continuous controls and
+`C x(T) = C x̂(T)`, for a linear map `C` on the state space. Then there are `λ₀ ∈ {0, 1}` and a
+costate `λ`, `(λ₀, λ(T)) ≠ 0`, satisfying `PiecewiseMaxPrinciple`, with the transversality
+condition that `λ(T)` is orthogonal to `ker C`. No convexity of `Y(t)`, interiority of `ŷ`, or
+differentiability in `y` is needed. -/
+theorem piecewise_maxPrinciple [ProperSpace F] {E1 : Type*} [NormedAddCommGroup E1]
+    [NormedSpace ℝ E1] (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2)
+    (hfx : ∀ t x y, HasFDerivAt (fun x => f t x y) (fx t x y) x)
+    (hgx : ∀ t x y, HasFDerivAt (fun x => g t x y) (gx t x y) x)
+    (hfxc : Continuous fun p : ℝ × E × F => fx p.1 p.2.1 p.2.2)
+    (hgxc : Continuous fun p : ℝ × E × F => gx p.1 p.2.1 p.2.2) (hT : 0 ≤ T) {x0 : E}
+    (C : E →L[ℝ] E1) (had : PiecewiseAdmissible g Y x0 T xh yh)
+    (hopt : ∀ x y, PiecewiseAdmissible g Y x0 T x y → C (x T) = C (xh T) →
+      finiteHorizon_W f T x y ≤ finiteHorizon_W f T xh yh) :
+    ∃ (lam0 : ℝ) (lam : ℝ → E), (lam0 = 0 ∨ lam0 = 1) ∧ (lam0 ≠ 0 ∨ lam T ≠ 0) ∧
+      (∀ u, C u = 0 → inner ℝ (lam T) u = 0) ∧
+      PiecewiseMaxPrinciple f g fx gx Y T xh yh lam0 lam := by
+  classical
+  obtain ⟨hyh, hYh, hxs⟩ := (piecewiseAdmissible_iff_solves hg hT).1 had
+  have hTT : T ∈ Icc 0 T := ⟨hT, le_rfl⟩
+  -- the augmented system
+  set G : ℝ → ℝ × E → F → ℝ × E := fun t z u => (f t z.2 u, g t z.2 u) with hGdef
+  set DG : ℝ → ℝ × E → F → ℝ × E →L[ℝ] ℝ × E := fun t z u =>
+    ((fx t z.2 u).prod (gx t z.2 u)).comp (ContinuousLinearMap.snd ℝ ℝ E) with hDGdef
+  have hre : Continuous fun p : ℝ × (ℝ × E) × F => (p.1, p.2.1.2, p.2.2) := by fun_prop
+  have hG : Continuous fun p : ℝ × (ℝ × E) × F => G p.1 p.2.1 p.2.2 :=
+    (hf.comp hre).prodMk (hg.comp hre)
+  have hD : ∀ t z u, HasFDerivAt (fun z => G t z u) (DG t z u) z := fun t z u =>
+    ((hfx t z.2 u).prodMk (hgx t z.2 u)).comp z hasFDerivAt_snd
+  have hprodc : Continuous fun q : (E →L[ℝ] ℝ) × (E →L[ℝ] E) =>
+      (q.1.prod q.2).comp (ContinuousLinearMap.snd ℝ ℝ E) := by
+    have : Continuous fun L : E →L[ℝ] ℝ × E => L.comp (ContinuousLinearMap.snd ℝ ℝ E) := by
+      fun_prop
+    exact this.comp (ContinuousLinearMap.prodₗᵢ ℝ).continuous
+  have hDG : Continuous fun p : ℝ × (ℝ × E) × F => DG p.1 p.2.1 p.2.2 :=
+    hprodc.comp ((hfxc.comp hre).prodMk (hgxc.comp hre))
+  set zh : ℝ → ℝ × E := fun t => (∫ s in (0 : ℝ)..t, f s (xh s) (yh s), xh t) with hzh
+  have hzhs : PiecewiseSolves G (0, x0) T zh yh :=
+    (piecewiseSolves_payoff_state hf hg hyh).2 ⟨⟨(piecewise_continuousOn_integral
+      (piecewiseCont_field hf had.cont hyh) hT).prodMk had.cont, fun _ _ => rfl⟩, hxs⟩
+  set RC := (C : E →ₗ[ℝ] E1).range with hRC
+  set CR : E →L[ℝ] RC := C.codRestrict RC fun x => ⟨x, rfl⟩ with hCR
+  set Θ : ℝ × E →L[ℝ] ℝ × RC := (ContinuousLinearMap.fst ℝ ℝ E).prod
+    (CR.comp (ContinuousLinearMap.snd ℝ ℝ E)) with hΘ
+  have hΘ1 : ∀ q, (Θ q).1 = q.1 := fun _ => rfl
+  have hΘ2 : ∀ q, ((Θ q).2 : E1) = C q.2 := fun _ => rfl
+  obtain ⟨ℓ, p, hℓ0, hℓe, hpc, hpT, hpd, hpmax⟩ := mayer_maxPrinciple hG hD hDG hT hzhs hyh hYh Θ
+    (1, 0) (by
+      intro z u hu hz huY τ hτ heq
+      obtain ⟨⟨hzc, hz1⟩, hz2⟩ := (piecewiseSolves_payoff_state hf hg hu).1 hz
+      have h1 : (z T).1 = (zh T).1 + τ := by simpa [hΘ] using congrArg Prod.fst heq
+      have h2 : C (z T).2 = C (zh T).2 := by
+        have := congrArg (fun q : ℝ × RC => (q.2 : E1)) heq
+        simp only [Prod.snd_add, Prod.smul_snd, smul_zero, add_zero, hΘ2] at this
+        exact this
+      have h3 := hopt (fun t => (z t).2) u
+        ((piecewiseAdmissible_iff_solves hg hT).2 ⟨hu, huY, hz2⟩) h2
+      have h4 : (z T).1 ≤ (zh T).1 := by rw [hz1 T hTT]; exact h3
+      linarith)
+  -- the Riesz map as a real linear map
+  let Rz : (ℝ × E →L[ℝ] ℝ) →ₗ[ℝ] E :=
+    { toFun := fun q => (InnerProductSpace.toDual ℝ E).symm (q.comp
+        (ContinuousLinearMap.inr ℝ ℝ E))
+      map_add' := fun q q' => by rw [ContinuousLinearMap.add_comp, map_add]
+      map_smul' := fun c q => by rw [ContinuousLinearMap.smul_comp, map_smulₛₗ]; rfl }
+  have hRz : ∀ q x, inner ℝ (Rz q) x = q (0, x) := fun q x => by
+    change inner ℝ ((InnerProductSpace.toDual ℝ E).symm (q.comp
+        (ContinuousLinearMap.inr ℝ ℝ E))) x = _
+    rw [InnerProductSpace.toDual_symm_apply]
+    simp
+  set Rc := LinearMap.toContinuousLinearMap Rz with hRc
+  set mu : ℝ → E := fun t => Rc (p t) with hmu
+  set mu0 : ℝ := ℓ (1, 0) with hmu0
+  have hconst : ∀ t ∈ Icc 0 T, p t (1, 0) = mu0 := by
+    have h0 : ∀ t ∈ Icc 0 T, p t (1, 0) = p 0 (1, 0) := by
+      intro t ht
+      have hev : Continuous fun q : ℝ × E →L[ℝ] ℝ => q (1, 0) := by fun_prop
+      obtain ⟨S, hS⟩ := hyh.1
+      have := piecewise_integral_eq_sub (x := fun t => p t (1, 0)) (q := fun _ => (0 : ℝ))
+        (piecewiseCont_of_continuousOn continuousOn_const) (hev.comp_continuousOn hpc) (S := S)
+        (fun s hs hsS => by
+          have h := (hpd s hs (hS s hs hsS)).clm_apply (hasDerivAt_const s ((1 : ℝ), (0 : E)))
+          refine h.congr_deriv ?_
+          simp only [hDGdef, map_zero, add_zero, neg_apply, ContinuousLinearMap.comp_apply,
+            ContinuousLinearMap.coe_snd', neg_zero]) ht
+      rw [intervalIntegral.integral_zero] at this
+      linarith
+    intro t ht
+    rw [h0 t ht, ← h0 T hTT, hpT]
+    simp [hΘ, hmu0]
+  have hpair : ∀ t ∈ Icc 0 T, ∀ (w : ℝ) (x : E), p t (w, x) = mu0 * w + inner ℝ (mu t) x := by
+    intro t ht w x
+    have h1 : ((w, x) : ℝ × E) = w • ((1 : ℝ), (0 : E)) + (0, x) := by simp
+    rw [h1, map_add, map_smul, hconst t ht, smul_eq_mul, mul_comm, ← hRz]
+    rfl
+  have hmuc : ContinuousOn mu (Icc 0 T) := Rc.continuous.comp_continuousOn hpc
+  have hright : ∀ t ∈ Ico 0 T, ∀ r, Tendsto yh (𝓝[>] t) (𝓝 r) → ∀ v,
+      (∀ᶠ s in 𝓝[>] t, v ∈ Y s) → mu0 * f t (xh t) v + inner ℝ (mu t) (g t (xh t) v) ≤
+        mu0 * f t (xh t) r + inner ℝ (mu t) (g t (xh t) r) := by
+    intro t ht r hr v hv
+    have h := hpmax t ht r hr v hv
+    simp only [hGdef, hpair t (Ico_subset_Icc_self ht)] at h
+    exact h
+  have hP : PiecewiseMaxPrinciple f g fx gx Y T xh yh mu0 mu := by
+    refine ⟨hmuc, fun t ht hy => ?_, hright, fun t ht l hl v hv => ?_⟩
+    · refine (Rc.hasFDerivAt.comp_hasDerivAt t (hpd t ht hy)).congr_deriv ?_
+      refine ext_inner_right ℝ fun x => ?_
+      change inner ℝ (Rz _) x = _
+      rw [hRz, inner_neg_left, inner_add_left, inner_smul_left, RCLike.conj_to_real,
+        InnerProductSpace.toDual_symm_apply, ContinuousLinearMap.adjoint_inner_left,
+        neg_apply, ContinuousLinearMap.comp_apply]
+      congr 1
+      have := hpair t (Ioo_subset_Icc_self ht) (fx t (xh t) (yh t) x) (gx t (xh t) (yh t) x)
+      simpa [hDGdef, hzh] using this
+    · -- the left limit, from the continuity points just before `t`
+      obtain ⟨w, hw, hwsub⟩ := mem_nhdsLT_iff_exists_Ico_subset.1 hv
+      have hw : w < t := hw
+      have htI : t ∈ Icc 0 T := Ioc_subset_Icc_self ht
+      obtain ⟨S, hS⟩ := hyh.1
+      have hSe : ∀ᶠ s in 𝓝[<] t, s ∉ S := by
+        have : ((S : Set ℝ) \ {t})ᶜ ∈ 𝓝 t :=
+          (S.finite_toSet.subset sdiff_subset).isClosed.compl_mem_nhds (by simp)
+        filter_upwards [mem_nhdsWithin_of_mem_nhds this, self_mem_nhdsWithin] with s hs hs' hmem
+        exact hs ⟨hmem, ne_of_lt hs'⟩
+      have hIcc : 𝓝[<] t ≤ 𝓝[Icc 0 T] t := nhdsWithin_le_of_mem
+        (mem_of_superset (Ioo_mem_nhdsLT ht.1) fun s hs => ⟨hs.1.le, hs.2.le.trans ht.2⟩)
+      have hc : Continuous fun q : E × ℝ × E × F =>
+          mu0 * f q.2.1 q.2.2.1 q.2.2.2 + inner ℝ q.1 (g q.2.1 q.2.2.1 q.2.2.2) := by
+        have h1 := hf.comp (continuous_snd (X := E) (Y := ℝ × E × F))
+        have h2 := hg.comp (continuous_snd (X := E) (Y := ℝ × E × F))
+        exact (continuous_const.mul h1).add (continuous_fst.inner h2)
+      have h1 : Tendsto mu (𝓝[<] t) (𝓝 (mu t)) := (hmuc t htI).mono_left hIcc
+      have h2 : Tendsto xh (𝓝[<] t) (𝓝 (xh t)) := (had.cont t htI).mono_left hIcc
+      have h3 : Tendsto (fun s : ℝ => s) (𝓝[<] t) (𝓝 t) := nhdsWithin_le_nhds
+      have hl1 := (hc.tendsto (mu t, t, xh t, v)).comp
+        (h1.prodMk_nhds (h3.prodMk_nhds (h2.prodMk_nhds (tendsto_const_nhds (x := v)))))
+      have hl2 := (hc.tendsto (mu t, t, xh t, l)).comp
+        (h1.prodMk_nhds (h3.prodMk_nhds (h2.prodMk_nhds hl)))
+      refine le_of_tendsto_of_tendsto hl1 hl2 ?_
+      filter_upwards [hSe, Ioo_mem_nhdsLT ht.1, Ioo_mem_nhdsLT hw] with s hs hs0 hsw
+      have hsI : s ∈ Ioo 0 T := ⟨hs0.1, hs0.2.trans_le ht.2⟩
+      refine hright s ⟨hsI.1.le, hsI.2⟩ (yh s)
+        ((hS s hsI hs).tendsto.mono_left nhdsWithin_le_nhds) v ?_
+      filter_upwards [Ioo_mem_nhdsGT hsw.2] with s' hs'
+      exact hwsub ⟨hsw.1.le.trans hs'.1.le, hs'.2⟩
+  have hnt : mu0 ≠ 0 ∨ mu T ≠ 0 := by
+    by_contra hcon
+    push Not at hcon
+    apply hℓ0
+    refine ContinuousLinearMap.ext fun q => ?_
+    obtain ⟨w, ⟨_, x, rfl⟩⟩ := q
+    have h1 := hpair T hTT w x
+    rw [hcon.1, hcon.2, hpT] at h1
+    rw [zero_mul, inner_zero_left, add_zero] at h1
+    exact h1
+  have htr : ∀ u, C u = 0 → inner ℝ (mu T) u = 0 := by
+    intro u hu
+    have h1 := hpair T hTT 0 u
+    rw [hpT] at h1
+    have h2 : Θ (0, u) = 0 := by
+      refine Prod.ext (by simp [hΘ]) (Subtype.ext ?_)
+      rw [hΘ2]
+      exact hu
+    rw [ContinuousLinearMap.comp_apply, h2, map_zero, mul_zero, zero_add] at h1
+    exact h1.symm
+  rcases hℓe.eq_or_lt with h0 | h0
+  · have h0' : mu0 = 0 := h0.symm
+    exact ⟨mu0, mu, Or.inl h0', hnt, htr, hP⟩
+  · refine ⟨1, fun t => mu0⁻¹ • mu t, Or.inr rfl, Or.inl one_ne_zero, fun u hu => ?_, ?_⟩
+    · rw [inner_smul_left, htr u hu, mul_zero]
+    · have := hP.const_smul (inv_nonneg.2 h0.le)
+      rwa [inv_mul_cancel₀ h0.ne'] at this
+
+end VectorMaxPrinciple
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Theorems 7.2, 7.3 and 7.6 for piecewise-continuous controls
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.1–§7.2 (MS pp. 262–273). Consequences of
+`piecewise_maxPrinciple`, with the book's class of controls.
+
+* `PiecewiseMaxPrinciple.at_continuity`: the maximum condition at continuity points of `ŷ`.
+* `PiecewiseMaxPrinciple.hamiltonian_jump`, `PiecewiseMaxPrinciple.hamiltonian_tendsto`: for a
+  constant control set the maximised Hamiltonian is continuous across the jumps of `ŷ`.
+* `PiecewiseMaxPrinciple.stationary_right`, `PiecewiseMaxPrinciple.stationary_left`,
+  `PiecewiseMaxPrinciple.stationary`: `D_y H = 0` when `ŷ` is uniformly interior.
+* `theorem_7_6_piecewise` (vector states, fixed endpoint), `theorem_7_6_piecewise_free` (free
+  endpoint, `λ₀ = 1`, `λ(t₁) = 0`), `theorem_7_6_piecewise_mixed` (some components of the
+  terminal state fixed, the others free).
+* `theorem_7_2_piecewise`, `theorem_7_3_piecewise`: the scalar forms with partial derivatives
+  (`PiecewiseMaxPrincipleReal`, `PiecewiseStationaryReal`).
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory
+
+section PiecewiseNecessity
+
+variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [NormedAddCommGroup F] {f : ℝ → E → F → ℝ} {g : ℝ → E → F → E} {fx : ℝ → E → F → E →L[ℝ] ℝ}
+  {gx : ℝ → E → F → E →L[ℝ] E} {Y : ℝ → Set F} {T : ℝ} {xh : ℝ → E} {yh : ℝ → F} {lam0 : ℝ}
+  {lam : ℝ → E}
+
+/-- The maximum condition ((7.13), (7.15)) at a continuity point of `ŷ`. -/
+theorem PiecewiseMaxPrinciple.at_continuity
+    (h : PiecewiseMaxPrinciple f g fx gx Y T xh yh lam0 lam) {t : ℝ} (ht : t ∈ Ioo 0 T)
+    (hy : ContinuousAt yh t) {v : F} (hv : ∀ᶠ s in 𝓝[>] t, v ∈ Y s) :
+    lam0 * f t (xh t) v + inner ℝ (lam t) (g t (xh t) v) ≤
+      lam0 * f t (xh t) (yh t) + inner ℝ (lam t) (g t (xh t) (yh t)) :=
+  h.max_right t ⟨ht.1.le, ht.2⟩ _ (hy.tendsto.mono_left nhdsWithin_le_nhds) v hv
+
+omit [FiniteDimensional ℝ E] in
+/-- The Hamiltonian `λ₀ f + ⟪λ, g⟫` along a continuous costate and state is jointly continuous in
+the approach to a limit of the control. -/
+theorem piecewise_hamiltonian_limit (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2) (hlam : ContinuousOn lam (Icc 0 T))
+    (hx : ContinuousOn xh (Icc 0 T)) {t : ℝ} (ht : t ∈ Icc 0 T) {l : Filter ℝ}
+    (hl : l ≤ 𝓝[Icc 0 T] t) {u : ℝ → F} {r : F} (hu : Tendsto u l (𝓝 r)) :
+    Tendsto (fun s => lam0 * f s (xh s) (u s) + inner ℝ (lam s) (g s (xh s) (u s))) l
+      (𝓝 (lam0 * f t (xh t) r + inner ℝ (lam t) (g t (xh t) r))) := by
+  have hc : Continuous fun q : E × ℝ × E × F =>
+      lam0 * f q.2.1 q.2.2.1 q.2.2.2 + inner ℝ q.1 (g q.2.1 q.2.2.1 q.2.2.2) := by
+    have h1 := hf.comp (continuous_snd (X := E) (Y := ℝ × E × F))
+    have h2 := hg.comp (continuous_snd (X := E) (Y := ℝ × E × F))
+    exact (continuous_const.mul h1).add (continuous_fst.inner h2)
+  have h1 : Tendsto lam l (𝓝 (lam t)) := (hlam t ht).mono_left hl
+  have h2 : Tendsto xh l (𝓝 (xh t)) := (hx t ht).mono_left hl
+  have h3 : Tendsto (fun s : ℝ => s) l (𝓝 t) := hl.trans nhdsWithin_le_nhds
+  exact (hc.tendsto (lam t, t, xh t, r)).comp (h1.prodMk_nhds (h3.prodMk_nhds
+    (h2.prodMk_nhds hu)))
+
+/-- **No jump of the maximised Hamiltonian** (Weierstrass–Erdmann corner condition): for a
+constant control set `Y`, `H(t, x̂, ŷ(t⁻), λ) = H(t, x̂, ŷ(t⁺), λ)`, and this common value is the
+supremum of `H(t, x̂(t), ·, λ(t))` over `Y`. -/
+theorem PiecewiseMaxPrinciple.hamiltonian_jump {Y : Set F}
+    (h : PiecewiseMaxPrinciple f g fx gx (fun _ => Y) T xh yh lam0 lam)
+    (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2) (hY : ∀ t ∈ Icc 0 T, yh t ∈ Y)
+    {t : ℝ} (ht : t ∈ Ioo 0 T) {l r : F} (hl : Tendsto yh (𝓝[<] t) (𝓝 l))
+    (hr : Tendsto yh (𝓝[>] t) (𝓝 r)) :
+    lam0 * f t (xh t) l + inner ℝ (lam t) (g t (xh t) l) =
+        lam0 * f t (xh t) r + inner ℝ (lam t) (g t (xh t) r) ∧
+      IsLUB ((fun v => lam0 * f t (xh t) v + inner ℝ (lam t) (g t (xh t) v)) '' Y)
+        (lam0 * f t (xh t) r + inner ℝ (lam t) (g t (xh t) r)) := by
+  set H : F → ℝ := fun v => lam0 * f t (xh t) v + inner ℝ (lam t) (g t (xh t) v) with hH
+  have hHc : Continuous H := by
+    have h1 := hf.comp (by fun_prop : Continuous fun v : F => (t, xh t, v))
+    have h2 := hg.comp (by fun_prop : Continuous fun v : F => (t, xh t, v))
+    exact (continuous_const.mul h1).add (continuous_const.inner h2)
+  have hmr : ∀ v ∈ Y, H v ≤ H r := fun v hv =>
+    h.max_right t ⟨ht.1.le, ht.2⟩ r hr v (Eventually.of_forall fun _ => hv)
+  have hml : ∀ v ∈ Y, H v ≤ H l := fun v hv =>
+    h.max_left t ⟨ht.1, ht.2.le⟩ l hl v (Eventually.of_forall fun _ => hv)
+  have hyr : ∀ᶠ s in 𝓝[>] t, yh s ∈ Y := by
+    filter_upwards [Ioo_mem_nhdsGT ht.2] with s hs using hY s ⟨ht.1.le.trans hs.1.le, hs.2.le⟩
+  have hyl : ∀ᶠ s in 𝓝[<] t, yh s ∈ Y := by
+    filter_upwards [Ioo_mem_nhdsLT ht.1] with s hs using hY s ⟨hs.1.le, hs.2.le.trans ht.2.le⟩
+  have hlr : H l ≤ H r :=
+    le_of_tendsto ((hHc.tendsto l).comp hl) (hyl.mono fun s hs => hmr _ hs)
+  have hrl : H r ≤ H l :=
+    le_of_tendsto ((hHc.tendsto r).comp hr) (hyr.mono fun s hs => hml _ hs)
+  refine ⟨le_antisymm hlr hrl, ?_, fun b hb => ?_⟩
+  · rintro _ ⟨v, hv, rfl⟩
+    exact hmr v hv
+  · exact le_of_tendsto ((hHc.tendsto r).comp hr)
+      (hyr.mono fun s hs => hb (mem_image_of_mem _ hs))
+
+/-- The Hamiltonian along the optimal pair, `s ↦ H(s, x̂(s), ŷ(s), λ(s))`, has a (two-sided)
+limit at every `t ∈ (0, T)`, also at the jumps of `ŷ`: the supremum of `H(t, x̂(t), ·, λ(t))`
+over the constant control set. -/
+theorem PiecewiseMaxPrinciple.hamiltonian_tendsto {Y : Set F}
+    (h : PiecewiseMaxPrinciple f g fx gx (fun _ => Y) T xh yh lam0 lam)
+    (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2) (hx : ContinuousOn xh (Icc 0 T))
+    (hyh : PiecewiseCont yh 0 T) (hY : ∀ t ∈ Icc 0 T, yh t ∈ Y) {t : ℝ} (ht : t ∈ Ioo 0 T) :
+    ∃ m, IsLUB ((fun v => lam0 * f t (xh t) v + inner ℝ (lam t) (g t (xh t) v)) '' Y) m ∧
+      Tendsto (fun s => lam0 * f s (xh s) (yh s) + inner ℝ (lam s) (g s (xh s) (yh s)))
+        (𝓝[≠] t) (𝓝 m) := by
+  obtain ⟨r, hr⟩ := hyh.2.1 t ⟨ht.1.le, ht.2⟩
+  obtain ⟨l, hl⟩ := hyh.2.2 t ⟨ht.1, ht.2.le⟩
+  obtain ⟨heq, hlub⟩ := h.hamiltonian_jump hf hg hY ht hl hr
+  refine ⟨_, hlub, ?_⟩
+  have hn : 𝓝 t ≤ 𝓝[Icc 0 T] t :=
+    nhdsWithin_eq_nhds.2 (Icc_mem_nhds ht.1 ht.2) |>.symm.le
+  have h1 := piecewise_hamiltonian_limit (lam0 := lam0) hf hg h.cont hx
+    (Ioo_subset_Icc_self ht) (nhdsWithin_le_nhds.trans hn) hr
+  have h2 := piecewise_hamiltonian_limit (lam0 := lam0) hf hg h.cont hx
+    (Ioo_subset_Icc_self ht) (nhdsWithin_le_nhds.trans hn) hl
+  rw [heq] at h2
+  rw [← Iio_union_Ioi, nhdsWithin_union]
+  exact h2.sup h1
+
+variable [NormedSpace ℝ F]
+
+/-- Stationarity `D_y H = 0` ((7.13), (7.25)) at the right limit of a uniformly interior `ŷ`. -/
+theorem PiecewiseMaxPrinciple.stationary_right
+    (h : PiecewiseMaxPrinciple f g fx gx Y T xh yh lam0 lam) {ρ : ℝ} (hρ : 0 < ρ)
+    (hint : ∀ t ∈ Icc 0 T, Metric.ball (yh t) ρ ⊆ Y t) {t : ℝ} (ht : t ∈ Ico 0 T) {r : F}
+    (hr : Tendsto yh (𝓝[>] t) (𝓝 r)) {fy : F →L[ℝ] ℝ} {gy : F →L[ℝ] E}
+    (hfy : HasFDerivAt (fun v => f t (xh t) v) fy r)
+    (hgy : HasFDerivAt (fun v => g t (xh t) v) gy r) (w : F) :
+    lam0 * fy w + inner ℝ (lam t) (gy w) = 0 := by
+  have hmax : IsLocalMax (fun v => lam0 * f t (xh t) v + inner ℝ (lam t) (g t (xh t) v)) r := by
+    filter_upwards [Metric.ball_mem_nhds r (half_pos hρ)] with v hv
+    refine h.max_right t ht r hr v ?_
+    filter_upwards [hr.eventually (Metric.ball_mem_nhds r (half_pos hρ)), Ioo_mem_nhdsGT ht.2]
+      with s hs hsT
+    refine hint s ⟨ht.1.trans hsT.1.le, hsT.2.le⟩ ?_
+    have h1 : dist v r < ρ / 2 := hv
+    have h2 : dist (yh s) r < ρ / 2 := hs
+    rw [Metric.mem_ball]
+    linarith [dist_triangle v r (yh s), dist_comm r (yh s)]
+  have hd := (hfy.const_mul lam0).add ((hasFDerivAt_const (lam t) r).inner ℝ hgy)
+  have := congrArg (fun L : F →L[ℝ] ℝ => L w) (hmax.hasFDerivAt_eq_zero hd)
+  simpa using this
+
+/-- Stationarity at the left limit of a uniformly interior `ŷ`. -/
+theorem PiecewiseMaxPrinciple.stationary_left
+    (h : PiecewiseMaxPrinciple f g fx gx Y T xh yh lam0 lam) {ρ : ℝ} (hρ : 0 < ρ)
+    (hint : ∀ t ∈ Icc 0 T, Metric.ball (yh t) ρ ⊆ Y t) {t : ℝ} (ht : t ∈ Ioc 0 T) {l : F}
+    (hl : Tendsto yh (𝓝[<] t) (𝓝 l)) {fy : F →L[ℝ] ℝ} {gy : F →L[ℝ] E}
+    (hfy : HasFDerivAt (fun v => f t (xh t) v) fy l)
+    (hgy : HasFDerivAt (fun v => g t (xh t) v) gy l) (w : F) :
+    lam0 * fy w + inner ℝ (lam t) (gy w) = 0 := by
+  have hmax : IsLocalMax (fun v => lam0 * f t (xh t) v + inner ℝ (lam t) (g t (xh t) v)) l := by
+    filter_upwards [Metric.ball_mem_nhds l (half_pos hρ)] with v hv
+    refine h.max_left t ht l hl v ?_
+    filter_upwards [hl.eventually (Metric.ball_mem_nhds l (half_pos hρ)), Ioo_mem_nhdsLT ht.1]
+      with s hs hsT
+    refine hint s ⟨hsT.1.le, hsT.2.le.trans ht.2⟩ ?_
+    have h1 : dist v l < ρ / 2 := hv
+    have h2 : dist (yh s) l < ρ / 2 := hs
+    rw [Metric.mem_ball]
+    linarith [dist_triangle v l (yh s), dist_comm l (yh s)]
+  have hd := (hfy.const_mul lam0).add ((hasFDerivAt_const (lam t) l).inner ℝ hgy)
+  have := congrArg (fun L : F →L[ℝ] ℝ => L w) (hmax.hasFDerivAt_eq_zero hd)
+  simpa using this
+
+/-- Stationarity at a continuity point of a uniformly interior `ŷ`. -/
+theorem PiecewiseMaxPrinciple.stationary
+    (h : PiecewiseMaxPrinciple f g fx gx Y T xh yh lam0 lam) {ρ : ℝ} (hρ : 0 < ρ)
+    (hint : ∀ t ∈ Icc 0 T, Metric.ball (yh t) ρ ⊆ Y t) {t : ℝ} (ht : t ∈ Ioo 0 T)
+    (hy : ContinuousAt yh t) {fy : F →L[ℝ] ℝ} {gy : F →L[ℝ] E}
+    (hfy : HasFDerivAt (fun v => f t (xh t) v) fy (yh t))
+    (hgy : HasFDerivAt (fun v => g t (xh t) v) gy (yh t)) (w : F) :
+    lam0 * fy w + inner ℝ (lam t) (gy w) = 0 :=
+  h.stationary_right hρ hint ⟨ht.1.le, ht.2⟩ (hy.tendsto.mono_left nhdsWithin_le_nhds) hfy hgy w
+
+omit [FiniteDimensional ℝ E] in
+/-- With a free endpoint the problem is normal: transversality for `C = 0` gives `λ(T) = 0`. -/
+theorem piecewise_free_normal (h01 : lam0 = 0 ∨ lam0 = 1) (hnt : lam0 ≠ 0 ∨ lam T ≠ 0)
+    (htr : ∀ u, inner ℝ (lam T) u = 0) : lam0 = 1 ∧ lam T = 0 := by
+  have h0 : lam T = 0 := inner_self_eq_zero.1 (htr (lam T))
+  rcases hnt with h | h
+  · exact ⟨h01.resolve_left h, h0⟩
+  · exact absurd h0 h
+
+end PiecewiseNecessity
+
+section PiecewiseTheorem76
+
+variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+  {f : ℝ → E → F → ℝ} {g : ℝ → E → F → E} {Df : ℝ → E × F → E × F →L[ℝ] ℝ}
+  {Dg : ℝ → E × F → E × F →L[ℝ] E} {Y : ℝ → Set F} {x0 : E} {T : ℝ} {xh : ℝ → E} {yh : ℝ → F}
+
+/-- Stationarity of the Hamiltonian in the control at both one-sided limits of `ŷ` (at a
+continuity point both are `D_y H(t, x̂, ŷ(t), λ) = 0`), for data with derivatives `Df, Dg` in
+`(x, y)`. -/
+def PiecewiseStationary (Df : ℝ → E × F → E × F →L[ℝ] ℝ) (Dg : ℝ → E × F → E × F →L[ℝ] E)
+    (T : ℝ) (xh : ℝ → E) (yh : ℝ → F) (lam0 : ℝ) (lam : ℝ → E) : Prop :=
+  (∀ t ∈ Ico 0 T, ∀ r, Tendsto yh (𝓝[>] t) (𝓝 r) → ∀ w,
+    lam0 * Df t (xh t, r) (0, w) + inner ℝ (lam t) (Dg t (xh t, r) (0, w)) = 0) ∧
+  ∀ t ∈ Ioc 0 T, ∀ l, Tendsto yh (𝓝[<] t) (𝓝 l) → ∀ w,
+    lam0 * Df t (xh t, l) (0, w) + inner ℝ (lam t) (Dg t (xh t, l) (0, w)) = 0
+
+/-- **Theorem 7.6 for piecewise-continuous controls, general terminal condition** (Acemoglu, MS
+p. 272, corrected with `λ₀`): `f, g` of class `C¹` in `(x, y)`; `(x̂, ŷ)` optimal among admissible
+pairs with piecewise-continuous controls and `C x(T) = C x̂(T)`. Then there are `λ₀ ∈ {0, 1}` and a
+costate `λ`, not both zero at `T`, with `λ(T) ⊥ ker C`, the maximum condition and `λ̇ = −D_x H`
+(`PiecewiseMaxPrinciple`), and `D_y H = 0` if `ŷ` is uniformly interior. -/
+theorem theorem_7_6_piecewise_general {E1 : Type*} [NormedAddCommGroup E1] [NormedSpace ℝ E1]
+    (hf : fritzJohn_C1 f Df) (hg : fritzJohn_C1 g Dg) (hT : 0 ≤ T) (C : E →L[ℝ] E1)
+    (had : PiecewiseAdmissible g Y x0 T xh yh)
+    (hopt : ∀ x y, PiecewiseAdmissible g Y x0 T x y → C (x T) = C (xh T) →
+      finiteHorizon_W f T x y ≤ finiteHorizon_W f T xh yh) :
+    ∃ (lam0 : ℝ) (lam : ℝ → E), (lam0 = 0 ∨ lam0 = 1) ∧ (lam0 ≠ 0 ∨ lam T ≠ 0) ∧
+      (∀ u, C u = 0 → inner ℝ (lam T) u = 0) ∧
+      PiecewiseMaxPrinciple f g
+        (fun t x y => (Df t (x, y)).comp (ContinuousLinearMap.inl ℝ E F))
+        (fun t x y => (Dg t (x, y)).comp (ContinuousLinearMap.inl ℝ E F)) Y T xh yh lam0 lam ∧
+      ((∃ ρ > 0, ∀ t ∈ Icc 0 T, Metric.ball (yh t) ρ ⊆ Y t) →
+        PiecewiseStationary Df Dg T xh yh lam0 lam) := by
+  have hcf : Continuous fun L : E × F →L[ℝ] ℝ => L.comp (ContinuousLinearMap.inl ℝ E F) := by
+    fun_prop
+  have hcg : Continuous fun L : E × F →L[ℝ] E => L.comp (ContinuousLinearMap.inl ℝ E F) := by
+    fun_prop
+  have hfx : ∀ t x y, HasFDerivAt (fun x => f t x y)
+      ((Df t (x, y)).comp (ContinuousLinearMap.inl ℝ E F)) x := fun t x y =>
+    HasFDerivAt.comp (g := fun q : E × F => f t q.1 q.2) (f := fun x => (x, y)) x
+      (hf.1 t (x, y)) (hasFDerivAt_prodMk_left x y)
+  have hgx : ∀ t x y, HasFDerivAt (fun x => g t x y)
+      ((Dg t (x, y)).comp (ContinuousLinearMap.inl ℝ E F)) x := fun t x y =>
+    HasFDerivAt.comp (g := fun q : E × F => g t q.1 q.2) (f := fun x => (x, y)) x
+      (hg.1 t (x, y)) (hasFDerivAt_prodMk_left x y)
+  obtain ⟨lam0, lam, h01, hnt, htr, hP⟩ := piecewise_maxPrinciple hf.2.1 hg.2.1 hfx hgx
+    (hcf.comp hf.2.2) (hcg.comp hg.2.2) hT C had hopt
+  refine ⟨lam0, lam, h01, hnt, htr, hP, ?_⟩
+  rintro ⟨ρ, hρ, hint⟩
+  have hfy : ∀ t v, HasFDerivAt (fun v => f t (xh t) v)
+      ((Df t (xh t, v)).comp (ContinuousLinearMap.inr ℝ E F)) v := fun t v =>
+    HasFDerivAt.comp (g := fun q : E × F => f t q.1 q.2) (f := fun v => (xh t, v)) v
+      (hf.1 t (xh t, v)) (hasFDerivAt_prodMk_right (xh t) v)
+  have hgy : ∀ t v, HasFDerivAt (fun v => g t (xh t) v)
+      ((Dg t (xh t, v)).comp (ContinuousLinearMap.inr ℝ E F)) v := fun t v =>
+    HasFDerivAt.comp (g := fun q : E × F => g t q.1 q.2) (f := fun v => (xh t, v)) v
+      (hg.1 t (xh t, v)) (hasFDerivAt_prodMk_right (xh t) v)
+  exact ⟨fun t ht r hr w => hP.stationary_right hρ hint ht hr (hfy t r) (hgy t r) w,
+    fun t ht l hl w => hP.stationary_left hρ hint ht hl (hfy t l) (hgy t l) w⟩
+
+/-- **Theorem 7.6 for piecewise-continuous controls** (Acemoglu, MS p. 272; fixed terminal state
+`x(t₁) = x₁`, vector states): `λ₀ ∈ {0, 1}`, `(λ₀, λ(t₁)) ≠ 0`, the maximum condition,
+`λ̇ = −D_x H` off the jumps, and `D_y H = 0` for a uniformly interior `ŷ`. -/
+theorem theorem_7_6_piecewise (hf : fritzJohn_C1 f Df) (hg : fritzJohn_C1 g Dg) (hT : 0 ≤ T)
+    {x1 : E} (had : PiecewiseAdmissible g Y x0 T xh yh) (hx1 : xh T = x1)
+    (hopt : ∀ x y, PiecewiseAdmissible g Y x0 T x y → x T = x1 →
+      finiteHorizon_W f T x y ≤ finiteHorizon_W f T xh yh) :
+    ∃ (lam0 : ℝ) (lam : ℝ → E), (lam0 = 0 ∨ lam0 = 1) ∧ (lam0 ≠ 0 ∨ lam T ≠ 0) ∧
+      PiecewiseMaxPrinciple f g
+        (fun t x y => (Df t (x, y)).comp (ContinuousLinearMap.inl ℝ E F))
+        (fun t x y => (Dg t (x, y)).comp (ContinuousLinearMap.inl ℝ E F)) Y T xh yh lam0 lam ∧
+      ((∃ ρ > 0, ∀ t ∈ Icc 0 T, Metric.ball (yh t) ρ ⊆ Y t) →
+        PiecewiseStationary Df Dg T xh yh lam0 lam) := by
+  obtain ⟨lam0, lam, h01, hnt, -, hP, hs⟩ := theorem_7_6_piecewise_general hf hg hT
+    (ContinuousLinearMap.id ℝ E) had fun x y hxy hC => hopt x y hxy (by simpa [hx1] using hC)
+  exact ⟨lam0, lam, h01, hnt, hP, hs⟩
+
+/-- **Free terminal state**, vector form of Theorem 7.3 for piecewise-continuous controls: the
+problem is normal, `λ₀ = 1` and `λ(t₁) = 0`. -/
+theorem theorem_7_6_piecewise_free (hf : fritzJohn_C1 f Df) (hg : fritzJohn_C1 g Dg) (hT : 0 ≤ T)
+    (had : PiecewiseAdmissible g Y x0 T xh yh)
+    (hopt : ∀ x y, PiecewiseAdmissible g Y x0 T x y →
+      finiteHorizon_W f T x y ≤ finiteHorizon_W f T xh yh) :
+    ∃ lam : ℝ → E, lam T = 0 ∧ PiecewiseMaxPrinciple f g
+        (fun t x y => (Df t (x, y)).comp (ContinuousLinearMap.inl ℝ E F))
+        (fun t x y => (Dg t (x, y)).comp (ContinuousLinearMap.inl ℝ E F)) Y T xh yh 1 lam ∧
+      ((∃ ρ > 0, ∀ t ∈ Icc 0 T, Metric.ball (yh t) ρ ⊆ Y t) →
+        PiecewiseStationary Df Dg T xh yh 1 lam) := by
+  obtain ⟨lam0, lam, h01, hnt, htr, hP, hs⟩ := theorem_7_6_piecewise_general hf hg hT
+    (0 : E →L[ℝ] ℝ) had fun x y hxy _ => hopt x y hxy
+  obtain ⟨rfl, h0⟩ := piecewise_free_normal h01 hnt fun u => htr u rfl
+  exact ⟨lam, h0, hP, hs⟩
+
+/-- **Mixed terminal condition**: the components of `x(t₁)` in a subspace `K` are fixed, those in
+`Kᗮ` are free. Then `λ(t₁) ∈ K`: the costates of the free components vanish at `t₁`. -/
+theorem theorem_7_6_piecewise_mixed (hf : fritzJohn_C1 f Df) (hg : fritzJohn_C1 g Dg)
+    (hT : 0 ≤ T) (K : Submodule ℝ E) (had : PiecewiseAdmissible g Y x0 T xh yh)
+    (hopt : ∀ x y, PiecewiseAdmissible g Y x0 T x y → x T - xh T ∈ Kᗮ →
+      finiteHorizon_W f T x y ≤ finiteHorizon_W f T xh yh) :
+    ∃ (lam0 : ℝ) (lam : ℝ → E), (lam0 = 0 ∨ lam0 = 1) ∧ (lam0 ≠ 0 ∨ lam T ≠ 0) ∧ lam T ∈ K ∧
+      PiecewiseMaxPrinciple f g
+        (fun t x y => (Df t (x, y)).comp (ContinuousLinearMap.inl ℝ E F))
+        (fun t x y => (Dg t (x, y)).comp (ContinuousLinearMap.inl ℝ E F)) Y T xh yh lam0 lam ∧
+      ((∃ ρ > 0, ∀ t ∈ Icc 0 T, Metric.ball (yh t) ρ ⊆ Y t) →
+        PiecewiseStationary Df Dg T xh yh lam0 lam) := by
+  obtain ⟨lam0, lam, h01, hnt, htr, hP, hs⟩ := theorem_7_6_piecewise_general hf hg hT
+    K.orthogonalProjectionOnto had fun x y hxy hC => hopt x y hxy (by
+      rw [← Submodule.orthogonalProjectionOnto_eq_zero_iff, map_sub, hC, sub_self])
+  refine ⟨lam0, lam, h01, hnt, ?_, hP, hs⟩
+  rw [← K.orthogonal_orthogonal]
+  intro u hu
+  rw [real_inner_comm]
+  exact htr u (Submodule.orthogonalProjectionOnto_eq_zero_iff.2 hu)
+
+end PiecewiseTheorem76
+
+section PiecewiseScalar
+
+variable {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ} {Y : ℝ → Set ℝ} {x0 T : ℝ} {xh yh : ℝ → ℝ}
+
+section PiecewiseMaxPrincipleRealDef
+
+variable (f g fx gx : ℝ → ℝ → ℝ → ℝ) (Y : ℝ → Set ℝ) (T : ℝ)
+  (xh yh : ℝ → ℝ) (lam0 : ℝ) (lam : ℝ → ℝ)
+
+/-- The scalar necessary conditions in partial-derivative form for a piecewise-continuous `ŷ`,
+`H = λ₀ f + λ g`: continuous costate, `λ̇ = −(λ₀ f_x + λ g_x)` ((7.10), (7.14)) at the continuity
+points of `ŷ`, and at every one-sided limit `y* = ŷ(t⁺), ŷ(t⁻)` the maximum condition (7.15). -/
+structure PiecewiseMaxPrincipleReal : Prop where
+  cont : ContinuousOn lam (Icc 0 T)
+  adj : ∀ t ∈ Ioo 0 T, ContinuousAt yh t →
+    HasDerivAt lam (-(lam0 * fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) t
+  max_right : ∀ t ∈ Ico 0 T, ∀ r, Tendsto yh (𝓝[>] t) (𝓝 r) → ∀ v, (∀ᶠ s in 𝓝[>] t, v ∈ Y s) →
+    lam0 * f t (xh t) v + lam t * g t (xh t) v ≤ lam0 * f t (xh t) r + lam t * g t (xh t) r
+  max_left : ∀ t ∈ Ioc 0 T, ∀ l, Tendsto yh (𝓝[<] t) (𝓝 l) → ∀ v, (∀ᶠ s in 𝓝[<] t, v ∈ Y s) →
+    lam0 * f t (xh t) v + lam t * g t (xh t) v ≤ lam0 * f t (xh t) l + lam t * g t (xh t) l
+
+end PiecewiseMaxPrincipleRealDef
+
+/-- The scalar form of the general maximum principle. -/
+theorem PiecewiseMaxPrinciple.real {lam0 : ℝ} {lam : ℝ → ℝ}
+    (h : PiecewiseMaxPrinciple f g (fun t x y => ContinuousLinearMap.toSpanSingleton ℝ (fx t x y))
+      (fun t x y => ContinuousLinearMap.toSpanSingleton ℝ (gx t x y)) Y T xh yh lam0 lam) :
+    PiecewiseMaxPrincipleReal f g fx gx Y T xh yh lam0 lam := by
+  refine ⟨h.cont, fun t ht hy => (h.adj t ht hy).congr_deriv ?_, fun t ht r hr v hv => ?_,
+    fun t ht r hr v hv => ?_⟩
+  · refine ext_inner_right ℝ fun w => ?_
+    rw [inner_neg_left, inner_add_left, inner_smul_left, RCLike.conj_to_real,
+      InnerProductSpace.toDual_symm_apply, ContinuousLinearMap.adjoint_inner_left]
+    simp only [finiteHorizon_inner_real, ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul]
+    ring
+  · simpa only [finiteHorizon_inner_real] using h.max_right t ht r hr v hv
+  · simpa only [finiteHorizon_inner_real] using h.max_left t ht r hr v hv
+
+/-- The scalar stationarity conditions `λ₀ f_y + λ g_y = 0` ((7.9), (7.13)) at both one-sided
+limits of `ŷ`. -/
+def PiecewiseStationaryReal (fy gy : ℝ → ℝ → ℝ → ℝ) (T : ℝ) (xh yh : ℝ → ℝ) (lam0 : ℝ)
+    (lam : ℝ → ℝ) : Prop :=
+  (∀ t ∈ Ico 0 T, ∀ r, Tendsto yh (𝓝[>] t) (𝓝 r) →
+    lam0 * fy t (xh t) r + lam t * gy t (xh t) r = 0) ∧
+  ∀ t ∈ Ioc 0 T, ∀ l, Tendsto yh (𝓝[<] t) (𝓝 l) →
+    lam0 * fy t (xh t) l + lam t * gy t (xh t) l = 0
+
+/-- The scalar problem with terminal condition `c x(T) = c x̂(T)` (`c = 1` fixed, `c = 0` free). -/
+theorem piecewise_real_general (hf : variational_C1 f fx fy) (hg : variational_C1 g gx gy)
+    (hT : 0 ≤ T) (c : ℝ) (had : PiecewiseAdmissible g Y x0 T xh yh)
+    (hopt : ∀ x y, PiecewiseAdmissible g Y x0 T x y → c * x T = c * xh T →
+      finiteHorizon_W f T x y ≤ finiteHorizon_W f T xh yh) :
+    ∃ (lam0 : ℝ) (lam : ℝ → ℝ), (lam0 = 0 ∨ lam0 = 1) ∧ (lam0 ≠ 0 ∨ lam T ≠ 0) ∧
+      (∀ u, c * u = 0 → inner ℝ (lam T) u = 0) ∧
+      PiecewiseMaxPrincipleReal f g fx gx Y T xh yh lam0 lam ∧
+      ((∃ ρ > 0, ∀ t ∈ Icc 0 T, Metric.ball (yh t) ρ ⊆ Y t) →
+        PiecewiseStationaryReal fy gy T xh yh lam0 lam) := by
+  have hts : Continuous fun a : ℝ => ContinuousLinearMap.toSpanSingleton ℝ a := by
+    have h : (fun a : ℝ => ContinuousLinearMap.toSpanSingleton ℝ a) =
+        fun a : ℝ => a • ContinuousLinearMap.id ℝ ℝ := by
+      funext a; ext; simp
+    rw [h]
+    fun_prop
+  obtain ⟨lam0, lam, h01, hnt, htr, hP⟩ := piecewise_maxPrinciple (f := f) (g := g)
+    (fx := fun t x y => ContinuousLinearMap.toSpanSingleton ℝ (fx t x y))
+    (gx := fun t x y => ContinuousLinearMap.toSpanSingleton ℝ (gx t x y)) hf.2.2.1 hg.2.2.1
+    (fun t x y => (hf.1 t x y).hasFDerivAt) (fun t x y => (hg.1 t x y).hasFDerivAt)
+    (hts.comp hf.2.2.2.1) (hts.comp hg.2.2.2.1) hT (c • ContinuousLinearMap.id ℝ ℝ) had
+    fun x y hxy hC => hopt x y hxy (by simpa using hC)
+  refine ⟨lam0, lam, h01, hnt, fun u hu => htr u (by simpa using hu), hP.real, ?_⟩
+  rintro ⟨ρ, hρ, hint⟩
+  refine ⟨fun t ht r hr => ?_, fun t ht l hl => ?_⟩
+  · have := hP.stationary_right hρ hint ht hr (hf.2.1 t (xh t) r).hasFDerivAt
+      (hg.2.1 t (xh t) r).hasFDerivAt 1
+    simpa [finiteHorizon_inner_real, mul_comm] using this
+  · have := hP.stationary_left hρ hint ht hl (hf.2.1 t (xh t) l).hasFDerivAt
+      (hg.2.1 t (xh t) l).hasFDerivAt 1
+    simpa [finiteHorizon_inner_real, mul_comm] using this
+
+/-- **Theorem 7.2 for piecewise-continuous controls** (Acemoglu, MS p. 265, corrected with
+`λ₀`): fixed terminal state, `ŷ` optimal among piecewise-continuous competitors. -/
+theorem theorem_7_2_piecewise (hf : variational_C1 f fx fy) (hg : variational_C1 g gx gy)
+    (hT : 0 ≤ T) {x1 : ℝ} (had : PiecewiseAdmissible g Y x0 T xh yh) (hx1 : xh T = x1)
+    (hopt : ∀ x y, PiecewiseAdmissible g Y x0 T x y → x T = x1 →
+      finiteHorizon_W f T x y ≤ finiteHorizon_W f T xh yh) :
+    ∃ (lam0 : ℝ) (lam : ℝ → ℝ), (lam0 = 0 ∨ lam0 = 1) ∧ (lam0 ≠ 0 ∨ lam T ≠ 0) ∧
+      PiecewiseMaxPrincipleReal f g fx gx Y T xh yh lam0 lam ∧
+      ((∃ ρ > 0, ∀ t ∈ Icc 0 T, Metric.ball (yh t) ρ ⊆ Y t) →
+        PiecewiseStationaryReal fy gy T xh yh lam0 lam) := by
+  obtain ⟨lam0, lam, h01, hnt, -, hP, hs⟩ := piecewise_real_general hf hg hT 1 had
+    fun x y hxy hC => hopt x y hxy (by simpa [hx1] using hC)
+  exact ⟨lam0, lam, h01, hnt, hP, hs⟩
+
+/-- **Theorem 7.3 for piecewise-continuous controls** (Acemoglu, the Maximum Principle, MS
+p. 268): free terminal state, any control sets `Y(t)`; `λ₀ = 1`, `λ(t₁) = 0`, the maximum
+condition over the values that stay feasible near `t` (all of `Y` if it is constant), (7.14) off
+the jumps, and (7.13) if `ŷ` is uniformly interior. -/
+theorem theorem_7_3_piecewise (hf : variational_C1 f fx fy) (hg : variational_C1 g gx gy)
+    (hT : 0 ≤ T) (had : PiecewiseAdmissible g Y x0 T xh yh)
+    (hopt : ∀ x y, PiecewiseAdmissible g Y x0 T x y →
+      finiteHorizon_W f T x y ≤ finiteHorizon_W f T xh yh) :
+    ∃ lam : ℝ → ℝ, lam T = 0 ∧ PiecewiseMaxPrincipleReal f g fx gx Y T xh yh 1 lam ∧
+      ((∃ ρ > 0, ∀ t ∈ Icc 0 T, Metric.ball (yh t) ρ ⊆ Y t) →
+        PiecewiseStationaryReal fy gy T xh yh 1 lam) := by
+  obtain ⟨lam0, lam, h01, hnt, htr, hP, hs⟩ := piecewise_real_general hf hg hT 0 had
+    fun x y hxy _ => hopt x y hxy
+  obtain ⟨rfl, h0⟩ := piecewise_free_normal h01 hnt fun u => htr u (zero_mul u)
+  exact ⟨lam, h0, hP, hs⟩
+
+end PiecewiseScalar
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Halkin's maximum principle: vector states and piecewise-continuous controls
+
+Acemoglu, *Introduction to Modern Economic Growth*, Theorem 7.9 (MS p. 276), corrected with the
+abnormal multiplier (Halkin 1974), in the book's class of locally piecewise-continuous controls and
+for a state in a finite-dimensional space.
+
+* `PiecewiseInfAdmissible`, `PiecewiseInfOptimal`: the infinite-horizon problem (7.28)–(7.30) from
+  `(t₀, x₀)`, with terminal constraints `lim inf ⟪Bᵢ, x(t)⟫ ≥ bᵢ` for any family `(Bᵢ, bᵢ)` (the
+  book's `lim x ≥ x₁` is `E = ℝ`, `B = 1`; no constraint is the empty family).
+* `caratheodory_exists_global`, `caratheodory_unique`: linear costate equations on `[0, ∞)`.
+* `piecewiseInf_restrict`: the restriction of an optimal pair to `[0, T]` is optimal for the
+  fixed-endpoint problem.
+* `PiecewiseInfMaxPrinciple`, `theorem_7_9_piecewise_zero`, `theorem_7_9_piecewise`: the theorem
+  from `t₀ = 0` and from any `t₀`: `λ₀ ∈ {0, 1}`, `(λ₀, λ(t₀)) ≠ 0`, `λ̇ = −D_x H` off the jumps,
+  and the maximum condition at every one-sided limit of `ŷ`.
+* `theorem_7_9_piecewise_real`: the scalar form, from `InfHorizonOptimal` (optimality among all
+  controls with integrable payoff) and a locally piecewise-continuous optimal control.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory
+
+section CaratheodoryGlobal
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+/-- Uniqueness for `w(t) = z₀ + ∫₀ᵗ H(s, w)` with `H` Lipschitz in the state. -/
+theorem caratheodory_unique {H : ℝ → V → V} {T K : ℝ} (hT : 0 ≤ T) (hK : 0 ≤ K)
+    (hl : ∀ t ∈ Icc 0 T, ∀ w w', ‖H t w - H t w'‖ ≤ K * ‖w - w'‖)
+    (hint : ∀ w : ℝ → V, ContinuousOn w (Icc 0 T) →
+      PiecewiseCont (fun t => H t (w t)) 0 T) {z0 : V} {w w' : ℝ → V}
+    (hw : ContinuousOn w (Icc 0 T)) (hw' : ContinuousOn w' (Icc 0 T))
+    (h : ∀ t ∈ Icc 0 T, w t = z0 + ∫ s in (0 : ℝ)..t, H s (w s))
+    (h' : ∀ t ∈ Icc 0 T, w' t = z0 + ∫ s in (0 : ℝ)..t, H s (w' s)) :
+    ∀ t ∈ Icc 0 T, w t = w' t := by
+  have hd : ContinuousOn (fun t => ‖w t - w' t‖) (Icc 0 T) := (hw.sub hw').norm
+  have hg := integral_gronwall (a := 0) hT hd (fun _ _ => norm_nonneg _) le_rfl hK
+    fun t ht => by
+      have h1 := ((hint w hw).mono le_rfl ht.2).intervalIntegrable ht.1
+      have h2 := ((hint w' hw').mono le_rfl ht.2).intervalIntegrable ht.1
+      rw [h t ht, h' t ht, add_sub_add_left_eq_sub, ← intervalIntegral.integral_sub h1 h2,
+        zero_add, ← intervalIntegral.integral_const_mul]
+      refine intervalIntegral.norm_integral_le_of_norm_le ht.1
+        (Eventually.of_forall fun s hs => hl s ⟨hs.1.le, hs.2.trans ht.2⟩ _ _) ?_
+      exact (((piecewiseCont_of_continuousOn hd).mono le_rfl ht.2).intervalIntegrable
+        ht.1).const_mul K
+  intro t ht
+  have := hg t ht
+  rw [zero_mul] at this
+  exact sub_eq_zero.1 (norm_le_zero_iff.1 this)
+
+/-- Existence on `[0, ∞)` for a right-hand side that is Lipschitz in the state on every bounded
+interval and piecewise continuous in time. -/
+theorem caratheodory_exists_global [CompleteSpace V] {H : ℝ → V → V}
+    (hl : ∀ T, 0 ≤ T → ∃ K, 0 ≤ K ∧ ∀ t ∈ Icc 0 T, ∀ w w', ‖H t w - H t w'‖ ≤ K * ‖w - w'‖)
+    (hint : ∀ T, 0 ≤ T → ∀ w : ℝ → V, ContinuousOn w (Icc 0 T) →
+      PiecewiseCont (fun t => H t (w t)) 0 T) (z0 : V) :
+    ∃ w : ℝ → V, ContinuousOn w (Ici 0) ∧
+      ∀ t, 0 ≤ t → w t = z0 + ∫ s in (0 : ℝ)..t, H s (w s) := by
+  have hex : ∀ n : ℕ, ∃ w : ℝ → V, Continuous w ∧
+      ∀ t ∈ Icc 0 (n : ℝ), w t = z0 + ∫ s in (0 : ℝ)..t, H s (w s) := fun n => by
+    have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    obtain ⟨K, hK, hlK⟩ := hl n hn
+    exact caratheodory_exists hn hK hlK
+      (fun w hw => (hint n hn w hw.continuousOn).intervalIntegrable hn) z0
+  choose W hWc hW using hex
+  have huniq : ∀ n m : ℕ, n ≤ m → ∀ t ∈ Icc 0 (n : ℝ), W n t = W m t := by
+    intro n m hnm
+    have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    obtain ⟨K, hK, hlK⟩ := hl n hn
+    refine caratheodory_unique hn hK hlK (hint n hn) (hWc n).continuousOn (hWc m).continuousOn
+      (hW n) fun t ht => hW m t ⟨ht.1, ht.2.trans (Nat.cast_le.2 hnm)⟩
+  have hglob : ∀ n : ℕ, ∀ t ∈ Icc 0 (n : ℝ), W ⌈t⌉₊ t = W n t := fun n t ht =>
+    huniq _ _ (Nat.ceil_le.2 ht.2) t ⟨ht.1, Nat.le_ceil t⟩
+  refine ⟨fun t => W ⌈t⌉₊ t, fun t ht => ?_, fun t ht => ?_⟩
+  · obtain ⟨n, hn⟩ := exists_nat_gt t
+    have h1 : ContinuousWithinAt (W n) (Ici 0) t := (hWc n).continuousWithinAt
+    refine h1.congr_of_eventuallyEq ?_ (hglob n t ⟨ht, hn.le⟩)
+    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hn)]
+      with s hs hs' using hglob n s ⟨hs, le_of_lt hs'⟩
+  · have ht' : t ∈ Icc 0 ((⌈t⌉₊ : ℕ) : ℝ) := ⟨ht, Nat.le_ceil t⟩
+    refine (hW _ t ht').trans ?_
+    congr 1
+    refine intervalIntegral.integral_congr fun s hs => ?_
+    rw [uIcc_of_le ht] at hs
+    change H s (W ⌈t⌉₊ s) = H s (W ⌈s⌉₊ s)
+    rw [hglob ⌈t⌉₊ s ⟨hs.1, hs.2.trans ht'.2⟩]
+
+/-- The costate equation `λ̇ = −(λ₀ α(t) + A(t) λ)` on `[0, ∞)`, `α` and `A` locally piecewise
+continuous: its solutions are `λ(t) = X(t)(λ₀, λ(0))` for one operator-valued `X`. -/
+theorem piecewise_costate_operator {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] {α : ℝ → E} {A : ℝ → E →L[ℝ] E} (hα : ∀ T, PiecewiseCont α 0 T)
+    (hA : ∀ T, PiecewiseCont A 0 T) :
+    ∃ X : ℝ → (ℝ × E →L[ℝ] E), ContinuousOn X (Ici 0) ∧ X 0 = ContinuousLinearMap.snd ℝ ℝ E ∧
+      (∀ q t, 0 < t → ContinuousAt α t → ContinuousAt A t →
+        HasDerivAt (fun t => X t q) (-(q.1 • α t + A t (X t q))) t) ∧
+      ∀ T, 0 ≤ T → ∀ (lam0 : ℝ) (lam : ℝ → E), ContinuousOn lam (Icc 0 T) →
+        (∃ S : Finset ℝ, ∀ t ∈ Ioo 0 T, t ∉ S →
+          HasDerivAt lam (-(lam0 • α t + A t (lam t))) t) →
+        ∀ t ∈ Icc 0 T, lam t = X t (lam0, lam 0) := by
+  set Hop : ℝ → (ℝ × E →L[ℝ] E) → (ℝ × E →L[ℝ] E) := fun s X =>
+    -((ContinuousLinearMap.fst ℝ ℝ E).smulRight (α s) + (A s).comp X) with hHop
+  have hsm : Continuous fun v : E => (ContinuousLinearMap.fst ℝ ℝ E).smulRight v :=
+    ((ContinuousLinearMap.smulRightL ℝ (ℝ × E) E) (ContinuousLinearMap.fst ℝ ℝ E)).continuous
+  have hopc : Continuous fun p : E × (E →L[ℝ] E) × (ℝ × E →L[ℝ] E) =>
+      -((ContinuousLinearMap.fst ℝ ℝ E).smulRight p.1 + p.2.1.comp p.2.2) :=
+    ((hsm.comp continuous_fst).add (by fun_prop)).neg
+  have hHpc : ∀ T, 0 ≤ T → ∀ w : ℝ → (ℝ × E →L[ℝ] E), ContinuousOn w (Icc 0 T) →
+      PiecewiseCont (fun t => Hop t (w t)) 0 T := fun T _ w hw =>
+    ((hα T).prod ((hA T).prod (piecewiseCont_of_continuousOn hw))).comp hopc
+  obtain ⟨X, hXc, hX⟩ := caratheodory_exists_global (H := Hop) (fun T _ => by
+      obtain ⟨K, hK, hKb⟩ := (hA T).bounded
+      refine ⟨K, hK, fun t ht w w' => ?_⟩
+      have : Hop t w - Hop t w' = -((A t).comp (w - w')) := by
+        simp only [hHop, ContinuousLinearMap.comp_sub]; abel
+      rw [this, norm_neg]
+      exact ((A t).opNorm_comp_le _).trans
+        (mul_le_mul_of_nonneg_right (hKb t ht) (norm_nonneg _)))
+    hHpc (ContinuousLinearMap.snd ℝ ℝ E)
+  have hHoppc : ∀ T, 0 ≤ T → PiecewiseCont (fun t => Hop t (X t)) 0 T := fun T hT =>
+    hHpc T hT X (hXc.mono Icc_subset_Ici_self)
+  have hopq : ∀ s X' (q : ℝ × E), Hop s X' q = -(q.1 • α s + A s (X' q)) := fun s X' q => by
+    simp [hHop]
+  have hXq : ∀ q : ℝ × E, ∀ t, 0 ≤ t →
+      X t q = q.2 + ∫ s in (0 : ℝ)..t, -(q.1 • α s + A s (X s q)) := by
+    intro q t ht
+    have h1 := ContinuousLinearMap.intervalIntegral_apply
+      ((hHoppc t ht).intervalIntegrable ht) q
+    rw [hX t ht, add_apply, h1]
+    simp only [hopq]
+    rfl
+  refine ⟨X, hXc, by simpa using hX 0 le_rfl, fun q t ht hαt hAt => ?_,
+    fun T hT lam0 lam hlam hS => ?_⟩
+  · have hXct : ContinuousAt X t := hXc.continuousAt (Ici_mem_nhds ht)
+    have hpc : PiecewiseCont (fun s => -(q.1 • α s + A s (X s q))) 0 (t + 1) := by
+      have := (hHoppc (t + 1) (by linarith)).comp (h := fun L : ℝ × E →L[ℝ] E => L q)
+        (by fun_prop)
+      simpa only [hopq] using this
+    have hd := (piecewise_hasDerivAt_integral hpc ⟨ht, by linarith⟩
+      (by fun_prop)).const_add q.2
+    refine hd.congr_of_eventuallyEq ?_
+    filter_upwards [Ioi_mem_nhds ht] with s hs using hXq q s (le_of_lt hs)
+  · obtain ⟨K, hK, hKb⟩ := (hA T).bounded
+    have hpc : ∀ w : ℝ → E, ContinuousOn w (Icc 0 T) →
+        PiecewiseCont (fun t => -(lam0 • α t + A t (w t))) 0 T := fun w hw =>
+      ((hα T).prod ((hA T).prod (piecewiseCont_of_continuousOn hw))).comp
+        (h := fun p : E × (E →L[ℝ] E) × E => -(lam0 • p.1 + p.2.1 p.2.2)) (by fun_prop)
+    refine caratheodory_unique (H := fun t l => -(lam0 • α t + A t l)) hT hK
+      (fun t ht w w' => ?_) hpc (z0 := lam 0) hlam
+      ((hXc.mono Icc_subset_Ici_self).clm_apply continuousOn_const) (fun t ht => ?_)
+      fun t ht => hXq (lam0, lam 0) t ht.1
+    · have : -(lam0 • α t + A t w) - -(lam0 • α t + A t w') = -(A t (w - w')) := by
+        rw [map_sub]; abel
+      rw [this, norm_neg]
+      exact ((A t).le_opNorm _).trans (mul_le_mul_of_nonneg_right (hKb t ht) (norm_nonneg _))
+    · obtain ⟨S, hS⟩ := hS
+      rw [piecewise_integral_eq_sub (hpc lam hlam) hlam (S := S) hS ht]
+      abel
+
+end CaratheodoryGlobal
+
+section PiecewiseInfiniteHorizon
+
+variable {E F ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup F]
+
+section PiecewiseInfAdmissibleDef
+
+variable (f : ℝ → E → F → ℝ) (g : ℝ → E → F → E) (Y : ℝ → Set F)
+  (B : ι → E) (b : ι → ℝ) (t0 : ℝ) (x0 : E) (x : ℝ → E) (y : ℝ → F)
+
+/-- Acemoglu, (7.28)–(7.30), MS pp. 273–274, vector states: an admissible pair from `(t₀, x₀)`
+whose control is piecewise continuous on every bounded interval. Terminal constraints:
+`lim inf ⟪Bᵢ, x(t)⟫ ≥ bᵢ`. The payoff converges. -/
+structure PiecewiseInfAdmissible : Prop where
+  ctrl : ∀ T, PiecewiseCont y t0 T
+  mem : ∀ t, t0 ≤ t → y t ∈ Y t
+  init : x t0 = x0
+  cont : ContinuousOn x (Ici t0)
+  deriv : ∀ T, ∃ S : Finset ℝ, ∀ t ∈ Ioo t0 T, t ∉ S → HasDerivAt x (g t (x t) (y t)) t
+  limGe : ∀ i, ∀ ε > 0, ∀ᶠ t in atTop, b i - ε ≤ inner ℝ (B i) (x t)
+  conv : ∃ W, Tendsto (fun T => ∫ t in t0..T, f t (x t) (y t)) atTop (𝓝 W)
+
+end PiecewiseInfAdmissibleDef
+
+/-- An optimal pair: admissible, and its payoff `lim ∫_{t₀}^T f` is at least that of every
+admissible pair with a locally piecewise-continuous control. -/
+def PiecewiseInfOptimal (f : ℝ → E → F → ℝ) (g : ℝ → E → F → E) (Y : ℝ → Set F) (B : ι → E)
+    (b : ι → ℝ) (t0 : ℝ) (x0 : E) (xh : ℝ → E) (yh : ℝ → F) : Prop :=
+  PiecewiseInfAdmissible f g Y B b t0 x0 xh yh ∧
+    ∀ x y W Wh, PiecewiseInfAdmissible f g Y B b t0 x0 x y →
+      Tendsto (fun T => ∫ t in t0..T, f t (x t) (y t)) atTop (𝓝 W) →
+      Tendsto (fun T => ∫ t in t0..T, f t (xh t) (yh t)) atTop (𝓝 Wh) → W ≤ Wh
+
+variable {f : ℝ → E → F → ℝ} {g : ℝ → E → F → E} {Y : ℝ → Set F} {B : ι → E} {b : ι → ℝ}
+  {x0 : E} {xh : ℝ → E} {yh : ℝ → F}
+
+/-- **Restriction to a finite horizon**: an optimal pair of the infinite-horizon problem is
+optimal on `[0, T]` for the fixed endpoint `x(T) = x̂(T)`. -/
+theorem piecewiseInf_restrict (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hopt : PiecewiseInfOptimal f g Y B b 0 x0 xh yh) {T : ℝ} (hT : 0 ≤ T) :
+    PiecewiseAdmissible g Y x0 T xh yh ∧ ∀ x y, PiecewiseAdmissible g Y x0 T x y →
+      x T = xh T → finiteHorizon_W f T x y ≤ finiteHorizon_W f T xh yh := by
+  classical
+  obtain ⟨hh, hmax⟩ := hopt
+  refine ⟨⟨hh.ctrl T, fun t ht => hh.mem t ht.1, hh.init, hh.cont.mono Icc_subset_Ici_self,
+    hh.deriv T⟩, fun x y hxy hxT => ?_⟩
+  set X : ℝ → E := fun t => if t ≤ T then x t else xh t with hX
+  set Yc : ℝ → F := fun t => if t ≤ T then y t else yh t with hYc
+  have hXl : ∀ t ≤ T, X t = x t := fun t ht => ite_eq_left ht
+  have hYl : ∀ t ≤ T, Yc t = y t := fun t ht => ite_eq_left ht
+  have hXg : ∀ t, T < t → X t = xh t := fun t ht => ite_eq_right (not_le.2 ht)
+  have hYg : ∀ t, T < t → Yc t = yh t := fun t ht => ite_eq_right (not_le.2 ht)
+  have hXg' : ∀ t, T ≤ t → X t = xh t := fun t ht => by
+    rcases ht.eq_or_lt with h | h
+    · rw [← h, hXl T le_rfl, hxT]
+    · exact hXg t h
+  have hXc : ContinuousOn X (Ici 0) := by
+    have hIci : Ici (0 : ℝ) = Icc 0 T ∪ Ici T := (Icc_union_Ici_eq_Ici hT).symm
+    rw [hIci]
+    refine ContinuousOn.union_of_isClosed ?_ ?_ isClosed_Icc isClosed_Ici
+    · exact hxy.cont.congr fun t ht => hXl t ht.2
+    · exact (hh.cont.mono (Ici_subset_Ici.2 hT)).congr fun t ht => hXg' t ht
+  have hYpc : ∀ T', PiecewiseCont Yc 0 T' := by
+    intro T'
+    have h1 : PiecewiseCont Yc 0 (max T T') :=
+      hxy.ctrl.glue ((hh.ctrl (max T T')).mono hT le_rfl)
+    exact h1.mono le_rfl (le_max_right _ _)
+  have hint : ∀ {x : ℝ → E} {y : ℝ → F}, ContinuousOn x (Ici 0) → (∀ T, PiecewiseCont y 0 T) →
+      ∀ T', 0 ≤ T' → IntervalIntegrable (fun t => f t (x t) (y t)) volume 0 T' :=
+    fun hx hy T' hT' => (piecewiseCont_field hf (hx.mono Icc_subset_Ici_self)
+      (hy T')).intervalIntegrable hT'
+  -- the payoffs differ by a constant after `T`
+  have hdiff : ∀ T', T ≤ T' → ∫ t in (0 : ℝ)..T', f t (X t) (Yc t) =
+      (∫ t in (0 : ℝ)..T', f t (xh t) (yh t)) +
+        (finiteHorizon_W f T x y - finiteHorizon_W f T xh yh) := by
+    intro T' hT'
+    have h0 := hT.trans hT'
+    have hi1 := hint hXc hYpc T hT
+    have hi2 := hi1.symm.trans (hint hXc hYpc T' h0)
+    have hj1 := hint hh.cont hh.ctrl T hT
+    have hj2 := hj1.symm.trans (hint hh.cont hh.ctrl T' h0)
+    rw [← intervalIntegral.integral_add_adjacent_intervals hi1 hi2,
+      ← intervalIntegral.integral_add_adjacent_intervals hj1 hj2]
+    have e1 : ∫ t in (0 : ℝ)..T, f t (X t) (Yc t) = finiteHorizon_W f T x y :=
+      intervalIntegral.integral_congr fun t ht => by
+        rw [uIcc_of_le hT] at ht
+        rw [hXl t ht.2, hYl t ht.2]
+    have e2 : ∫ t in T..T', f t (X t) (Yc t) = ∫ t in T..T', f t (xh t) (yh t) := by
+      refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun t ht => ?_)
+      rw [uIoc_of_le hT'] at ht
+      rw [hXg t ht.1, hYg t ht.1]
+    rw [e1, e2, finiteHorizon_W, finiteHorizon_W]
+    ring
+  obtain ⟨Wh, hWh⟩ := hh.conv
+  have hWlim : Tendsto (fun T => ∫ t in (0 : ℝ)..T, f t (X t) (Yc t)) atTop
+      (𝓝 (Wh + (finiteHorizon_W f T x y - finiteHorizon_W f T xh yh))) := by
+    refine (hWh.add_const _).congr' ?_
+    filter_upwards [eventually_ge_atTop T] with T' hT' using (hdiff T' hT').symm
+  have hadm : PiecewiseInfAdmissible f g Y B b 0 x0 X Yc := by
+    refine ⟨hYpc, fun t ht => ?_, by rw [hXl 0 hT, hxy.init], hXc, fun T' => ?_, fun i ε hε => ?_,
+      _, hWlim⟩
+    · rcases le_or_gt t T with h | h
+      · rw [hYl t h]; exact hxy.mem t ⟨ht, h⟩
+      · rw [hYg t h]; exact hh.mem t ht
+    · obtain ⟨S1, hS1⟩ := hxy.deriv
+      obtain ⟨S2, hS2⟩ := hh.deriv T'
+      refine ⟨insert T (S1 ∪ S2), fun t ht hts => ?_⟩
+      simp only [Finset.mem_insert, Finset.mem_union, not_or] at hts
+      rcases lt_or_gt_of_ne hts.1 with h | h
+      · rw [hXl t h.le, hYl t h.le]
+        refine (hS1 t ⟨ht.1, h⟩ hts.2.1).congr_of_eventuallyEq ?_
+        filter_upwards [Iio_mem_nhds h] with s hs using hXl s (le_of_lt hs)
+      · rw [hXg t h, hYg t h]
+        refine (hS2 t ht hts.2.2).congr_of_eventuallyEq ?_
+        filter_upwards [Ioi_mem_nhds h] with s hs using hXg s hs
+    · filter_upwards [hh.limGe i ε hε, eventually_gt_atTop T] with t h1 h2
+      rw [hXg t h2]
+      exact h1
+  have := hmax X Yc _ Wh hadm hWlim hWh
+  linarith
+
+variable [FiniteDimensional ℝ E] {fx : ℝ → E → F → E →L[ℝ] ℝ} {gx : ℝ → E → F → E →L[ℝ] E}
+
+section PiecewiseInfMaxPrincipleDef
+
+variable (f : ℝ → E → F → ℝ) (g : ℝ → E → F → E)
+  (fx : ℝ → E → F → E →L[ℝ] ℝ) (gx : ℝ → E → F → E →L[ℝ] E) (Y : ℝ → Set F) (t0 : ℝ)
+  (xh : ℝ → E) (yh : ℝ → F) (lam0 : ℝ) (lam : ℝ → E)
+
+/-- The conditions of Theorem 7.9 on `[t₀, ∞)` for a locally piecewise-continuous `ŷ`, with
+`H = λ₀ f + ⟪λ, g⟫`: continuous costate, (7.35) `λ̇ = −D_x H` at the continuity points of `ŷ`, and
+the maximum condition at every one-sided limit of `ŷ`. -/
+structure PiecewiseInfMaxPrinciple : Prop where
+  cont : ContinuousOn lam (Ici t0)
+  adj : ∀ t, t0 < t → ContinuousAt yh t → HasDerivAt lam
+    (-(lam0 • (InnerProductSpace.toDual ℝ E).symm (fx t (xh t) (yh t)) +
+      (gx t (xh t) (yh t)).adjoint (lam t))) t
+  max_right : ∀ t, t0 ≤ t → ∀ r, Tendsto yh (𝓝[>] t) (𝓝 r) → ∀ v, (∀ᶠ s in 𝓝[>] t, v ∈ Y s) →
+    lam0 * f t (xh t) v + inner ℝ (lam t) (g t (xh t) v) ≤
+      lam0 * f t (xh t) r + inner ℝ (lam t) (g t (xh t) r)
+  max_left : ∀ t, t0 < t → ∀ l, Tendsto yh (𝓝[<] t) (𝓝 l) → ∀ v, (∀ᶠ s in 𝓝[<] t, v ∈ Y s) →
+    lam0 * f t (xh t) v + inner ℝ (lam t) (g t (xh t) v) ≤
+      lam0 * f t (xh t) l + inner ℝ (lam t) (g t (xh t) l)
+
+end PiecewiseInfMaxPrincipleDef
+
+/-- **Theorem 7.9 for vector states and piecewise-continuous controls** (Halkin; Acemoglu, MS
+p. 276, corrected), from `t₀ = 0`. -/
+theorem theorem_7_9_piecewise_zero [ProperSpace F]
+    (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2)
+    (hfx : ∀ t x y, HasFDerivAt (fun x => f t x y) (fx t x y) x)
+    (hgx : ∀ t x y, HasFDerivAt (fun x => g t x y) (gx t x y) x)
+    (hfxc : Continuous fun p : ℝ × E × F => fx p.1 p.2.1 p.2.2)
+    (hgxc : Continuous fun p : ℝ × E × F => gx p.1 p.2.1 p.2.2)
+    (hopt : PiecewiseInfOptimal f g Y B b 0 x0 xh yh) :
+    ∃ (lam0 : ℝ) (lam : ℝ → E), (lam0 = 0 ∨ lam0 = 1) ∧ (lam0 ≠ 0 ∨ lam 0 ≠ 0) ∧
+      PiecewiseInfMaxPrinciple f g fx gx Y 0 xh yh lam0 lam := by
+  classical
+  have hh := hopt.1
+  have hxT : ∀ T, ContinuousOn xh (Icc 0 T) := fun T => hh.cont.mono Icc_subset_Ici_self
+  set α : ℝ → E := fun t => (InnerProductSpace.toDual ℝ E).symm (fx t (xh t) (yh t)) with hα
+  set A : ℝ → E →L[ℝ] E := fun t => (gx t (xh t) (yh t)).adjoint with hA
+  have hαpc : ∀ T, PiecewiseCont α 0 T := fun T =>
+    (piecewiseCont_field hfxc (hxT T) (hh.ctrl T)).comp
+      (InnerProductSpace.toDual ℝ E).symm.continuous
+  have hApc : ∀ T, PiecewiseCont A 0 T := fun T =>
+    (piecewiseCont_field hgxc (hxT T) (hh.ctrl T)).comp ContinuousLinearMap.adjoint.continuous
+  have hcts : ∀ t, ContinuousAt xh t → ContinuousAt yh t → ContinuousAt α t ∧ ContinuousAt A t :=
+    fun t h1 h2 => ⟨(InnerProductSpace.toDual ℝ E).symm.continuous.continuousAt.comp
+      (hfxc.continuousAt.comp (continuousAt_id.prodMk (h1.prodMk h2))),
+      ContinuousLinearMap.adjoint.continuous.continuousAt.comp
+      (hgxc.continuousAt.comp (continuousAt_id.prodMk (h1.prodMk h2)))⟩
+  obtain ⟨X, hXc, hX0, hXd, hXrep⟩ := piecewise_costate_operator hαpc hApc
+  have hrep : ∀ T, 0 ≤ T → ∀ lam0 lam, PiecewiseMaxPrinciple f g fx gx Y T xh yh lam0 lam →
+      ∀ t ∈ Icc 0 T, lam t = X t (lam0, lam 0) := by
+    intro T hT lam0 lam hP
+    obtain ⟨S, hS⟩ := (hh.ctrl T).1
+    exact hXrep T hT lam0 lam hP.cont ⟨S, fun s hs hsS => hP.adj s hs (hS s hs hsS)⟩
+  -- the maximum conditions, closed in `q = (λ₀, λ(0))`
+  set Mx : ℝ → F → F → ℝ × E → Prop := fun t r v q =>
+    q.1 * f t (xh t) v + inner ℝ (X t q) (g t (xh t) v) ≤
+      q.1 * f t (xh t) r + inner ℝ (X t q) (g t (xh t) r) with hMx
+  have hMxc : ∀ t r v, IsClosed {q | Mx t r v q} := fun t r v => by
+    simp only [hMx]
+    exact isClosed_le (by fun_prop) (by fun_prop)
+  set Good : ℝ → ℝ × E → Prop := fun T q =>
+    (∀ t ∈ Ico 0 T, ∀ r, Tendsto yh (𝓝[>] t) (𝓝 r) → ∀ v, (∀ᶠ s in 𝓝[>] t, v ∈ Y s) →
+      Mx t r v q) ∧
+    ∀ t ∈ Ioc 0 T, ∀ r, Tendsto yh (𝓝[<] t) (𝓝 r) → ∀ v, (∀ᶠ s in 𝓝[<] t, v ∈ Y s) →
+      Mx t r v q with hGood
+  have hGc : ∀ T, IsClosed {q | Good T q} := fun T => by
+    simp only [hGood, ofPred_and, ofPred_forall]
+    refine IsClosed.inter ?_ ?_ <;>
+    exact isClosed_iInter fun t => isClosed_iInter fun _ => isClosed_iInter fun r =>
+      isClosed_iInter fun _ => isClosed_iInter fun v => isClosed_iInter fun _ => hMxc t r v
+  set Kn : ℕ → Set (ℝ × E) := fun n => Metric.sphere 0 1 ∩ {q | 0 ≤ q.1} ∩ {q | Good (n + 1) q}
+    with hKn
+  have hKcl : ∀ n, IsClosed (Kn n) := fun n =>
+    (Metric.isClosed_sphere.inter (isClosed_le continuous_const continuous_fst)).inter (hGc _)
+  have hKmono : ∀ n, Kn (n + 1) ⊆ Kn n := by
+    rintro n q ⟨hq, h1, h2⟩
+    have hle : (n : ℝ) + 1 ≤ ((n + 1 : ℕ) : ℝ) + 1 := by push_cast; linarith
+    exact ⟨hq, fun t ht => h1 t ⟨ht.1, ht.2.trans_le hle⟩,
+      fun t ht => h2 t ⟨ht.1, ht.2.trans hle⟩⟩
+  have hKne : ∀ n, (Kn n).Nonempty := by
+    intro n
+    have hT : (0 : ℝ) ≤ n + 1 := by positivity
+    obtain ⟨hadm, hoptT⟩ := piecewiseInf_restrict hf hopt hT
+    obtain ⟨lam0, lam, h01, hnt, -, hP⟩ := piecewise_maxPrinciple hf hg hfx hgx hfxc hgxc hT
+      (ContinuousLinearMap.id ℝ E) hadm fun x y hxy hC => hoptT x y hxy hC
+    have hr := hrep _ hT lam0 lam hP
+    have hl0 : 0 ≤ lam0 := by rcases h01 with h | h <;> simp [h]
+    have hq0 : (lam0, lam 0) ≠ 0 := by
+      intro h0
+      have h1 : lam0 = 0 := congrArg Prod.fst h0
+      rcases hnt with h | h
+      · exact h h1
+      · exact h (by rw [hr _ ⟨hT, le_rfl⟩, h0, map_zero])
+    have hN : 0 < ‖(lam0, lam 0)‖ := norm_pos_iff.2 hq0
+    have hP' := hP.const_smul (inv_nonneg.2 hN.le)
+    have hXs : ∀ t ∈ Icc (0 : ℝ) (n + 1), X t (‖(lam0, lam 0)‖⁻¹ • (lam0, lam 0)) =
+        ‖(lam0, lam 0)‖⁻¹ • lam t := fun t ht => by rw [map_smul, hr t ht]
+    refine ⟨‖(lam0, lam 0)‖⁻¹ • (lam0, lam 0), ⟨?_, ?_⟩, fun t ht r hr' v hv => ?_,
+      fun t ht r hr' v hv => ?_⟩
+    · rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hN.ne']
+    · change 0 ≤ ‖(lam0, lam 0)‖⁻¹ * lam0
+      positivity
+    · simp only [hMx]
+      rw [hXs t (Ico_subset_Icc_self ht)]
+      exact hP'.max_right t ht r hr' v hv
+    · simp only [hMx]
+      rw [hXs t (Ioc_subset_Icc_self ht)]
+      exact hP'.max_left t ht r hr' v hv
+  have hK0 : IsCompact (Kn 0) :=
+    (isCompact_sphere (0 : ℝ × E) 1).of_isClosed_subset (hKcl 0) fun q hq => hq.1.1
+  obtain ⟨q, hq⟩ := IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed Kn hKmono
+    hKne hK0 hKcl
+  rw [mem_iInter] at hq
+  have hq1 : 0 ≤ q.1 := (hq 0).1.2
+  have hqn : q ≠ 0 := by
+    intro h0
+    have := (hq 0).1.1
+    rw [h0, mem_sphere_zero_iff_norm, norm_zero] at this
+    exact zero_ne_one this
+  -- the scale of the final multiplier
+  obtain ⟨c, hc, hc01⟩ : ∃ c > 0, c * q.1 = 0 ∨ c * q.1 = 1 := by
+    rcases hq1.eq_or_lt with h | h
+    · exact ⟨1, one_pos, Or.inl (by rw [← h, mul_zero])⟩
+    · exact ⟨q.1⁻¹, inv_pos.2 h, Or.inr (inv_mul_cancel₀ h.ne')⟩
+  have hscale : ∀ t r v, Mx t r v q → c * q.1 * f t (xh t) v +
+      inner ℝ (X t (c • q)) (g t (xh t) v) ≤
+      c * q.1 * f t (xh t) r + inner ℝ (X t (c • q)) (g t (xh t) r) := by
+    intro t r v h
+    have := mul_le_mul_of_nonneg_left h hc.le
+    rw [map_smul, inner_smul_left, inner_smul_left, RCLike.conj_to_real]
+    linarith
+  refine ⟨c * q.1, fun t => X t (c • q), hc01, ?_, ?_, fun t ht hy => ?_, fun t ht r hr v hv => ?_,
+    fun t ht r hr v hv => ?_⟩
+  · by_contra hcon
+    push Not at hcon
+    apply hqn
+    have h2 : c • q.2 = 0 := by simpa [hX0] using hcon.2
+    exact Prod.ext ((mul_eq_zero.1 hcon.1).resolve_left hc.ne')
+      ((smul_eq_zero.1 h2).resolve_left hc.ne')
+  · exact hXc.clm_apply continuousOn_const
+  · obtain ⟨hαc, hAc⟩ := hcts t (hh.cont.continuousAt (Ici_mem_nhds ht)) hy
+    exact hXd (c • q) t ht hαc hAc
+  · obtain ⟨n, hn⟩ := exists_nat_gt t
+    exact hscale t r v ((hq n).2.1 t ⟨ht, by linarith⟩ r hr v hv)
+  · obtain ⟨n, hn⟩ := exists_nat_gt t
+    exact hscale t r v ((hq n).2.2 t ⟨ht, by linarith⟩ r hr v hv)
+
+/-- Time shift of a piecewise-continuous function. -/
+theorem PiecewiseCont.shift {W : Type*} [TopologicalSpace W] {y : ℝ → W} {a b c : ℝ}
+    (hy : PiecewiseCont y (a + c) (b + c)) : PiecewiseCont (fun t => y (t + c)) a b := by
+  classical
+  obtain ⟨⟨S, hS⟩, hr, hl⟩ := hy
+  have hsh : ∀ t, Tendsto (fun s : ℝ => s + c) (𝓝 t) (𝓝 (t + c)) := fun t =>
+    (continuous_id.add continuous_const).tendsto t
+  refine ⟨⟨S.image fun s => s - c, fun t ht hts => ?_⟩, fun t ht => ?_, fun t ht => ?_⟩
+  · refine ContinuousAt.comp (f := fun s : ℝ => s + c) (hS (t + c) ⟨by linarith [ht.1],
+      by linarith [ht.2]⟩ fun h => hts (Finset.mem_image.2 ⟨_, h, by ring⟩)) (hsh t)
+  · obtain ⟨r, h⟩ := hr (t + c) ⟨by linarith [ht.1], by linarith [ht.2]⟩
+    refine ⟨r, h.comp (tendsto_nhdsWithin_iff.2 ⟨(hsh t).mono_left nhdsWithin_le_nhds, ?_⟩)⟩
+    filter_upwards [self_mem_nhdsWithin] with s hs
+    have hs : t < s := hs
+    exact mem_Ioi.2 (by linarith)
+  · obtain ⟨r, h⟩ := hl (t + c) ⟨by linarith [ht.1], by linarith [ht.2]⟩
+    refine ⟨r, h.comp (tendsto_nhdsWithin_iff.2 ⟨(hsh t).mono_left nhdsWithin_le_nhds, ?_⟩)⟩
+    filter_upwards [self_mem_nhdsWithin] with s hs
+    have hs : s < t := hs
+    exact mem_Iio.2 (by linarith)
+
+omit [FiniteDimensional ℝ E] in
+/-- Time shifts preserve admissibility and payoffs of the infinite-horizon problem. -/
+theorem piecewiseInf_shift {f' : ℝ → E → F → ℝ} {g' : ℝ → E → F → E} {Y' : ℝ → Set F}
+    {t1 t2 c : ℝ} (hc : t1 = t2 + c) (hf' : ∀ t, f' t = f (t + c)) (hg' : ∀ t, g' t = g (t + c))
+    (hY' : ∀ t, Y' t = Y (t + c)) {x : ℝ → E} {y : ℝ → F}
+    (h : PiecewiseInfAdmissible f g Y B b t1 x0 x y) :
+    PiecewiseInfAdmissible f' g' Y' B b t2 x0 (fun t => x (t + c)) (fun t => y (t + c)) ∧
+      ∀ W, Tendsto (fun T => ∫ t in t1..T, f t (x t) (y t)) atTop (𝓝 W) →
+        Tendsto (fun T => ∫ t in t2..T, f' t (x (t + c)) (y (t + c))) atTop (𝓝 W) := by
+  classical
+  subst hc
+  have hlim : Tendsto (fun T : ℝ => T + c) atTop atTop := tendsto_atTop_add_const_right _ c
+    tendsto_id
+  have hpay : ∀ W, Tendsto (fun T => ∫ t in (t2 + c)..T, f t (x t) (y t)) atTop (𝓝 W) →
+      Tendsto (fun T => ∫ t in t2..T, f' t (x (t + c)) (y (t + c))) atTop (𝓝 W) := by
+    intro W hW
+    refine (hW.comp hlim).congr fun T => ?_
+    simp only [hf']
+    exact (intervalIntegral.integral_comp_add_right (fun t => f t (x t) (y t)) c).symm
+  refine ⟨⟨fun T => (h.ctrl (T + c)).shift, fun t ht => ?_, h.init, ?_, fun T => ?_,
+    fun i ε hε => hlim.eventually (h.limGe i ε hε), ?_⟩, hpay⟩
+  · rw [hY']
+    exact h.mem _ (by linarith)
+  · refine h.cont.comp (by fun_prop) fun t ht => ?_
+    have ht : t2 ≤ t := ht
+    exact mem_Ici.2 (by linarith)
+  · obtain ⟨S, hS⟩ := h.deriv (T + c)
+    refine ⟨S.image fun s => s - c, fun t ht hts => ?_⟩
+    rw [hg']
+    exact (hS (t + c) ⟨by linarith [ht.1], by linarith [ht.2]⟩ fun h =>
+      hts (Finset.mem_image.2 ⟨_, h, by ring⟩)).comp_add_const t c
+  · obtain ⟨W, hW⟩ := h.conv
+    exact ⟨W, hpay W hW⟩
+
+/-- **Theorem 7.9 for vector states and piecewise-continuous controls** (Halkin; Acemoglu, MS
+p. 276, corrected with `λ₀`). Let `f, g, f_x, g_x` be jointly continuous and `(x̂, ŷ)` optimal for
+the infinite-horizon problem from `(t₀, x₀)` (state in a finite-dimensional space `E`, controls
+`y(t) ∈ Y(t)` piecewise continuous on bounded intervals, terminal constraints
+`lim inf ⟪Bᵢ, x⟫ ≥ bᵢ`). Then there are `λ₀ ∈ {0, 1}` and a costate `λ` with
+`(λ₀, λ(t₀)) ≠ 0` satisfying `PiecewiseInfMaxPrinciple`. No transversality condition at infinity
+is claimed (none holds in general). -/
+theorem theorem_7_9_piecewise [ProperSpace F] {t0 : ℝ}
+    (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2)
+    (hfx : ∀ t x y, HasFDerivAt (fun x => f t x y) (fx t x y) x)
+    (hgx : ∀ t x y, HasFDerivAt (fun x => g t x y) (gx t x y) x)
+    (hfxc : Continuous fun p : ℝ × E × F => fx p.1 p.2.1 p.2.2)
+    (hgxc : Continuous fun p : ℝ × E × F => gx p.1 p.2.1 p.2.2)
+    (hopt : PiecewiseInfOptimal f g Y B b t0 x0 xh yh) :
+    ∃ (lam0 : ℝ) (lam : ℝ → E), (lam0 = 0 ∨ lam0 = 1) ∧ (lam0 ≠ 0 ∨ lam t0 ≠ 0) ∧
+      PiecewiseInfMaxPrinciple f g fx gx Y t0 xh yh lam0 lam := by
+  have hsh : Continuous fun p : ℝ × E × F => (p.1 + t0, p.2.1, p.2.2) := by fun_prop
+  obtain ⟨hadm', hpay'⟩ := piecewiseInf_shift (f' := fun t => f (t + t0))
+    (g' := fun t => g (t + t0)) (Y' := fun t => Y (t + t0)) (zero_add t0).symm (fun _ => rfl)
+    (fun _ => rfl) (fun _ => rfl) hopt.1
+  have hopt' : PiecewiseInfOptimal (fun t => f (t + t0)) (fun t => g (t + t0))
+      (fun t => Y (t + t0)) B b 0 x0 (fun t => xh (t + t0)) (fun t => yh (t + t0)) := by
+    refine ⟨hadm', fun x y W Wh hxy hW hWh => ?_⟩
+    obtain ⟨hadm, hpay⟩ := piecewiseInf_shift (f' := f) (g' := g) (Y' := Y) (t2 := t0)
+      (c := -t0) (by ring) (fun t => by simp) (fun t => by simp) (fun t => by simp) hxy
+    obtain ⟨Wh', hWh'⟩ := hopt.1.conv
+    rw [tendsto_nhds_unique hWh (hpay' Wh' hWh')]
+    exact hopt.2 _ _ W Wh' hadm (hpay W hW) hWh'
+  obtain ⟨lam0, lam, h01, hnt, hP⟩ := theorem_7_9_piecewise_zero
+    (f := fun t => f (t + t0)) (g := fun t => g (t + t0)) (fx := fun t => fx (t + t0))
+    (gx := fun t => gx (t + t0)) (hf.comp hsh) (hg.comp hsh)
+    (fun t => hfx (t + t0))
+    (fun t => hgx (t + t0)) (hfxc.comp hsh) (hgxc.comp hsh) hopt'
+  have hr : ∀ t, Tendsto (fun s : ℝ => s + t0) (𝓝[>] (t - t0)) (𝓝[>] t) := fun t => by
+    refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+    · have : Tendsto (fun s : ℝ => s + t0) (𝓝 (t - t0)) (𝓝 (t - t0 + t0)) :=
+        (continuous_id.add continuous_const).tendsto _
+      rw [sub_add_cancel] at this
+      exact this.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with s hs
+      have hs : t - t0 < s := hs
+      exact mem_Ioi.2 (by linarith)
+  have hl : ∀ t, Tendsto (fun s : ℝ => s + t0) (𝓝[<] (t - t0)) (𝓝[<] t) := fun t => by
+    refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+    · have : Tendsto (fun s : ℝ => s + t0) (𝓝 (t - t0)) (𝓝 (t - t0 + t0)) :=
+        (continuous_id.add continuous_const).tendsto _
+      rw [sub_add_cancel] at this
+      exact this.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with s hs
+      have hs : s < t - t0 := hs
+      exact mem_Iio.2 (by linarith)
+  refine ⟨lam0, fun t => lam (t - t0), h01, by simpa using hnt, ?_, fun t ht hy => ?_,
+    fun t ht r hr' v hv => ?_, fun t ht l hl' v hv => ?_⟩
+  · refine hP.cont.comp (by fun_prop) fun t ht => ?_
+    have ht : t0 ≤ t := ht
+    exact mem_Ici.2 (by linarith)
+  · have h1 : ContinuousAt (fun s => yh (s + t0)) (t - t0) :=
+      ContinuousAt.comp (f := fun s : ℝ => s + t0) (by simpa using hy) (by fun_prop)
+    have h := (hP.adj (t - t0) (by linarith) h1).comp_sub_const t t0
+    simp only [sub_add_cancel] at h
+    exact h
+  · have h := hP.max_right (t - t0) (by linarith) r (hr'.comp (hr t)) v ((hr t).eventually hv)
+    simp only [sub_add_cancel] at h
+    exact h
+  · have h := hP.max_left (t - t0) (by linarith) l (hl'.comp (hl t)) v ((hl t).eventually hv)
+    simp only [sub_add_cancel] at h
+    exact h
+
+end PiecewiseInfiniteHorizon
+
+section PiecewiseInfiniteHorizonReal
+
+variable {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ} {t0 x0 x1 : ℝ} {xh yh : ℝ → ℝ}
+
+/-- Optimality in the sense of the earlier modules (`InfHorizonOptimal`: among all controls with
+integrable payoff) implies optimality among locally piecewise-continuous controls, when `ŷ`
+itself is locally piecewise continuous. -/
+theorem piecewiseInfOptimal_of_infHorizonOptimal
+    (hf : Continuous fun p : ℝ × ℝ × ℝ => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × ℝ × ℝ => g p.1 p.2.1 p.2.2)
+    (hopt : InfHorizonOptimal f g t0 x0 x1 xh yh) (hy : ∀ T, PiecewiseCont yh t0 T) :
+    PiecewiseInfOptimal f g (fun _ => univ) (fun _ : Unit => (1 : ℝ)) (fun _ => x1) t0 x0
+      xh yh := by
+  obtain ⟨hh, hmax⟩ := hopt
+  have hin : ∀ u : ℝ, inner ℝ (1 : ℝ) u = u := fun u => by simp
+  refine ⟨⟨hy, fun _ _ => mem_univ _, hh.init, hh.cont, fun T => ?_,
+    fun _ ε hε => (hh.limGe ε hε).mono fun t ht => by rwa [hin], hh.conv⟩,
+    fun x y W Wh hxy hW hWh => ?_⟩
+  · obtain ⟨S, hS⟩ := (hy T).1
+    refine ⟨S, fun t ht hts => ?_⟩
+    have hq := piecewiseCont_field hg (hh.cont.mono fun r (hr : r ∈ Icc t0 T) => hr.1) (hy T)
+    obtain ⟨S', hS', hd⟩ := hh.deriv
+    have heq : ∀ s ∈ Ioo t0 T, xh s = xh t0 + ∫ r in t0..s, g r (xh r) (yh r) := by
+      intro s hs
+      rw [integral_eq_of_hasDerivAt_off_countable_of_le xh _ hs.1.le hS'
+        (hh.cont.mono Icc_subset_Ici_self) (fun r hr => hd r hr.1.1 hr.2) (hh.intg s)]
+      ring
+    have hc : ContinuousAt (fun t => g t (xh t) (yh t)) t :=
+      ContinuousAt.comp (g := fun p : ℝ × ℝ × ℝ => g p.1 p.2.1 p.2.2)
+        (f := fun t => (t, xh t, yh t)) hg.continuousAt (continuousAt_id.prodMk
+          ((hh.cont.continuousAt (Ici_mem_nhds ht.1)).prodMk (hS t ht hts)))
+    refine ((piecewise_hasDerivAt_integral hq ht hc).const_add (xh t0)).congr_of_eventuallyEq ?_
+    filter_upwards [Ioo_mem_nhds ht.1 ht.2] with s hs using heq s hs
+  · -- freeze the competitor before `t₀`, where it is irrelevant
+    set X : ℝ → ℝ := fun t => x (max t t0) with hX
+    set Yc : ℝ → ℝ := fun t => y (max t t0) with hYc
+    have hXe : ∀ t, t0 ≤ t → X t = x t := fun t ht => by simp only [hX, max_eq_left ht]
+    have hYe : ∀ t, t0 ≤ t → Yc t = y t := fun t ht => by simp only [hYc, max_eq_left ht]
+    have hint : ∀ φ : ℝ → ℝ → ℝ → ℝ, Continuous (fun p : ℝ × ℝ × ℝ => φ p.1 p.2.1 p.2.2) →
+        ∀ T, IntervalIntegrable (fun t => φ t (X t) (Yc t)) volume t0 T := by
+      intro φ hφ T
+      rcases le_total t0 T with hT | hT
+      · refine ((piecewiseCont_field hφ (hxy.cont.mono Icc_subset_Ici_self)
+          (hxy.ctrl T)).intervalIntegrable hT).congr fun t ht => ?_
+        rw [uIoc_of_le hT] at ht
+        rw [hXe t ht.1.le, hYe t ht.1.le]
+      · have hc : Continuous fun t : ℝ => φ t (x t0) (y t0) :=
+          hφ.comp (f := fun t : ℝ => (t, x t0, y t0)) (by fun_prop)
+        refine (hc.intervalIntegrable t0 T).congr fun t ht => ?_
+        rw [uIoc_of_ge hT] at ht
+        simp only [hX, hYc, max_eq_right ht.2]
+    have hpay : ∀ T, t0 ≤ T → ∫ t in t0..T, f t (X t) (Yc t) = ∫ t in t0..T, f t (x t) (y t) :=
+      fun T hT => intervalIntegral.integral_congr fun t ht => by
+        rw [uIcc_of_le hT] at ht
+        rw [hXe t ht.1, hYe t ht.1]
+    have hW' : Tendsto (fun T => ∫ t in t0..T, f t (X t) (Yc t)) atTop (𝓝 W) := by
+      refine hW.congr' ?_
+      filter_upwards [eventually_ge_atTop t0] with T hT using (hpay T hT).symm
+    have hadm : InfHorizonAdmissible f g t0 x0 x1 X Yc := by
+      choose S hS using fun n : ℕ => hxy.deriv n
+      refine ⟨by rw [hXe t0 le_rfl, hxy.init], hxy.cont.congr fun t ht => hXe t ht,
+        ⟨⋃ n, (S n : Set ℝ), countable_iUnion fun n => (S n).countable_toSet,
+          fun t ht hts => ?_⟩, fun ε hε => ?_, hint f hf, hint g hg, W, hW'⟩
+      · obtain ⟨n, hn⟩ := exists_nat_gt t
+        rw [hXe t ht.le, hYe t ht.le]
+        refine (hS n t ⟨ht, hn⟩ fun h => hts (mem_iUnion.2 ⟨n, h⟩)).congr_of_eventuallyEq ?_
+        filter_upwards [Ioi_mem_nhds ht] with s hs using hXe s (le_of_lt hs)
+      · filter_upwards [hxy.limGe () ε hε, eventually_ge_atTop t0] with t h1 h2
+        rw [hXe t h2]
+        rwa [hin] at h1
+    have h1 := hmax X Yc hadm
+    rwa [infHorizonPayoff_eq_of_tendsto hW', infHorizonPayoff_eq_of_tendsto hWh] at h1
+
+/-- **Theorem 7.9 corrected, for a locally piecewise-continuous optimal control** (Acemoglu, MS
+p. 276, the book's class of controls), scalar, from any `t₀`: `λ₀ ∈ {0, 1}`,
+`(λ₀, λ(t₀)) ≠ 0`, continuous costate with (7.35) at the continuity points of `ŷ`, and, at every
+one-sided limit of `ŷ`, the maximum condition over all `v ∈ ℝ` and (7.34)
+`λ₀ f_y + λ g_y = 0`. -/
+theorem theorem_7_9_piecewise_real (hf : variational_C1 f fx fy) (hg : variational_C1 g gx gy)
+    (hopt : InfHorizonOptimal f g t0 x0 x1 xh yh) (hy : ∀ T, PiecewiseCont yh t0 T) :
+    ∃ (lam0 : ℝ) (lam : ℝ → ℝ), (lam0 = 0 ∨ lam0 = 1) ∧ (lam0 ≠ 0 ∨ lam t0 ≠ 0) ∧
+      ContinuousOn lam (Ici t0) ∧
+      (∀ t, t0 < t → ContinuousAt yh t →
+        HasDerivAt lam (-(lam0 * fx t (xh t) (yh t) + lam t * gx t (xh t) (yh t))) t) ∧
+      ∀ t r, (t0 ≤ t ∧ Tendsto yh (𝓝[>] t) (𝓝 r)) ∨ (t0 < t ∧ Tendsto yh (𝓝[<] t) (𝓝 r)) →
+        (∀ v, lam0 * f t (xh t) v + lam t * g t (xh t) v ≤
+          lam0 * f t (xh t) r + lam t * g t (xh t) r) ∧
+        lam0 * fy t (xh t) r + lam t * gy t (xh t) r = 0 := by
+  have hts : Continuous fun a : ℝ => ContinuousLinearMap.toSpanSingleton ℝ a := by
+    have h : (fun a : ℝ => ContinuousLinearMap.toSpanSingleton ℝ a) =
+        fun a : ℝ => a • ContinuousLinearMap.id ℝ ℝ := by
+      funext a; ext; simp
+    rw [h]
+    fun_prop
+  obtain ⟨lam0, lam, h01, hnt, hP⟩ := theorem_7_9_piecewise (f := f) (g := g)
+    (fx := fun t x y => ContinuousLinearMap.toSpanSingleton ℝ (fx t x y))
+    (gx := fun t x y => ContinuousLinearMap.toSpanSingleton ℝ (gx t x y)) hf.2.2.1 hg.2.2.1
+    (fun t x y => (hf.1 t x y).hasFDerivAt) (fun t x y => (hg.1 t x y).hasFDerivAt)
+    (hts.comp hf.2.2.2.1) (hts.comp hg.2.2.2.1)
+    (piecewiseInfOptimal_of_infHorizonOptimal hf.2.2.1 hg.2.2.1 hopt hy)
+  refine ⟨lam0, lam, h01, hnt, hP.cont, fun t ht hyt => (hP.adj t ht hyt).congr_deriv ?_,
+    fun t r h => ?_⟩
+  · refine ext_inner_right ℝ fun w => ?_
+    rw [inner_neg_left, inner_add_left, inner_smul_left, RCLike.conj_to_real,
+      InnerProductSpace.toDual_symm_apply, ContinuousLinearMap.adjoint_inner_left]
+    simp only [finiteHorizon_inner_real, ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul]
+    ring
+  · have hmax : ∀ v, lam0 * f t (xh t) v + lam t * g t (xh t) v ≤
+        lam0 * f t (xh t) r + lam t * g t (xh t) r := fun v => by
+      rcases h with ⟨ht, hr⟩ | ⟨ht, hr⟩
+      · simpa only [finiteHorizon_inner_real] using
+          hP.max_right t ht r hr v (Eventually.of_forall fun _ => mem_univ _)
+      · simpa only [finiteHorizon_inner_real] using
+          hP.max_left t ht r hr v (Eventually.of_forall fun _ => mem_univ _)
+    refine ⟨hmax, ?_⟩
+    have hloc : IsLocalMax (fun v => lam0 * f t (xh t) v + lam t * g t (xh t) v) r :=
+      Eventually.of_forall hmax
+    exact hloc.hasDerivAt_eq_zero (((hf.2.1 t (xh t) r).const_mul lam0).add
+      ((hg.2.1 t (xh t) r).const_mul (lam t)))
+
+end PiecewiseInfiniteHorizonReal
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Mangasarian and Arrow with kinked states
+
+Acemoglu, *Introduction to Modern Economic Growth*, Theorems 7.4, 7.5, 7.7, 7.8 (MS pp. 268–273)
+in the book's class: the candidate and the competitors have piecewise-continuous controls, so
+states and costates may have kinks. First-order conditions are assumed off a finite set only, and
+the condition on the control is the variational inequality `D_y H (v − ŷ) ≤ 0` for `v ∈ Y(t)`
+(which is `D_y H = 0` in the interior), so corner and bang-bang candidates are covered.
+
+* `piecewise_sufficiency_identity`: the integration by parts (7.17)–(7.20) with kinks.
+* `piecewise_mangasarian`, `piecewise_mangasarian_unique`: Mangasarian with the boundary term
+  `⟪λ(t₁), x(t₁) − x̂(t₁)⟫`, and uniqueness (state everywhere, control off a finite set).
+* `piecewise_arrow`: Arrow, with the maximised Hamiltonian.
+* `theorem_7_7_piecewise`, `theorem_7_8_piecewise` (fixed endpoint), `theorem_7_4_piecewise`,
+  `theorem_7_5_piecewise` (free endpoint, `λ(t₁) = 0`), for vector states and controls.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory
+
+section PiecewiseSufficiency
+
+/-- A piecewise-continuous function that is `≤ 0` off a finite set has integral `≤ 0`. -/
+theorem piecewise_integral_nonpos {r : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hr : PiecewiseCont r a b)
+    {S : Finset ℝ} (h : ∀ t ∈ Ioo a b, t ∉ S → r t ≤ 0) : ∫ t in a..b, r t ≤ 0 := by
+  have h0 : ∫ t in a..b, (0 : ℝ) = 0 := by simp
+  rw [← h0]
+  refine intervalIntegral.integral_mono_ae_restrict hab (hr.intervalIntegrable hab) (by simp) ?_
+  have hae : ∀ᵐ t ∂(volume.restrict (Icc a b)), t ∉ (insert a (insert b S) : Finset ℝ) :=
+    ae_restrict_of_ae (compl_mem_ae_iff.2 (Finset.measure_zero _ _))
+  filter_upwards [hae, ae_restrict_mem measurableSet_Icc] with t ht htI
+  simp only [Finset.mem_insert, not_or] at ht
+  exact h t ⟨lt_of_le_of_ne htI.1 (Ne.symm ht.1), lt_of_le_of_ne htI.2 ht.2.1⟩ ht.2.2
+
+/-- If moreover the integral is `≥ 0`, the function vanishes at its continuity points. -/
+theorem piecewise_eq_zero_of_integral {r : ℝ → ℝ} {a b : ℝ} (hr : PiecewiseCont r a b)
+    {S : Finset ℝ} (h : ∀ t ∈ Ioo a b, t ∉ S → r t ≤ 0) (hI : 0 ≤ ∫ t in a..b, r t) {t : ℝ}
+    (ht : t ∈ Ioo a b) (hc : ContinuousAt r t) : r t = 0 := by
+  have hab : a ≤ b := (ht.1.trans ht.2).le
+  have hR : ∀ s ∈ Ioo a b, ∫ u in a..s, r u = 0 := by
+    intro s hs
+    have h1 := piecewise_integral_nonpos hs.1.le (hr.mono le_rfl hs.2.le) (S := S)
+      fun u hu => h u ⟨hu.1, hu.2.trans hs.2⟩
+    have h2 := piecewise_integral_nonpos hs.2.le (hr.mono hs.1.le le_rfl) (S := S)
+      fun u hu => h u ⟨hs.1.trans hu.1, hu.2⟩
+    have h3 := intervalIntegral.integral_add_adjacent_intervals
+      ((hr.mono le_rfl hs.2.le).intervalIntegrable hs.1.le)
+      ((hr.mono hs.1.le le_rfl).intervalIntegrable hs.2.le)
+    linarith
+  have hd := piecewise_hasDerivAt_integral hr ht hc
+  have h0 : HasDerivAt (fun s => ∫ u in a..s, r u) 0 t := by
+    refine (hasDerivAt_const t (0 : ℝ)).congr_of_eventuallyEq ?_
+    filter_upwards [Ioo_mem_nhds ht.1 ht.2] with s hs using hR s hs
+  exact hd.unique h0
+
+variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [NormedAddCommGroup F] {f : ℝ → E → F → ℝ} {g : ℝ → E → F → E} {Y : ℝ → Set F} {x0 : E}
+  {T : ℝ} {xh x lam lam' : ℝ → E} {yh y : ℝ → F}
+
+/-- **Integration by parts with kinks** ((7.17)–(7.20), MS pp. 270–271): with
+`r = f + ⟪λ, g⟫ − (f̂ + ⟪λ, ĝ⟫) + ⟪λ̇, x − x̂⟫` along the two pairs,
+`W(x, y) − W(x̂, ŷ) + ⟪λ(t₁), x(t₁) − x̂(t₁)⟫ = ∫ r`, and `r` is piecewise continuous. -/
+theorem piecewise_sufficiency_identity (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2) (hT : 0 ≤ T)
+    (hh : PiecewiseAdmissible g Y x0 T xh yh) (hxy : PiecewiseAdmissible g Y x0 T x y)
+    (hlam : ContinuousOn lam (Icc 0 T)) (hlam' : PiecewiseCont lam' 0 T)
+    (hd : ∃ S : Finset ℝ, ∀ t ∈ Ioo 0 T, t ∉ S → HasDerivAt lam (lam' t) t) :
+    PiecewiseCont (fun t => (f t (x t) (y t) + inner ℝ (lam t) (g t (x t) (y t))) -
+        (f t (xh t) (yh t) + inner ℝ (lam t) (g t (xh t) (yh t))) +
+        inner ℝ (lam' t) (x t - xh t)) 0 T ∧
+      ∫ t in (0 : ℝ)..T, ((f t (x t) (y t) + inner ℝ (lam t) (g t (x t) (y t))) -
+        (f t (xh t) (yh t) + inner ℝ (lam t) (g t (xh t) (yh t))) +
+        inner ℝ (lam' t) (x t - xh t)) =
+      finiteHorizon_W f T x y - finiteHorizon_W f T xh yh + inner ℝ (lam T) (x T - xh T) := by
+  classical
+  have f1 := piecewiseCont_field hf hxy.cont hxy.ctrl
+  have f2 := piecewiseCont_field hf hh.cont hh.ctrl
+  have g1 := piecewiseCont_field hg hxy.cont hxy.ctrl
+  have g2 := piecewiseCont_field hg hh.cont hh.ctrl
+  have hl := piecewiseCont_of_continuousOn hlam
+  have hdx := piecewiseCont_of_continuousOn (hxy.cont.sub hh.cont)
+  have hq : PiecewiseCont (fun t => inner ℝ (lam t) (g t (x t) (y t) - g t (xh t) (yh t)) +
+      inner ℝ (lam' t) (x t - xh t)) 0 T :=
+    ((hl.prod (g1.prod g2)).prod (hlam'.prod hdx)).comp
+      (h := fun p : (E × E × E) × E × E => inner ℝ p.1.1 (p.1.2.1 - p.1.2.2) +
+        inner ℝ p.2.1 p.2.2) (by fun_prop)
+  obtain ⟨S0, h0⟩ := hd
+  obtain ⟨S1, h1⟩ := hxy.deriv
+  obtain ⟨S2, h2⟩ := hh.deriv
+  have hI := piecewise_integral_eq_sub (x := fun t => inner ℝ (lam t) (x t - xh t)) hq
+    (hlam.inner (hxy.cont.sub hh.cont)) (S := S0 ∪ (S1 ∪ S2)) (fun t ht hts => by
+      simp only [Finset.notMem_union] at hts
+      exact (h0 t ht hts.1).inner ℝ ((h1 t ht hts.2.1).sub (h2 t ht hts.2.2)))
+    (t := T) ⟨hT, le_rfl⟩
+  rw [hxy.init, hh.init, sub_self, inner_zero_right, sub_zero] at hI
+  have heq : (fun t => (f t (x t) (y t) + inner ℝ (lam t) (g t (x t) (y t))) -
+        (f t (xh t) (yh t) + inner ℝ (lam t) (g t (xh t) (yh t))) +
+        inner ℝ (lam' t) (x t - xh t)) = fun t => (f t (x t) (y t) - f t (xh t) (yh t)) +
+      (inner ℝ (lam t) (g t (x t) (y t) - g t (xh t) (yh t)) +
+      inner ℝ (lam' t) (x t - xh t)) := by
+    funext t
+    have e := inner_sub_right (𝕜 := ℝ) (lam t) (g t (x t) (y t)) (g t (xh t) (yh t))
+    rw [e]
+    ring
+  rw [heq]
+  refine ⟨(f1.prod (f2.prod hq)).comp (h := fun p : ℝ × ℝ × ℝ => (p.1 - p.2.1) + p.2.2)
+    (by fun_prop), ?_⟩
+  rw [intervalIntegral.integral_add ((f1.intervalIntegrable hT).sub (f2.intervalIntegrable hT))
+    (hq.intervalIntegrable hT), hI, intervalIntegral.integral_sub (f1.intervalIntegrable hT)
+    (f2.intervalIntegrable hT)]
+  rfl
+
+variable [NormedSpace ℝ F] {L : ℝ → E × F →L[ℝ] ℝ}
+
+/-- The pointwise step of Mangasarian's theorem with the variational inequality in `y`. -/
+theorem piecewise_mangasarian_pointwise {t : ℝ}
+    (hH : HasFDerivAt (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2)) (L t)
+      (xh t, yh t)) (hy : ∀ v ∈ Y t, L t (0, v - yh t) ≤ 0)
+    (hx : ∀ u : E, L t (u, 0) = -inner ℝ (lam' t) u)
+    (hconc : ConcaveOn ℝ (univ ×ˢ Y t)
+      (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2))) (hyh : yh t ∈ Y t) {u : E}
+    {v : F} (hv : v ∈ Y t) :
+    (f t u v + inner ℝ (lam t) (g t u v)) -
+        (f t (xh t) (yh t) + inner ℝ (lam t) (g t (xh t) (yh t))) +
+        inner ℝ (lam' t) (u - xh t) ≤ 0 := by
+  have h := finiteHorizon_concave_le hconc (p := (xh t, yh t)) (q := (u, v))
+    ⟨mem_univ _, hyh⟩ ⟨mem_univ _, hv⟩ hH
+  have hs : ((u, v) : E × F) - (xh t, yh t) = (u - xh t, 0) + (0, v - yh t) := by simp
+  rw [hs, map_add, hx] at h
+  have := hy v hv
+  simp only at h
+  linarith
+
+/-- **Mangasarian with kinked states**, general terminal condition: under the first-order
+conditions off a finite set and joint concavity of `H(t, ·, ·, λ(t))` on `E × Y(t)`, every
+admissible pair with piecewise-continuous control satisfies
+`W(x, y) ≤ W(x̂, ŷ) − ⟪λ(t₁), x(t₁) − x̂(t₁)⟫`. -/
+theorem piecewise_mangasarian (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2) (hT : 0 ≤ T)
+    (hh : PiecewiseAdmissible g Y x0 T xh yh) (hlam : ContinuousOn lam (Icc 0 T))
+    (hlam' : PiecewiseCont lam' 0 T) {S : Finset ℝ}
+    (hd : ∀ t ∈ Ioo 0 T, t ∉ S → HasDerivAt lam (lam' t) t)
+    (hH : ∀ t ∈ Ioo 0 T, t ∉ S → HasFDerivAt
+      (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2)) (L t) (xh t, yh t))
+    (hLy : ∀ t ∈ Ioo 0 T, t ∉ S → ∀ v ∈ Y t, L t (0, v - yh t) ≤ 0)
+    (hLx : ∀ t ∈ Ioo 0 T, t ∉ S → ∀ u : E, L t (u, 0) = -inner ℝ (lam' t) u)
+    (hconc : ∀ t ∈ Ioo 0 T, ConcaveOn ℝ (univ ×ˢ Y t)
+      (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2)))
+    (hxy : PiecewiseAdmissible g Y x0 T x y) :
+    finiteHorizon_W f T x y ≤ finiteHorizon_W f T xh yh - inner ℝ (lam T) (x T - xh T) := by
+  obtain ⟨hr, hI⟩ := piecewise_sufficiency_identity hf hg hT hh hxy hlam hlam' ⟨S, hd⟩
+  have := piecewise_integral_nonpos hT hr (S := S) fun t ht hts =>
+    piecewise_mangasarian_pointwise (hH t ht hts) (hLy t ht hts) (hLx t ht hts) (hconc t ht)
+      (hh.mem t (Ioo_subset_Icc_self ht)) (hxy.mem t (Ioo_subset_Icc_self ht))
+  linarith
+
+/-- **Uniqueness in Mangasarian's theorem with kinks**: if `H(t, ·, ·, λ(t))` is strictly concave
+and `W(x, y) ≥ W(x̂, ŷ) − ⟪λ(t₁), x(t₁) − x̂(t₁)⟫`, then `x = x̂` on `[0, t₁]` and `y = ŷ` off a
+finite set. (The values of a control at finitely many times are irrelevant, so this is the
+strongest possible form of the book's uniqueness.) -/
+theorem piecewise_mangasarian_unique (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2) (hT : 0 < T)
+    (hh : PiecewiseAdmissible g Y x0 T xh yh) (hlam : ContinuousOn lam (Icc 0 T))
+    (hlam' : PiecewiseCont lam' 0 T) {S : Finset ℝ}
+    (hd : ∀ t ∈ Ioo 0 T, t ∉ S → HasDerivAt lam (lam' t) t)
+    (hH : ∀ t ∈ Ioo 0 T, t ∉ S → HasFDerivAt
+      (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2)) (L t) (xh t, yh t))
+    (hLy : ∀ t ∈ Ioo 0 T, t ∉ S → ∀ v ∈ Y t, L t (0, v - yh t) ≤ 0)
+    (hLx : ∀ t ∈ Ioo 0 T, t ∉ S → ∀ u : E, L t (u, 0) = -inner ℝ (lam' t) u)
+    (hconc : ∀ t ∈ Ioo 0 T, StrictConcaveOn ℝ (univ ×ˢ Y t)
+      (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2)))
+    (hxy : PiecewiseAdmissible g Y x0 T x y)
+    (hge : finiteHorizon_W f T xh yh - inner ℝ (lam T) (x T - xh T) ≤ finiteHorizon_W f T x y) :
+    (∀ t ∈ Icc 0 T, x t = xh t) ∧
+      ∃ S' : Finset ℝ, ∀ t ∈ Ioo 0 T, t ∉ S' → y t = yh t := by
+  classical
+  obtain ⟨hr, hI⟩ := piecewise_sufficiency_identity hf hg hT.le hh hxy hlam hlam' ⟨S, hd⟩
+  obtain ⟨S1, hS1⟩ := hr.1
+  have key : ∀ t ∈ Ioo 0 T, t ∉ S ∪ S1 → x t = xh t ∧ y t = yh t := by
+    intro t ht hts
+    rw [Finset.notMem_union] at hts
+    have htI := Ioo_subset_Icc_self ht
+    have h0 := piecewise_eq_zero_of_integral hr (S := S) (fun s hs hsS =>
+      piecewise_mangasarian_pointwise (hH s hs hsS) (hLy s hs hsS) (hLx s hs hsS)
+        (hconc s hs).concaveOn (hh.mem s (Ioo_subset_Icc_self hs))
+        (hxy.mem s (Ioo_subset_Icc_self hs))) (by rw [hI]; linarith) ht (hS1 t ht hts.2)
+    by_contra hne
+    have hne' : ((xh t, yh t) : E × F) ≠ (x t, y t) := fun h => hne
+      ⟨(congrArg Prod.fst h).symm, (congrArg Prod.snd h).symm⟩
+    have h := finiteHorizon_strictConcave_lt (hconc t ht) (p := (xh t, yh t)) (q := (x t, y t))
+      ⟨mem_univ _, hh.mem t htI⟩ ⟨mem_univ _, hxy.mem t htI⟩ hne' (hH t ht hts.1)
+    have hs : ((x t, y t) : E × F) - (xh t, yh t) = (x t - xh t, 0) + (0, y t - yh t) := by simp
+    rw [hs, map_add, hLx t ht hts.1] at h
+    have := hLy t ht hts.1 _ (hxy.mem t htI)
+    simp only at h
+    linarith
+  refine ⟨?_, S ∪ S1, fun t ht hts => (key t ht hts).2⟩
+  have hden : Dense (((S ∪ S1 : Finset ℝ) : Set ℝ)ᶜ) :=
+    (Finset.finite_toSet _).countable.dense_compl ℝ
+  have hdense : Icc 0 T ⊆ closure (Ioo 0 T ∩ ((S ∪ S1 : Finset ℝ) : Set ℝ)ᶜ) := by
+    rw [← closure_Ioo hT.ne]
+    exact closure_minimal (hden.open_subset_closure_inter isOpen_Ioo) isClosed_closure
+  have hsub : Ioo 0 T ∩ ((S ∪ S1 : Finset ℝ) : Set ℝ)ᶜ ⊆ Icc 0 T :=
+    inter_subset_left.trans Ioo_subset_Icc_self
+  exact fun t ht => Set.EqOn.of_subset_closure (fun s hs => (key s hs.1 (by simpa using hs.2)).1)
+    hxy.cont hh.cont hsub hdense ht
+
+/-- **Theorem 7.7 with kinked states** (Acemoglu, Mangasarian's Sufficient Conditions, vector
+form, fixed terminal state, MS pp. 272–273). -/
+theorem theorem_7_7_piecewise (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2) (hT : 0 ≤ T)
+    (hh : PiecewiseAdmissible g Y x0 T xh yh) (hlam : ContinuousOn lam (Icc 0 T))
+    (hlam' : PiecewiseCont lam' 0 T) {S : Finset ℝ}
+    (hd : ∀ t ∈ Ioo 0 T, t ∉ S → HasDerivAt lam (lam' t) t)
+    (hH : ∀ t ∈ Ioo 0 T, t ∉ S → HasFDerivAt
+      (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2)) (L t) (xh t, yh t))
+    (hLy : ∀ t ∈ Ioo 0 T, t ∉ S → ∀ v ∈ Y t, L t (0, v - yh t) ≤ 0)
+    (hLx : ∀ t ∈ Ioo 0 T, t ∉ S → ∀ u : E, L t (u, 0) = -inner ℝ (lam' t) u)
+    (hconc : ∀ t ∈ Ioo 0 T, ConcaveOn ℝ (univ ×ˢ Y t)
+      (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2)))
+    (hxy : PiecewiseAdmissible g Y x0 T x y) (hxT : x T = xh T) :
+    finiteHorizon_W f T x y ≤ finiteHorizon_W f T xh yh := by
+  have := piecewise_mangasarian hf hg hT hh hlam hlam' hd hH hLy hLx hconc hxy
+  rwa [hxT, sub_self, inner_zero_right, sub_zero] at this
+
+/-- **Theorem 7.4 with kinked states** (Mangasarian, free terminal state, `λ(t₁) = 0`, MS
+p. 269), for vector states. -/
+theorem theorem_7_4_piecewise (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2) (hT : 0 ≤ T)
+    (hh : PiecewiseAdmissible g Y x0 T xh yh) (hlam : ContinuousOn lam (Icc 0 T))
+    (hlam' : PiecewiseCont lam' 0 T) {S : Finset ℝ}
+    (hd : ∀ t ∈ Ioo 0 T, t ∉ S → HasDerivAt lam (lam' t) t) (hlamT : lam T = 0)
+    (hH : ∀ t ∈ Ioo 0 T, t ∉ S → HasFDerivAt
+      (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2)) (L t) (xh t, yh t))
+    (hLy : ∀ t ∈ Ioo 0 T, t ∉ S → ∀ v ∈ Y t, L t (0, v - yh t) ≤ 0)
+    (hLx : ∀ t ∈ Ioo 0 T, t ∉ S → ∀ u : E, L t (u, 0) = -inner ℝ (lam' t) u)
+    (hconc : ∀ t ∈ Ioo 0 T, ConcaveOn ℝ (univ ×ˢ Y t)
+      (fun p : E × F => f t p.1 p.2 + inner ℝ (lam t) (g t p.1 p.2)))
+    (hxy : PiecewiseAdmissible g Y x0 T x y) :
+    finiteHorizon_W f T x y ≤ finiteHorizon_W f T xh yh := by
+  have := piecewise_mangasarian hf hg hT hh hlam hlam' hd hH hLy hLx hconc hxy
+  rwa [hlamT, inner_zero_left, sub_zero] at this
+
+omit [NormedSpace ℝ F] in
+/-- **Arrow with kinked states**, general terminal condition (the corrected Theorems 7.5, 7.8):
+off a finite set, `M(t, ·)` is concave, bounds `H(t, ·, v, λ(t))` for `v ∈ Y(t)`, equals
+`H(t, x̂, ŷ, λ)` at `x̂(t)`, and `λ̇ = −D_x H`. -/
+theorem piecewise_arrow (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2) (hT : 0 ≤ T)
+    (hh : PiecewiseAdmissible g Y x0 T xh yh) (hlam : ContinuousOn lam (Icc 0 T))
+    (hlam' : PiecewiseCont lam' 0 T) {S : Finset ℝ}
+    (hd : ∀ t ∈ Ioo 0 T, t ∉ S → HasDerivAt lam (lam' t) t) {M : ℝ → E → ℝ}
+    {Lx : ℝ → E →L[ℝ] ℝ} (hH : ∀ t ∈ Ioo 0 T, t ∉ S → HasFDerivAt
+      (fun u : E => f t u (yh t) + inner ℝ (lam t) (g t u (yh t))) (Lx t) (xh t))
+    (hLx : ∀ t ∈ Ioo 0 T, t ∉ S → ∀ u : E, Lx t u = -inner ℝ (lam' t) u)
+    (hM : ∀ t ∈ Ioo 0 T, t ∉ S → ∀ u, ∀ v ∈ Y t,
+      f t u v + inner ℝ (lam t) (g t u v) ≤ M t u)
+    (hmax : ∀ t ∈ Ioo 0 T, t ∉ S →
+      M t (xh t) = f t (xh t) (yh t) + inner ℝ (lam t) (g t (xh t) (yh t)))
+    (hMconc : ∀ t ∈ Ioo 0 T, t ∉ S → ConcaveOn ℝ univ (M t))
+    (hxy : PiecewiseAdmissible g Y x0 T x y) :
+    finiteHorizon_W f T x y ≤ finiteHorizon_W f T xh yh - inner ℝ (lam T) (x T - xh T) := by
+  obtain ⟨hr, hI⟩ := piecewise_sufficiency_identity hf hg hT hh hxy hlam hlam' ⟨S, hd⟩
+  have := piecewise_integral_nonpos hT hr (S := S) fun t ht hts => by
+    have h1 := finiteHorizon_envelope (hMconc t ht hts)
+      (fun u => hM t ht hts u _ (hh.mem t (Ioo_subset_Icc_self ht))) (hmax t ht hts)
+      (hH t ht hts) (x t)
+    have h2 := hM t ht hts (x t) _ (hxy.mem t (Ioo_subset_Icc_self ht))
+    rw [hLx t ht hts, hmax t ht hts] at h1
+    linarith
+  linarith
+
+omit [NormedSpace ℝ F] in
+/-- **Theorem 7.8 with kinked states** (Acemoglu, Arrow's Sufficient Conditions, corrected with
+the maximum condition; fixed terminal state, vector states, MS p. 273). -/
+theorem theorem_7_8_piecewise (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2) (hT : 0 ≤ T)
+    (hh : PiecewiseAdmissible g Y x0 T xh yh) (hlam : ContinuousOn lam (Icc 0 T))
+    (hlam' : PiecewiseCont lam' 0 T) {S : Finset ℝ}
+    (hd : ∀ t ∈ Ioo 0 T, t ∉ S → HasDerivAt lam (lam' t) t) {M : ℝ → E → ℝ}
+    {Lx : ℝ → E →L[ℝ] ℝ} (hH : ∀ t ∈ Ioo 0 T, t ∉ S → HasFDerivAt
+      (fun u : E => f t u (yh t) + inner ℝ (lam t) (g t u (yh t))) (Lx t) (xh t))
+    (hLx : ∀ t ∈ Ioo 0 T, t ∉ S → ∀ u : E, Lx t u = -inner ℝ (lam' t) u)
+    (hM : ∀ t ∈ Ioo 0 T, t ∉ S → ∀ u, ∀ v ∈ Y t,
+      f t u v + inner ℝ (lam t) (g t u v) ≤ M t u)
+    (hmax : ∀ t ∈ Ioo 0 T, t ∉ S →
+      M t (xh t) = f t (xh t) (yh t) + inner ℝ (lam t) (g t (xh t) (yh t)))
+    (hMconc : ∀ t ∈ Ioo 0 T, t ∉ S → ConcaveOn ℝ univ (M t))
+    (hxy : PiecewiseAdmissible g Y x0 T x y) (hxT : x T = xh T) :
+    finiteHorizon_W f T x y ≤ finiteHorizon_W f T xh yh := by
+  have := piecewise_arrow hf hg hT hh hlam hlam' hd hH hLx hM hmax hMconc hxy
+  rwa [hxT, sub_self, inner_zero_right, sub_zero] at this
+
+omit [NormedSpace ℝ F] in
+/-- **Theorem 7.5 with kinked states** (Arrow, corrected with the maximum condition; free terminal
+state, `λ(t₁) = 0`, MS p. 270), for vector states. -/
+theorem theorem_7_5_piecewise (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2) (hT : 0 ≤ T)
+    (hh : PiecewiseAdmissible g Y x0 T xh yh) (hlam : ContinuousOn lam (Icc 0 T))
+    (hlam' : PiecewiseCont lam' 0 T) {S : Finset ℝ}
+    (hd : ∀ t ∈ Ioo 0 T, t ∉ S → HasDerivAt lam (lam' t) t) (hlamT : lam T = 0)
+    {M : ℝ → E → ℝ} {Lx : ℝ → E →L[ℝ] ℝ} (hH : ∀ t ∈ Ioo 0 T, t ∉ S → HasFDerivAt
+      (fun u : E => f t u (yh t) + inner ℝ (lam t) (g t u (yh t))) (Lx t) (xh t))
+    (hLx : ∀ t ∈ Ioo 0 T, t ∉ S → ∀ u : E, Lx t u = -inner ℝ (lam' t) u)
+    (hM : ∀ t ∈ Ioo 0 T, t ∉ S → ∀ u, ∀ v ∈ Y t,
+      f t u v + inner ℝ (lam t) (g t u v) ≤ M t u)
+    (hmax : ∀ t ∈ Ioo 0 T, t ∉ S →
+      M t (xh t) = f t (xh t) (yh t) + inner ℝ (lam t) (g t (xh t) (yh t)))
+    (hMconc : ∀ t ∈ Ioo 0 T, t ∉ S → ConcaveOn ℝ univ (M t))
+    (hxy : PiecewiseAdmissible g Y x0 T x y) :
+    finiteHorizon_W f T x y ≤ finiteHorizon_W f T xh yh := by
+  have := piecewise_arrow hf hg hT hh hlam hlam' hd hH hLx hM hmax hMconc hxy
+  rwa [hlamT, inner_zero_left, sub_zero] at this
+
+end PiecewiseSufficiency
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Optimal controls that jump
+
+Instances for the piecewise-continuous versions of Acemoglu's Theorems 7.2, 7.6, 7.7 and 7.9
+(*Introduction to Modern Economic Growth*, MS pp. 265–276) whose optimal control is discontinuous.
+
+* Bang-bang problem, state in any finite-dimensional space `E`, `‖e‖ = 1`:
+  `max ∫₀² ⟪e, x⟫ dt`, `ẋ = y`, `‖y‖ ≤ 1`, `x(0) = x(2) = 0`. The optimum is `ŷ = e` on `[0, 1]`,
+  `ŷ = −e` on `(1, 2]` (`bangBang_optimal`, by Theorem 7.7 with kinks and `λ(t) = (1 − t)e`);
+  every optimal control jumps from `e` to `−e` at `t = 1` (`bangBang_jump`), so no continuous
+  control is optimal (`bangBang_no_continuous`). `bangBang_maxPrinciple` applies the vector
+  maximum principle and `bangBang_scalar` Theorem 7.2.
+* Infinite horizon, `y ∈ ℝ` unrestricted: `f = −(y² − 1)² − (x − |t − 1|)²`, `ẋ = y`, `x(0) = 1`,
+  `lim x ≥ 0`. The optimal control jumps from `−1` to `1` at `t = 1` (`jumpInf_optimal`), and
+  `jumpInf_maxPrinciple` applies Theorem 7.9.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory
+
+section BangBang
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- The bang-bang control: `e` up to time `1`, `−e` afterwards. -/
+noncomputable def bangBangY (e : E) (t : ℝ) : E := if t ≤ 1 then e else -e
+
+/-- The state of the bang-bang control: `min(t, 2 − t) e`. -/
+noncomputable def bangBangX (e : E) (t : ℝ) : E := min t (2 - t) • e
+
+/-- The bang-bang pair is admissible for `ẋ = y`, `‖y‖ ≤ 1`, `x(0) = 0` on `[0, 2]`. -/
+theorem bangBang_admissible {e : E} (he : ‖e‖ = 1) :
+    PiecewiseAdmissible (fun _ _ y => y) (fun _ => Metric.closedBall (0 : E) 1) 0 2
+      (bangBangX e) (bangBangY e) := by
+  refine ⟨?_, fun t _ => ?_, by simp [bangBangX], ?_, {1}, fun t _ hts => ?_⟩
+  · exact PiecewiseCont.glue (piecewiseCont_of_continuousOn (b := 1) continuousOn_const)
+      (piecewiseCont_of_continuousOn continuousOn_const)
+  · rw [mem_closedBall_zero_iff, bangBangY]
+    split_ifs <;> simp [he]
+  · have : Continuous (bangBangX e) := by unfold bangBangX; fun_prop
+    exact this.continuousOn
+  · have ht1 : t ≠ 1 := by simpa using hts
+    rcases lt_or_gt_of_ne ht1 with h | h
+    · rw [bangBangY, ite_eq_left h.le]
+      have hd : HasDerivAt (fun s : ℝ => s • e) ((1 : ℝ) • e) t := (hasDerivAt_id t).smul_const e
+      rw [one_smul] at hd
+      refine hd.congr_of_eventuallyEq ?_
+      filter_upwards [Iio_mem_nhds h] with s hs
+      have hs : s < 1 := hs
+      rw [bangBangX, min_eq_left (by linarith)]
+    · rw [bangBangY, ite_eq_right (not_le.2 h)]
+      have hd : HasDerivAt (fun s : ℝ => (2 - s) • e) ((-1 : ℝ) • e) t :=
+        ((hasDerivAt_id t).const_sub 2).smul_const e
+      rw [neg_one_smul] at hd
+      refine hd.congr_of_eventuallyEq ?_
+      filter_upwards [Ioi_mem_nhds h] with s hs
+      have hs : 1 < s := hs
+      rw [bangBangX, min_eq_right (by linarith)]
+
+/-- The Hamiltonian gap of the bang-bang problem, `λ(t) = (1 − t) e`:
+`(1 − t)⟪e, v − ŷ(t)⟫ ≤ 0` for `‖v‖ ≤ 1`. -/
+theorem bangBang_gap {e : E} (he : ‖e‖ = 1) (t : ℝ) {v : E} (hv : ‖v‖ ≤ 1) :
+    (1 - t) * inner ℝ e (v - bangBangY e t) ≤ 0 := by
+  have h0 : |inner ℝ e v| ≤ 1 := (abs_real_inner_le_norm e v).trans (by rwa [he, one_mul])
+  have h1 := abs_le.1 h0
+  have h2 : inner ℝ e e = (1 : ℝ) := by rw [real_inner_self_eq_norm_sq, he, one_pow]
+  rw [bangBangY, inner_sub_right]
+  split_ifs with h
+  · rw [h2]
+    exact mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith [h1.2])
+  · rw [inner_neg_right, h2]
+    exact mul_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith [h1.1])
+
+/-- **The bang-bang pair is optimal** among all piecewise-continuous competitors with
+`x(2) = 0`, by Theorem 7.7 with kinked states. -/
+theorem bangBang_optimal {e : E} (he : ‖e‖ = 1) {x y : ℝ → E}
+    (hxy : PiecewiseAdmissible (fun _ _ y => y) (fun _ => Metric.closedBall (0 : E) 1) 0 2 x y)
+    (hx2 : x 2 = 0) :
+    finiteHorizon_W (fun _ x _ => inner ℝ e x) 2 x y ≤
+      finiteHorizon_W (fun _ x _ => inner ℝ e x) 2 (bangBangX e) (bangBangY e) := by
+  set L : ℝ → E × E →L[ℝ] ℝ := fun t => (innerSL ℝ e).comp (ContinuousLinearMap.fst ℝ E E) +
+    (innerSL ℝ ((1 - t) • e)).comp (ContinuousLinearMap.snd ℝ E E) with hL
+  have hfun : ∀ t, (fun p : E × E => inner ℝ e p.1 + inner ℝ ((1 - t) • e) p.2) = L t :=
+    fun t => by funext p; simp [hL, inner_smul_left]
+  refine theorem_7_7_piecewise (f := fun _ x _ => inner ℝ e x) (g := fun _ _ y => y)
+    (lam := fun t => (1 - t) • e) (lam' := fun _ => -e) (L := L) (S := ∅) (by fun_prop)
+    (by fun_prop) (by norm_num) (bangBang_admissible he) (by fun_prop)
+    (piecewiseCont_of_continuousOn continuousOn_const) (fun t _ _ => ?_) (fun t _ _ => ?_)
+    (fun t _ _ v hv => ?_) (fun t _ _ u => by simp [hL]) (fun t _ => ?_) hxy
+    (by rw [hx2]; simp [bangBangX])
+  · have h := ((hasDerivAt_id t).const_sub 1).smul_const e
+    rwa [neg_one_smul] at h
+  · rw [hfun t]
+    exact (L t).hasFDerivAt
+  · have := bangBang_gap he t (mem_closedBall_zero_iff.1 hv)
+    simpa [hL, inner_smul_left] using this
+  · rw [hfun t]
+    exact (L t).toLinearMap.concaveOn (convex_univ.prod (convex_closedBall _ _))
+
+/-- **Every optimal control jumps** from `e` to `−e` at `t = 1`. -/
+theorem bangBang_jump {e : E} (he : ‖e‖ = 1) {x y : ℝ → E}
+    (hxy : PiecewiseAdmissible (fun _ _ y => y) (fun _ => Metric.closedBall (0 : E) 1) 0 2 x y)
+    (hx2 : x 2 = 0) (hopt : finiteHorizon_W (fun _ x _ => inner ℝ e x) 2 (bangBangX e)
+      (bangBangY e) ≤ finiteHorizon_W (fun _ x _ => inner ℝ e x) 2 x y) :
+    Tendsto y (𝓝[<] 1) (𝓝 e) ∧ Tendsto y (𝓝[>] 1) (𝓝 (-e)) := by
+  classical
+  have hee : inner ℝ e e = (1 : ℝ) := by rw [real_inner_self_eq_norm_sq, he, one_pow]
+  obtain ⟨hr, hI⟩ := piecewise_sufficiency_identity (f := fun _ x _ => inner ℝ e x)
+    (g := fun _ _ y => y) (lam := fun t => (1 - t) • e) (lam' := fun _ => -e) (by fun_prop)
+    (by fun_prop) (by norm_num) (bangBang_admissible he) hxy (by fun_prop)
+    (piecewiseCont_of_continuousOn continuousOn_const) ⟨∅, fun t _ _ => by
+      have h := ((hasDerivAt_id t).const_sub 1).smul_const e
+      rwa [neg_one_smul] at h⟩
+  have hx2' : bangBangX e 2 = 0 := by simp [bangBangX]
+  rw [hx2, hx2', sub_self, inner_zero_right, add_zero] at hI
+  have hgap : ∀ t, (inner ℝ e (x t) + inner ℝ ((1 - t) • e) (y t)) -
+      (inner ℝ e (bangBangX e t) + inner ℝ ((1 - t) • e) (bangBangY e t)) +
+      inner ℝ (-e) (x t - bangBangX e t) = (1 - t) * inner ℝ e (y t - bangBangY e t) := by
+    intro t
+    simp only [inner_smul_left, inner_neg_left, inner_sub_right, RCLike.conj_to_real]
+    ring
+  simp only [hgap] at hr hI
+  obtain ⟨S, hS⟩ := hr.1
+  have key : ∀ t ∈ Ioo (0 : ℝ) 2, t ∉ S → t ≠ 1 → y t = bangBangY e t := by
+    intro t ht hts ht1
+    have hy1 : ∀ s ∈ Ioo (0 : ℝ) 2, ‖y s‖ ≤ 1 := fun s hs =>
+      mem_closedBall_zero_iff.1 (hxy.mem s (Ioo_subset_Icc_self hs))
+    have h0 := piecewise_eq_zero_of_integral hr (S := ∅)
+      (fun s hs _ => bangBang_gap he s (hy1 s hs)) (by rw [hI]; linarith) ht (hS t ht hts)
+    have h1 := (mul_eq_zero.1 h0).resolve_left (sub_ne_zero.2 (Ne.symm ht1))
+    have hsq : ‖y t - bangBangY e t‖ ^ 2 ≤ 0 := by
+      have hy2 : ‖y t‖ ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg _) (hy1 t ht)
+      rw [norm_sub_sq_real]
+      rw [inner_sub_right] at h1
+      unfold bangBangY at h1 ⊢
+      split_ifs at h1 ⊢ with h
+      · rw [hee] at h1
+        rw [real_inner_comm, he]; linarith
+      · rw [inner_neg_right, hee] at h1
+        rw [inner_neg_right, real_inner_comm, norm_neg, he]; linarith
+    have := pow_eq_zero_iff two_ne_zero |>.1 (le_antisymm hsq (sq_nonneg _))
+    exact sub_eq_zero.1 (norm_eq_zero.1 this)
+  have hSc : ∀ᶠ t in 𝓝[≠] (1 : ℝ), t ∈ Ioo (0 : ℝ) 2 ∧ t ∉ S ∧ t ≠ 1 := by
+    have h1 : ∀ᶠ t in 𝓝[≠] (1 : ℝ), t ∈ Ioo (0 : ℝ) 2 :=
+      mem_nhdsWithin_of_mem_nhds (Ioo_mem_nhds one_pos one_lt_two)
+    have h2 : ∀ᶠ t in 𝓝[≠] (1 : ℝ), t ∉ S := by
+      have h : ((S.erase 1 : Finset ℝ) : Set ℝ)ᶜ ∈ 𝓝 (1 : ℝ) :=
+        (Finset.finite_toSet _).isClosed.isOpen_compl.mem_nhds (by simp)
+      filter_upwards [mem_nhdsWithin_of_mem_nhds h, self_mem_nhdsWithin] with t ht ht1 htS
+      exact ht (Finset.mem_coe.2 (Finset.mem_erase.2 ⟨ht1, htS⟩))
+    filter_upwards [h1, h2, self_mem_nhdsWithin] with t a b c using ⟨a, b, c⟩
+  constructor
+  · refine tendsto_const_nhds.congr' ?_
+    filter_upwards [hSc.filter_mono (nhdsWithin_mono _ fun t (ht : t < 1) => ht.ne),
+      self_mem_nhdsWithin] with t ht ht1
+    have ht1 : t < 1 := ht1
+    rw [key t ht.1 ht.2.1 ht.2.2, bangBangY, ite_eq_left ht1.le]
+  · refine tendsto_const_nhds.congr' ?_
+    filter_upwards [hSc.filter_mono (nhdsWithin_mono _ fun t (ht : 1 < t) => ht.ne'),
+      self_mem_nhdsWithin] with t ht ht1
+    have ht1 : 1 < t := ht1
+    rw [key t ht.1 ht.2.1 ht.2.2, bangBangY, ite_eq_right (not_le.2 ht1)]
+
+/-- **No continuous control is optimal** in the bang-bang problem: every admissible pair with a
+continuous control does strictly worse, so theorems about continuous optimal controls do not
+apply to it. -/
+theorem bangBang_no_continuous {e : E} (he : ‖e‖ = 1) {x y : ℝ → E}
+    (hxy : PiecewiseAdmissible (fun _ _ y => y) (fun _ => Metric.closedBall (0 : E) 1) 0 2 x y)
+    (hx2 : x 2 = 0) (hy : ContinuousOn y (Icc 0 2)) :
+    finiteHorizon_W (fun _ x _ => inner ℝ e x) 2 x y <
+      finiteHorizon_W (fun _ x _ => inner ℝ e x) 2 (bangBangX e) (bangBangY e) := by
+  by_contra hcon
+  obtain ⟨hl, hr⟩ := bangBang_jump he hxy hx2 (not_lt.1 hcon)
+  have hc : Tendsto y (𝓝 1) (𝓝 (y 1)) := hy.continuousAt (Icc_mem_nhds one_pos one_lt_two)
+  have h1 := tendsto_nhds_unique hl (hc.mono_left nhdsWithin_le_nhds)
+  have h2 := tendsto_nhds_unique hr (hc.mono_left nhdsWithin_le_nhds)
+  have h3 : inner ℝ e e = -inner ℝ e e := by
+    conv_lhs => rw [h1.trans h2.symm, inner_neg_left]
+    rw [← h1.trans h2.symm]
+  rw [real_inner_self_eq_norm_sq, he] at h3
+  norm_num at h3
+
+/-- The vector maximum principle (Theorem 7.6 corrected, piecewise-continuous controls) applied
+to the bang-bang problem: its hypotheses hold with an optimal control that jumps. -/
+theorem bangBang_maxPrinciple [FiniteDimensional ℝ E] {e : E} (he : ‖e‖ = 1) :
+    ∃ (lam0 : ℝ) (lam : ℝ → E), (lam0 = 0 ∨ lam0 = 1) ∧ (lam0 ≠ 0 ∨ lam 2 ≠ 0) ∧
+      PiecewiseMaxPrinciple (fun _ x _ => inner ℝ e x) (fun _ _ y => y) (fun _ _ _ => innerSL ℝ e)
+        (fun _ _ _ => 0) (fun _ => Metric.closedBall (0 : E) 1) 2 (bangBangX e) (bangBangY e)
+        lam0 lam := by
+  have : ProperSpace E := FiniteDimensional.proper ℝ E
+  obtain ⟨lam0, lam, h01, hnt, -, hP⟩ := piecewise_maxPrinciple
+    (f := fun _ x _ => inner ℝ e x) (g := fun _ _ y => y)
+    (fx := fun _ _ _ => innerSL ℝ e) (gx := fun _ _ _ => 0) (by fun_prop) (by fun_prop)
+    (fun _ x _ => (innerSL ℝ e).hasFDerivAt) (fun _ x y => hasFDerivAt_const y x)
+    continuous_const continuous_const (by norm_num) (ContinuousLinearMap.id ℝ E)
+    (bangBang_admissible he) fun x y hxy hC => bangBang_optimal he hxy (by
+      have hC : x 2 = bangBangX e 2 := hC
+      rw [hC]; simp [bangBangX])
+  exact ⟨lam0, lam, h01, hnt, hP⟩
+
+/-- Theorem 7.2 for piecewise-continuous controls applied to the scalar bang-bang problem
+`max ∫₀² x dt`, `ẋ = y ∈ [−1, 1]`, `x(0) = x(2) = 0`. -/
+theorem bangBang_scalar :
+    ∃ (lam0 : ℝ) (lam : ℝ → ℝ), (lam0 = 0 ∨ lam0 = 1) ∧ (lam0 ≠ 0 ∨ lam 2 ≠ 0) ∧
+      PiecewiseMaxPrincipleReal (fun _ x _ => x) (fun _ _ y => y) (fun _ _ _ => 1)
+        (fun _ _ _ => 0) (fun _ => Icc (-1) 1) 2 (bangBangX 1) (bangBangY 1) lam0 lam := by
+  have hball : Metric.closedBall (0 : ℝ) 1 = Icc (-1) 1 := by rw [Real.closedBall_eq_Icc]; simp
+  have had := bangBang_admissible (E := ℝ) (e := 1) (by simp)
+  rw [hball] at had
+  obtain ⟨lam0, lam, h01, hnt, hP, -⟩ := theorem_7_2_piecewise (f := fun _ x _ => x)
+    (g := fun _ _ y => y) (fx := fun _ _ _ => 1) (fy := fun _ _ _ => 0) (gx := fun _ _ _ => 0)
+    (gy := fun _ _ _ => 1) (x1 := 0)
+    ⟨fun _ x _ => hasDerivAt_id x, fun _ x y => hasDerivAt_const y x, by fun_prop, by fun_prop,
+      by fun_prop⟩
+    ⟨fun _ x y => hasDerivAt_const x y, fun _ _ y => hasDerivAt_id y, by fun_prop, by fun_prop,
+      by fun_prop⟩ (by norm_num) had (by simp [bangBangX]) fun x y hxy hx => by
+      rw [← hball] at hxy
+      simpa [finiteHorizon_inner_real] using bangBang_optimal (e := (1 : ℝ)) (by simp) hxy hx
+  exact ⟨lam0, lam, h01, hnt, hP⟩
+
+end BangBang
+
+section JumpInfinite
+
+/-- The control `−1` before `t = 1` and `1` from then on. -/
+noncomputable def jumpInfY (t : ℝ) : ℝ := if t ≤ 1 then -1 else 1
+
+/-- The payoff `−(y² − 1)² − (x − |t − 1|)²`. -/
+noncomputable def jumpInfF (t x y : ℝ) : ℝ := -(y ^ 2 - 1) ^ 2 - (x - |t - 1|) ^ 2
+
+/-- `x = |t − 1|` with a control that jumps from `−1` to `1` is optimal on `[0, ∞)`, among all
+controls `y(t) ∈ ℝ` with integrable payoff. -/
+theorem jumpInf_optimal :
+    InfHorizonOptimal jumpInfF (fun _ _ y => y) 0 1 0 (fun t => |t - 1|) jumpInfY := by
+  have h0 : ∀ t : ℝ, jumpInfF t |t - 1| (jumpInfY t) = 0 := fun t => by
+    unfold jumpInfF jumpInfY
+    split_ifs <;> norm_num
+  have hlim0 : Tendsto (fun T => ∫ t in (0 : ℝ)..T, jumpInfF t |t - 1| (jumpInfY t)) atTop
+      (𝓝 0) := by simp [h0]
+  have hmono : AntitoneOn (fun t => -jumpInfY t) univ := by
+    intro a _ b _ hab
+    simp only [jumpInfY]
+    split_ifs <;> linarith
+  refine ⟨⟨by norm_num, by fun_prop, ⟨{1}, countable_singleton 1, fun t _ hts => ?_⟩,
+    fun ε hε => Eventually.of_forall fun t => ?_, fun T => ?_, fun T => ?_, 0, hlim0⟩,
+    fun x y hxy => ?_⟩
+  · have ht1 : t ≠ 1 := hts
+    unfold jumpInfY
+    rcases lt_or_gt_of_ne ht1 with h | h
+    · rw [ite_eq_left h.le]
+      refine (((hasDerivAt_id t).const_sub 1)).congr_of_eventuallyEq ?_
+      filter_upwards [Iio_mem_nhds h] with s hs
+      have hs : s < 1 := hs
+      rw [abs_of_neg (by linarith)]; simp
+    · rw [ite_eq_right (not_le.2 h)]
+      refine (((hasDerivAt_id t).sub_const 1)).congr_of_eventuallyEq ?_
+      filter_upwards [Ioi_mem_nhds h] with s hs
+      have hs : 1 < s := hs
+      rw [abs_of_pos (by linarith)]; simp
+  · have := abs_nonneg (t - 1)
+    linarith
+  · simp [h0]
+  · have h := (hmono.mono (subset_univ _)).intervalIntegrable (μ := volume) (a := 0) (b := T)
+    simpa only [Pi.neg_def, neg_neg] using h.neg
+  · obtain ⟨W, hW⟩ := hxy.conv
+    rw [infHorizonPayoff_eq_of_tendsto hW, infHorizonPayoff_eq_of_tendsto hlim0]
+    refine le_of_tendsto hW ?_
+    filter_upwards [eventually_ge_atTop 0] with T hT
+    rw [← neg_nonneg, ← intervalIntegral.integral_neg]
+    refine intervalIntegral.integral_nonneg hT fun t _ => ?_
+    unfold jumpInfF
+    nlinarith [sq_nonneg (y t ^ 2 - 1), sq_nonneg (x t - |t - 1|)]
+
+/-- Theorem 7.9 for piecewise-continuous controls applied to an optimal control that jumps. -/
+theorem jumpInf_maxPrinciple :
+    ¬ ContinuousAt jumpInfY 1 ∧ ∃ (lam0 : ℝ) (lam : ℝ → ℝ), (lam0 = 0 ∨ lam0 = 1) ∧
+      (lam0 ≠ 0 ∨ lam 0 ≠ 0) ∧ ContinuousOn lam (Ici 0) ∧
+      ∀ t r, (0 ≤ t ∧ Tendsto jumpInfY (𝓝[>] t) (𝓝 r)) ∨
+        (0 < t ∧ Tendsto jumpInfY (𝓝[<] t) (𝓝 r)) →
+        ∀ v, lam0 * jumpInfF t |t - 1| v + lam t * v ≤
+          lam0 * jumpInfF t |t - 1| r + lam t * r := by
+  refine ⟨fun hc => ?_, ?_⟩
+  · have h1 : Tendsto jumpInfY (𝓝[>] 1) (𝓝 1) := by
+      refine tendsto_const_nhds.congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with t ht
+      rw [jumpInfY, ite_eq_right (not_le.2 ht)]
+    have h2 := tendsto_nhds_unique h1 (hc.tendsto.mono_left nhdsWithin_le_nhds)
+    norm_num [jumpInfY] at h2
+  have hpc : ∀ T, PiecewiseCont jumpInfY 0 T := fun T =>
+    (PiecewiseCont.glue (c := 1) (b := max 1 T)
+      (piecewiseCont_of_continuousOn (b := 1) continuousOn_const)
+      (piecewiseCont_of_continuousOn continuousOn_const)).mono le_rfl (le_max_right _ _)
+  obtain ⟨lam0, lam, h01, hnt, hc, -, hm⟩ := theorem_7_9_piecewise_real (f := jumpInfF)
+    (g := fun _ _ y => y) (fx := fun t x _ => -(2 * (x - |t - 1|)))
+    (fy := fun _ _ y => -(2 * (y ^ 2 - 1) * (2 * y))) (gx := fun _ _ _ => 0)
+    (gy := fun _ _ _ => 1)
+    ⟨fun t x y => by
+      have h := (((hasDerivAt_id x).sub_const |t - 1|).pow 2).const_sub (-(y ^ 2 - 1) ^ 2)
+      simpa [jumpInfF] using h, fun t x y => by
+      have h := (((((hasDerivAt_id y).pow 2).sub_const 1).pow 2).neg).sub_const
+        ((x - |t - 1|) ^ 2)
+      simpa [jumpInfF] using h, by unfold jumpInfF; fun_prop, by fun_prop, by fun_prop⟩
+    ⟨fun _ x y => hasDerivAt_const x y, fun _ _ y => hasDerivAt_id y, by fun_prop, by fun_prop,
+      by fun_prop⟩ jumpInf_optimal hpc
+  exact ⟨lam0, lam, h01, hnt, hc, fun t r h => (hm t r h).1⟩
+
+end JumpInfinite
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Continuous and piecewise-continuous competitors
+
+How optimality among *continuous* controls (the hypothesis of the earlier modules) relates to
+optimality among *piecewise-continuous* controls (Acemoglu, *Introduction to Modern Economic
+Growth*, MS p. 260).
+
+* `piecewise_approx_continuous`: a piecewise-continuous control with values in a convex set is the
+  limit, off a finite set, of continuous controls with values in the same set and the same bound.
+* `continuous_approx_admissible`: for a constant convex control set and a free terminal state,
+  every admissible pair is the limit of admissible pairs with continuous controls, in payoff and
+  in terminal state.
+* `piecewise_optimal_of_continuous`: so a pair that is optimal among continuous controls is
+  optimal among piecewise-continuous ones, and `theorem_7_3_piecewise_of_continuous` is the
+  Maximum Principle under the weaker hypothesis.
+* `fixedEndpoint_continuous_not_piecewise`: with a FIXED terminal state this fails, even for
+  `Y = ℝ` and polynomial `f, g`: `max ∫₀¹ (2t − 1) y dt`, `ẋ = (y² − 1)²`, `x(0) = x(1) = 0`.
+  Continuous feasible controls are `±1`, with payoff `0`; the control that jumps from `−1` to `1`
+  at `t = 1/2` earns `1/2`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Set Filter Topology MeasureTheory
+
+section ApproxContinuous
+
+/-- **Approximation by continuous controls**: `y` piecewise continuous on `[0, T]` with values in a
+convex set `K` there. There are continuous `u n : ℝ → F` with values in `K` that agree with `y`
+eventually at each point of `[0, T]` off a finite set. -/
+theorem piecewise_approx_continuous {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {K : Set F} (hK : Convex ℝ K) {T : ℝ} (hT : 0 ≤ T) {y : ℝ → F} (hy : PiecewiseCont y 0 T)
+    (hyK : ∀ t ∈ Icc 0 T, y t ∈ K) :
+    ∃ u : ℕ → ℝ → F, (∀ n, Continuous (u n)) ∧ (∀ n t, u n t ∈ K) ∧
+      ∃ S : Finset ℝ, ∀ t ∈ Icc 0 T, t ∉ S → ∀ᶠ n in atTop, u n t = y t := by
+  classical
+  obtain ⟨S0, hS0⟩ := hy.1
+  set S : Finset ℝ := insert 0 (insert T S0) with hS
+  have hSne : (S : Set ℝ).Nonempty := ⟨0, by simp [hS]⟩
+  have hScl : IsClosed (S : Set ℝ) := S.finite_toSet.isClosed
+  set d : ℝ → ℝ := fun t => Metric.infDist t (S : Set ℝ) with hd
+  have hdc : Continuous d := Metric.continuous_infDist_pt _
+  have hd0 : ∀ t, 0 ≤ d t := fun t => Metric.infDist_nonneg
+  have hdS : ∀ t, t ∉ S → 0 < d t := fun t ht =>
+    (hScl.notMem_iff_infDist_pos hSne).1 fun h => ht (Finset.mem_coe.1 h)
+  have hdS0 : ∀ t ∈ S, d t = 0 := fun t ht => Metric.infDist_zero_of_mem (Finset.mem_coe.2 ht)
+  -- `y` frozen outside `[0, T]`
+  set z : ℝ → F := fun t => y (projIcc 0 T hT t) with hz
+  have hzK : ∀ t, z t ∈ K := fun t => hyK _ (projIcc 0 T hT t).2
+  have hzy : ∀ t ∈ Icc 0 T, z t = y t := fun t ht => by simp only [hz, projIcc_of_mem hT ht]
+  have hzc : ∀ t, t ∉ S → ContinuousAt z t := by
+    intro t ht
+    simp only [hS, Finset.mem_insert, not_or] at ht
+    rcases lt_or_gt_of_ne ht.1 with h | h
+    · refine (continuousAt_const (y := y 0)).congr ?_
+      filter_upwards [Iio_mem_nhds h] with s hs
+      simp only [hz, projIcc_of_le_left hT (le_of_lt hs)]
+    · rcases lt_or_gt_of_ne ht.2.1 with h' | h'
+      · refine (hS0 t ⟨h, h'⟩ ht.2.2).congr ?_
+        filter_upwards [Ioo_mem_nhds h h'] with s hs using (hzy s (Ioo_subset_Icc_self hs)).symm
+      · refine (continuousAt_const (y := y T)).congr ?_
+        filter_upwards [Ioi_mem_nhds h'] with s hs
+        simp only [hz, projIcc_of_right_le hT (le_of_lt hs)]
+  -- the cut-off: `0` near `S`, `1` where `d ≥ 2/(n+1)`
+  set φ : ℕ → ℝ → ℝ := fun n t => min 1 (max 0 ((n + 1) * d t - 1)) with hφ
+  have hφc : ∀ n, Continuous (φ n) := fun n => by simp only [hφ]; fun_prop
+  have hφ01 : ∀ n t, 0 ≤ φ n t ∧ φ n t ≤ 1 := fun n t =>
+    ⟨le_min zero_le_one (le_max_left _ _), min_le_left _ _⟩
+  refine ⟨fun n t => φ n t • z t + (1 - φ n t) • z 0, fun n => ?_, fun n t => ?_, S,
+    fun t ht hts => ?_⟩
+  · refine continuous_iff_continuousAt.2 fun t => ?_
+    by_cases ht : t ∈ S
+    · refine (continuousAt_const (y := z 0)).congr ?_
+      have h1 : ∀ᶠ s in 𝓝 t, (n + 1 : ℝ) * d s - 1 < 0 := by
+        have hc : ContinuousAt (fun s => (n + 1 : ℝ) * d s - 1) t := by fun_prop
+        refine hc.eventually_lt continuousAt_const ?_
+        rw [hdS0 t ht]; norm_num
+      filter_upwards [h1] with s hs
+      have : φ n s = 0 := by simp only [hφ]; rw [max_eq_left hs.le, min_eq_right zero_le_one]
+      rw [this, zero_smul, sub_zero, one_smul, zero_add]
+    · exact ((hφc n).continuousAt.smul (hzc t ht)).add
+        ((continuousAt_const.sub (hφc n).continuousAt).smul continuousAt_const)
+  · exact hK (hzK t) (hzK 0) (hφ01 n t).1 (by linarith [(hφ01 n t).2]) (by ring)
+  · obtain ⟨N, hN⟩ := exists_nat_gt (2 / d t)
+    filter_upwards [eventually_ge_atTop N] with n hn
+    have hdt := hdS t hts
+    have h1 : 2 ≤ (n + 1 : ℝ) * d t := by
+      have h2 : (N : ℝ) ≤ n := Nat.cast_le.2 hn
+      rw [div_lt_iff₀ hdt] at hN
+      nlinarith
+    have : φ n t = 1 := by
+      simp only [hφ]; rw [max_eq_right (by linarith), min_eq_left (by linarith)]
+    rw [this, one_smul, sub_self, zero_smul, add_zero, hzy t ht]
+
+/-- A solution of the integral equation for a continuous control is differentiable on all of
+`[0, T]` (one-sided at the ends): the admissibility notion of the earlier modules. -/
+theorem finiteHorizon_admissible_of_solves {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] [NormedAddCommGroup F] {g : ℝ → E → F → E}
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2) {Y : ℝ → Set F} {x0 : E} {T : ℝ}
+    (hT : 0 ≤ T) {x : ℝ → E} {u : ℝ → F} (hx : PiecewiseSolves g x0 T x u) (hu : Continuous u)
+    (huY : ∀ t ∈ Icc 0 T, u t ∈ Y t) : finiteHorizon_Admissible g Y x0 T x u := by
+  have hq : ContinuousOn (fun t => g t (x t) (u t)) (Icc 0 T) :=
+    hg.comp_continuousOn (continuousOn_id.prodMk (hx.1.prodMk hu.continuousOn))
+  set Q : ℝ → E := IccExtend hT ((Icc 0 T).domRestrict fun t => g t (x t) (u t)) with hQ
+  have hQc : Continuous Q := (continuousOn_iff_continuous_domRestrict.1 hq).Icc_extend'
+  have hQe : ∀ t ∈ Icc 0 T, Q t = g t (x t) (u t) := fun t ht => by
+    rw [hQ, IccExtend_of_mem hT _ ht]; rfl
+  have hxQ : ∀ t ∈ Icc 0 T, x t = x0 + ∫ s in (0 : ℝ)..t, Q s := fun t ht => by
+    rw [hx.2 t ht]
+    congr 1
+    refine intervalIntegral.integral_congr fun s hs => ?_
+    rw [uIcc_of_le ht.1] at hs
+    exact (hQe s ⟨hs.1, hs.2.trans ht.2⟩).symm
+  refine ⟨by simpa using hx.2 0 ⟨le_rfl, hT⟩, fun t ht => ?_, huY⟩
+  have hd := (hQc.integral_hasStrictDerivAt 0 t).hasDerivAt.const_add x0
+  rw [hQe t ht] at hd
+  exact hd.hasDerivWithinAt.congr hxQ (hxQ t ht)
+
+variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [NormedAddCommGroup F] [NormedSpace ℝ F] [ProperSpace F] {f : ℝ → E → F → ℝ}
+  {g : ℝ → E → F → E} {fx : ℝ → E → F → E →L[ℝ] ℝ} {gx : ℝ → E → F → E →L[ℝ] E} {Y : Set F}
+  {T : ℝ} {x0 : E}
+
+/-- **Density of continuous controls** (constant convex control set, free terminal state): an
+admissible pair is a limit of admissible pairs with continuous controls, in payoff and in
+terminal state. -/
+theorem continuous_approx_admissible
+    (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2)
+    (hfx : ∀ t x y, HasFDerivAt (fun x => f t x y) (fx t x y) x)
+    (hgx : ∀ t x y, HasFDerivAt (fun x => g t x y) (gx t x y) x)
+    (hfxc : Continuous fun p : ℝ × E × F => fx p.1 p.2.1 p.2.2)
+    (hgxc : Continuous fun p : ℝ × E × F => gx p.1 p.2.1 p.2.2) (hT : 0 ≤ T) (hY : Convex ℝ Y)
+    {x : ℝ → E} {y : ℝ → F} (hxy : PiecewiseAdmissible g (fun _ => Y) x0 T x y) :
+    ∃ (X : ℕ → ℝ → E) (u : ℕ → ℝ → F), (∀ n, Continuous (u n)) ∧
+      (∀ᶠ n in atTop, finiteHorizon_Admissible g (fun _ => Y) x0 T (X n) (u n)) ∧
+      Tendsto (fun n => finiteHorizon_W f T (X n) (u n)) atTop (𝓝 (finiteHorizon_W f T x y)) ∧
+      Tendsto (fun n => X n T) atTop (𝓝 (x T)) := by
+  classical
+  have : ProperSpace E := FiniteDimensional.proper ℝ E
+  have : CompleteSpace E := FiniteDimensional.complete ℝ E
+  obtain ⟨R, hR, hyR⟩ := hxy.ctrl.bounded
+  obtain ⟨u, huc, huK, S, hS⟩ := piecewise_approx_continuous
+    (hY.inter (convex_closedBall (0 : F) R)) hT hxy.ctrl
+    fun t ht => ⟨hxy.mem t ht, mem_closedBall_zero_iff.2 (hyR t ht)⟩
+  have huR : ∀ n t, ‖u n t‖ ≤ R := fun n t => mem_closedBall_zero_iff.1 (huK n t).2
+  -- the payoff as an extra state
+  set G : ℝ → ℝ × E → F → ℝ × E := fun t z v => (f t z.2 v, g t z.2 v) with hG
+  set DG : ℝ → ℝ × E → F → (ℝ × E →L[ℝ] ℝ × E) := fun t z v =>
+    ((fx t z.2 v).comp (ContinuousLinearMap.snd ℝ ℝ E)).prod
+      ((gx t z.2 v).comp (ContinuousLinearMap.snd ℝ ℝ E)) with hDG
+  have hGc : Continuous fun p : ℝ × (ℝ × E) × F => G p.1 p.2.1 p.2.2 := by
+    have hm : Continuous fun p : ℝ × (ℝ × E) × F => (p.1, p.2.1.2, p.2.2) := by fun_prop
+    exact (hf.comp hm).prodMk (hg.comp hm)
+  have hD : ∀ t z v, HasFDerivAt (fun z => G t z v) (DG t z v) z := fun t z v =>
+    ((hfx t z.2 v).comp z hasFDerivAt_snd).prodMk ((hgx t z.2 v).comp z hasFDerivAt_snd)
+  have hDGc : Continuous fun p : ℝ × (ℝ × E) × F => DG p.1 p.2.1 p.2.2 := by
+    have hm : Continuous fun p : ℝ × (ℝ × E) × F => (p.1, p.2.1.2, p.2.2) := by fun_prop
+    have h1 : Continuous fun L : (E →L[ℝ] ℝ) × (E →L[ℝ] E) =>
+        (L.1.comp (ContinuousLinearMap.snd ℝ ℝ E)).prod
+          (L.2.comp (ContinuousLinearMap.snd ℝ ℝ E)) :=
+      (ContinuousLinearMap.prodₗᵢ ℝ).continuous.comp
+        ((continuous_fst.clm_comp continuous_const).prodMk
+          (continuous_snd.clm_comp continuous_const))
+    exact h1.comp ((hfxc.comp hm).prodMk (hgxc.comp hm))
+  have hsol := ((piecewiseAdmissible_iff_solves hg hT).1 hxy).2.2
+  have hfpc := piecewiseCont_field hf hxy.cont hxy.ctrl
+  set zh : ℝ → ℝ × E := fun t => (∫ s in (0 : ℝ)..t, f s (x s) (y s), x t) with hzh
+  have hzsol : PiecewiseSolves G (0, x0) T zh y :=
+    (piecewiseSolves_payoff_state hf hg hxy.ctrl).2
+      ⟨⟨(piecewise_continuousOn_integral hfpc hT).prodMk hxy.cont, fun t _ => rfl⟩, hsol⟩
+  obtain ⟨C, hC, η, hη, hnear⟩ := piecewise_state_near hGc hD hDGc hT hzsol hxy.ctrl R
+  set I : ℕ → ℝ := fun n => ∫ s in (0 : ℝ)..T, ‖G s (zh s) (u n s) - G s (zh s) (y s)‖ with hI
+  obtain ⟨B, -, hB, -⟩ := piecewise_tube hGc hD hDGc hzsol.1 R
+  have hzhc : ContinuousOn zh (Icc 0 T) := hzsol.1
+  have hI0 : Tendsto I atTop (𝓝 0) := by
+    have h0 : ∫ _ in (0 : ℝ)..T, (0 : ℝ) = 0 := by simp
+    rw [← h0]
+    refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ => B + B)
+      (Eventually.of_forall fun n => ?_) (Eventually.of_forall fun n => ?_) (by simp) ?_
+    · have h1 := piecewiseCont_field hGc hzhc
+        (piecewiseCont_of_continuousOn (huc n).continuousOn)
+      have h2 := piecewiseCont_field hGc hzhc hxy.ctrl
+      have h3 := ((h1.prod h2).comp (h := fun p : (ℝ × E) × (ℝ × E) => ‖p.1 - p.2‖)
+        (by fun_prop)).intervalIntegrable hT
+      rw [uIoc_of_le hT]
+      exact h3.1.aestronglyMeasurable
+    · refine Eventually.of_forall fun s hs => ?_
+      rw [uIoc_of_le hT] at hs
+      have hsI : s ∈ Icc 0 T := ⟨hs.1.le, hs.2⟩
+      rw [norm_norm]
+      exact (norm_sub_le _ _).trans (add_le_add
+        (hB s hsI (zh s) (u n s) (by simp) (huR n s)).1
+        (hB s hsI (zh s) (y s) (by simp) (hyR s hsI)).1)
+    · have hae : ∀ᵐ s ∂(volume : Measure ℝ), s ∉ S :=
+        compl_mem_ae_iff.2 (Finset.measure_zero _ _)
+      filter_upwards [hae] with s hsS hs
+      rw [uIoc_of_le hT] at hs
+      refine tendsto_const_nhds.congr' ?_
+      filter_upwards [hS s ⟨hs.1.le, hs.2⟩ hsS] with n hn
+      rw [hn, sub_self, norm_zero]
+  have hex : ∀ n, ∃ z : ℝ → ℝ × E, I n ≤ η →
+      PiecewiseSolves G (0, x0) T z (u n) ∧ ∀ t ∈ Icc 0 T, ‖z t - zh t‖ ≤ C * I n := by
+    intro n
+    by_cases h : I n ≤ η
+    · obtain ⟨z, hz⟩ := hnear (u n) (piecewiseCont_of_continuousOn (huc n).continuousOn)
+        (fun t _ => huR n t) h
+      exact ⟨z, fun _ => hz⟩
+    · exact ⟨zh, fun h' => absurd h' h⟩
+  choose z hz using hex
+  have hev : ∀ᶠ n in atTop, I n ≤ η := (hI0.eventually_lt_const hη).mono fun n hn => hn.le
+  have hzT : Tendsto (fun n => z n T) atTop (𝓝 (zh T)) := by
+    refine tendsto_iff_norm_sub_tendsto_zero.2 ?_
+    refine squeeze_zero' (Eventually.of_forall fun n => norm_nonneg _)
+      (hev.mono fun n hn => (hz n hn).2 T ⟨hT, le_rfl⟩) ?_
+    simpa using hI0.const_mul C
+  refine ⟨fun n t => (z n t).2, u, huc, ?_, ?_, (continuous_snd.tendsto _).comp hzT⟩
+  · filter_upwards [hev] with n hn
+    exact finiteHorizon_admissible_of_solves hg hT ((piecewiseSolves_payoff_state hf hg
+      (piecewiseCont_of_continuousOn (huc n).continuousOn)).1 (hz n hn).1).2 (huc n)
+      fun t _ => (huK n t).1
+  · have h1 : Tendsto (fun n => (z n T).1) atTop (𝓝 (finiteHorizon_W f T x y)) :=
+      (continuous_fst.tendsto _).comp hzT
+    refine h1.congr' ?_
+    filter_upwards [hev] with n hn
+    exact ((piecewiseSolves_payoff_state hf hg
+      (piecewiseCont_of_continuousOn (huc n).continuousOn)).1 (hz n hn).1).1.2 T ⟨hT, le_rfl⟩
+
+/-- **Optimal among continuous controls implies optimal among piecewise-continuous controls**, for
+a constant convex control set and a free terminal state. The reference value `W` is arbitrary: it
+bounds the payoff of every continuous competitor, hence of every piecewise-continuous one. -/
+theorem piecewise_optimal_of_continuous
+    (hf : Continuous fun p : ℝ × E × F => f p.1 p.2.1 p.2.2)
+    (hg : Continuous fun p : ℝ × E × F => g p.1 p.2.1 p.2.2)
+    (hfx : ∀ t x y, HasFDerivAt (fun x => f t x y) (fx t x y) x)
+    (hgx : ∀ t x y, HasFDerivAt (fun x => g t x y) (gx t x y) x)
+    (hfxc : Continuous fun p : ℝ × E × F => fx p.1 p.2.1 p.2.2)
+    (hgxc : Continuous fun p : ℝ × E × F => gx p.1 p.2.1 p.2.2) (hT : 0 ≤ T) (hY : Convex ℝ Y)
+    {W : ℝ} (hopt : ∀ x y, finiteHorizon_Admissible g (fun _ => Y) x0 T x y →
+      ContinuousOn y (Icc 0 T) → finiteHorizon_W f T x y ≤ W) {x : ℝ → E} {y : ℝ → F}
+    (hxy : PiecewiseAdmissible g (fun _ => Y) x0 T x y) : finiteHorizon_W f T x y ≤ W := by
+  obtain ⟨X, u, huc, hadm, hW, -⟩ :=
+    continuous_approx_admissible hf hg hfx hgx hfxc hgxc hT hY hxy
+  exact le_of_tendsto hW (hadm.mono fun n hn => hopt _ _ hn (huc n).continuousOn)
+
+end ApproxContinuous
+
+section ContinuousScalar
+
+/-- **Theorem 7.3 for a piecewise-continuous `ŷ` that is only compared with continuous controls**
+(Acemoglu, MS p. 268): constant convex `Y`, free terminal state. -/
+theorem theorem_7_3_piecewise_of_continuous {f g fx fy gx gy : ℝ → ℝ → ℝ → ℝ} {Y : Set ℝ}
+    {T x0 : ℝ} {xh yh : ℝ → ℝ} (hf : variational_C1 f fx fy) (hg : variational_C1 g gx gy)
+    (hT : 0 ≤ T) (hY : Convex ℝ Y) (had : PiecewiseAdmissible g (fun _ => Y) x0 T xh yh)
+    (hopt : ∀ x y, finiteHorizon_Admissible g (fun _ => Y) x0 T x y → ContinuousOn y (Icc 0 T) →
+      finiteHorizon_W f T x y ≤ finiteHorizon_W f T xh yh) :
+    ∃ lam : ℝ → ℝ, lam T = 0 ∧
+      PiecewiseMaxPrincipleReal f g fx gx (fun _ => Y) T xh yh 1 lam ∧
+      ((∃ ρ > 0, ∀ t ∈ Icc 0 T, Metric.ball (yh t) ρ ⊆ Y) →
+        PiecewiseStationaryReal fy gy T xh yh 1 lam) := by
+  have hts : Continuous fun a : ℝ => ContinuousLinearMap.toSpanSingleton ℝ a := by
+    have h : (fun a : ℝ => ContinuousLinearMap.toSpanSingleton ℝ a) =
+        fun a : ℝ => a • ContinuousLinearMap.id ℝ ℝ := by
+      funext a; ext; simp
+    rw [h]
+    fun_prop
+  exact theorem_7_3_piecewise hf hg hT had fun x y hxy => piecewise_optimal_of_continuous
+    (fx := fun t x y => ContinuousLinearMap.toSpanSingleton ℝ (fx t x y))
+    (gx := fun t x y => ContinuousLinearMap.toSpanSingleton ℝ (gx t x y)) hf.2.2.1 hg.2.2.1
+    (fun t x y => (hf.1 t x y).hasFDerivAt) (fun t x y => (hg.1 t x y).hasFDerivAt)
+    (hts.comp hf.2.2.2.1) (hts.comp hg.2.2.2.1) hT hY hopt hxy
+
+/-- **With a fixed terminal state, optimality among continuous controls does not imply optimality
+among piecewise-continuous controls.** In `max ∫₀¹ (2t − 1) y dt`, `ẋ = (y² − 1)²`,
+`x(0) = x(1) = 0`, `y ∈ ℝ`, the pair `(0, 1)` is optimal among continuous controls, and a control
+with one jump is feasible and earns `1/2 > 0`. -/
+theorem fixedEndpoint_continuous_not_piecewise :
+    finiteHorizon_AdmissibleFixed (fun _ _ y : ℝ => (y ^ 2 - 1) ^ 2) (fun _ => univ) 0 0 1
+        (fun _ => 0) (fun _ => 1) ∧
+      (∀ x y : ℝ → ℝ, finiteHorizon_AdmissibleFixed (fun _ _ y : ℝ => (y ^ 2 - 1) ^ 2)
+        (fun _ => univ) 0 0 1 x y → ContinuousOn y (Icc 0 1) →
+        finiteHorizon_W (fun t _ y : ℝ => (2 * t - 1) * y) 1 x y ≤
+          finiteHorizon_W (fun t _ y : ℝ => (2 * t - 1) * y) 1 (fun _ : ℝ => (0 : ℝ))
+            fun _ => 1) ∧
+      ∃ x y : ℝ → ℝ, PiecewiseAdmissible (fun _ _ y : ℝ => (y ^ 2 - 1) ^ 2) (fun _ => univ) 0 1
+        x y ∧ x 1 = 0 ∧ finiteHorizon_W (fun t _ y : ℝ => (2 * t - 1) * y) 1
+          (fun _ : ℝ => (0 : ℝ)) (fun _ => 1) + 1 / 2 =
+          finiteHorizon_W (fun t _ y : ℝ => (2 * t - 1) * y) 1 x y := by
+  have hprim : ∀ a b : ℝ, ∫ t in a..b, (2 * t - 1) = (b ^ 2 - b) - (a ^ 2 - a) := fun a b => by
+    refine intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun t : ℝ => t ^ 2 - t)
+      (fun t _ => ?_) ((by fun_prop : Continuous fun t : ℝ => 2 * t - 1).intervalIntegrable _ _)
+    have h := ((hasDerivAt_id' t).fun_pow 2).fun_sub (hasDerivAt_id' t)
+    simpa using h
+  have hW1 : finiteHorizon_W (fun t _ y : ℝ => (2 * t - 1) * y) 1 (fun _ : ℝ => (0 : ℝ))
+      (fun _ => 1) = 0 := by
+    simp only [finiteHorizon_W, mul_one, hprim]; norm_num
+  refine ⟨⟨⟨rfl, fun t _ => ?_, fun _ _ => mem_univ _⟩, rfl⟩, fun x y hxy hy => ?_,
+    fun _ => 0, fun t => if t ≤ 1 / 2 then -1 else 1, ⟨?_, fun _ _ => mem_univ _, rfl,
+      continuousOn_const, ∅, fun t _ _ => ?_⟩, rfl, ?_⟩
+  · simpa using hasDerivWithinAt_const t (Icc (0 : ℝ) 1) (0 : ℝ)
+  · rw [hW1]
+    have had := piecewiseAdmissible_of_continuous hxy.1 hy
+    have hr : ContinuousOn (fun t => -(y t ^ 2 - 1) ^ 2) (Icc 0 1) := by fun_prop
+    have hI := piecewise_integral_eq_sub (x := fun t => -x t) (S := ∅)
+      (piecewiseCont_of_continuousOn hr) had.cont.neg (fun t ht _ =>
+        ((hxy.1.2.1 t (Ioo_subset_Icc_self ht)).hasDerivAt (Icc_mem_nhds ht.1 ht.2)).neg)
+      (t := 1) ⟨zero_le_one, le_rfl⟩
+    rw [hxy.2, hxy.1.1, sub_self] at hI
+    have hsq : EqOn (y ^ 2) ((fun _ => 1) ^ 2) (Icc (0 : ℝ) 1) := by
+      intro t ht
+      have hcont : ContinuousOn (fun t => (y t ^ 2 - 1) ^ 2) (Icc 0 1) := by fun_prop
+      have h0 : ∫ t in (0 : ℝ)..1, (y t ^ 2 - 1) ^ 2 = 0 := by
+        rw [intervalIntegral.integral_neg] at hI
+        linarith
+      by_contra hne
+      have hpos : 0 < ∫ t in (0 : ℝ)..1, (y t ^ 2 - 1) ^ 2 :=
+        intervalIntegral.integral_pos zero_lt_one hcont (fun s _ => sq_nonneg _)
+          ⟨t, ht, lt_of_le_of_ne (sq_nonneg _) fun h => hne (by
+            have := pow_eq_zero_iff two_ne_zero |>.1 h.symm
+            simp only [Pi.pow_apply, one_pow]
+            linarith)⟩
+      exact hpos.ne' h0
+    have hW0 : ∀ c : ℝ, EqOn y (fun _ => c) (Icc 0 1) →
+        finiteHorizon_W (fun t _ y : ℝ => (2 * t - 1) * y) 1 x y = 0 := by
+      intro c hc
+      have h1 : finiteHorizon_W (fun t _ y : ℝ => (2 * t - 1) * y) 1 x y =
+          ∫ t in (0 : ℝ)..1, (2 * t - 1) * c := by
+        refine intervalIntegral.integral_congr fun t ht => ?_
+        rw [uIcc_of_le zero_le_one] at ht
+        rw [hc ht]
+      rw [h1, intervalIntegral.integral_mul_const, hprim]
+      norm_num
+    rcases isPreconnected_Icc.eq_or_eq_neg_of_sq_eq hy continuousOn_const hsq
+      (fun _ => one_ne_zero) with h | h
+    · exact (hW0 1 h).le
+    · exact (hW0 (-1) h).le
+  · exact PiecewiseCont.glue (piecewiseCont_of_continuousOn (b := 1 / 2) continuousOn_const)
+      (piecewiseCont_of_continuousOn continuousOn_const)
+  · have h0 : ((if t ≤ 1 / 2 then (-1 : ℝ) else 1) ^ 2 - 1) ^ 2 = 0 := by
+      split_ifs <;> norm_num
+    rw [h0]
+    exact hasDerivAt_const t 0
+  · rw [hW1]
+    have hi : ∀ a b : ℝ, IntervalIntegrable (fun t : ℝ => 2 * t - 1) volume a b := fun a b =>
+      (by fun_prop : Continuous fun t : ℝ => 2 * t - 1).intervalIntegrable a b
+    have e1 : EqOn (fun t : ℝ => (2 * t - 1) * (if t ≤ 1 / 2 then (-1 : ℝ) else 1))
+        (fun t => (2 * t - 1) * -1) (uIoc 0 (1 / 2)) := fun t ht => by
+      rw [uIoc_of_le (by norm_num)] at ht
+      simp only [ite_eq_left ht.2]
+    have e2 : EqOn (fun t : ℝ => (2 * t - 1) * (if t ≤ 1 / 2 then (-1 : ℝ) else 1))
+        (fun t => (2 * t - 1) * 1) (uIoc (1 / 2) 1) := fun t ht => by
+      rw [uIoc_of_le (by norm_num)] at ht
+      simp only [ite_eq_right (not_le.2 ht.1)]
+    have i1 := ((hi 0 (1 / 2)).mul_const (-1)).congr e1.symm
+    have i2 := ((hi (1 / 2) 1).mul_const 1).congr e2.symm
+    rw [finiteHorizon_W, ← intervalIntegral.integral_add_adjacent_intervals i1 i2,
+      intervalIntegral.integral_congr_ae (Eventually.of_forall e1),
+      intervalIntegral.integral_congr_ae (Eventually.of_forall e2),
+      intervalIntegral.integral_mul_const, intervalIntegral.integral_mul_const, hprim, hprim]
+    norm_num
+
+end ContinuousScalar
+
+end Acemoglu.OptimalControl
+
 set_option linter.style.longLine false
 #print axioms Acemoglu.OptimalControl.variational_C1
 #print axioms Acemoglu.OptimalControl.variational_C1_poly
@@ -15930,3 +20103,143 @@ set_option linter.style.longLine false
 #print axioms Acemoglu.OptimalControl.forcedSaddle_jump_not_mem
 #print axioms Acemoglu.OptimalControl.stableManifold_jump_planar_forced
 #print axioms Acemoglu.OptimalControl.stableManifold_jump_planar_forced_instance
+#print axioms Acemoglu.OptimalControl.PiecewiseCont
+#print axioms Acemoglu.OptimalControl.piecewiseCont_of_continuousOn
+#print axioms Acemoglu.OptimalControl.PiecewiseCont.prod
+#print axioms Acemoglu.OptimalControl.PiecewiseCont.comp
+#print axioms Acemoglu.OptimalControl.PiecewiseCont.mono
+#print axioms Acemoglu.OptimalControl.PiecewiseCont.congr
+#print axioms Acemoglu.OptimalControl.PiecewiseCont.glue
+#print axioms Acemoglu.OptimalControl.PiecewiseCont.bounded
+#print axioms Acemoglu.OptimalControl.PiecewiseCont.intervalIntegrable
+#print axioms Acemoglu.OptimalControl.piecewise_hasDerivAt_integral
+#print axioms Acemoglu.OptimalControl.piecewise_continuousOn_integral
+#print axioms Acemoglu.OptimalControl.piecewise_integral_eq_sub
+#print axioms Acemoglu.OptimalControl.caratheodory_exists
+#print axioms Acemoglu.OptimalControl.integral_gronwall
+#print axioms Acemoglu.OptimalControl.PiecewiseSolves
+#print axioms Acemoglu.OptimalControl.piecewiseCont_field
+#print axioms Acemoglu.OptimalControl.piecewiseSolves_iff_hasDerivAt
+#print axioms Acemoglu.OptimalControl.piecewise_tube
+#print axioms Acemoglu.OptimalControl.piecewise_state_near
+#print axioms Acemoglu.OptimalControl.piecewise_adjoint_exists
+#print axioms Acemoglu.OptimalControl.piecewise_adjoint_duhamel
+#print axioms Acemoglu.OptimalControl.piecewise_strict_estimate
+#print axioms Acemoglu.OptimalControl.needleCtrl
+#print axioms Acemoglu.OptimalControl.needleDisjoint
+#print axioms Acemoglu.OptimalControl.needleCtrl_notMem
+#print axioms Acemoglu.OptimalControl.needleCtrl_mem
+#print axioms Acemoglu.OptimalControl.needleCtrl_cases
+#print axioms Acemoglu.OptimalControl.needleCtrl_piecewiseCont
+#print axioms Acemoglu.OptimalControl.needleWindow
+#print axioms Acemoglu.OptimalControl.needleCtrl_sub
+#print axioms Acemoglu.OptimalControl.needleWindow_integral
+#print axioms Acemoglu.OptimalControl.needleWindow_integral_near
+#print axioms Acemoglu.OptimalControl.needleWindow_integral_abs
+#print axioms Acemoglu.OptimalControl.needleCtrl_integral_norm_sub
+#print axioms Acemoglu.OptimalControl.needleLinear
+#print axioms Acemoglu.OptimalControl.needleLinear_apply
+#print axioms Acemoglu.OptimalControl.needle_endpoint
+#print axioms Acemoglu.OptimalControl.cone_separation_or_interior
+#print axioms Acemoglu.OptimalControl.needleLinear_surjective
+#print axioms Acemoglu.OptimalControl.cone_perturb
+#print axioms Acemoglu.OptimalControl.cone_reach
+#print axioms Acemoglu.OptimalControl.mayer_maxPrinciple
+#print axioms Acemoglu.OptimalControl.PiecewiseAdmissible
+#print axioms Acemoglu.OptimalControl.PiecewiseAdmissible.mk
+#print axioms Acemoglu.OptimalControl.PiecewiseAdmissible.ctrl
+#print axioms Acemoglu.OptimalControl.PiecewiseAdmissible.mem
+#print axioms Acemoglu.OptimalControl.PiecewiseAdmissible.init
+#print axioms Acemoglu.OptimalControl.PiecewiseAdmissible.cont
+#print axioms Acemoglu.OptimalControl.PiecewiseAdmissible.deriv
+#print axioms Acemoglu.OptimalControl.piecewiseAdmissible_iff_solves
+#print axioms Acemoglu.OptimalControl.piecewiseAdmissible_of_continuous
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrinciple
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrinciple.mk
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrinciple.cont
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrinciple.adj
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrinciple.max_right
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrinciple.max_left
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrinciple.const_smul
+#print axioms Acemoglu.OptimalControl.piecewiseSolves_payoff_state
+#print axioms Acemoglu.OptimalControl.piecewise_maxPrinciple
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrinciple.at_continuity
+#print axioms Acemoglu.OptimalControl.piecewise_hamiltonian_limit
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrinciple.hamiltonian_jump
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrinciple.hamiltonian_tendsto
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrinciple.stationary_right
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrinciple.stationary_left
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrinciple.stationary
+#print axioms Acemoglu.OptimalControl.piecewise_free_normal
+#print axioms Acemoglu.OptimalControl.PiecewiseStationary
+#print axioms Acemoglu.OptimalControl.theorem_7_6_piecewise_general
+#print axioms Acemoglu.OptimalControl.theorem_7_6_piecewise
+#print axioms Acemoglu.OptimalControl.theorem_7_6_piecewise_free
+#print axioms Acemoglu.OptimalControl.theorem_7_6_piecewise_mixed
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal.mk
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal.cont
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal.adj
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal.max_right
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal.max_left
+#print axioms Acemoglu.OptimalControl.PiecewiseMaxPrinciple.real
+#print axioms Acemoglu.OptimalControl.PiecewiseStationaryReal
+#print axioms Acemoglu.OptimalControl.piecewise_real_general
+#print axioms Acemoglu.OptimalControl.theorem_7_2_piecewise
+#print axioms Acemoglu.OptimalControl.theorem_7_3_piecewise
+#print axioms Acemoglu.OptimalControl.caratheodory_unique
+#print axioms Acemoglu.OptimalControl.caratheodory_exists_global
+#print axioms Acemoglu.OptimalControl.piecewise_costate_operator
+#print axioms Acemoglu.OptimalControl.PiecewiseInfAdmissible
+#print axioms Acemoglu.OptimalControl.PiecewiseInfAdmissible.mk
+#print axioms Acemoglu.OptimalControl.PiecewiseInfAdmissible.ctrl
+#print axioms Acemoglu.OptimalControl.PiecewiseInfAdmissible.mem
+#print axioms Acemoglu.OptimalControl.PiecewiseInfAdmissible.init
+#print axioms Acemoglu.OptimalControl.PiecewiseInfAdmissible.cont
+#print axioms Acemoglu.OptimalControl.PiecewiseInfAdmissible.deriv
+#print axioms Acemoglu.OptimalControl.PiecewiseInfAdmissible.limGe
+#print axioms Acemoglu.OptimalControl.PiecewiseInfAdmissible.conv
+#print axioms Acemoglu.OptimalControl.PiecewiseInfOptimal
+#print axioms Acemoglu.OptimalControl.piecewiseInf_restrict
+#print axioms Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple
+#print axioms Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple.mk
+#print axioms Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple.cont
+#print axioms Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple.adj
+#print axioms Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple.max_right
+#print axioms Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple.max_left
+#print axioms Acemoglu.OptimalControl.theorem_7_9_piecewise_zero
+#print axioms Acemoglu.OptimalControl.PiecewiseCont.shift
+#print axioms Acemoglu.OptimalControl.piecewiseInf_shift
+#print axioms Acemoglu.OptimalControl.theorem_7_9_piecewise
+#print axioms Acemoglu.OptimalControl.piecewiseInfOptimal_of_infHorizonOptimal
+#print axioms Acemoglu.OptimalControl.theorem_7_9_piecewise_real
+#print axioms Acemoglu.OptimalControl.piecewise_integral_nonpos
+#print axioms Acemoglu.OptimalControl.piecewise_eq_zero_of_integral
+#print axioms Acemoglu.OptimalControl.piecewise_sufficiency_identity
+#print axioms Acemoglu.OptimalControl.piecewise_mangasarian_pointwise
+#print axioms Acemoglu.OptimalControl.piecewise_mangasarian
+#print axioms Acemoglu.OptimalControl.piecewise_mangasarian_unique
+#print axioms Acemoglu.OptimalControl.theorem_7_7_piecewise
+#print axioms Acemoglu.OptimalControl.theorem_7_4_piecewise
+#print axioms Acemoglu.OptimalControl.piecewise_arrow
+#print axioms Acemoglu.OptimalControl.theorem_7_8_piecewise
+#print axioms Acemoglu.OptimalControl.theorem_7_5_piecewise
+#print axioms Acemoglu.OptimalControl.bangBangY
+#print axioms Acemoglu.OptimalControl.bangBangX
+#print axioms Acemoglu.OptimalControl.bangBang_admissible
+#print axioms Acemoglu.OptimalControl.bangBang_gap
+#print axioms Acemoglu.OptimalControl.bangBang_optimal
+#print axioms Acemoglu.OptimalControl.bangBang_jump
+#print axioms Acemoglu.OptimalControl.bangBang_no_continuous
+#print axioms Acemoglu.OptimalControl.bangBang_maxPrinciple
+#print axioms Acemoglu.OptimalControl.bangBang_scalar
+#print axioms Acemoglu.OptimalControl.jumpInfY
+#print axioms Acemoglu.OptimalControl.jumpInfF
+#print axioms Acemoglu.OptimalControl.jumpInf_optimal
+#print axioms Acemoglu.OptimalControl.jumpInf_maxPrinciple
+#print axioms Acemoglu.OptimalControl.piecewise_approx_continuous
+#print axioms Acemoglu.OptimalControl.finiteHorizon_admissible_of_solves
+#print axioms Acemoglu.OptimalControl.continuous_approx_admissible
+#print axioms Acemoglu.OptimalControl.piecewise_optimal_of_continuous
+#print axioms Acemoglu.OptimalControl.theorem_7_3_piecewise_of_continuous
+#print axioms Acemoglu.OptimalControl.fixedEndpoint_continuous_not_piecewise

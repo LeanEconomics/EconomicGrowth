@@ -35,7 +35,17 @@
     "AcemogluOptimalControl/LyapunovPerronConverse.lean",
     "AcemogluOptimalControl/StableManifoldConverse.lean",
     "AcemogluOptimalControl/StableManifoldJump.lean",
-    "AcemogluOptimalControl/StableManifoldForced.lean"
+    "AcemogluOptimalControl/StableManifoldForced.lean",
+    "AcemogluOptimalControl/PiecewiseControl.lean",
+    "AcemogluOptimalControl/PiecewiseSensitivity.lean",
+    "AcemogluOptimalControl/NeedleEndpoint.lean",
+    "AcemogluOptimalControl/ConeAttainment.lean",
+    "AcemogluOptimalControl/VectorMaxPrinciple.lean",
+    "AcemogluOptimalControl/PiecewiseNecessity.lean",
+    "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean",
+    "AcemogluOptimalControl/PiecewiseSufficiency.lean",
+    "AcemogluOptimalControl/PiecewiseExamples.lean",
+    "AcemogluOptimalControl/ContinuousCompetitors.lean"
   ],
   "theorem_counts": {
     "AcemogluOptimalControl/FirstVariation.lean": 15,
@@ -72,7 +82,17 @@
     "AcemogluOptimalControl/LyapunovPerronConverse.lean": 4,
     "AcemogluOptimalControl/StableManifoldConverse.lean": 11,
     "AcemogluOptimalControl/StableManifoldJump.lean": 7,
-    "AcemogluOptimalControl/StableManifoldForced.lean": 7
+    "AcemogluOptimalControl/StableManifoldForced.lean": 7,
+    "AcemogluOptimalControl/PiecewiseControl.lean": 13,
+    "AcemogluOptimalControl/PiecewiseSensitivity.lean": 7,
+    "AcemogluOptimalControl/NeedleEndpoint.lean": 11,
+    "AcemogluOptimalControl/ConeAttainment.lean": 4,
+    "AcemogluOptimalControl/VectorMaxPrinciple.lean": 6,
+    "AcemogluOptimalControl/PiecewiseNecessity.lean": 16,
+    "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean": 10,
+    "AcemogluOptimalControl/PiecewiseSufficiency.lean": 11,
+    "AcemogluOptimalControl/PiecewiseExamples.lean": 9,
+    "AcemogluOptimalControl/ContinuousCompetitors.lean": 6
   },
   "scope": "Acemoglu Chapter 7 (MS pp. 259-306): review of the theory of optimal control.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 7"

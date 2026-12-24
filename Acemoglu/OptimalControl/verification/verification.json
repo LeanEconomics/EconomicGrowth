@@ -1,6 +1,6 @@
 {
-  "checked_at_utc": "2026-12-24T05:04:39.358867+00:00",
-  "theorems": 453,
+  "checked_at_utc": "2026-12-24T05:43:57.519948+00:00",
+  "theorems": 546,
   "module_theorems": {
     "AcemogluOptimalControl/FirstVariation.lean": 15,
     "AcemogluOptimalControl/NecessaryConditions.lean": 9,
@@ -36,9 +36,19 @@
     "AcemogluOptimalControl/LyapunovPerronConverse.lean": 4,
     "AcemogluOptimalControl/StableManifoldConverse.lean": 11,
     "AcemogluOptimalControl/StableManifoldJump.lean": 7,
-    "AcemogluOptimalControl/StableManifoldForced.lean": 7
+    "AcemogluOptimalControl/StableManifoldForced.lean": 7,
+    "AcemogluOptimalControl/PiecewiseControl.lean": 13,
+    "AcemogluOptimalControl/PiecewiseSensitivity.lean": 7,
+    "AcemogluOptimalControl/NeedleEndpoint.lean": 11,
+    "AcemogluOptimalControl/ConeAttainment.lean": 4,
+    "AcemogluOptimalControl/VectorMaxPrinciple.lean": 6,
+    "AcemogluOptimalControl/PiecewiseNecessity.lean": 16,
+    "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean": 10,
+    "AcemogluOptimalControl/PiecewiseSufficiency.lean": 11,
+    "AcemogluOptimalControl/PiecewiseExamples.lean": 9,
+    "AcemogluOptimalControl/ContinuousCompetitors.lean": 6
   },
-  "audited_declarations": 582,
+  "audited_declarations": 722,
   "declarations": [
     {
       "name": "Acemoglu.OptimalControl.variational_C1",
@@ -2949,6 +2959,706 @@
       "name": "Acemoglu.OptimalControl.stableManifold_jump_planar_forced_instance",
       "kind": "theorem",
       "module": "AcemogluOptimalControl/StableManifoldForced.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseCont",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/PiecewiseControl.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewiseCont_of_continuousOn",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseControl.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseCont.prod",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseControl.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseCont.comp",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseControl.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseCont.mono",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseControl.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseCont.congr",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseControl.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseCont.glue",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseControl.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseCont.bounded",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseControl.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseCont.intervalIntegrable",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseControl.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_hasDerivAt_integral",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseControl.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_continuousOn_integral",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseControl.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_integral_eq_sub",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseControl.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.caratheodory_exists",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseControl.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.integral_gronwall",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseControl.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseSolves",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/PiecewiseSensitivity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewiseCont_field",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSensitivity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewiseSolves_iff_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSensitivity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_tube",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSensitivity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_state_near",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSensitivity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_adjoint_exists",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSensitivity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_adjoint_duhamel",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSensitivity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_strict_estimate",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSensitivity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleCtrl",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/NeedleEndpoint.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleDisjoint",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/NeedleEndpoint.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleCtrl_notMem",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/NeedleEndpoint.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleCtrl_mem",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/NeedleEndpoint.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleCtrl_cases",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/NeedleEndpoint.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleCtrl_piecewiseCont",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/NeedleEndpoint.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleWindow",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/NeedleEndpoint.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleCtrl_sub",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/NeedleEndpoint.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleWindow_integral",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/NeedleEndpoint.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleWindow_integral_near",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/NeedleEndpoint.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleWindow_integral_abs",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/NeedleEndpoint.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleCtrl_integral_norm_sub",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/NeedleEndpoint.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleLinear",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/NeedleEndpoint.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleLinear_apply",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/NeedleEndpoint.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needle_endpoint",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/NeedleEndpoint.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.cone_separation_or_interior",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ConeAttainment.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.needleLinear_surjective",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ConeAttainment.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.cone_perturb",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ConeAttainment.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.cone_reach",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ConeAttainment.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.mayer_maxPrinciple",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseAdmissible",
+      "kind": "structure",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseAdmissible.mk",
+      "kind": "constructor",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseAdmissible.ctrl",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseAdmissible.mem",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseAdmissible.init",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseAdmissible.cont",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseAdmissible.deriv",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewiseAdmissible_iff_solves",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewiseAdmissible_of_continuous",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrinciple",
+      "kind": "structure",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.mk",
+      "kind": "constructor",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.cont",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.adj",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.max_right",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.max_left",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.const_smul",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewiseSolves_payoff_state",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_maxPrinciple",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/VectorMaxPrinciple.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.at_continuity",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_hamiltonian_limit",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.hamiltonian_jump",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.hamiltonian_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.stationary_right",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.stationary_left",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.stationary",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_free_normal",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseStationary",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_6_piecewise_general",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_6_piecewise",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_6_piecewise_free",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_6_piecewise_mixed",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal",
+      "kind": "structure",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal.mk",
+      "kind": "constructor",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal.cont",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal.adj",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal.max_right",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal.max_left",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.real",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseStationaryReal",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_real_general",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_2_piecewise",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_3_piecewise",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.caratheodory_unique",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.caratheodory_exists_global",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_costate_operator",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseInfAdmissible",
+      "kind": "structure",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseInfAdmissible.mk",
+      "kind": "constructor",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseInfAdmissible.ctrl",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseInfAdmissible.mem",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseInfAdmissible.init",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseInfAdmissible.cont",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseInfAdmissible.deriv",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseInfAdmissible.limGe",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseInfAdmissible.conv",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseInfOptimal",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewiseInf_restrict",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple",
+      "kind": "structure",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple.mk",
+      "kind": "constructor",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple.cont",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple.adj",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple.max_right",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple.max_left",
+      "kind": "projection",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_9_piecewise_zero",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.PiecewiseCont.shift",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewiseInf_shift",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_9_piecewise",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewiseInfOptimal_of_infHorizonOptimal",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_9_piecewise_real",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_integral_nonpos",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSufficiency.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_eq_zero_of_integral",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSufficiency.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_sufficiency_identity",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSufficiency.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_mangasarian_pointwise",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSufficiency.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_mangasarian",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSufficiency.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_mangasarian_unique",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSufficiency.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_7_piecewise",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSufficiency.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_4_piecewise",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSufficiency.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_arrow",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSufficiency.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_8_piecewise",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSufficiency.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_5_piecewise",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseSufficiency.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.bangBangY",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/PiecewiseExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.bangBangX",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/PiecewiseExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.bangBang_admissible",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.bangBang_gap",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.bangBang_optimal",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.bangBang_jump",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.bangBang_no_continuous",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.bangBang_maxPrinciple",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.bangBang_scalar",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.jumpInfY",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/PiecewiseExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.jumpInfF",
+      "kind": "def",
+      "module": "AcemogluOptimalControl/PiecewiseExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.jumpInf_optimal",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.jumpInf_maxPrinciple",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/PiecewiseExamples.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_approx_continuous",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ContinuousCompetitors.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.finiteHorizon_admissible_of_solves",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ContinuousCompetitors.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.continuous_approx_admissible",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ContinuousCompetitors.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.piecewise_optimal_of_continuous",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ContinuousCompetitors.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.theorem_7_3_piecewise_of_continuous",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ContinuousCompetitors.lean"
+    },
+    {
+      "name": "Acemoglu.OptimalControl.fixedEndpoint_continuous_not_piecewise",
+      "kind": "theorem",
+      "module": "AcemogluOptimalControl/ContinuousCompetitors.lean"
     }
   ],
   "full_build": "passed",
@@ -5867,6 +6577,706 @@
       "propext",
       "Classical.choice",
       "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseCont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewiseCont_of_continuousOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseCont.prod": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseCont.comp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseCont.mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseCont.congr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseCont.glue": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseCont.bounded": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseCont.intervalIntegrable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_hasDerivAt_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_continuousOn_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_integral_eq_sub": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.caratheodory_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.integral_gronwall": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseSolves": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewiseCont_field": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewiseSolves_iff_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_tube": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_state_near": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_adjoint_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_adjoint_duhamel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_strict_estimate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleCtrl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleDisjoint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleCtrl_notMem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleCtrl_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleCtrl_cases": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleCtrl_piecewiseCont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleWindow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleCtrl_sub": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleWindow_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleWindow_integral_near": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleWindow_integral_abs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleCtrl_integral_norm_sub": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleLinear": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleLinear_apply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needle_endpoint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.cone_separation_or_interior": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.needleLinear_surjective": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.cone_perturb": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.cone_reach": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.mayer_maxPrinciple": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseAdmissible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseAdmissible.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseAdmissible.ctrl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseAdmissible.mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseAdmissible.init": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseAdmissible.cont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseAdmissible.deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewiseAdmissible_iff_solves": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewiseAdmissible_of_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrinciple": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.cont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.adj": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.max_right": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.max_left": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.const_smul": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewiseSolves_payoff_state": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_maxPrinciple": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.at_continuity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_hamiltonian_limit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.hamiltonian_jump": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.hamiltonian_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.stationary_right": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.stationary_left": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.stationary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_free_normal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseStationary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_6_piecewise_general": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_6_piecewise": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_6_piecewise_free": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_6_piecewise_mixed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal.cont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal.adj": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal.max_right": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrincipleReal.max_left": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseMaxPrinciple.real": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseStationaryReal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_real_general": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_2_piecewise": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_3_piecewise": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.caratheodory_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.caratheodory_exists_global": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_costate_operator": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseInfAdmissible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseInfAdmissible.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseInfAdmissible.ctrl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseInfAdmissible.mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseInfAdmissible.init": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseInfAdmissible.cont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseInfAdmissible.deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseInfAdmissible.limGe": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseInfAdmissible.conv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseInfOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewiseInf_restrict": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple.cont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple.adj": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple.max_right": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseInfMaxPrinciple.max_left": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_9_piecewise_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.PiecewiseCont.shift": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewiseInf_shift": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_9_piecewise": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewiseInfOptimal_of_infHorizonOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_9_piecewise_real": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_integral_nonpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_eq_zero_of_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_sufficiency_identity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_mangasarian_pointwise": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_mangasarian": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_mangasarian_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_7_piecewise": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_4_piecewise": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_arrow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_8_piecewise": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_5_piecewise": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.bangBangY": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.bangBangX": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.bangBang_admissible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.bangBang_gap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.bangBang_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.bangBang_jump": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.bangBang_no_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.bangBang_maxPrinciple": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.bangBang_scalar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.jumpInfY": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.jumpInfF": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.jumpInf_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.jumpInf_maxPrinciple": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_approx_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.finiteHorizon_admissible_of_solves": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.continuous_approx_admissible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.piecewise_optimal_of_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.theorem_7_3_piecewise_of_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.OptimalControl.fixedEndpoint_continuous_not_piecewise": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ]
   },
   "source_sha256": {
@@ -5905,15 +7315,25 @@
     "AcemogluOptimalControl/StableManifoldConverse.lean": "fce4cea9ab6b2c89e9c59d0cc5b5c8286f49c8914481a590488fdaeca2171cc0",
     "AcemogluOptimalControl/StableManifoldJump.lean": "bf716c4063e4c98814c5138dc3b228e552a6a5b96fb1862de828e4739225692a",
     "AcemogluOptimalControl/StableManifoldForced.lean": "fe2f4d33abc137a50675078bff2e38f60bd364bfd1ada468061d2105b84198bc",
-    "AcemogluOptimalControl.lean": "93268eb708861653150a494247a5b261feb82edea41c63c5108f15fa1752bd7f",
+    "AcemogluOptimalControl/PiecewiseControl.lean": "57c9ef36b02b5e9b1b7826781208730774f937195a3327925298835a1f437ac9",
+    "AcemogluOptimalControl/PiecewiseSensitivity.lean": "daf8d1fbd50627fa404f76aa9c52cb6b3aba6679324c500781225096680e221a",
+    "AcemogluOptimalControl/NeedleEndpoint.lean": "f5f4fd8c70b58b3d12428a4c78678d7cbc92b8f869d169e9c20a9793e33a0bd5",
+    "AcemogluOptimalControl/ConeAttainment.lean": "f2547bdda9f3318938e5d5da56527284028c9bab8c6023ac7c60902b8a3fac7b",
+    "AcemogluOptimalControl/VectorMaxPrinciple.lean": "8e01e6c368b40d997da1807afde761f8d041eb0860fb7d28d5bda5ffdd3f9c20",
+    "AcemogluOptimalControl/PiecewiseNecessity.lean": "678ee6d0d5bd1aa3ef6eb462fae46f9aa934ba2a2ea7ee4fe272f5852d9de9f6",
+    "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean": "6ed02a846440f8e90f266299b570abf399b4487bb4cef8cb5a5b8ced3e9c0d49",
+    "AcemogluOptimalControl/PiecewiseSufficiency.lean": "b60a521e937e6ced3268bae53ed79795f51ddd3ec558eebafff9c63f98ca220a",
+    "AcemogluOptimalControl/PiecewiseExamples.lean": "b45fa837eca5c37e13328dd00acbe33818c8715242d6c97c3a2f0ceb4e4a7c85",
+    "AcemogluOptimalControl/ContinuousCompetitors.lean": "3095fccf2fc6527fd597125033c35cbebb086a228deb81d4771c74b5640600b0",
+    "AcemogluOptimalControl.lean": "af8e1f53945c4f06e1eff336a96510e9b6debde7a92646f4511dd665fcda3881",
     "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
     "lakefile.toml": "2db0cb72ea3f51bba5b86141790ea78e6868b655a4a72c25bbad6bde5adb9a4e",
     "lake-manifest.json": "a3048c3fb0478e07ac2b116a76504a443c06a15cb3d9d736b18053277d7448ce",
-    "proof-manifest.json": "5c71153e4b5200edd67b078b488a6491cec84c2b69ad8d94475d8b8e236e9caa",
+    "proof-manifest.json": "705cceb763263f94ec5f36605a60526ffbb7de04df3a6fd505db2408c1c78f60",
     "scripts/verify.py": "b04c46a7dbcbf2c3fc54dfc3861895ed182e737f3f8eb1a293c808f304075cb9",
     "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
   },
-  "fresh_audit_sha256": "4e23612443eaf54cb763721598205fee2230d8f9999340bc24870f1cdb2cd891",
+  "fresh_audit_sha256": "946c043bfe30fd9041a69baf4d952074adeeb71a5d325a8732314d13121520d4",
   "lean_toolchain": "leanprover/lean4:v4.34.0",
   "scope": "Acemoglu Chapter 7 (MS pp. 259-306): review of the theory of optimal control.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 7"

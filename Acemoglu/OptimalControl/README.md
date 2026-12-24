@@ -29,7 +29,10 @@ stable manifold theorem for hyperbolic `C¹` flows (Theorem 7.19) is proved in g
 Lyapunov–Perron). The maximum principle with the abnormal multiplier is proved in general for
 Theorems 7.2, 7.3 and 7.6 (Phase 2: Fritz John with the inverse function theorem, and continuous
 needle variations), and the corrected Theorem 7.9 (Halkin) in full, from any initial time, through a
-fixed-endpoint maximum principle with the abnormal multiplier. Existence (Theorem 7.17) is stated in corrected form with proved instances; its
+fixed-endpoint maximum principle with the abnormal multiplier. The same necessary conditions, and
+Mangasarian and Arrow sufficiency, are proved for the book's piecewise-continuous controls and for
+vector states (`piecewise_maxPrinciple`, `theorem_7_9_piecewise`), with a problem whose optimal
+control must jump. Existence (Theorem 7.17) is stated in corrected form with proved instances; its
 general proof is deferred.
 
 Dependencies: `RamseyCassKoopmans`, `Solow1956`, `UzawaModern`, our `AcemogluSolow` (Chapter 2) and
@@ -46,7 +49,7 @@ remarks** are in [corrections](docs/corrections.md), most with a Lean counterexa
 - Theorem 7.17 is false without convexity.
 
 Every numbered item and exercise is located in the [source map](docs/source-map.md). The library
-contains **453 theorems**.
+contains **546 theorems**.
 
 * **FirstVariation**, **NecessaryConditions** (§7.1): Theorem 7.1.
 * **Sufficiency**, **MaximumPrinciple** (§7.2): Mangasarian and Arrow, Theorems 7.3–7.5.
@@ -59,6 +62,9 @@ contains **453 theorems**.
   Theorems 7.14–7.16, Example 7.3.
 * **TimeConsistency** (Exercise 7.21), **FiniteHorizonExercises** (Exercises 7.14, 7.17, 7.18).
 * **Existence**, **ExistenceChattering** (§7.6): Theorem 7.17.
+* **VectorMaxPrinciple**, **PiecewiseNecessity**, **PiecewiseInfiniteHorizon**,
+  **PiecewiseSufficiency**, **PiecewiseExamples**, **ContinuousCompetitors** (§7.1–7.3):
+  piecewise-continuous controls and vector states.
 * **OptimalGrowth** (§7.7, Exercise 7.23), **LinearSaddle** (Theorems 7.18–7.19), **QTheory** (§7.8,
   Exercise 7.24).
 
