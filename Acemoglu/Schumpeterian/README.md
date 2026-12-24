@@ -26,7 +26,8 @@ The chapter's models, all formalised here:
 Aggregate quality is the expected quality of one product line, computed from Mathlib's Poisson
 distribution. Existence of the step-by-step steady-state equilibrium is proved in general (Phase 2, by
 Kakutani's theorem from LeanEconomics, which this project reaches through its pinned
-LeanMicroeconomics dependency). Two results are stated precisely, with proved instances, and their
+LeanMicroeconomics dependency). With full patent protection (κ = 0) it needs a further condition on
+the R&D cost, and fails without it. Two results are stated precisely, with proved instances, and their
 general proofs are deferred: the exact law of large numbers over a continuum of lines, and the
 existence of a stationary firm-size distribution with an entry barrier.
 
@@ -47,7 +48,7 @@ Among them:
 - Exercise 14.1(2) is false: the incumbent does R&D exactly when `φ > λ/(λ−1)`.
 
 Every numbered item and exercise is located in the [source map](docs/source-map.md). The library
-contains **310 theorems**.
+contains **344 theorems**.
 
 * **QualityLadderStatic**, **QualityLadderValue**, **QualityLadderEquilibrium**,
   **QualityLadderPlanner**, **QualityLadderPolicy**, **QualityLadderExercises** (§14.1, Exercises
@@ -56,7 +57,9 @@ contains **310 theorems**.
   14.13–14.21).
 * **IncumbentsEntrants**, **IncumbentsEntrantsAggregate**, **IncumbentsEntrantsPolicy**
   (§14.3.1–14.3.4, Exercises 14.22–14.26).
-* **FirmSize** (§14.3.5), **StepByStep** (§14.4, Exercises 14.27–14.33).
+* **FirmSize** (§14.3.5), **StepByStep** (§14.4, Exercises 14.27–14.33), **StepByStepExistence**,
+  **StepByStepNoExpiry**, **StepByStepNoExpiryExistence** (existence and growth of the steady state,
+  for κ > 0 and κ = 0).
 
 ## Build and verify
 

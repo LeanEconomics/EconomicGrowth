@@ -1,6 +1,6 @@
 {
-  "checked_at_utc": "2026-12-23T19:34:58.263941+00:00",
-  "theorems": 310,
+  "checked_at_utc": "2026-12-24T06:04:00.665620+00:00",
+  "theorems": 344,
   "module_theorems": {
     "AcemogluSchumpeterian/QualityLadderStatic.lean": 18,
     "AcemogluSchumpeterian/QualityLadderValue.lean": 20,
@@ -16,9 +16,11 @@
     "AcemogluSchumpeterian/IncumbentsEntrantsPolicy.lean": 19,
     "AcemogluSchumpeterian/FirmSize.lean": 26,
     "AcemogluSchumpeterian/StepByStep.lean": 52,
-    "AcemogluSchumpeterian/StepByStepExistence.lean": 45
+    "AcemogluSchumpeterian/StepByStepExistence.lean": 45,
+    "AcemogluSchumpeterian/StepByStepNoExpiry.lean": 21,
+    "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean": 13
   },
-  "audited_declarations": 382,
+  "audited_declarations": 420,
   "declarations": [
     {
       "name": "Acemoglu.Schumpeterian.equation_14_2",
@@ -1929,6 +1931,196 @@
       "name": "Acemoglu.Schumpeterian.stepByStep_steadyStateExists_instG",
       "kind": "theorem",
       "module": "AcemogluSchumpeterian/StepByStepExistence.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_tendsto_ratio",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_G_ge",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_increment_le",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_growth_zero",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_neck_zero",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_zero_growth_cond",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_zero_growth_eqm",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_zero_growth_iff",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_positive_growth",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_growth_pos_iff",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_follower_active",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_not_exists",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_cexG",
+      "kind": "def",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_cexG'",
+      "kind": "def",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_cexG_deriv",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_cexG_props",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_cex",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStep_steadyStateExists_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.exercise_14_31_1_intended_false",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.exercise_14_31_1_corrected",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_mu",
+      "kind": "def",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_v",
+      "kind": "def",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_quadratic_eqm",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_instance_positive",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_multiplicity",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiry.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_superlinear",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_eventually_ge",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_follower_le_neck",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_omega_lower",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_increment_bound",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_uniform",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_tendsto_G",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_limit",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStep_steadyStateExists_noExpiry",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStep_steadyStateExists_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStep_positive_growth_exists_noExpiry",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStep_noExpiry_quadratic",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean"
+    },
+    {
+      "name": "Acemoglu.Schumpeterian.stepByStepK0_cex_discontinuity",
+      "kind": "theorem",
+      "module": "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean"
     }
   ],
   "full_build": "passed",
@@ -3847,6 +4039,196 @@
       "propext",
       "Classical.choice",
       "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_tendsto_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_G_ge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_increment_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_growth_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_neck_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_zero_growth_cond": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_zero_growth_eqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_zero_growth_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_positive_growth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_growth_pos_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_follower_active": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_not_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_cexG": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_cexG'": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_cexG_deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_cexG_props": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_cex": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStep_steadyStateExists_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.exercise_14_31_1_intended_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.exercise_14_31_1_corrected": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_mu": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_v": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_quadratic_eqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_instance_positive": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_multiplicity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_superlinear": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_eventually_ge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_follower_le_neck": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_omega_lower": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_increment_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_uniform": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_tendsto_G": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_limit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStep_steadyStateExists_noExpiry": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStep_steadyStateExists_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStep_positive_growth_exists_noExpiry": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStep_noExpiry_quadratic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.Schumpeterian.stepByStepK0_cex_discontinuity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ]
   },
   "source_sha256": {
@@ -3865,15 +4247,17 @@
     "AcemogluSchumpeterian/FirmSize.lean": "d2e5f3f4c3c01d8ae7169fb1a96737ea198a6d64d0594de79b8476888f8f67f6",
     "AcemogluSchumpeterian/StepByStep.lean": "4f29ae7714a421cae44ca4aa6d39510360dd2d295c76975b8e5d44ddb9975c4d",
     "AcemogluSchumpeterian/StepByStepExistence.lean": "f913f5bb0484592359601cb06a33978e843200cd9f73329baf01aeecad10e35d",
-    "AcemogluSchumpeterian.lean": "bc5cb22248ad8f73839182404383e0c8ac29b184618310f320ce20d4acdf5e8e",
+    "AcemogluSchumpeterian/StepByStepNoExpiry.lean": "ccbea7fa07f88155324eb19858c2b6170e1ec5130a42627fa70eee24b415619f",
+    "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean": "1e54f2136a3f16faaa8b97628f4cdcd71357f2b40dfb3814b65cb56786be0557",
+    "AcemogluSchumpeterian.lean": "55ba30420fb25889084721770ef71ff3fc89526eb7cd4271edc747bd08a8f1df",
     "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
     "lakefile.toml": "eef5e774b2f1c72a57dfdcb6ccde2c53695955f7e92a05d363167912678bce7a",
     "lake-manifest.json": "536b82f125c673f61362e56ca0d39025457f37e775136a0174a3ff89e4b4f26c",
-    "proof-manifest.json": "19af9c34f8c5ca9c7798f5d74ccdf69b90508bef2b5960e20264132672daaa6f",
+    "proof-manifest.json": "c07ad3752e3f1e6cd4dbd1578e3fd0228ebccb6d5bf85e04ff4733624a1b40ad",
     "scripts/verify.py": "1ea0a1ad8a6eeadc58e13b9b60f4c0b12cfb69b14c8856dc8098ced3bd32ad33",
     "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
   },
-  "fresh_audit_sha256": "9324fa0de57ba02ae4ecef69be322ca4eae44e1ffe599fc2f405d2bbb6b1f1c1",
+  "fresh_audit_sha256": "e407cf33b8807d009d2cc87ce3409f1bdbc9e67e9d533eba18535d7ea6a23b0d",
   "lean_toolchain": "leanprover/lean4:v4.34.0",
   "scope": "Acemoglu Chapter 14 (MS pp. 505-562): models of Schumpeterian growth.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 14"

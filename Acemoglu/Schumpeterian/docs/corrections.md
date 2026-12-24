@@ -141,6 +141,11 @@ from other projects are qualified (AKMM = DynamicProgramming `AKMM/*`, MWG = Lea
    hypothesis: then every stationary distribution has zero growth. (2): with κ > 0, μ₀ > 0 and g > 0
    whenever z₀ > 0. Lean: `exercise_14_31_printed_false`, `exercise_14_31_1` (+
    `exercise_14_31_1_instance`), `exercise_14_31_2`.
+   With 1 − λ⁻¹ in place of 1 − λ, part (1) is still false: if κ = 0 and G′(0) < (1 − λ⁻¹)/ρ, every
+   steady state has g > 0 and z₋₁ > 0 (`exercise_14_31_1_intended_false`). If followers never do R&D,
+   gaps only widen and there is no steady state (`stepByStepK0_not_exists`, under a version of the
+   exercise's second condition that is uniform in ω). A steady state with z₋₁ = 0 exists if and only
+   if (1 − λ⁻¹)/ρ ≤ G′(0) (`exercise_14_31_1_corrected`).
 
 ## Departures (modelling choices)
 
@@ -196,9 +201,19 @@ exact-Pareto refutation, Pareto-tail exponent theorem — done; probabilistic li
 existence deferred (hypothesis + degenerate instance). (ii) gap distribution: fully proved
 (existence, uniqueness, explicit formula, corrected (14.102)). (iii) MPE existence: proved in Phase 2,
 `stepByStep_steadyStateExists_holds` (Kakutani on a finite-dimensional system; gaps beyond a fixed
-`N` do no R&D), under κ > 0 (the book allows κ = 0), G convex and continuous on [0, ∞), G(0) = 0,
+`N` do no R&D), under κ > 0, G convex and continuous on [0, ∞), G(0) = 0,
 G(z) ≥ γz with γ > 0 and G superlinear; solved instances kept (n* = 1, g = log 2/15; zero R&D).
-The theorem does not claim positive growth.
+The theorem does not claim positive growth. A zero-growth steady state exists if and only if
+1 − λ⁻¹ ≤ (ρ + κ)G′(0) (`stepByStepK0_zero_growth_iff`); otherwise every steady state grows
+(`stepByStepK0_positive_growth`).
+
+κ = 0, which the book allows (`StepByStepNoExpiry`, `StepByStepNoExpiryExistence`): the conditions
+above no longer suffice (`stepByStep_steadyStateExists_printed_false`; the same economy has a steady
+state for every κ > 0, `stepByStepK0_cex_discontinuity`). Existence holds if also
+`(G′(0) + δ)x ≤ xG′(x) − G(x)` for large `x` and some `δ > 0`
+(`stepByStep_steadyStateExists_noExpiry`), which quadratic costs satisfy. Between these two cases
+existence is open. The book bounds the innovation rate (`z < z̄`); that version is not formalised and
+is not refuted by the counterexample, which has G finite on [0, ∞).
 
 ## Not formalised and limitations
 

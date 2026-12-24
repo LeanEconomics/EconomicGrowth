@@ -7237,6 +7237,1248 @@ end StepByStepExistence
 
 end Acemoglu.Schumpeterian
 
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Step-by-step innovation with full patent protection (Acemoglu, §14.4, `κ = 0`)
+
+Acemoglu, *Introduction to Modern Economic Growth*, §14.4, MS pp. 543–552, and Exercise 14.31,
+MS p. 561. The book allows the patent expiry rate `κ` to be zero: a follower then closes the gap
+only by its own R&D. `StepByStepExistence` proves existence of a steady-state equilibrium for
+`κ > 0`; this module describes the steady states at `κ = 0` and shows that existence can fail.
+`StepByStepNoExpiryExistence` proves existence at `κ = 0` under one more condition on `G`.
+
+Assumptions: `lam > 1`, `ρ > 0`, `G` convex on `[0, ∞)`, `G(0) = 0`, `γ = G′(0) > 0`.
+
+* Zero growth, for every `κ ≥ 0`: `stepByStepK0_zero_growth_iff`: a steady state with `g = 0`
+  exists iff `1 − lam⁻¹ ≤ (ρ + κ)G′(0)`; it is the no-R&D equilibrium with all industries neck and
+  neck (`stepByStepK0_zero_growth_eqm`).
+* Positive growth: `stepByStepK0_positive_growth`: if `(ρ + κ)G′(0) < 1 − lam⁻¹`, every steady
+  state has `g > 0`, `z₀ > 0`, `μ₀ > 0`, and `z₋₁ > 0` when `κ = 0`. At `κ = 0`, `g > 0` iff
+  `z₋₁ > 0` (`stepByStepK0_growth_pos_iff`).
+* Non-existence at `κ = 0`: `stepByStepK0_follower_active` (follower R&D needs
+  `G′(0)(ρ + x) ≤ xG′(x) − G(x)` at `x = z₀`), `stepByStepK0_not_exists`, the counterexample
+  `stepByStepK0_cex` (`lam = 2`, `ρ = 1/4`, `G(z) = z(1 + log(1 + z))`) and
+  `stepByStep_steadyStateExists_printed_false`.
+* Exercise 14.31(1): `exercise_14_31_1_intended_false`, `exercise_14_31_1_corrected`.
+* Solved instances: `stepByStepK0_quadratic_eqm`, `stepByStepK0_instance_positive`
+  (`κ = 0`, `g = (2/9) log 9`), `stepByStepK0_multiplicity` (a zero-growth and a growing steady
+  state in the same economy).
+-/
+
+namespace Acemoglu.Schumpeterian
+
+open Real Filter Topology Set Finset
+
+section StepByStepNoExpiry
+
+/-! ### The marginal cost of the first unit of R&D -/
+
+/-- `G(w)/w → G′(0)` as `w ↓ 0`, for `G(0) = 0`. -/
+theorem stepByStepK0_tendsto_ratio {G : ℝ → ℝ} {γ : ℝ} (hG0 : G 0 = 0)
+    (hd : HasDerivWithinAt G γ (Ici 0) 0) : Tendsto (fun w => G w / w) (𝓝[>] 0) (𝓝 γ) := by
+  have h := (hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi).1 hd.Ioi_of_Ici
+  refine h.congr fun w => ?_
+  rw [slope_def_field, hG0, sub_zero, sub_zero]
+
+/-- Convexity, `G(0) = 0` and `G′(0) = γ` give `G(x) ≥ γx`. -/
+theorem stepByStepK0_G_ge {G : ℝ → ℝ} {γ : ℝ} (hconv : ConvexOn ℝ (Ici 0) G) (hG0 : G 0 = 0)
+    (hd : HasDerivWithinAt G γ (Ici 0) 0) {x : ℝ} (hx : 0 ≤ x) : γ * x ≤ G x := by
+  rcases eq_or_lt_of_le hx with h | h
+  · rw [← h, hG0, mul_zero]
+  rw [← le_div_iff₀ h]
+  refine le_of_tendsto (stepByStepK0_tendsto_ratio hG0 hd) ?_
+  filter_upwards [Ioo_mem_nhdsGT h] with w hw
+  rw [div_le_div_iff₀ hw.1 h]
+  linarith [stepByStepEx_ratio hconv hG0 hw.1 hw.2.le]
+
+/-- If no positive R&D rate is profitable at the value increment `Δ`, then `Δ ≤ ωG′(0)`. -/
+theorem stepByStepK0_increment_le {G : ℝ → ℝ} {γ ω Δ : ℝ} (hG0 : G 0 = 0)
+    (hd : HasDerivWithinAt G γ (Ici 0) 0) (h : ∀ w, 0 ≤ w → w * Δ ≤ ω * G w) : Δ ≤ ω * γ := by
+  refine ge_of_tendsto ((stepByStepK0_tendsto_ratio hG0 hd).const_mul ω) ?_
+  filter_upwards [self_mem_nhdsWithin] with w hw
+  have hw0 : (0 : ℝ) < w := hw
+  rw [← mul_div_assoc, le_div_iff₀ hw0]
+  linarith [h w hw0.le]
+
+/-! ### Steady states with zero growth -/
+
+/-- Growth is zero iff no innovation takes place in any state of positive mass. -/
+theorem stepByStepK0_growth_zero {lam : ℝ} (hlam : 1 < lam) {z : ℕ → ℝ} {N : ℕ} {μ : ℕ → ℝ}
+    (hz : ∀ n, 0 ≤ z n) (hμ : ∀ n, 0 ≤ μ n) (hsupp : ∀ n, N < n → μ n = 0)
+    (hg : stepByStep_growthRate lam z N μ = 0) (n : ℕ) : μ n * z n = 0 := by
+  have hnn : ∀ n, 0 ≤ μ n * z n := fun n => mul_nonneg (hμ n) (hz n)
+  have hs : 0 ≤ ∑ n ∈ Ico 1 (N + 1), μ n * z n := Finset.sum_nonneg fun n _ => hnn n
+  have h := (mul_eq_zero.1 hg).resolve_left (log_pos hlam).ne'
+  have h0 := hnn 0
+  have hs0 : ∑ n ∈ Ico 1 (N + 1), μ n * z n = 0 := by nlinarith
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · nlinarith
+  by_cases hnN : n ≤ N
+  · exact (Finset.sum_eq_zero_iff_of_nonneg fun n _ => hnn n).1 hs0 n
+      (Finset.mem_Ico.2 ⟨hn, by omega⟩)
+  · rw [hsupp n (by omega), zero_mul]
+
+/-- If neck-and-neck firms do no R&D, their value is zero and followers do no R&D. -/
+theorem stepByStepK0_neck_zero {lam ρ κ ω γ : ℝ} {G : ℝ → ℝ} {v : ℕ → ℝ} {vm1 : ℝ}
+    {z : ℕ → ℝ} {zm1 : ℝ} (hlam : 1 < lam) (hρ : 0 < ρ) (hκ : 0 ≤ κ) (hω : 0 < ω) (hγ : 0 < γ)
+    (hG0 : G 0 = 0) (hGγ : ∀ x, 0 ≤ x → γ * x ≤ G x)
+    (hV : stepByStep_IsValueSystem lam ρ κ ω G v vm1 z zm1) (hz : z 0 = 0) :
+    v 0 = 0 ∧ vm1 = 0 ∧ zm1 = 0 := by
+  have hGnn : ∀ x, 0 ≤ x → 0 ≤ G x := fun x hx => le_trans (mul_nonneg hγ.le hx) (hGγ x hx)
+  obtain ⟨-, hvm1, hfv, -, -⟩ := proposition_14_11 hlam hρ hκ hω.le hG0 hGnn hV
+  have he := hV.2.1
+  simp only [stepByStep_neckObj, hz, hG0, mul_zero, neg_zero, zero_mul, add_zero] at he
+  have hv0 : v 0 = 0 := (mul_eq_zero.1 he).resolve_left hρ.ne'
+  have hvm : vm1 = 0 := le_antisymm (by linarith) hvm1
+  refine ⟨hv0, hvm, ?_⟩
+  have h := hV.2.2.2.2.2 0 le_rfl
+  simp only [stepByStep_followerObj, hv0, hvm, hG0, sub_zero, mul_zero, neg_zero, add_zero] at h
+  have hzm := hV.2.2.2.2.1
+  have h1 := hGγ zm1 hzm
+  by_contra hne
+  have hpos : 0 < zm1 := lt_of_le_of_ne hzm (Ne.symm hne)
+  nlinarith [mul_pos hω (mul_pos hγ hpos), mul_le_mul_of_nonneg_left h1 hω.le]
+
+/-- **A steady state with zero growth requires `1 − lam⁻¹ ≤ (ρ + κ)G′(0)`** (`κ ≥ 0`).
+Proof: all mass sits at gaps with `zₙ = 0`. Let `m` be the smallest such gap. There is no R&D
+labour, so `ω ≤ lam^{−m}`, while the value of one more step at gap `m` is at least
+`lam^{−m}(1 − lam⁻¹)/(ρ + κ)`; the leader abstains only if this is at most `ωG′(0)`. -/
+theorem stepByStepK0_zero_growth_cond {lam ρ κ γ : ℝ} {G : ℝ → ℝ} (hlam : 1 < lam)
+    (hρ : 0 < ρ) (hκ : 0 ≤ κ) (hconv : ConvexOn ℝ (Ici 0) G) (hG0 : G 0 = 0) (hγ : 0 < γ)
+    (hd : HasDerivWithinAt G γ (Ici 0) 0) {N : ℕ} {μ v : ℕ → ℝ} {vm1 : ℝ} {z : ℕ → ℝ}
+    {zm1 ω : ℝ} (h : definition_14_1 lam ρ κ G N μ v vm1 z zm1 ω 0) :
+    1 - lam⁻¹ ≤ (ρ + κ) * γ := by
+  obtain ⟨hμ, hV, -, ⟨hω, hL⟩, hg⟩ := h
+  have hGγ : ∀ x, 0 ≤ x → γ * x ≤ G x := fun x hx => stepByStepK0_G_ge hconv hG0 hd hx
+  have hz : ∀ n, 0 ≤ z n := fun n => by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · exact hV.2.2.1.1
+    · exact (hV.1 n hn).2.1
+  have hzμ := stepByStepK0_growth_zero hlam hz hμ.1 hμ.2.1 hg.symm
+  have h102 := equation_14_102 hμ
+  have hex : ∃ n, μ n ≠ 0 := by
+    by_contra hc
+    push Not at hc
+    have := hμ.2.2.1
+    simp [hc] at this
+  classical
+  set m := Nat.find hex with hm
+  have hμm : μ m ≠ 0 := Nat.find_spec hex
+  have hmin : ∀ n, μ n ≠ 0 → m ≤ n := fun n hn => Nat.find_min' hex hn
+  have hzm : z m = 0 := (mul_eq_zero.1 (hzμ m)).resolve_left hμm
+  have hlam0 : 0 < lam := by linarith
+  -- values at the gaps `m`, `m + 1`
+  have key : zm1 = 0 ∧ (lam ^ m)⁻¹ * (1 - lam⁻¹) ≤ (ρ + κ) * (v (m + 1) - v m) ∧
+      ∀ w, 0 ≤ w → w * (v (m + 1) - v m) ≤ ω * G w := by
+    rcases Nat.eq_zero_or_pos m with h0 | h0
+    · rw [h0] at hzm ⊢
+      obtain ⟨hv0, hvm, hzm1⟩ := stepByStepK0_neck_zero hlam hρ hκ hω hγ hG0 hGγ hV hzm
+      refine ⟨hzm1, ?_, fun w hw => ?_⟩
+      · have e := (hV.1 1 le_rfl).2.2 0 le_rfl
+        rw [← (hV.1 1 le_rfl).1] at e
+        simp only [stepByStep_leaderObj, stepByStep_profit, hG0, hv0, hzm1] at e
+        simp only [hv0, zero_add, pow_zero, inv_one, pow_one] at e ⊢
+        linarith
+      · have e := hV.2.2.1.2 w hw
+        simp only [stepByStep_neckObj, hzm, hG0] at e
+        linarith
+    · have hμ0 : μ 0 = 0 := by
+        by_contra hc
+        have := hmin 0 hc
+        omega
+      rw [hμ0] at h102
+      have hzm1 := hV.2.2.2.2.1
+      have hc0 : zm1 + κ = 0 := by linarith
+      have e0 := (hV.1 m h0).1
+      have e1 := (hV.1 (m + 1) (by omega)).2.2 0 le_rfl
+      rw [← (hV.1 (m + 1) (by omega)).1] at e1
+      have hκ0 : κ = 0 := by linarith
+      simp only [stepByStep_leaderObj, hzm, hG0, hc0] at e0 e1
+      have hp := stepByStep_profit_succ lam m
+      refine ⟨by linarith, by rw [hκ0]; linarith, fun w hw => ?_⟩
+      have e := (hV.1 m h0).2.2 w hw
+      simp only [stepByStep_leaderObj, hzm, hG0] at e
+      linarith
+  obtain ⟨hzm1, hD, hopt⟩ := key
+  have hDγ := stepByStepK0_increment_le hG0 hd hopt
+  -- labour share
+  have hpow : ∀ n, 0 < lam ^ n := fun n => pow_pos hlam0 n
+  have hωm : ω * lam ^ m ≤ 1 := by
+    have hle : ∑ n ∈ range (N + 1), μ n * ((ω * lam ^ n)⁻¹ + stepByStep_rdLabour G z zm1 n) ≤
+        ∑ n ∈ range (N + 1), μ n * (ω * lam ^ m)⁻¹ := by
+      refine Finset.sum_le_sum fun n _ => ?_
+      by_cases hn : μ n = 0
+      · rw [hn, zero_mul, zero_mul]
+      have hzn : z n = 0 := (mul_eq_zero.1 (hzμ n)).resolve_left hn
+      have hrd : stepByStep_rdLabour G z zm1 n = 0 := by
+        unfold stepByStep_rdLabour
+        split_ifs with hn0
+        · rw [← hn0, hzn, hG0, mul_zero]
+        · rw [hzn, hzm1, hG0, add_zero]
+      rw [hrd, add_zero]
+      refine mul_le_mul_of_nonneg_left (inv_anti₀ (mul_pos hω (hpow m)) ?_) (hμ.1 n)
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hlam.le (hmin n hn)) hω.le
+    rw [hL, ← Finset.sum_mul, hμ.2.2.1, one_mul] at hle
+    exact (one_le_inv₀ (mul_pos hω (hpow m))).1 hle
+  have hω' : ω ≤ (lam ^ m)⁻¹ := by rwa [← one_div, le_div_iff₀ (hpow m)]
+  have h1 : (ρ + κ) * (v (m + 1) - v m) ≤ (ρ + κ) * ((lam ^ m)⁻¹ * γ) :=
+    mul_le_mul_of_nonneg_left (hDγ.trans (mul_le_mul_of_nonneg_right hω' hγ.le)) (by linarith)
+  have h2 : (lam ^ m)⁻¹ * (1 - lam⁻¹) ≤ (lam ^ m)⁻¹ * ((ρ + κ) * γ) := by linarith
+  exact le_of_mul_le_mul_left h2 (inv_pos.2 (hpow m))
+
+/-- **The no-R&D steady state**: if `1 − lam⁻¹ ≤ (ρ + κ)γ` and `G(z) ≥ γz`, `G(0) = 0`, then
+all industries neck and neck, `ω = 1`, no R&D and `vₙ = (1 − lam^{−n})/(ρ + κ)` is a steady-state
+equilibrium with zero growth (`κ ≥ 0`). -/
+theorem stepByStepK0_zero_growth_eqm {lam ρ κ γ : ℝ} {G : ℝ → ℝ} (hlam : 1 < lam)
+    (hρ : 0 < ρ) (hκ : 0 ≤ κ) (hG0 : G 0 = 0) (hγ : 0 < γ) (hGγ : ∀ x, 0 ≤ x → γ * x ≤ G x)
+    (hcond : 1 - lam⁻¹ ≤ (ρ + κ) * γ) :
+    definition_14_1 lam ρ κ G 0 stepByStep_instZeroMu
+      (fun n => stepByStep_profit lam n / (ρ + κ)) 0 (fun _ => 0) 0 1 0 := by
+  have hc : 0 < ρ + κ := by linarith
+  have hGnn : ∀ x, 0 ≤ x → 0 ≤ G x := fun x hx => le_trans (mul_nonneg hγ.le hx) (hGγ x hx)
+  have hμ0 : stepByStep_instZeroMu 0 = 1 := by simp [stepByStep_instZeroMu]
+  have hμn : ∀ n, 0 < n → stepByStep_instZeroMu n = 0 := fun n hn => by
+    simp [stepByStep_instZeroMu, show n ≠ 0 by omega]
+  have hp0 := stepByStep_profit_zero lam
+  have hinc : ∀ n w, 0 ≤ w →
+      w * (stepByStep_profit lam (n + 1) / (ρ + κ) - stepByStep_profit lam n / (ρ + κ)) ≤
+        G w := by
+    intro n w hw
+    refine le_trans ?_ (hGγ w hw)
+    rw [mul_comm γ]
+    refine mul_le_mul_of_nonneg_left ?_ hw
+    rw [← sub_div, div_le_iff₀ hc, stepByStep_profit_succ]
+    have h1 : (lam ^ n)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (one_le_pow₀ hlam.le)
+    have h2 : 0 ≤ 1 - lam⁻¹ := sub_nonneg.2 (inv_le_one_of_one_le₀ hlam.le)
+    nlinarith [mul_le_mul_of_nonneg_right h1 h2]
+  refine ⟨⟨fun n => ?_, fun n hn => hμn n hn, by simp [hμ0], fun n hn => ?_, ?_⟩,
+    ⟨fun n hn => ⟨?_, le_rfl, fun x hx => ?_⟩, ?_, ⟨le_rfl, fun x hx => ?_⟩, ?_,
+      ⟨le_rfl, fun x hx => ?_⟩⟩, ⟨1 / (ρ + κ), ?_⟩, ⟨one_pos, ?_⟩, ?_⟩
+  · unfold stepByStep_instZeroMu; split_ifs <;> norm_num
+  · rw [hμn (n + 1) (by omega)]; ring
+  · rw [hμn 1 (by omega)]; ring
+  · simp only [stepByStep_leaderObj, hG0, hp0]; field_simp; ring
+  · simp only [stepByStep_leaderObj, hG0]
+    linarith [hinc n x hx]
+  · simp [stepByStep_neckObj, hp0, hG0]
+  · have := hinc 0 x hx
+    simp only [stepByStep_neckObj, hG0, zero_add] at this ⊢
+    linarith
+  · simp [stepByStep_followerObj, hp0, hG0]
+  · simp only [stepByStep_followerObj, hp0, hG0, zero_div, sub_zero, mul_zero]
+    linarith [hGnn x hx]
+  · rintro _ ⟨n, rfl⟩
+    exact div_le_div_of_nonneg_right (stepByStep_profit_le_one (by linarith) n) hc.le
+  · simp [stepByStep_rdLabour, hμ0, hG0]
+  · simp [stepByStep_growthRate]
+
+/-- **Zero growth is possible iff `1 − lam⁻¹ ≤ (ρ + κ)G′(0)`** (Acemoglu, §14.4 and Exercise
+14.31, for every `κ ≥ 0`): a steady-state equilibrium with `g = 0` exists exactly when a
+one-step lead is not worth the first unit of R&D at `ω = 1`. -/
+theorem stepByStepK0_zero_growth_iff {lam ρ κ γ : ℝ} {G : ℝ → ℝ} (hlam : 1 < lam)
+    (hρ : 0 < ρ) (hκ : 0 ≤ κ) (hconv : ConvexOn ℝ (Ici 0) G) (hG0 : G 0 = 0) (hγ : 0 < γ)
+    (hd : HasDerivWithinAt G γ (Ici 0) 0) :
+    (∃ (N : ℕ) (μ v : ℕ → ℝ) (vm1 : ℝ) (z : ℕ → ℝ) (zm1 ω : ℝ),
+      definition_14_1 lam ρ κ G N μ v vm1 z zm1 ω 0) ↔ 1 - lam⁻¹ ≤ (ρ + κ) * γ :=
+  ⟨fun ⟨_, _, _, _, _, _, _, h⟩ => stepByStepK0_zero_growth_cond hlam hρ hκ hconv hG0 hγ hd h,
+    fun h => ⟨_, _, _, _, _, _, _, stepByStepK0_zero_growth_eqm hlam hρ hκ hG0 hγ
+      (fun _ hx => stepByStepK0_G_ge hconv hG0 hd hx) h⟩⟩
+
+/-! ### Positive growth -/
+
+/-- **Positive growth in every steady state when `(ρ + κ)G′(0) < 1 − lam⁻¹`** (`κ ≥ 0`): then
+`g > 0`, neck-and-neck firms do R&D and are a positive share of industries, and when `κ = 0`
+followers do R&D (`z₋₁ > 0`). -/
+theorem stepByStepK0_positive_growth {lam ρ κ γ : ℝ} {G : ℝ → ℝ} (hlam : 1 < lam)
+    (hρ : 0 < ρ) (hκ : 0 ≤ κ) (hconv : ConvexOn ℝ (Ici 0) G) (hG0 : G 0 = 0) (hγ : 0 < γ)
+    (hd : HasDerivWithinAt G γ (Ici 0) 0) (hcond : (ρ + κ) * γ < 1 - lam⁻¹) {N : ℕ}
+    {μ v : ℕ → ℝ} {vm1 : ℝ} {z : ℕ → ℝ} {zm1 ω g : ℝ}
+    (h : definition_14_1 lam ρ κ G N μ v vm1 z zm1 ω g) :
+    0 < g ∧ 0 < z 0 ∧ 0 < μ 0 ∧ (κ = 0 → 0 < zm1) := by
+  have hGγ : ∀ x, 0 ≤ x → γ * x ≤ G x := fun x hx => stepByStepK0_G_ge hconv hG0 hd hx
+  have hg0 : g ≠ 0 := by
+    rintro rfl
+    exact absurd (stepByStepK0_zero_growth_cond hlam hρ hκ hconv hG0 hγ hd h) (not_le.2 hcond)
+  obtain ⟨hμ, hV, -, ⟨hω, -⟩, hg⟩ := h
+  have hz : ∀ n, 0 ≤ z n := fun n => by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · exact hV.2.2.1.1
+    · exact (hV.1 n hn).2.1
+  have hgpos : 0 < g :=
+    lt_of_le_of_ne (hg ▸ stepByStep_growthRate_nonneg hlam.le hz hμ.1) (Ne.symm hg0)
+  have hzm := hV.2.2.2.2.1
+  have hzm1 : κ = 0 → 0 < zm1 := by
+    rintro rfl
+    refine lt_of_le_of_ne hzm fun h0 => hg0 ?_
+    rw [hg]
+    exact exercise_14_31_1 (h0 ▸ hμ)
+  have hc : 0 < zm1 + κ := by
+    rcases eq_or_lt_of_le hκ with h0 | h0
+    · have := hzm1 h0.symm; linarith
+    · linarith
+  have h102 := equation_14_102 hμ
+  have hz0 : 0 < z 0 := by
+    refine lt_of_le_of_ne (hz 0) fun h0 => hg0 ?_
+    obtain ⟨-, -, hzm0⟩ := stepByStepK0_neck_zero hlam hρ hκ hω hγ hG0 hGγ hV h0.symm
+    have hκ0 : 0 < κ := by linarith
+    rw [← h0] at h102
+    have hμ0 : μ 0 = 1 := by
+      have : (1 - μ 0) * (zm1 + κ) = 0 := by linarith
+      have := (mul_eq_zero.1 this).resolve_right hc.ne'
+      linarith
+    have hpart : ∀ n, 1 ≤ n → μ n = 0 := by
+      intro n hn
+      by_cases hnN : n ≤ N
+      · have hs := hμ.2.2.1
+        rw [Finset.sum_range_succ', hμ0] at hs
+        have hs0 : ∑ k ∈ range N, μ (k + 1) = 0 := by linarith
+        obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+        exact (Finset.sum_eq_zero_iff_of_nonneg fun n _ => hμ.1 _).1 hs0 k
+          (Finset.mem_range.2 (by omega))
+      · exact hμ.2.1 n (by omega)
+    rw [hg, stepByStep_growthRate, ← h0, Finset.sum_eq_zero fun n hn => by
+      rw [hpart n (Finset.mem_Ico.1 hn).1, zero_mul]]
+    ring
+  refine ⟨hgpos, hz0, lt_of_le_of_ne (hμ.1 0) fun h0 => ?_, hzm1⟩
+  rw [← h0] at h102
+  linarith
+
+/-- With full patent protection (`κ = 0`) a steady state has positive growth iff followers do
+R&D (`z₋₁ > 0`). -/
+theorem stepByStepK0_growth_pos_iff {lam ρ γ : ℝ} {G : ℝ → ℝ} (hlam : 1 < lam)
+    (hρ : 0 < ρ) (hG0 : G 0 = 0) (hγ : 0 < γ) (hGγ : ∀ x, 0 ≤ x → γ * x ≤ G x) {N : ℕ}
+    {μ v : ℕ → ℝ} {vm1 : ℝ} {z : ℕ → ℝ} {zm1 ω g : ℝ}
+    (h : definition_14_1 lam ρ 0 G N μ v vm1 z zm1 ω g) : 0 < g ↔ 0 < zm1 := by
+  obtain ⟨hμ, hV, -, ⟨hω, -⟩, hg⟩ := h
+  have hz : ∀ n, 0 ≤ z n := fun n => by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · exact hV.2.2.1.1
+    · exact (hV.1 n hn).2.1
+  refine ⟨fun hgp => lt_of_le_of_ne hV.2.2.2.2.1 fun h0 => ?_, fun hzm => ?_⟩
+  · rw [hg, exercise_14_31_1 (h0 ▸ hμ)] at hgp
+    exact lt_irrefl _ hgp
+  · refine lt_of_le_of_ne (hg ▸ stepByStep_growthRate_nonneg hlam.le hz hμ.1) fun h0 => ?_
+    have hzμ := stepByStepK0_growth_zero hlam hz hμ.1 hμ.2.1 (hg ▸ h0.symm) 0
+    have h102 := equation_14_102 hμ
+    have hμ0 : μ 0 = 1 := by
+      have : (1 - μ 0) * (zm1 + 0) = 0 := by linarith
+      have := (mul_eq_zero.1 this).resolve_right (by linarith)
+      linarith
+    rw [hμ0, one_mul] at hzμ
+    obtain ⟨-, -, hzm0⟩ := stepByStepK0_neck_zero hlam hρ le_rfl hω hγ hG0 hGγ hV hzμ
+    linarith
+
+/-! ### When followers do R&D, and non-existence -/
+
+/-- **A necessary condition for follower R&D at `κ = 0`**: in a steady state with `z₋₁ > 0` the
+neck-and-neck rate `x = z₀ > 0` satisfies `G′(0)(ρ + x) ≤ xG′(x) − G(x)`. (By (14.95),
+`(ρ + x)v₀ = ω(xG′(x) − G(x)) + xv₋₁`, so `(ρ + x)(v₀ − v₋₁) ≤ ω(xG′(x) − G(x))`, while the
+follower's first unit of R&D needs `v₀ − v₋₁ ≥ ωG′(0)`.) The condition does not involve `ω`. -/
+theorem stepByStepK0_follower_active {lam ρ γ : ℝ} {G G' : ℝ → ℝ} (hlam : 1 < lam)
+    (hρ : 0 < ρ) (hG0 : G 0 = 0) (hγ : 0 < γ) (hGγ : ∀ x, 0 ≤ x → γ * x ≤ G x)
+    (hGd : ∀ x, 0 < x → HasDerivAt G (G' x) x) {ω : ℝ} (hω : 0 < ω) {v : ℕ → ℝ} {vm1 : ℝ}
+    {z : ℕ → ℝ} {zm1 : ℝ} (hV : stepByStep_IsValueSystem lam ρ 0 ω G v vm1 z zm1)
+    (hzm : 0 < zm1) : 0 < z 0 ∧ γ * (ρ + z 0) ≤ z 0 * G' (z 0) - G (z 0) := by
+  have hz0 : 0 < z 0 := by
+    refine lt_of_le_of_ne hV.2.2.1.1 fun h0 => ?_
+    obtain ⟨-, -, h⟩ := stepByStepK0_neck_zero hlam hρ le_rfl hω hγ hG0 hGγ hV h0.symm
+    linarith
+  refine ⟨hz0, ?_⟩
+  have hNo : ∀ x, stepByStep_neckObj ω G v vm1 (z 0) x =
+      z 0 * (vm1 - v 0) + x * (v 1 - v 0) - ω * G x :=
+    fun x => by unfold stepByStep_neckObj; ring
+  have hfoc := equation_14_97 hNo hV.2.2.1 hz0 (hGd _ hz0)
+  have e0 := hV.2.1
+  have em := hV.2.2.2.1
+  have hm := hV.2.2.2.2.2 0 le_rfl
+  simp only [stepByStep_followerObj, hG0, add_zero, mul_zero, zero_mul, neg_zero] at em hm
+  simp only [stepByStep_neckObj, hfoc] at e0
+  -- the follower's increment is at least `ωγ`
+  have hE : ω * γ ≤ v 0 - vm1 := by
+    have h1 := mul_le_mul_of_nonneg_left (hGγ zm1 hzm.le) hω.le
+    have h2 : zm1 * (ω * γ) ≤ zm1 * (v 0 - vm1) := by linarith
+    exact le_of_mul_le_mul_left h2 hzm
+  have h3 : (ρ + z 0) * (ω * γ) ≤ (ρ + z 0) * (v 0 - vm1) :=
+    mul_le_mul_of_nonneg_left hE (by linarith)
+  have h4 : ω * (γ * (ρ + z 0)) ≤ ω * (z 0 * G' (z 0) - G (z 0)) := by linarith
+  exact le_of_mul_le_mul_left h4 hω
+
+/-- **Non-existence with full patent protection.** Let `κ = 0`. If `ρG′(0) < 1 − lam⁻¹` (so
+that leaders at every labour-market-clearing wage want to innovate) but
+`xG′(x) − G(x) < G′(0)(ρ + x)` for all `x > 0` (so that followers never do R&D, whatever `ω`),
+no steady-state equilibrium exists: technology gaps only ever widen. -/
+theorem stepByStepK0_not_exists {lam ρ γ : ℝ} {G G' : ℝ → ℝ} (hlam : 1 < lam)
+    (hρ : 0 < ρ) (hconv : ConvexOn ℝ (Ici 0) G) (hG0 : G 0 = 0) (hγ : 0 < γ)
+    (hd : HasDerivWithinAt G γ (Ici 0) 0) (hGd : ∀ x, 0 < x → HasDerivAt G (G' x) x)
+    (hcond : ρ * γ < 1 - lam⁻¹) (hlow : ∀ x, 0 < x → x * G' x - G x < γ * (ρ + x)) :
+    ¬ stepByStep_SteadyStateExists lam ρ 0 G := by
+  rintro ⟨N, μ, v, vm1, z, zm1, ω, g, h⟩
+  obtain ⟨-, -, -, hzm⟩ := stepByStepK0_positive_growth hlam hρ le_rfl hconv hG0 hγ hd
+    (by rwa [add_zero]) h
+  obtain ⟨hz0, hle⟩ := stepByStepK0_follower_active hlam hρ hG0 hγ
+    (fun x hx => stepByStepK0_G_ge hconv hG0 hd hx) hGd h.2.2.2.1.1 h.2.1 (hzm rfl)
+  linarith [hlow _ hz0]
+
+/-- The R&D cost of the counterexample, `G(z) = z(1 + log(1 + z))`. -/
+noncomputable def stepByStepK0_cexG (x : ℝ) : ℝ := x * (1 + log (1 + x))
+
+/-- Its marginal cost `G′(z) = 1 + log(1 + z) + z/(1 + z)`. -/
+noncomputable def stepByStepK0_cexG' (x : ℝ) : ℝ := 1 + log (1 + x) + x / (1 + x)
+
+theorem stepByStepK0_cexG_deriv {x : ℝ} (hx : 0 ≤ x) :
+    HasDerivAt stepByStepK0_cexG (stepByStepK0_cexG' x) x := by
+  have h1 : HasDerivAt (fun x : ℝ => 1 + x) 1 x := (hasDerivAt_id x).const_add 1
+  have h2 := (h1.log (by positivity)).const_add 1
+  exact ((hasDerivAt_id x).mul h2).congr_deriv (by
+    unfold stepByStepK0_cexG'; simp only [id]; ring)
+
+/-- The counterexample cost satisfies all the assumptions of §14.4: strictly convex, `G(0) = 0`,
+`G′(0) = 1`, `G(z) ≥ z`, superlinear. -/
+theorem stepByStepK0_cexG_props : StrictConvexOn ℝ (Ici 0) stepByStepK0_cexG ∧
+    ContinuousOn stepByStepK0_cexG (Ici 0) ∧ stepByStepK0_cexG 0 = 0 ∧
+    (∀ x, 0 ≤ x → 1 * x ≤ stepByStepK0_cexG x) ∧
+    ∀ B : ℝ, ∃ z, 0 < z ∧ B * z < stepByStepK0_cexG z := by
+  have hcont : ContinuousOn stepByStepK0_cexG (Ici 0) := fun x hx =>
+    (stepByStepK0_cexG_deriv hx).continuousAt.continuousWithinAt
+  refine ⟨?_, hcont, by simp [stepByStepK0_cexG], fun x hx => ?_, fun B => ?_⟩
+  · refine StrictMonoOn.strictConvexOn_of_deriv (convex_Ici 0) hcont ?_
+    rw [interior_Ici]
+    intro x hx y hy hxy
+    have hx0 : (0 : ℝ) < x := hx
+    have hy0 : (0 : ℝ) < y := hy
+    rw [(stepByStepK0_cexG_deriv hx0.le).deriv, (stepByStepK0_cexG_deriv hy0.le).deriv]
+    unfold stepByStepK0_cexG'
+    have h1 : log (1 + x) < log (1 + y) := log_lt_log (by linarith) (by linarith)
+    have h2 : x / (1 + x) < y / (1 + y) := by
+      rw [div_lt_div_iff₀ (by linarith) (by linarith)]; nlinarith
+    linarith
+  · have := mul_nonneg hx (log_nonneg (by linarith : (1 : ℝ) ≤ 1 + x))
+    unfold stepByStepK0_cexG; linarith
+  · refine ⟨exp |B|, exp_pos _, ?_⟩
+    have h1 : |B| ≤ log (1 + exp |B|) := by
+      rw [le_log_iff_exp_le (by positivity)]; linarith
+    unfold stepByStepK0_cexG
+    nlinarith [exp_pos |B|, le_abs_self B]
+
+/-- **Counterexample**: `lam = 2`, `ρ = 1/4`, `κ = 0`, `G(z) = z(1 + log(1 + z))` has no
+steady-state equilibrium. -/
+theorem stepByStepK0_cex : ¬ stepByStep_SteadyStateExists 2 (1 / 4) 0 stepByStepK0_cexG := by
+  refine stepByStepK0_not_exists (γ := 1) (G' := stepByStepK0_cexG') (by norm_num) (by norm_num)
+    stepByStepK0_cexG_props.1.convexOn (by simp [stepByStepK0_cexG]) one_pos ?_
+    (fun x hx => stepByStepK0_cexG_deriv hx.le) (by norm_num) fun x hx => ?_
+  · have h := (stepByStepK0_cexG_deriv le_rfl).hasDerivWithinAt (s := Ici 0)
+    simpa [stepByStepK0_cexG'] using h
+  · have e : x * stepByStepK0_cexG' x - stepByStepK0_cexG x = x * (x / (1 + x)) := by
+      unfold stepByStepK0_cexG' stepByStepK0_cexG; ring
+    have h1 : x / (1 + x) ≤ 1 := (div_le_one (by linarith)).2 (by linarith)
+    rw [e]
+    nlinarith
+
+/-- Acemoglu, existence remark, MS p. 552, with the book's `κ ≥ 0` allowed to be zero: false for
+R&D costs that satisfy every assumption under which existence holds for `κ > 0`
+(`stepByStep_steadyStateExists_holds`), even with `G` strictly convex. -/
+theorem stepByStep_steadyStateExists_printed_false :
+    ¬ ∀ (lam ρ κ γ : ℝ) (G : ℝ → ℝ), 1 < lam → 0 < ρ → 0 ≤ κ → StrictConvexOn ℝ (Ici 0) G →
+      ContinuousOn G (Ici 0) → G 0 = 0 → 0 < γ → (∀ x, 0 ≤ x → γ * x ≤ G x) →
+      (∀ B : ℝ, ∃ z, 0 < z ∧ B * z < G z) → stepByStep_SteadyStateExists lam ρ κ G := fun h =>
+  stepByStepK0_cex (h 2 (1 / 4) 0 1 _ (by norm_num) (by norm_num) le_rfl
+    stepByStepK0_cexG_props.1 stepByStepK0_cexG_props.2.1 stepByStepK0_cexG_props.2.2.1 one_pos
+    stepByStepK0_cexG_props.2.2.2.1 stepByStepK0_cexG_props.2.2.2.2)
+
+/-! ### Exercise 14.31 (1) -/
+
+/-- Acemoglu, Exercise 14.31(1), MS p. 561: the exercise claims zero growth at `κ = 0` when
+`G′(0)` is small. With the printed bound corrected to `G′(0) < (1 − lam⁻¹)/ρ` the opposite holds:
+no steady-state equilibrium has zero growth, and in each one followers do R&D. (If followers never
+want to do R&D, there is no steady state at all: `stepByStepK0_not_exists`.) -/
+theorem exercise_14_31_1_intended_false {lam ρ γ : ℝ} {G : ℝ → ℝ} (hlam : 1 < lam)
+    (hρ : 0 < ρ) (hconv : ConvexOn ℝ (Ici 0) G) (hG0 : G 0 = 0) (hγ : 0 < γ)
+    (hd : HasDerivWithinAt G γ (Ici 0) 0) (hcond : γ < (1 - lam⁻¹) / ρ) {N : ℕ}
+    {μ v : ℕ → ℝ} {vm1 : ℝ} {z : ℕ → ℝ} {zm1 ω g : ℝ}
+    (h : definition_14_1 lam ρ 0 G N μ v vm1 z zm1 ω g) : 0 < g ∧ 0 < zm1 := by
+  rw [lt_div_iff₀ hρ] at hcond
+  have := stepByStepK0_positive_growth hlam hρ le_rfl hconv hG0 hγ hd (by linarith) h
+  exact ⟨this.1, this.2.2.2 rfl⟩
+
+/-- Acemoglu, Exercise 14.31(1), corrected: with `κ = 0`, a steady state with no follower R&D
+(the hypothesis `z₋₁ = 0` of `exercise_14_31_1`), equivalently with zero growth, exists iff
+`(1 − lam⁻¹)/ρ ≤ G′(0)`: the reverse of the exercise's first inequality. -/
+theorem exercise_14_31_1_corrected {lam ρ γ : ℝ} {G : ℝ → ℝ} (hlam : 1 < lam)
+    (hρ : 0 < ρ) (hconv : ConvexOn ℝ (Ici 0) G) (hG0 : G 0 = 0) (hγ : 0 < γ)
+    (hd : HasDerivWithinAt G γ (Ici 0) 0) :
+    (∃ (N : ℕ) (μ v : ℕ → ℝ) (vm1 : ℝ) (z : ℕ → ℝ) (ω g : ℝ),
+      definition_14_1 lam ρ 0 G N μ v vm1 z 0 ω g) ↔ (1 - lam⁻¹) / ρ ≤ γ := by
+  have hGγ : ∀ x, 0 ≤ x → γ * x ≤ G x := fun x hx => stepByStepK0_G_ge hconv hG0 hd hx
+  rw [div_le_iff₀ hρ]
+  constructor
+  · rintro ⟨N, μ, v, vm1, z, ω, g, h⟩
+    have hg : g = 0 := by rw [h.2.2.2.2]; exact exercise_14_31_1 h.1
+    have := stepByStepK0_zero_growth_cond hlam hρ le_rfl hconv hG0 hγ hd (hg ▸ h)
+    linarith
+  · intro hc
+    exact ⟨_, _, _, _, _, _, _, stepByStepK0_zero_growth_eqm hlam hρ le_rfl hG0 hγ hGγ
+      (by linarith)⟩
+
+/-! ### Solved instances with `κ = 0` and positive growth -/
+
+/-- Gap distribution on `{0, 1}` with inflow `2x` and outflow `y`. -/
+noncomputable def stepByStepK0_mu (x y : ℝ) (n : ℕ) : ℝ :=
+  if n = 0 then y / (y + 2 * x) else if n = 1 then 2 * x / (y + 2 * x) else 0
+
+/-- Leader and neck-and-neck values when only neck-and-neck firms (rate `x`) and followers
+(rate `y`) do R&D. -/
+noncomputable def stepByStepK0_v (lam ρ y v0 : ℝ) (n : ℕ) : ℝ :=
+  if n = 0 then v0 else (stepByStep_profit lam n + y * v0) / (ρ + y)
+
+/-- **Solved steady states with `κ = 0` and follower R&D**, `G(z) = az + bz²`: neck-and-neck rate
+`x > 0`, follower rate `y > 0`, no R&D by leaders. The hypotheses are the neck-and-neck Bellman
+equation, the first-order condition for `x`, the condition that a one-step leader abstains, and
+labour market clearing. Growth is `2μ₀x·log lam > 0`. -/
+theorem stepByStepK0_quadratic_eqm {lam ρ x y ω a b : ℝ} (hlam : 1 < lam) (hρ : 0 < ρ)
+    (hx : 0 < x) (hy : 0 < y) (hω : 0 < ω) (ha : 0 < a) (hb : 0 < b)
+    (h1 : a * (ρ + x) = b * (x ^ 2 - 2 * x * y - y ^ 2 - 2 * ρ * y))
+    (h2 : 1 - lam⁻¹ = ω * ((ρ + y) * (a + 2 * b * x) + (b * y ^ 2 + ρ * a + 2 * ρ * b * y)))
+    (h3 : (ρ + y) * (a + 2 * b * x) + (b * y ^ 2 + ρ * a + 2 * ρ * b * y) ≤ lam * a * (ρ + y))
+    (h4 : ω * (y + 2 * x) = y + 2 * x * lam⁻¹ +
+      ω * (y * (2 * (a * x + b * x ^ 2)) + 2 * x * (a * y + b * y ^ 2))) :
+    definition_14_1 lam ρ 0 (fun w => a * w + b * w ^ 2) 1 (stepByStepK0_mu x y)
+      (stepByStepK0_v lam ρ y (ω * (b * y ^ 2 / ρ + a + 2 * b * y))) (ω * b * y ^ 2 / ρ)
+      (fun n => if n = 0 then x else 0) y ω (log lam * (2 * (y / (y + 2 * x)) * x)) := by
+  set v0 := ω * (b * y ^ 2 / ρ + a + 2 * b * y) with hv0
+  set v := stepByStepK0_v lam ρ y v0 with hv
+  have hlam0 : 0 < lam := by linarith
+  have hs : 0 < y + 2 * x := by positivity
+  have hc : 0 < ρ + y := by positivity
+  have hρv0 : ρ * v0 = ω * (b * y ^ 2 + ρ * a + 2 * ρ * b * y) := by rw [hv0]; field_simp
+  have hE : v0 - ω * b * y ^ 2 / ρ = ω * (a + 2 * b * y) := by rw [hv0]; ring
+  have hv00 : v 0 = v0 := by simp [hv, stepByStepK0_v]
+  have hvn : ∀ n, 1 ≤ n → v n = (stepByStep_profit lam n + y * v0) / (ρ + y) := fun n hn => by
+    simp [hv, stepByStepK0_v, show n ≠ 0 by omega]
+  have hvn' : ∀ n, 1 ≤ n → (ρ + y) * v n = stepByStep_profit lam n + y * v0 := fun n hn => by
+    rw [hvn n hn, mul_div_cancel₀ _ hc.ne']
+  have hp1 : stepByStep_profit lam 1 = 1 - lam⁻¹ := by simp [stepByStep_profit]
+  have hD0 : v 1 - v0 = ω * (a + 2 * b * x) := by
+    have e := hvn' 1 le_rfl
+    rw [hp1, h2] at e
+    have : (ρ + y) * (v 1 - v0) = (ρ + y) * (ω * (a + 2 * b * x)) := by
+      linear_combination e - hρv0
+    exact mul_left_cancel₀ hc.ne' this
+  have hDn : ∀ n, 1 ≤ n → v (n + 1) - v n ≤ ω * a := by
+    intro n hn
+    have e1 := hvn' n hn
+    have e2 := hvn' (n + 1) (by omega)
+    have hp := stepByStep_profit_succ lam n
+    have hinv : (lam ^ n)⁻¹ ≤ lam⁻¹ := inv_anti₀ hlam0 (le_self_pow₀ hlam.le (by omega))
+    have hl2 : 0 ≤ 1 - lam⁻¹ := sub_nonneg.2 (inv_le_one_of_one_le₀ hlam.le)
+    have e3 := mul_le_mul_of_nonneg_right hinv hl2
+    have e4 : lam⁻¹ * (1 - lam⁻¹) ≤ (ρ + y) * (ω * a) := by
+      rw [h2, inv_mul_le_iff₀ hlam0]
+      have := mul_le_mul_of_nonneg_left h3 hω.le
+      linarith
+    have e5 : (ρ + y) * (v (n + 1) - v n) ≤ (ρ + y) * (ω * a) := by linarith
+    exact le_of_mul_le_mul_left e5 hc
+  have hμ0 : stepByStepK0_mu x y 0 = y / (y + 2 * x) := by simp [stepByStepK0_mu]
+  have hμ1 : stepByStepK0_mu x y 1 = 2 * x / (y + 2 * x) := by simp [stepByStepK0_mu]
+  have hμn : ∀ n, 2 ≤ n → stepByStepK0_mu x y n = 0 := fun n hn => by
+    simp [stepByStepK0_mu, show n ≠ 0 by omega, show n ≠ 1 by omega]
+  have hv0nn : 0 ≤ v0 := by positivity
+  refine ⟨⟨fun n => ?_, fun n hn => hμn n (by omega), ?_, fun n hn => ?_, ?_⟩,
+    ⟨fun n hn => ⟨?_, ?_, fun w hw => ?_⟩, ?_, ⟨?_, fun w hw => ?_⟩, ?_, ⟨hy.le, fun w hw => ?_⟩⟩,
+    ⟨max v0 ((1 + y * v0) / (ρ + y)), ?_⟩, ⟨hω, ?_⟩, ?_⟩
+  · unfold stepByStepK0_mu; split_ifs <;> positivity
+  · rw [Finset.sum_range_succ, Finset.sum_range_one, hμ0, hμ1, ← add_div, div_self hs.ne']
+  · rw [hμn (n + 1) (by omega)]; simp [show n ≠ 0 by omega]
+  · simp only [hμ0, hμ1, one_ne_zero, ite_false, ite_true]; ring
+  · simp only [stepByStep_leaderObj, show n ≠ 0 by omega, ite_false, hv00]
+    linear_combination hvn' n hn
+  · simp [show n ≠ 0 by omega]
+  · simp only [stepByStep_leaderObj, show n ≠ 0 by omega, ite_false]
+    nlinarith [mul_le_mul_of_nonneg_left (hDn n hn) hw, mul_nonneg hω.le (mul_nonneg hb.le
+      (sq_nonneg w))]
+  · simp only [stepByStep_neckObj, ite_true, hv00, hD0]
+    linear_combination hρv0 - x * hE + ω * h1
+  · simp [hx.le]
+  · simp only [stepByStep_neckObj, ite_true, hv00, hD0]
+    nlinarith [mul_nonneg (mul_nonneg hω.le hb.le) (sq_nonneg (w - x))]
+  · simp only [stepByStep_followerObj, hv00, hE]
+    field_simp; ring
+  · simp only [stepByStep_followerObj, hv00, hE]
+    nlinarith [mul_nonneg (mul_nonneg hω.le hb.le) (sq_nonneg (w - y))]
+  · rintro _ ⟨n, rfl⟩
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · rw [hv00]; exact le_max_left _ _
+    · rw [hvn n hn]
+      refine le_trans (div_le_div_of_nonneg_right ?_ hc.le) (le_max_right _ _)
+      linarith [stepByStep_profit_le_one hlam0 n]
+  · rw [Finset.sum_range_succ, Finset.sum_range_one, hμ0, hμ1]
+    simp only [stepByStep_rdLabour, ite_true, one_ne_zero, ite_false, pow_zero, pow_one]
+    have e : lam * lam⁻¹ = 1 := mul_inv_cancel₀ hlam0.ne'
+    have h5 : ω * lam * (y + 2 * x) = y * lam + 2 * x +
+        ω * lam * (y * (2 * (a * x + b * x ^ 2)) + 2 * x * (a * y + b * y ^ 2)) := by
+      linear_combination lam * h4 + 2 * x * e
+    field_simp
+    linear_combination -h5
+  · simp only [stepByStep_growthRate, hμ0, Finset.sum_Ico_succ_top (le_refl 1),
+      Finset.Ico_self, Finset.sum_empty, one_ne_zero, ite_false, ite_true]
+    ring
+
+/-- **A solved instance with `κ = 0` and positive growth**: `lam = 9`, `ρ = 1/8`,
+`G(z) = (64/129)z + (64/43)z²`; `z₀ = 1`, `z₋₁ = 1/4`, `zₙ = 0` for `n ≥ 1`, `μ₀ = 1/9`,
+`μ₁ = 8/9`, `ω = 43/75`, `g = (2/9) log 9`. Here `ρG′(0) = 8/129 < 1 − lam⁻¹ = 8/9`. -/
+theorem stepByStepK0_instance_positive :
+    definition_14_1 9 (1 / 8) 0 (fun w => 64 / 129 * w + 64 / 43 * w ^ 2) 1
+      (stepByStepK0_mu 1 (1 / 4)) (stepByStepK0_v 9 (1 / 8) (1 / 4) (256 / 225)) (32 / 75)
+      (fun n => if n = 0 then 1 else 0) (1 / 4) (43 / 75) (2 / 9 * log 9) := by
+  have h := stepByStepK0_quadratic_eqm (lam := 9) (ρ := 1 / 8) (x := 1) (y := 1 / 4)
+    (ω := 43 / 75) (a := 64 / 129) (b := 64 / 43) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+  convert h using 1 <;> norm_num
+  ring
+
+/-- **Multiplicity at `κ = 0`**: for `lam = 20`, `ρ = 9/10`,
+`G(z) = (697/503)z + (1640/503)z²` the condition `1 − lam⁻¹ ≤ ρG′(0)` holds, so the no-R&D steady
+state exists, and there is also a steady state with positive growth (`z₀ = 1`, `z₋₁ = 1/20`,
+`ω = 503/4797`, `g = (2/41) log 20`). So this condition does not exclude growth: it is sharp for
+the existence of a zero-growth steady state, not for its uniqueness. -/
+theorem stepByStepK0_multiplicity :
+    (∃ (N : ℕ) (μ v : ℕ → ℝ) (vm1 : ℝ) (z : ℕ → ℝ) (zm1 ω : ℝ), definition_14_1 20 (9 / 10) 0
+        (fun w => 697 / 503 * w + 1640 / 503 * w ^ 2) N μ v vm1 z zm1 ω 0) ∧
+      ∃ (N : ℕ) (μ v : ℕ → ℝ) (vm1 : ℝ) (z : ℕ → ℝ) (zm1 ω g : ℝ), definition_14_1 20 (9 / 10) 0
+        (fun w => 697 / 503 * w + 1640 / 503 * w ^ 2) N μ v vm1 z zm1 ω g ∧ 0 < g := by
+  refine ⟨⟨_, _, _, _, _, _, _, stepByStepK0_zero_growth_eqm (γ := 697 / 503) (by norm_num)
+    (by norm_num) le_rfl (by norm_num) (by norm_num) (fun x hx => by nlinarith [sq_nonneg x])
+    (by norm_num)⟩, _, _, _, _, _, _, _, _, stepByStepK0_quadratic_eqm (x := 1) (y := 1 / 20)
+    (ω := 503 / 4797) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num), ?_⟩
+  have := log_pos (by norm_num : (1 : ℝ) < 20)
+  positivity
+
+end StepByStepNoExpiry
+
+end Acemoglu.Schumpeterian
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Existence of a steady state with full patent protection (Acemoglu, §14.4, `κ = 0`)
+
+Acemoglu, *Introduction to Modern Economic Growth*, §14.4.3, MS p. 552. Existence of a steady-state
+equilibrium at `κ = 0`, by letting `κ ↓ 0` in `stepByStep_steadyStateExists_holds`.
+
+Assumptions: `lam > 1`, `ρ > 0`, `G` convex on `[0, ∞)`, differentiable, `G(0) = 0`,
+`γ = G′(0) > 0`, and the *tail condition*: for some `δ > 0`, `xG′(x) − G(x) ≥ (γ + δ)x` for all
+large `x`. It holds for quadratic and power costs, and makes `G` superlinear
+(`stepByStepK0_superlinear`). It cannot be dropped: `stepByStepK0_cex` has a superlinear `G` with
+`xG′(x) − G(x) < γx` for all `x > 0` and no steady state at `κ = 0`.
+
+* `stepByStepK0_omega_lower`: the labour share in every steady state is bounded below by one
+  constant for all `κ ∈ [0, 1]`. (At a small `ω` neck-and-neck firms innovate very fast; labour
+  market clearing then forces `z₋₁ + κ` to be small, which forces `v₀ − v₋₁ ≤ ω(γ + δ/2)`, too
+  small a gap for such a high neck-and-neck rate under the tail condition.)
+* `stepByStepK0_uniform`: bounds on `ω`, `z`, `v` and on the support of `μ`, uniform in
+  `κ ∈ (0, 1]`.
+* `stepByStep_steadyStateExists_noExpiry`: existence at `κ = 0`;
+  `stepByStep_steadyStateExists_nonneg`: for every `κ ≥ 0`.
+* `stepByStep_positive_growth_exists_noExpiry`: if also `ρG′(0) < 1 − lam⁻¹`, a steady state with
+  `g > 0`, `z₋₁ > 0`, `z₀ > 0` exists (and all steady states are of this kind).
+* `stepByStep_noExpiry_quadratic`: the case `G(z) = az + bz²`.
+-/
+
+namespace Acemoglu.Schumpeterian
+
+open Real Filter Topology Set Finset
+
+section StepByStepNoExpiryExistence
+
+/-! ### Preliminaries -/
+
+/-- The tail condition makes `G` superlinear: `G(x)/x − (γ + δ) log x` is increasing. -/
+theorem stepByStepK0_superlinear {G G' : ℝ → ℝ} {c Z : ℝ} (hc : 0 < c)
+    (hGd : ∀ x, 0 < x → HasDerivAt G (G' x) x)
+    (htail : ∀ x, Z ≤ x → c * x ≤ x * G' x - G x) (B : ℝ) : ∃ z, 0 < z ∧ B * z < G z := by
+  set a := max Z 1 with ha
+  have ha1 : 1 ≤ a := le_max_right _ _
+  have hder : ∀ x, 0 < x → HasDerivAt (fun x => G x / x - c * log x)
+      ((G' x * x - G x * 1) / x ^ 2 - c * x⁻¹) x := fun x hx =>
+    ((hGd x hx).div (hasDerivAt_id x) hx.ne').sub ((hasDerivAt_log hx.ne').const_mul c)
+  have hmono : MonotoneOn (fun x => G x / x - c * log x) (Ici a) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Ici a) (fun x hx => ?_) (fun x hx => ?_)
+      fun x hx => ?_
+    · exact (hder x (by have := mem_Ici.1 hx; linarith)).continuousAt.continuousWithinAt
+    · rw [interior_Ici] at hx
+      exact (hder x (by have := mem_Ioi.1 hx; linarith)).differentiableAt.differentiableWithinAt
+    · rw [interior_Ici] at hx
+      have hxa : a < x := hx
+      have hx0 : 0 < x := by linarith
+      rw [(hder x hx0).deriv]
+      have h := htail x (le_trans (le_max_left _ _) hxa.le)
+      have e : (G' x * x - G x * 1) / x ^ 2 - c * x⁻¹ = (x * G' x - G x - c * x) / x ^ 2 := by
+        field_simp
+      rw [e]
+      exact div_nonneg (by linarith) (by positivity)
+  set K := G a / a - c * log a with hK
+  set w := max a (exp ((|B - K| + 1) / c)) with hw
+  have hwa : a ≤ w := le_max_left _ _
+  have hw0 : 0 < w := by linarith
+  refine ⟨w, hw0, ?_⟩
+  have h1 := hmono (mem_Ici.2 le_rfl) (mem_Ici.2 hwa) hwa
+  simp only at h1
+  have h2 : (|B - K| + 1) / c ≤ log w := (le_log_iff_exp_le hw0).2 (le_max_right _ _)
+  rw [div_le_iff₀ hc] at h2
+  have h3 := le_abs_self (B - K)
+  rw [← lt_div_iff₀ hw0]
+  linarith
+
+/-- Superlinearity and convexity: `G(x) ≥ Bx` for all large `x`. -/
+theorem stepByStepK0_eventually_ge {G : ℝ → ℝ} (hconv : ConvexOn ℝ (Ici 0) G) (hG0 : G 0 = 0)
+    {B a x : ℝ} (ha : 0 < a) (haG : B * a < G a) (hx : a ≤ x) : B * x ≤ G x := by
+  have h := stepByStepEx_ratio hconv hG0 ha hx
+  have hx0 : 0 < x := lt_of_lt_of_le ha hx
+  have h1 := mul_lt_mul_of_pos_right haG hx0
+  have h2 : a * (B * x) ≤ a * G x := by nlinarith
+  exact le_of_mul_le_mul_left h2 ha
+
+/-- Followers do no more R&D than neck-and-neck firms: `z₋₁ ≤ z₀` (Proposition 14.13, here
+without strict convexity of `G`). -/
+theorem stepByStepK0_follower_le_neck {lam ρ κ ω γ : ℝ} {G : ℝ → ℝ} {v : ℕ → ℝ} {vm1 : ℝ}
+    {z : ℕ → ℝ} {zm1 : ℝ} (hlam : 1 < lam) (hρ : 0 < ρ) (hκ : 0 ≤ κ) (hω : 0 < ω) (hγ : 0 < γ)
+    (hG0 : G 0 = 0) (hGγ : ∀ x, 0 ≤ x → γ * x ≤ G x)
+    (hV : stepByStep_IsValueSystem lam ρ κ ω G v vm1 z zm1) : zm1 ≤ z 0 := by
+  rcases eq_or_lt_of_le hV.2.2.1.1 with h0 | h0
+  · rw [(stepByStepK0_neck_zero hlam hρ hκ hω hγ hG0 hGγ hV h0.symm).2.2, ← h0]
+  have hGnn : ∀ x, 0 ≤ x → 0 ≤ G x := fun x hx => le_trans (mul_nonneg hγ.le hx) (hGγ x hx)
+  obtain ⟨hv0, -, -, -, -⟩ := proposition_14_11 hlam hρ hκ hω.le hG0 hGnn hV
+  have he := hV.2.1
+  rw [stepByStep_neckObj] at he
+  have hG : 0 < ω * G (z 0) := mul_pos hω (lt_of_lt_of_le (mul_pos hγ h0) (hGγ _ h0.le))
+  have hcmp : v 0 - vm1 < v 1 - v 0 := by
+    have : z 0 * (v 0 - vm1) < z 0 * (v 1 - v 0) := by nlinarith [mul_nonneg hρ.le hv0]
+    exact lt_of_mul_lt_mul_left this h0.le
+  refine stepByStep_policy_mono (G := G) (ω := ω) (K := κ * (v 0 - vm1))
+    (K' := z 0 * (vm1 - v 0)) (fun x => ?_) (fun x => ?_) hV.2.2.2.2 hV.2.2.1 hcmp
+  · unfold stepByStep_followerObj; ring
+  · unfold stepByStep_neckObj; ring
+
+/-! ### A lower bound on the labour share, uniform in `κ` -/
+
+/-- **The labour share is bounded away from zero uniformly in `κ ∈ [0, 1]`** under the tail
+condition `xG′(x) − G(x) ≥ (γ + δ)x` for `x ≥ Z`. -/
+theorem stepByStepK0_omega_lower {lam ρ γ δ Z : ℝ} {G G' : ℝ → ℝ} (hlam : 1 < lam)
+    (hρ : 0 < ρ) (hconv : ConvexOn ℝ (Ici 0) G) (hG0 : G 0 = 0) (hγ : 0 < γ)
+    (hd : HasDerivWithinAt G γ (Ici 0) 0) (hGd : ∀ x, 0 < x → HasDerivAt G (G' x) x)
+    (hδ : 0 < δ) (htail : ∀ x, Z ≤ x → (γ + δ) * x ≤ x * G' x - G x) :
+    ∃ lo, 0 < lo ∧ ∀ (κ : ℝ) (N : ℕ) (μ v : ℕ → ℝ) (vm1 : ℝ) (z : ℕ → ℝ) (zm1 ω g : ℝ),
+      0 ≤ κ → κ ≤ 1 → definition_14_1 lam ρ κ G N μ v vm1 z zm1 ω g → lo ≤ ω := by
+  have hGγ : ∀ x, 0 ≤ x → γ * x ≤ G x := fun x hx => stepByStepK0_G_ge hconv hG0 hd hx
+  have hGnn : ∀ x, 0 ≤ x → 0 ≤ G x := fun x hx => le_trans (mul_nonneg hγ.le hx) (hGγ x hx)
+  -- `G(t) ≤ (γ + δ/4)t` at some `t ∈ (0, 1]`
+  obtain ⟨t, ht0, ht1, htG⟩ : ∃ t, 0 < t ∧ t ≤ 1 ∧ G t ≤ (γ + δ / 4) * t := by
+    have h1 := (stepByStepK0_tendsto_ratio hG0 hd).eventually
+      (gt_mem_nhds (by linarith : γ < γ + δ / 4))
+    obtain ⟨t, ht, ht'⟩ := (h1.and (Ioc_mem_nhdsGT one_pos)).exists
+    exact ⟨t, ht'.1, ht'.2, ((div_lt_iff₀ ht'.1).1 ht).le⟩
+  -- `G(x) ≥ (4/t)x` for `x ≥ A`
+  obtain ⟨A, hA0, hAG⟩ := stepByStepK0_superlinear (by linarith : 0 < γ + δ) hGd htail (4 / t)
+  set M := max (max A Z) (4 * (ρ + 1) * (γ + δ) / δ) with hM
+  have hMA : A ≤ M := le_trans (le_max_left _ _) (le_max_left _ _)
+  have hMZ : Z ≤ M := le_trans (le_max_right _ _) (le_max_left _ _)
+  have hMδ : 4 * (ρ + 1) * (γ + δ) ≤ M * δ := by
+    rw [← div_le_iff₀ hδ]; exact le_max_right _ _
+  have hM0 : 0 < M := lt_of_lt_of_le hA0 hMA
+  have ha : 0 < 1 - lam⁻¹ := sub_pos.2 (inv_lt_one_of_one_lt₀ hlam)
+  have hGM : 0 < G (M + 1) := lt_of_lt_of_le (by positivity) (hGγ (M + 1) (by linarith))
+  set lo := min (1 / 2) ((1 - lam⁻¹) / (2 * ((ρ + 1 + 2 * M) * G (M + 1)))) with hlo
+  have hden : 0 < (ρ + 1 + 2 * M) * G (M + 1) := mul_pos (by linarith) hGM
+  refine ⟨lo, lt_min (by norm_num) (by positivity), ?_⟩
+  intro κ N μ v vm1 z zm1 ω g hκ hκ1 h
+  obtain ⟨hμ, hV, -, ⟨hω, hL⟩, -⟩ := h
+  by_contra hlt
+  push Not at hlt
+  have hω1 : ω < 1 / 2 := lt_of_lt_of_le hlt (min_le_left _ _)
+  have hω2 : ω * (2 * ((ρ + 1 + 2 * M) * G (M + 1))) < 1 - lam⁻¹ := by
+    rw [← lt_div_iff₀ (by positivity)]; exact lt_of_lt_of_le hlt (min_le_right _ _)
+  obtain ⟨hv0, hvm1, hfv, hmono, -⟩ := proposition_14_11 hlam hρ hκ hω.le hG0 hGnn hV
+  have hzle := stepByStepK0_follower_le_neck hlam hρ hκ hω hγ hG0 hGγ hV
+  have hz0 := hV.2.2.1.1
+  have hzm := hV.2.2.2.2.1
+  have hE0 : 0 ≤ v 0 - vm1 := by linarith
+  have e0 := hV.2.1
+  have em := hV.2.2.2.1
+  simp only [stepByStep_neckObj] at e0
+  simp only [stepByStep_followerObj] at em
+  have hcost0 := mul_nonneg hω.le (hGnn _ hz0)
+  have hcostm := mul_nonneg hω.le (hGnn _ hzm)
+  have hD0 : 0 < v 1 - v 0 := sub_pos.2 (hmono Nat.zero_lt_one)
+  -- the neck-and-neck rate exceeds `M`
+  have hzM : M < z 0 := by
+    by_contra hc
+    push Not at hc
+    have e1 := (hV.1 1 le_rfl).2.2 0 le_rfl
+    rw [← (hV.1 1 le_rfl).1] at e1
+    simp only [stepByStep_leaderObj, stepByStep_profit, hG0, pow_one] at e1
+    have h1 : 1 - lam⁻¹ ≤ (ρ + (zm1 + κ) + z 0) * (v 1 - v 0) := by
+      nlinarith [mul_nonneg hz0 hE0]
+    have h2 := hV.2.2.1.2 (z 0 + 1) (by linarith)
+    simp only [stepByStep_neckObj] at h2
+    have h3 : v 1 - v 0 ≤ ω * G (M + 1) := by
+      have := mul_le_mul_of_nonneg_left (stepByStepEx_G_le hconv hG0 hGnn
+        (⟨by linarith, by linarith⟩ : z 0 + 1 ∈ Icc 0 (M + 1))) hω.le
+      linarith
+    have h4 : (ρ + (zm1 + κ) + z 0) * (v 1 - v 0) ≤ (ρ + 1 + 2 * M) * (ω * G (M + 1)) :=
+      mul_le_mul (by linarith) h3 hD0.le (by linarith)
+    linarith
+  -- labour market clearing makes `c = z₋₁ + κ` small
+  have hterm : ∀ n, 0 ≤ μ n * ((ω * lam ^ n)⁻¹ + stepByStep_rdLabour G z zm1 n) := by
+    intro n
+    refine mul_nonneg (hμ.1 n) (add_nonneg (inv_nonneg.2 (mul_nonneg hω.le
+      (pow_nonneg (by linarith) n))) ?_)
+    unfold stepByStep_rdLabour
+    split_ifs with hn
+    · exact mul_nonneg zero_le_two (hGnn _ hz0)
+    · exact add_nonneg (hGnn _ (hV.1 n (by omega)).2.1) (hGnn _ hzm)
+  have hL0 := Finset.single_le_sum (fun n _ => hterm n) (Finset.mem_range.2 (Nat.succ_pos N))
+  rw [hL] at hL0
+  simp only [stepByStep_rdLabour, ite_true, pow_zero, mul_one] at hL0
+  have hμ0 := hμ.1 0
+  have hμω : μ 0 ≤ 1 / 2 := by
+    have h1 : μ 0 * ω⁻¹ ≤ 1 := by linarith [mul_nonneg hμ0 (hGnn _ hz0)]
+    rw [← div_eq_mul_inv, div_le_one hω] at h1
+    linarith
+  have h102 := equation_14_102 hμ
+  have hct : zm1 + κ ≤ t / 2 := by
+    have h1 := stepByStepK0_eventually_ge hconv hG0 hA0 hAG (le_trans hMA hzM.le)
+    have h2 := mul_le_mul_of_nonneg_left h1 hμ0
+    have h3 : 0 ≤ μ 0 * ω⁻¹ := mul_nonneg hμ0 (inv_nonneg.2 hω.le)
+    have h4 : 4 / t * (2 * z 0 * μ 0) ≤ 1 := by linarith
+    rw [h102, div_mul_eq_mul_div, div_le_one ht0] at h4
+    linarith [mul_nonneg (sub_nonneg.2 hμω) (add_nonneg hzm hκ)]
+  -- hence the follower's increment is at most `ω(γ + δ/2)`
+  have hE : v 0 - vm1 ≤ ω * (γ + δ / 2) := by
+    have h1 := hV.2.2.2.2.2 t ht0.le
+    simp only [stepByStep_followerObj] at h1
+    have h2 := mul_le_mul_of_nonneg_left htG hω.le
+    have h3 := mul_le_mul_of_nonneg_left (hGγ zm1 hzm) hω.le
+    have hs : 0 < t - zm1 := by linarith
+    have h4 : (t - zm1) * (v 0 - vm1) ≤ (t - zm1) * (ω * (γ + δ / 2)) := by
+      have h5 : 0 ≤ ω * δ * (t / 2 - zm1) :=
+        mul_nonneg (mul_nonneg hω.le hδ.le) (by linarith)
+      linarith
+    exact le_of_mul_le_mul_left h4 hs
+  -- contradiction with the tail condition at `z₀`
+  have hz0p : 0 < z 0 := by linarith
+  have hNo : ∀ x, stepByStep_neckObj ω G v vm1 (z 0) x =
+      z 0 * (vm1 - v 0) + x * (v 1 - v 0) - ω * G x :=
+    fun x => by unfold stepByStep_neckObj; ring
+  have hfoc := equation_14_97 hNo hV.2.2.1 hz0p (hGd _ hz0p)
+  rw [hfoc] at e0
+  have h1 := mul_le_mul_of_nonneg_left (htail (z 0) (le_trans hMZ hzM.le)) hω.le
+  have h2 : ω * ((γ + δ) * z 0) ≤ (ρ + (zm1 + κ) + z 0) * (v 0 - vm1) := by linarith
+  have h3 : (ρ + (zm1 + κ) + z 0) * (v 0 - vm1) ≤ (ρ + 1 + z 0) * (ω * (γ + δ / 2)) :=
+    mul_le_mul (by linarith) hE hE0 (by linarith)
+  have h4 : ω * ((γ + δ) * z 0) ≤ ω * ((ρ + 1 + z 0) * (γ + δ / 2)) := by linarith
+  have h5 := le_of_mul_le_mul_left h4 hω
+  have h6 := mul_lt_mul_of_pos_right hzM hδ
+  linarith [mul_pos (by linarith : 0 < ρ + 1) hδ, mul_pos (by linarith : 0 < ρ + 1) hγ]
+
+/-! ### Uniform bounds and the limit `κ ↓ 0` -/
+
+/-- Increments are at most `1/(ρn)`: they decrease from `n = 1` on and sum to at most `1/ρ`. -/
+theorem stepByStepK0_increment_bound {lam ρ κ ω γ : ℝ} {G : ℝ → ℝ} {v : ℕ → ℝ} {vm1 : ℝ}
+    {z : ℕ → ℝ} {zm1 : ℝ} (hlam : 1 < lam) (hρ : 0 < ρ) (hκ : 0 ≤ κ) (hω : 0 < ω)
+    (hγ : 0 < γ) (hG0 : G 0 = 0) (hGγ : ∀ x, 0 ≤ x → γ * x ≤ G x)
+    (hV : stepByStep_IsValueSystem lam ρ κ ω G v vm1 z zm1) (hbdd : BddAbove (range v)) (n : ℕ) :
+    ((n : ℝ) + 1) * (v (n + 2) - v (n + 1)) ≤ 1 / ρ := by
+  have hGnn : ∀ x, 0 ≤ x → 0 ≤ G x := fun x hx => le_trans (mul_nonneg hγ.le hx) (hGγ x hx)
+  obtain ⟨hv0, -, -, hmono, -⟩ := proposition_14_11 hlam hρ hκ hω.le hG0 hGnn hV
+  have hb := (proposition_14_11_bound hlam hρ hκ hω hγ hG0 hGγ hV hbdd).1
+  have hdec := fun m (hm : 1 ≤ m) =>
+    stepByStep_increments_decreasing hlam hρ hκ hω.le hG0 hGnn hV hbdd hm
+  have key : ((n : ℝ) + 1) * (v (n + 2) - v (n + 1)) ≤ v (n + 2) - v 1 := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      have h1 := hdec (n + 1) (by omega)
+      have h2 : ((n : ℝ) + 1) * (v (n + 3) - v (n + 2)) ≤
+          ((n : ℝ) + 1) * (v (n + 2) - v (n + 1)) :=
+        mul_le_mul_of_nonneg_left h1.le (by positivity)
+      push_cast
+      change ((n : ℝ) + 1 + 1) * (v (n + 3) - v (n + 2)) ≤ v (n + 3) - v 1
+      linarith
+  have h1 : 0 ≤ v 1 := hv0.trans (hmono Nat.zero_lt_one).le
+  linarith [hb (n + 2)]
+
+/-- **Bounds uniform in `κ ∈ (0, 1]`**: there are `lo > 0`, `Zb`, `hi` and `n₀` such that every
+steady state with `0 < κ ≤ 1` is a steady state with gap support `{0, …, n₀}`, `ω ∈ [lo, hi]`,
+all R&D rates in `[0, Zb]` and all values in `[0, 1/ρ]`. -/
+theorem stepByStepK0_uniform {lam ρ γ δ Z : ℝ} {G G' : ℝ → ℝ} (hlam : 1 < lam)
+    (hρ : 0 < ρ) (hconv : ConvexOn ℝ (Ici 0) G) (hG0 : G 0 = 0) (hγ : 0 < γ)
+    (hd : HasDerivWithinAt G γ (Ici 0) 0) (hGd : ∀ x, 0 < x → HasDerivAt G (G' x) x)
+    (hδ : 0 < δ) (htail : ∀ x, Z ≤ x → (γ + δ) * x ≤ x * G' x - G x) :
+    ∃ (lo hi Zb : ℝ) (n₀ : ℕ), 0 < lo ∧
+      ∀ (κ : ℝ) (N : ℕ) (μ v : ℕ → ℝ) (vm1 : ℝ) (z : ℕ → ℝ) (zm1 ω g : ℝ),
+        0 < κ → κ ≤ 1 → definition_14_1 lam ρ κ G N μ v vm1 z zm1 ω g →
+        stepByStep_IsStationaryDist κ zm1 z n₀ μ ∧ stepByStep_LabourClears lam ω G z zm1 n₀ μ ∧
+        (∀ n, μ n ∈ Icc (0 : ℝ) 1) ∧ (∀ n, v n ∈ Icc (0 : ℝ) (1 / ρ)) ∧ vm1 ∈ Icc (0 : ℝ) (1 / ρ) ∧
+        (∀ n, z n ∈ Icc 0 Zb) ∧ zm1 ∈ Icc 0 Zb ∧ ω ∈ Icc lo hi := by
+  have hGγ : ∀ x, 0 ≤ x → γ * x ≤ G x := fun x hx => stepByStepK0_G_ge hconv hG0 hd hx
+  have hGnn : ∀ x, 0 ≤ x → 0 ≤ G x := fun x hx => le_trans (mul_nonneg hγ.le hx) (hGγ x hx)
+  obtain ⟨lo, hlo, hlow⟩ := stepByStepK0_omega_lower hlam hρ hconv hG0 hγ hd hGd hδ htail
+  obtain ⟨Zb, hZb, hZbG⟩ := stepByStepK0_superlinear (by linarith : 0 < γ + δ) hGd htail
+    (1 / (ρ * lo))
+  obtain ⟨n₁, hn₁⟩ := exists_nat_gt (1 / (ρ * (lo * γ)))
+  refine ⟨lo, 1 + 2 * (Zb / ρ), Zb, n₁ + 1, hlo, ?_⟩
+  intro κ N μ v vm1 z zm1 ω g hκ hκ1 h
+  have hωlo := hlow κ N μ v vm1 z zm1 ω g hκ.le hκ1 h
+  obtain ⟨hμ, hV, hbdd, ⟨hω, hL⟩, -⟩ := h
+  obtain ⟨hv0, hvm1, hfv, hmono, -⟩ := proposition_14_11 hlam hρ hκ.le hω.le hG0 hGnn hV
+  have hb := (proposition_14_11_bound hlam hρ hκ.le hω hγ hG0 hGγ hV hbdd).1
+  have hvn : ∀ n, 0 ≤ v n := fun n => hv0.trans (hmono.monotone (Nat.zero_le n))
+  have hzm := hV.2.2.2.2.1
+  have hz : ∀ n, 0 ≤ z n := fun n => by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · exact hV.2.2.1.1
+    · exact (hV.1 n hn).2.1
+  have hopt : ∀ n w, 0 ≤ w →
+      w * (v (n + 1) - v n) - ω * G w ≤ z n * (v (n + 1) - v n) - ω * G (z n) := by
+    intro n w hw
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · have := hV.2.2.1.2 w hw
+      simp only [stepByStep_neckObj, zero_add] at this ⊢
+      linarith
+    · have := (hV.1 n hn).2.2 w hw
+      simp only [stepByStep_leaderObj] at this
+      linarith
+  have hoptm : ∀ w, 0 ≤ w → w * (v 0 - vm1) - ω * G w ≤ zm1 * (v 0 - vm1) - ω * G zm1 := by
+    intro w hw
+    have := hV.2.2.2.2.2 w hw
+    simp only [stepByStep_followerObj] at this
+    linarith
+  -- bounds on R&D rates and costs, from `ωG(x) ≤ xΔ ≤ x/ρ`
+  have hbound : ∀ x Δ, 0 ≤ x → Δ ≤ 1 / ρ → 0 ≤ x * Δ - ω * G x → x ≤ Zb ∧ ω * G x ≤ Zb / ρ := by
+    intro x Δ hx hΔ hs
+    have h1 : ω * G x ≤ x * (1 / ρ) := by linarith [mul_le_mul_of_nonneg_left hΔ hx]
+    have hxZ : x ≤ Zb := by
+      by_contra hc
+      push Not at hc
+      have hx0 : 0 < x := lt_trans hZb hc
+      have h2 := stepByStepEx_ratio hconv hG0 hZb hc.le
+      have h3 := mul_lt_mul_of_pos_right hZbG hx0
+      have h4 : Zb * (1 / (ρ * lo) * x) < Zb * G x := by nlinarith
+      have h5 := lt_of_mul_lt_mul_left h4 hZb.le
+      have h6 := mul_lt_mul_of_pos_left h5 hlo
+      have h7 : lo * (1 / (ρ * lo) * x) = x * (1 / ρ) := by field_simp
+      have h8 := mul_le_mul_of_nonneg_right hωlo (hGnn x hx)
+      linarith
+    refine ⟨hxZ, h1.trans ?_⟩
+    rw [mul_one_div]
+    exact div_le_div_of_nonneg_right hxZ hρ.le
+  have hZn : ∀ n, z n ≤ Zb ∧ ω * G (z n) ≤ Zb / ρ := fun n =>
+    hbound (z n) (v (n + 1) - v n) (hz n) (by linarith [hb (n + 1), hvn n]) (by
+      have := hopt n 0 le_rfl
+      simp only [zero_mul, hG0, mul_zero, sub_zero] at this
+      exact this)
+  have hZm : zm1 ≤ Zb ∧ ω * G zm1 ≤ Zb / ρ :=
+    hbound zm1 (v 0 - vm1) hzm (by linarith [hb 0]) (by
+      have := hoptm 0 le_rfl
+      simp only [zero_mul, hG0, mul_zero, sub_zero] at this
+      exact this)
+  -- no R&D from gap `n₁ + 1` on
+  have hzz : ∀ n, n₁ + 1 ≤ n → z n = 0 := by
+    intro n hn
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+    have hk : (n₁ : ℝ) ≤ k := by exact_mod_cast (by omega : n₁ ≤ k)
+    have h1 := stepByStepK0_increment_bound hlam hρ hκ.le hω hγ hG0 hGγ hV hbdd k
+    have hlt : v (k + 1 + 1) - v (k + 1) < lo * γ := by
+      by_contra hc
+      push Not at hc
+      have h2 : 1 < n₁ * (ρ * (lo * γ)) := (div_lt_iff₀ (by positivity)).1 hn₁
+      have h3 : ((k : ℝ) + 1) * (lo * γ) ≤ 1 / ρ :=
+        (mul_le_mul_of_nonneg_left hc (by positivity)).trans h1
+      rw [le_div_iff₀ hρ] at h3
+      have h4 : (n₁ : ℝ) * (lo * γ * ρ) ≤ (k + 1) * (lo * γ * ρ) :=
+        mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+      linarith
+    by_contra hne
+    have hpos : 0 < z (k + 1) := lt_of_le_of_ne (hz _) (Ne.symm hne)
+    have h0 := hopt (k + 1) 0 le_rfl
+    simp only [zero_mul, hG0, mul_zero, sub_zero] at h0
+    have h2 := mul_le_mul hωlo (hGγ _ hpos.le) (by positivity) hω.le
+    have h3 := mul_lt_mul_of_pos_left hlt hpos
+    linarith
+  have hsupp : ∀ n, n₁ + 1 < n → μ n = 0 := by
+    intro n hn
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+    have h1 := hμ.2.2.2.1 k (by omega)
+    rw [hzz k (by omega), zero_mul] at h1
+    refine (mul_eq_zero.1 h1).resolve_left (ne_of_gt ?_)
+    linarith [hz (k + 1)]
+  have hsum : ∀ f : ℕ → ℝ, (∀ n, μ n = 0 → f n = 0) →
+      ∑ n ∈ range (N + 1), f n = ∑ n ∈ range (n₁ + 1 + 1), f n := by
+    intro f hf
+    have e : ∀ K L : ℕ, K ≤ L → (∀ n, K < n → μ n = 0) →
+        ∑ n ∈ range (K + 1), f n = ∑ n ∈ range (L + 1), f n := by
+      intro K L hKL hK
+      refine Finset.sum_subset (fun n hn => ?_) fun n _ hn => hf n (hK n ?_)
+      · have := Finset.mem_range.1 hn
+        exact Finset.mem_range.2 (by omega)
+      · have : ¬ n < K + 1 := fun h => hn (Finset.mem_range.2 h)
+        omega
+    rw [e N (max N (n₁ + 1)) (le_max_left _ _) hμ.2.1,
+      ← e (n₁ + 1) (max N (n₁ + 1)) (le_max_right _ _) hsupp]
+  have hsum1 : ∑ n ∈ range (n₁ + 1 + 1), μ n = 1 := by
+    rw [← hsum μ fun _ h => h]; exact hμ.2.2.1
+  have hL' : ∑ n ∈ range (n₁ + 1 + 1),
+      μ n * ((ω * lam ^ n)⁻¹ + stepByStep_rdLabour G z zm1 n) = 1 := by
+    rw [← hsum _ fun n h => by rw [h, zero_mul]]; exact hL
+  have hωhi : ω ≤ 1 + 2 * (Zb / ρ) := by
+    have h1 : ω * ∑ n ∈ range (n₁ + 1 + 1),
+        μ n * ((ω * lam ^ n)⁻¹ + stepByStep_rdLabour G z zm1 n) ≤
+        ∑ n ∈ range (n₁ + 1 + 1), μ n * (1 + 2 * (Zb / ρ)) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_le_sum fun n _ => ?_
+      have e : ω * (μ n * ((ω * lam ^ n)⁻¹ + stepByStep_rdLabour G z zm1 n)) =
+          μ n * ((lam ^ n)⁻¹ + ω * stepByStep_rdLabour G z zm1 n) := by
+        have : (0 : ℝ) < lam ^ n := pow_pos (by linarith) n
+        field_simp
+      rw [e]
+      refine mul_le_mul_of_nonneg_left (add_le_add
+        (inv_le_one_of_one_le₀ (one_le_pow₀ hlam.le)) ?_) (hμ.1 n)
+      unfold stepByStep_rdLabour
+      split_ifs
+      · linarith [(hZn 0).2]
+      · linarith [(hZn n).2, hZm.2]
+    rw [hL', mul_one, ← Finset.sum_mul, hsum1, one_mul] at h1
+    exact h1
+  refine ⟨⟨hμ.1, hsupp, hsum1, hμ.2.2.2.1, hμ.2.2.2.2⟩, ⟨hω, hL'⟩, fun n => ⟨hμ.1 n, ?_⟩,
+    fun n => ⟨hvn n, hb n⟩, ⟨hvm1, hfv.trans (hb 0)⟩, fun n => ⟨hz n, (hZn n).1⟩,
+    ⟨hzm, hZm.1⟩, ⟨hωlo, hωhi⟩⟩
+  by_cases hn : n < n₁ + 1 + 1
+  · rw [← hsum1]
+    exact Finset.single_le_sum (fun k _ => hμ.1 k) (Finset.mem_range.2 hn)
+  · rw [hsupp n (by omega)]; exact zero_le_one
+
+/-- `G` is continuous on `[0, ∞)` along sequences of nonnegative rates. -/
+theorem stepByStepK0_tendsto_G {G : ℝ → ℝ} (hcont : ContinuousOn G (Ici 0)) {u : ℕ → ℝ} {x : ℝ}
+    (hu : ∀ k, 0 ≤ u k) (hx : 0 ≤ x) (h : Tendsto u atTop (𝓝 x)) :
+    Tendsto (fun k => G (u k)) atTop (𝓝 (G x)) :=
+  (hcont x hx).tendsto.comp (tendsto_nhdsWithin_iff.2 ⟨h, Eventually.of_forall hu⟩)
+
+/-- **Closedness of the steady-state conditions.** Pointwise limits, as `κₖ → κ`, of steady states
+with a common gap support and `ω` bounded away from zero are steady states. -/
+theorem stepByStepK0_limit {lam ρ κ lo Vb : ℝ} {G : ℝ → ℝ} (hlam : 1 < lam)
+    (hcont : ContinuousOn G (Ici 0)) (hlo : 0 < lo) {N : ℕ} {κs vm1s zm1s ωs : ℕ → ℝ}
+    {μs vs zs : ℕ → ℕ → ℝ}
+    (hμ : ∀ k, stepByStep_IsStationaryDist (κs k) (zm1s k) (zs k) N (μs k))
+    (hV : ∀ k, stepByStep_IsValueSystem lam ρ (κs k) (ωs k) G (vs k) (vm1s k) (zs k) (zm1s k))
+    (hL : ∀ k, stepByStep_LabourClears lam (ωs k) G (zs k) (zm1s k) N (μs k))
+    (hω : ∀ k, lo ≤ ωs k) (hvb : ∀ k n, vs k n ≤ Vb) {μ v z : ℕ → ℝ} {vm1 zm1 ω : ℝ}
+    (tκ : Tendsto κs atTop (𝓝 κ)) (tμ : ∀ n, Tendsto (fun k => μs k n) atTop (𝓝 (μ n)))
+    (tv : ∀ n, Tendsto (fun k => vs k n) atTop (𝓝 (v n)))
+    (tz : ∀ n, Tendsto (fun k => zs k n) atTop (𝓝 (z n)))
+    (tvm : Tendsto vm1s atTop (𝓝 vm1)) (tzm : Tendsto zm1s atTop (𝓝 zm1))
+    (tω : Tendsto ωs atTop (𝓝 ω)) :
+    definition_14_1 lam ρ κ G N μ v vm1 z zm1 ω (stepByStep_growthRate lam z N μ) := by
+  have hzs : ∀ n k, 0 ≤ zs k n := fun n k => by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · exact (hV k).2.2.1.1
+    · exact ((hV k).1 n hn).2.1
+  have hzms : ∀ k, 0 ≤ zm1s k := fun k => (hV k).2.2.2.2.1
+  have hz : ∀ n, 0 ≤ z n := fun n => ge_of_tendsto' (tz n) (hzs n)
+  have hzm : 0 ≤ zm1 := ge_of_tendsto' tzm hzms
+  have hωl : lo ≤ ω := ge_of_tendsto' tω hω
+  have hω0 : 0 < ω := lt_of_lt_of_le hlo hωl
+  have tG : ∀ n, Tendsto (fun k => G (zs k n)) atTop (𝓝 (G (z n))) := fun n =>
+    stepByStepK0_tendsto_G hcont (hzs n) (hz n) (tz n)
+  have tGm : Tendsto (fun k => G (zm1s k)) atTop (𝓝 (G zm1)) :=
+    stepByStepK0_tendsto_G hcont hzms hzm tzm
+  -- limits of the three objectives, for rates `w k → w'` with converging costs
+  have tL : ∀ n (w : ℕ → ℝ) (w' : ℝ), Tendsto w atTop (𝓝 w') →
+      Tendsto (fun k => G (w k)) atTop (𝓝 (G w')) →
+      Tendsto (fun k => stepByStep_leaderObj lam (ωs k) (zm1s k + κs k) G (vs k) n (w k)) atTop
+        (𝓝 (stepByStep_leaderObj lam ω (zm1 + κ) G v n w')) := fun n w w' hw hGw =>
+    ((tendsto_const_nhds.sub (tω.mul hGw)).add (hw.mul ((tv (n + 1)).sub (tv n)))).add
+      ((tzm.add tκ).mul ((tv 0).sub (tv n)))
+  have tN : ∀ (w : ℕ → ℝ) (w' : ℝ), Tendsto w atTop (𝓝 w') →
+      Tendsto (fun k => G (w k)) atTop (𝓝 (G w')) →
+      Tendsto (fun k => stepByStep_neckObj (ωs k) G (vs k) (vm1s k) (zs k 0) (w k)) atTop
+        (𝓝 (stepByStep_neckObj ω G v vm1 (z 0) w')) := fun w w' hw hGw =>
+    ((tω.mul hGw).neg.add (hw.mul ((tv 1).sub (tv 0)))).add ((tz 0).mul (tvm.sub (tv 0)))
+  have tF : ∀ (w : ℕ → ℝ) (w' : ℝ), Tendsto w atTop (𝓝 w') →
+      Tendsto (fun k => G (w k)) atTop (𝓝 (G w')) →
+      Tendsto (fun k => stepByStep_followerObj (ωs k) (κs k) G (vs k) (vm1s k) (w k)) atTop
+        (𝓝 (stepByStep_followerObj ω κ G v vm1 w')) := fun w w' hw hGw =>
+    (tω.mul hGw).neg.add ((hw.add tκ).mul ((tv 0).sub tvm))
+  refine ⟨⟨fun n => ge_of_tendsto' (tμ n) fun k => (hμ k).1 n, fun n hn => ?_, ?_, fun n hn => ?_,
+    ?_⟩, ⟨fun n hn => ⟨?_, hz n, fun w hw => ?_⟩, ?_, ⟨hz 0, fun w hw => ?_⟩, ?_,
+      ⟨hzm, fun w hw => ?_⟩⟩, ⟨Vb, ?_⟩, ⟨hω0, ?_⟩, rfl⟩
+  · exact tendsto_nhds_unique (tμ n) (tendsto_const_nhds.congr fun k => ((hμ k).2.1 n hn).symm)
+  · exact tendsto_nhds_unique (tendsto_finsetSum _ fun n _ => tμ n)
+      (tendsto_const_nhds.congr fun k => (hμ k).2.2.1.symm)
+  · exact tendsto_nhds_unique ((((tz (n + 1)).add tzm).add tκ).mul (tμ (n + 1)))
+      (((tz n).mul (tμ n)).congr fun k => ((hμ k).2.2.2.1 n hn).symm)
+  · exact tendsto_nhds_unique ((((tz 1).add tzm).add tκ).mul (tμ 1))
+      (((tendsto_const_nhds.mul (tz 0)).mul (tμ 0)).congr fun k => ((hμ k).2.2.2.2).symm)
+  · exact tendsto_nhds_unique (tendsto_const_nhds.mul (tv n))
+      ((tL n _ _ (tz n) (tG n)).congr fun k => ((hV k).1 n hn).1.symm)
+  · exact le_of_tendsto_of_tendsto' (tL n _ _ tendsto_const_nhds tendsto_const_nhds)
+      (tL n _ _ (tz n) (tG n)) fun k => ((hV k).1 n hn).2.2 w hw
+  · exact tendsto_nhds_unique (tendsto_const_nhds.mul (tv 0))
+      ((tN _ _ (tz 0) (tG 0)).congr fun k => (hV k).2.1.symm)
+  · exact le_of_tendsto_of_tendsto' (tN _ _ tendsto_const_nhds tendsto_const_nhds)
+      (tN _ _ (tz 0) (tG 0)) fun k => (hV k).2.2.1.2 w hw
+  · exact tendsto_nhds_unique (tendsto_const_nhds.mul tvm)
+      ((tF _ _ tzm tGm).congr fun k => (hV k).2.2.2.1.symm)
+  · exact le_of_tendsto_of_tendsto' (tF _ _ tendsto_const_nhds tendsto_const_nhds)
+      (tF _ _ tzm tGm) fun k => (hV k).2.2.2.2.2 w hw
+  · rintro _ ⟨n, rfl⟩
+    exact le_of_tendsto' (tv n) fun k => hvb k n
+  · refine tendsto_nhds_unique (tendsto_finsetSum _ fun n _ => (tμ n).mul
+      (((tω.mul tendsto_const_nhds).inv₀ ?_).add ?_))
+      (tendsto_const_nhds.congr fun k => (hL k).2.symm)
+    · exact (mul_pos hω0 (pow_pos (by linarith) n)).ne'
+    · unfold stepByStep_rdLabour
+      split_ifs
+      · exact tendsto_const_nhds.mul (tG 0)
+      · exact (tG n).add tGm
+
+/-! ### Existence -/
+
+/-- **Existence of a steady-state equilibrium with full patent protection** (`κ = 0`; Acemoglu,
+§14.4.3, MS p. 552): for `lam > 1`, `ρ > 0` and `G` convex and differentiable on `[0, ∞)`,
+`G(0) = 0`, `γ = G′(0) > 0`, with `xG′(x) − G(x) ≥ (γ + δ)x` for all large `x` and some `δ > 0`.
+Limit of the equilibria at `κ = 1/(k + 1)`. The equilibrium found can be the no-R&D one when
+`1 − lam⁻¹ ≤ ργ`; otherwise see `stepByStep_positive_growth_exists_noExpiry`. -/
+theorem stepByStep_steadyStateExists_noExpiry {lam ρ γ δ Z : ℝ} {G G' : ℝ → ℝ} (hlam : 1 < lam)
+    (hρ : 0 < ρ) (hconv : ConvexOn ℝ (Ici 0) G) (hG0 : G 0 = 0) (hγ : 0 < γ)
+    (hd : HasDerivWithinAt G γ (Ici 0) 0) (hGd : ∀ x, 0 < x → HasDerivAt G (G' x) x)
+    (hδ : 0 < δ) (htail : ∀ x, Z ≤ x → (γ + δ) * x ≤ x * G' x - G x) :
+    stepByStep_SteadyStateExists lam ρ 0 G := by
+  have hcont : ContinuousOn G (Ici 0) := by
+    intro x hx
+    rcases eq_or_lt_of_le (mem_Ici.1 hx) with h | h
+    · rw [← h]; exact hd.continuousWithinAt
+    · exact (hGd x h).continuousAt.continuousWithinAt
+  obtain ⟨lo, hi, Zb, n₀, hlo, H⟩ := stepByStepK0_uniform hlam hρ hconv hG0 hγ hd hGd hδ htail
+  have hκpos : ∀ k : ℕ, (0 : ℝ) < 1 / ((k : ℝ) + 1) := fun k => by positivity
+  have hκle : ∀ k : ℕ, 1 / ((k : ℝ) + 1) ≤ 1 := fun k => by
+    rw [div_le_one (by positivity)]
+    linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
+  choose Ns μs vs vm1s zs zm1s ωs gs hs using fun k : ℕ =>
+    stepByStep_steadyStateExists_holds hlam hρ (hκpos k) hconv hcont hG0 hγ
+      (fun x hx => stepByStepK0_G_ge hconv hG0 hd hx)
+      (stepByStepK0_superlinear (by linarith : 0 < γ + δ) hGd htail)
+  have B := fun k => H _ _ _ _ _ _ _ _ _ (hκpos k) (hκle k) (hs k)
+  -- a compact set containing all these equilibria
+  set K : Set ((ℕ → ℝ) × (ℕ → ℝ) × (ℕ → ℝ) × ℝ × ℝ × ℝ) :=
+    (univ.pi fun _ => Icc 0 1) ×ˢ (univ.pi fun _ => Icc 0 (1 / ρ)) ×ˢ (univ.pi fun _ => Icc 0 Zb) ×ˢ
+      Icc 0 (1 / ρ) ×ˢ Icc 0 Zb ×ˢ Icc lo hi with hK
+  have hKc : IsCompact K :=
+    (isCompact_univ_pi fun _ => isCompact_Icc).prod ((isCompact_univ_pi fun _ =>
+      isCompact_Icc).prod ((isCompact_univ_pi fun _ => isCompact_Icc).prod
+        (isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc))))
+  have hmem : ∀ k, (μs k, vs k, zs k, vm1s k, zm1s k, ωs k) ∈ K := by
+    intro k
+    obtain ⟨-, -, b1, b2, b3, b4, b5, b6⟩ := B k
+    exact ⟨fun n _ => b1 n, fun n _ => b2 n, fun n _ => b4 n, b3, b5, b6⟩
+  obtain ⟨⟨μ, v, z, vm1, zm1, ω⟩, -, φ, hφ, hlim⟩ := hKc.tendsto_subseq hmem
+  have l1 := (Prod.tendsto_iff _ _).1 hlim
+  have l2 := (Prod.tendsto_iff _ _).1 l1.2
+  have l3 := (Prod.tendsto_iff _ _).1 l2.2
+  have l4 := (Prod.tendsto_iff _ _).1 l3.2
+  have l5 := (Prod.tendsto_iff _ _).1 l4.2
+  have tκ : Tendsto (fun k : ℕ => 1 / ((φ k : ℝ) + 1)) atTop (𝓝 0) :=
+    tendsto_one_div_add_atTop_nhds_zero_nat.comp hφ.tendsto_atTop
+  exact ⟨_, _, _, _, _, _, _, _, stepByStepK0_limit (ρ := ρ) (Vb := 1 / ρ) hlam hcont hlo
+    (fun k => (B (φ k)).1) (fun k => (hs (φ k)).2.1) (fun k => (B (φ k)).2.1)
+    (fun k => (B (φ k)).2.2.2.2.2.2.2.1) (fun k n => ((B (φ k)).2.2.2.1 n).2) tκ
+    (tendsto_pi_nhds.1 l1.1) (tendsto_pi_nhds.1 l2.1) (tendsto_pi_nhds.1 l3.1) l4.1 l5.1 l5.2⟩
+
+/-- **Existence for every `κ ≥ 0`** under the same conditions. -/
+theorem stepByStep_steadyStateExists_nonneg {lam ρ κ γ δ Z : ℝ} {G G' : ℝ → ℝ} (hlam : 1 < lam)
+    (hρ : 0 < ρ) (hκ : 0 ≤ κ) (hconv : ConvexOn ℝ (Ici 0) G) (hG0 : G 0 = 0) (hγ : 0 < γ)
+    (hd : HasDerivWithinAt G γ (Ici 0) 0) (hGd : ∀ x, 0 < x → HasDerivAt G (G' x) x)
+    (hδ : 0 < δ) (htail : ∀ x, Z ≤ x → (γ + δ) * x ≤ x * G' x - G x) :
+    stepByStep_SteadyStateExists lam ρ κ G := by
+  rcases eq_or_lt_of_le hκ with h | h
+  · rw [← h]
+    exact stepByStep_steadyStateExists_noExpiry hlam hρ hconv hG0 hγ hd hGd hδ htail
+  · refine stepByStep_steadyStateExists_holds hlam hρ h hconv (fun x hx => ?_) hG0 hγ
+      (fun x hx => stepByStepK0_G_ge hconv hG0 hd hx)
+      (stepByStepK0_superlinear (by linarith : 0 < γ + δ) hGd htail)
+    rcases eq_or_lt_of_le (mem_Ici.1 hx) with h0 | h0
+    · rw [← h0]; exact hd.continuousWithinAt
+    · exact (hGd x h0).continuousAt.continuousWithinAt
+
+/-- **Existence of a growing steady state with full patent protection** (`κ = 0`): if moreover
+`ρG′(0) < 1 − lam⁻¹`, there is a steady-state equilibrium with `g > 0`, in which followers and
+neck-and-neck firms do R&D and a positive share of industries is neck and neck. (By
+`stepByStepK0_positive_growth` every steady state is then of this kind.) -/
+theorem stepByStep_positive_growth_exists_noExpiry {lam ρ γ δ Z : ℝ} {G G' : ℝ → ℝ}
+    (hlam : 1 < lam) (hρ : 0 < ρ) (hconv : ConvexOn ℝ (Ici 0) G) (hG0 : G 0 = 0) (hγ : 0 < γ)
+    (hd : HasDerivWithinAt G γ (Ici 0) 0) (hGd : ∀ x, 0 < x → HasDerivAt G (G' x) x)
+    (hδ : 0 < δ) (htail : ∀ x, Z ≤ x → (γ + δ) * x ≤ x * G' x - G x)
+    (hcond : ρ * γ < 1 - lam⁻¹) :
+    ∃ (N : ℕ) (μ v : ℕ → ℝ) (vm1 : ℝ) (z : ℕ → ℝ) (zm1 ω g : ℝ),
+      definition_14_1 lam ρ 0 G N μ v vm1 z zm1 ω g ∧ 0 < g ∧ 0 < zm1 ∧ 0 < z 0 ∧ 0 < μ 0 := by
+  obtain ⟨N, μ, v, vm1, z, zm1, ω, g, h⟩ :=
+    stepByStep_steadyStateExists_noExpiry hlam hρ hconv hG0 hγ hd hGd hδ htail
+  obtain ⟨h1, h2, h3, h4⟩ := stepByStepK0_positive_growth hlam hρ le_rfl hconv hG0 hγ hd
+    (by rwa [add_zero]) h
+  exact ⟨N, μ, v, vm1, z, zm1, ω, g, h, h1, h4 rfl, h2, h3⟩
+
+/-- **Quadratic R&D costs** `G(z) = az + bz²` (`a, b > 0`) with `κ = 0`: a steady state always
+exists; one with zero growth exists iff `1 − lam⁻¹ ≤ ρa`; if `ρa < 1 − lam⁻¹`, every steady state
+has positive growth. -/
+theorem stepByStep_noExpiry_quadratic {lam ρ a b : ℝ} (hlam : 1 < lam) (hρ : 0 < ρ) (ha : 0 < a)
+    (hb : 0 < b) :
+    stepByStep_SteadyStateExists lam ρ 0 (fun z => a * z + b * z ^ 2) ∧
+    ((∃ (N : ℕ) (μ v : ℕ → ℝ) (vm1 : ℝ) (z : ℕ → ℝ) (zm1 ω : ℝ),
+      definition_14_1 lam ρ 0 (fun z => a * z + b * z ^ 2) N μ v vm1 z zm1 ω 0) ↔
+        1 - lam⁻¹ ≤ ρ * a) ∧
+    (ρ * a < 1 - lam⁻¹ → ∀ (N : ℕ) (μ v : ℕ → ℝ) (vm1 : ℝ) (z : ℕ → ℝ) (zm1 ω g : ℝ),
+      definition_14_1 lam ρ 0 (fun z => a * z + b * z ^ 2) N μ v vm1 z zm1 ω g → 0 < g) := by
+  have hder : ∀ x : ℝ, HasDerivAt (fun z : ℝ => a * z + b * z ^ 2) (a + 2 * b * x) x := fun x =>
+    (((hasDerivAt_id x).const_mul a).add ((hasDerivAt_pow 2 x).const_mul b)).congr_deriv (by
+      push_cast; ring)
+  have hd : HasDerivWithinAt (fun z : ℝ => a * z + b * z ^ 2) a (Ici 0) 0 := by
+    simpa using (hder 0).hasDerivWithinAt (s := Ici 0)
+  have hconv : ConvexOn ℝ (Ici 0) fun z : ℝ => a * z + b * z ^ 2 := by
+    have h1 : ConvexOn ℝ (Ici 0) fun z : ℝ => a * z := (convexOn_id (convex_Ici 0)).smul ha.le
+    have h2 : ConvexOn ℝ (Ici 0) fun z : ℝ => b * z ^ 2 := (convexOn_pow 2).smul hb.le
+    exact h1.add h2
+  have hG0 : a * (0 : ℝ) + b * 0 ^ 2 = 0 := by ring
+  refine ⟨stepByStep_steadyStateExists_noExpiry (δ := 1) (Z := (a + 1) / b) hlam hρ hconv hG0 ha
+    hd (fun x _ => hder x) one_pos fun x hx => ?_, ?_, fun hc N μ v vm1 z zm1 ω g h => ?_⟩
+  · have hx0 : 0 ≤ x := le_trans (by positivity) hx
+    rw [div_le_iff₀ hb] at hx
+    have := mul_le_mul_of_nonneg_right hx hx0
+    linarith
+  · have h := stepByStepK0_zero_growth_iff (κ := 0) hlam hρ le_rfl hconv hG0 ha hd
+    rwa [add_zero] at h
+  · exact (stepByStepK0_positive_growth hlam hρ le_rfl hconv hG0 ha hd
+      (by rwa [add_zero]) h).1
+
+/-- The economy of the counterexample `stepByStepK0_cex` has a steady state for every `κ > 0`, but
+none at `κ = 0`: existence is lost in the limit of full patent protection. -/
+theorem stepByStepK0_cex_discontinuity :
+    (∀ κ : ℝ, 0 < κ → stepByStep_SteadyStateExists 2 (1 / 4) κ stepByStepK0_cexG) ∧
+      ¬ stepByStep_SteadyStateExists 2 (1 / 4) 0 stepByStepK0_cexG :=
+  ⟨fun _ hκ => stepByStep_steadyStateExists_holds (by norm_num) (by norm_num) hκ
+    stepByStepK0_cexG_props.1.convexOn stepByStepK0_cexG_props.2.1 stepByStepK0_cexG_props.2.2.1
+    one_pos stepByStepK0_cexG_props.2.2.2.1 stepByStepK0_cexG_props.2.2.2.2, stepByStepK0_cex⟩
+
+end StepByStepNoExpiryExistence
+
+end Acemoglu.Schumpeterian
+
 set_option linter.style.longLine false
 #print axioms Acemoglu.Schumpeterian.equation_14_2
 #print axioms Acemoglu.Schumpeterian.equation_14_3
@@ -7620,3 +8862,41 @@ set_option linter.style.longLine false
 #print axioms Acemoglu.Schumpeterian.stepByStep_steadyStateExists_holds
 #print axioms Acemoglu.Schumpeterian.stepByStep_steadyStateExists_quadratic
 #print axioms Acemoglu.Schumpeterian.stepByStep_steadyStateExists_instG
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_tendsto_ratio
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_G_ge
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_increment_le
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_growth_zero
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_neck_zero
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_zero_growth_cond
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_zero_growth_eqm
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_zero_growth_iff
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_positive_growth
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_growth_pos_iff
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_follower_active
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_not_exists
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_cexG
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_cexG'
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_cexG_deriv
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_cexG_props
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_cex
+#print axioms Acemoglu.Schumpeterian.stepByStep_steadyStateExists_printed_false
+#print axioms Acemoglu.Schumpeterian.exercise_14_31_1_intended_false
+#print axioms Acemoglu.Schumpeterian.exercise_14_31_1_corrected
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_mu
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_v
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_quadratic_eqm
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_instance_positive
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_multiplicity
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_superlinear
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_eventually_ge
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_follower_le_neck
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_omega_lower
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_increment_bound
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_uniform
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_tendsto_G
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_limit
+#print axioms Acemoglu.Schumpeterian.stepByStep_steadyStateExists_noExpiry
+#print axioms Acemoglu.Schumpeterian.stepByStep_steadyStateExists_nonneg
+#print axioms Acemoglu.Schumpeterian.stepByStep_positive_growth_exists_noExpiry
+#print axioms Acemoglu.Schumpeterian.stepByStep_noExpiry_quadratic
+#print axioms Acemoglu.Schumpeterian.stepByStepK0_cex_discontinuity

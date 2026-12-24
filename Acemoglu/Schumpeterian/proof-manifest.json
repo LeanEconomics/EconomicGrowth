@@ -15,7 +15,9 @@
     "AcemogluSchumpeterian/IncumbentsEntrantsPolicy.lean",
     "AcemogluSchumpeterian/FirmSize.lean",
     "AcemogluSchumpeterian/StepByStep.lean",
-    "AcemogluSchumpeterian/StepByStepExistence.lean"
+    "AcemogluSchumpeterian/StepByStepExistence.lean",
+    "AcemogluSchumpeterian/StepByStepNoExpiry.lean",
+    "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean"
   ],
   "theorem_counts": {
     "AcemogluSchumpeterian/QualityLadderStatic.lean": 18,
@@ -32,7 +34,9 @@
     "AcemogluSchumpeterian/IncumbentsEntrantsPolicy.lean": 19,
     "AcemogluSchumpeterian/FirmSize.lean": 26,
     "AcemogluSchumpeterian/StepByStep.lean": 52,
-    "AcemogluSchumpeterian/StepByStepExistence.lean": 45
+    "AcemogluSchumpeterian/StepByStepExistence.lean": 45,
+    "AcemogluSchumpeterian/StepByStepNoExpiry.lean": 21,
+    "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean": 13
   },
   "scope": "Acemoglu Chapter 14 (MS pp. 505-562): models of Schumpeterian growth.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 14"
