@@ -277,8 +277,8 @@ DifferentialEquations), A4–A5 (Armington stability for every J, Prop 19.3 exis
 TradeAndGrowth), A7 (TVC necessity with the costate a value supergradient, OptimalControl), A8
 (Props 23.10–23.11 refuted in Lean, Prop 22.23 linked to §22.6, Thm C.5 attainment, step-by-step
 existence by Kakutani). Left open from tier A: the Euler costate as a value supergradient (an
-envelope theorem), Kamke on an open `X × D`, κ = 0 in Ch 14, Prop 23.8 (no game object). Next:
-tier B, starting with B1.
+envelope theorem), Kamke on an open `X × D`, κ = 0 in Ch 14 (these three closed below), and
+Prop 23.8 (no game object).
 
 Tier B done 2026-12-24 (230 theorems; library total 5,909): B1 differentiable dependence on initial
 conditions (DifferentialEquations); B2 the stable manifold theorem for hyperbolic `C¹` flows,
@@ -287,8 +287,23 @@ non-autonomous diffusion system and the Chapter 20 nonlinear saddle-path stabili
 existence of constant-growth paths; B4 the maximum principle with the abnormal multiplier,
 Theorems 7.2, 7.3 and 7.6, by a Fritz John argument and continuous needles; B5 a fixed-endpoint
 maximum principle and Halkin's corrected Theorem 7.9 in full, and household necessity for the
-Kongsamut–Rebelo–Xie model (the maximum principle along every constant growth path). Left open:
-the Chapter 18 saddle path from every `k(0)` (global shooting), the transversality condition for a
-general Kongsamut–Rebelo–Xie equilibrium, the link from the Chapter 20 paths to Proposition 20.11's
-full equilibrium notion, the converse half of the stable manifold theorem, vector states in the
-fixed-endpoint maximum condition, and tier C.
+Kongsamut–Rebelo–Xie model (the maximum principle along every constant growth path). Its open
+items, other than tier C, were closed afterwards, as follows.
+
+Open items closed 2026-12-24 (498 theorems; library total 6,407):
+
+- **Ch 7:** the converse half of the stable manifold theorem; the maximum principle for piecewise
+  continuous controls and for vector states with fixed endpoints; the costate as the derivative of
+  the value function, with transversality for the actual costate and (7.67).
+- **App B:** Kamke's theorem on an open `X × D`; Theorems B.9 and B.11 on a proper subset `X`.
+- **Ch 14:** κ = 0. Existence of the step-by-step steady state fails in general and holds under a
+  further condition on the R&D cost.
+- **Ch 18:** the saddle path from every initial state with `a(0) > 0`.
+- **Ch 20:** transversality and uniqueness for Kongsamut–Rebelo–Xie equilibria, and existence in two
+  cases when (20.21) fails; Proposition 20.11 with a full equilibrium (existence near the constant
+  growth path, global uniqueness).
+
+Still open: tier C; Prop 23.8; Proposition 20.11 from initial states far from the constant growth
+path; Kongsamut–Rebelo–Xie existence outside the two cases; κ = 0 for R&D costs between the two
+conditions, and the book's bounded innovation rate; the vector maximum condition for a control that
+is optimal among continuous competitors only; household optimality along the Chapter 18 path.
