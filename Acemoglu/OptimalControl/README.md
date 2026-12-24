@@ -24,7 +24,8 @@ work. What is proved:
   along the stable arm for the full nonlinear system.
 
 Necessity of the transversality condition (corrected Theorems 7.13–7.14) is proved in general
-(Phase 2) under concave scaling, with the costate a supergradient of the value function. The
+(Phase 2) for concave problems, and the costate of the maximum principle is proved to be the
+derivative of the value function, `λ(t) = V_x(t, x̂(t))`, including `V'(k) = q` (7.67). The
 stable manifold theorem for hyperbolic `C¹` flows (Theorem 7.19) is proved in general (Phase 2,
 Lyapunov–Perron). The maximum principle with the abnormal multiplier is proved in general for
 Theorems 7.2, 7.3 and 7.6 (Phase 2: Fritz John with the inverse function theorem, and continuous
@@ -49,7 +50,7 @@ remarks** are in [corrections](docs/corrections.md), most with a Lean counterexa
 - Theorem 7.17 is false without convexity.
 
 Every numbered item and exercise is located in the [source map](docs/source-map.md). The library
-contains **546 theorems**.
+contains **619 theorems**.
 
 * **FirstVariation**, **NecessaryConditions** (§7.1): Theorem 7.1.
 * **Sufficiency**, **MaximumPrinciple** (§7.2): Mangasarian and Arrow, Theorems 7.3–7.5.
@@ -65,6 +66,8 @@ contains **546 theorems**.
 * **VectorMaxPrinciple**, **PiecewiseNecessity**, **PiecewiseInfiniteHorizon**,
   **PiecewiseSufficiency**, **PiecewiseExamples**, **ContinuousCompetitors** (§7.1–7.3):
   piecewise-continuous controls and vector states.
+* **CostateEnvelope**, **CostateEnvelopeTheorem** and six further modules (§7.3–7.5, 7.8): the
+  costate as the derivative of the value function.
 * **OptimalGrowth** (§7.7, Exercise 7.23), **LinearSaddle** (Theorems 7.18–7.19), **QTheory** (§7.8,
   Exercise 7.24).
 

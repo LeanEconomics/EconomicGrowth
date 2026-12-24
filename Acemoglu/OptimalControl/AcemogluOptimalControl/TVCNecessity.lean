@@ -196,7 +196,7 @@ theorem infHorizon_scaled_admissible {ys : ℝ → ℝ} {ε : ℝ}
     simp_rw [hg]
     exact (hh.intg T).const_mul _
 
-/-- Acemoglu, (7.44) in current value, MS p. 280: `μ` is a supergradient of the current-value
+/-- Acemoglu, (7.44) in current value, MS p. 282: `μ` is a supergradient of the current-value
 value function `V(0, ·)` of the discounted problem at `z`. -/
 def DiscountedValueSupergradient (ρ : ℝ) (F G : ℝ → ℝ → ℝ) (x1 z μ : ℝ) : Prop :=
   InfHorizonValueSupergradient (discountedF ρ F) (autonomousG G) x1 0 z μ

@@ -45,7 +45,15 @@
     "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean",
     "AcemogluOptimalControl/PiecewiseSufficiency.lean",
     "AcemogluOptimalControl/PiecewiseExamples.lean",
-    "AcemogluOptimalControl/ContinuousCompetitors.lean"
+    "AcemogluOptimalControl/ContinuousCompetitors.lean",
+    "AcemogluOptimalControl/CostateEnvelope.lean",
+    "AcemogluOptimalControl/CostateEnvelopeValue.lean",
+    "AcemogluOptimalControl/CostateEnvelopeTheorem.lean",
+    "AcemogluOptimalControl/CostateEnvelopeClasses.lean",
+    "AcemogluOptimalControl/CostateEnvelopeDiscounted.lean",
+    "AcemogluOptimalControl/CostateEnvelopeQTheory.lean",
+    "AcemogluOptimalControl/CostateEnvelopeFiniteHorizon.lean",
+    "AcemogluOptimalControl/CostateEnvelopeExamples.lean"
   ],
   "theorem_counts": {
     "AcemogluOptimalControl/FirstVariation.lean": 15,
@@ -92,7 +100,15 @@
     "AcemogluOptimalControl/PiecewiseInfiniteHorizon.lean": 10,
     "AcemogluOptimalControl/PiecewiseSufficiency.lean": 11,
     "AcemogluOptimalControl/PiecewiseExamples.lean": 9,
-    "AcemogluOptimalControl/ContinuousCompetitors.lean": 6
+    "AcemogluOptimalControl/ContinuousCompetitors.lean": 6,
+    "AcemogluOptimalControl/CostateEnvelope.lean": 7,
+    "AcemogluOptimalControl/CostateEnvelopeValue.lean": 8,
+    "AcemogluOptimalControl/CostateEnvelopeTheorem.lean": 16,
+    "AcemogluOptimalControl/CostateEnvelopeClasses.lean": 10,
+    "AcemogluOptimalControl/CostateEnvelopeDiscounted.lean": 13,
+    "AcemogluOptimalControl/CostateEnvelopeQTheory.lean": 7,
+    "AcemogluOptimalControl/CostateEnvelopeFiniteHorizon.lean": 2,
+    "AcemogluOptimalControl/CostateEnvelopeExamples.lean": 10
   },
   "scope": "Acemoglu Chapter 7 (MS pp. 259-306): review of the theory of optimal control.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 7"

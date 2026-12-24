@@ -9065,7 +9065,7 @@ theorem infHorizon_scaled_admissible {ys : ℝ → ℝ} {ε : ℝ}
     simp_rw [hg]
     exact (hh.intg T).const_mul _
 
-/-- Acemoglu, (7.44) in current value, MS p. 280: `μ` is a supergradient of the current-value
+/-- Acemoglu, (7.44) in current value, MS p. 282: `μ` is a supergradient of the current-value
 value function `V(0, ·)` of the discounted problem at `z`. -/
 def DiscountedValueSupergradient (ρ : ℝ) (F G : ℝ → ℝ → ℝ) (x1 z μ : ℝ) : Prop :=
   InfHorizonValueSupergradient (discountedF ρ F) (autonomousG G) x1 0 z μ
@@ -19520,6 +19520,2625 @@ end ContinuousScalar
 
 end Acemoglu.OptimalControl
 
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Costate envelope, step 1: concave reduced form and first variation
+
+Acemoglu, *Introduction to Modern Economic Growth*, (7.44), MS p. 282, uses `λ(t) = V_x(t, x̂(t))`.
+The `CostateEnvelope*` modules prove this for the costate of the maximum principle.
+
+This module sets up the problem in (state, velocity) variables.
+
+* `CostateEnvelopeReduced`: the problem has a concave reduced form. `ω(t, z, p)` is a best control
+  giving velocity `p` at state `z`, and `f(t, z, ω(t, z, p))` is concave in `(z, p)` on an open set.
+* `CostateEnvelopeExtremal`: the costate conditions in reduced form, partial derivatives
+  `(−λ', −λ)`.
+* `costateEnvelope_first_variation`: the payoff on `[a, b]` along `x̂ + s(c + et)` is differentiable
+  at `s = 0` with derivative `λ(a)η(a) − λ(b)η(b)`, `η(t) = c + et`. Domination comes from concavity
+  (`costateEnvelope_slope_bound`), feasibility from compactness (`costateEnvelope_tube`).
+* `costateEnvelope_tangent`: the reduced payoff lies below its tangent plane.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open MeasureTheory Filter Topology Set
+
+section CostateEnvelopeDefs
+
+variable (K : ℝ → Set (ℝ × ℝ)) (f g : ℝ → ℝ → ℝ → ℝ)
+
+/-- The concave reduced form of a control problem with payoff flow `f`, law of motion `g` and
+constraint sets `K t` on (state, control). `D t` is the set of feasible (state, velocity) pairs and
+`ω t z p` a best control among those giving velocity `p` at state `z`. The reduced payoff
+`(z, p) ↦ f(t, z, ω(t, z, p))` is concave on `D t`, and jointly continuous on the open total
+set. -/
+structure CostateEnvelopeReduced (D : ℝ → Set (ℝ × ℝ)) (ω : ℝ → ℝ → ℝ → ℝ) : Prop where
+  concave : ∀ t, ConcaveOn ℝ (D t) (fun q : ℝ × ℝ => f t q.1 (ω t q.1 q.2))
+  maps : ∀ t z v, (z, v) ∈ K t → (z, g t z v) ∈ D t
+  dominates : ∀ t z v, (z, v) ∈ K t → f t z v ≤ f t z (ω t z (g t z v))
+  realises : ∀ t z p, (z, p) ∈ D t → g t z (ω t z p) = p
+  control_mem : ∀ t z p, (z, p) ∈ D t → (z, ω t z p) ∈ K t
+  open_dom : IsOpen {q : ℝ × ℝ × ℝ | (q.2.1, q.2.2) ∈ D q.1}
+  cont : ContinuousOn (fun q : ℝ × ℝ × ℝ => f q.1 q.2.1 (ω q.1 q.2.1 q.2.2))
+    {q : ℝ × ℝ × ℝ | (q.2.1, q.2.2) ∈ D q.1}
+
+variable (ω : ℝ → ℝ → ℝ → ℝ)
+
+/-- The costate conditions in reduced form on a time interval `I`: `λ` has derivative `λ'`, and the
+reduced payoff has derivative `(−λ', −λ)` in (state, velocity) along `(x̂, ŷ)`. By
+`costateEnvelope_reduced_hasFDerivAt` this is what `f_y + λg_y = 0`, `λ' = −(f_x + λg_x)` and
+`g_y ≠ 0` give. -/
+structure CostateEnvelopeExtremal (xh yh lam lam' : ℝ → ℝ) (I : Set ℝ) : Prop where
+  contv : ContinuousOn (fun t => g t (xh t) (yh t)) I
+  cont : ContinuousOn lam I
+  cont' : ContinuousOn lam' I
+  deriv : ∀ t ∈ interior I, HasDerivAt lam (lam' t) t
+  fderiv : ∀ t ∈ I, HasFDerivAt (fun q : ℝ × ℝ => f t q.1 (ω t q.1 q.2))
+    ((-lam' t) • ContinuousLinearMap.fst ℝ ℝ ℝ + (-lam t) • ContinuousLinearMap.snd ℝ ℝ ℝ)
+    (xh t, g t (xh t) (yh t))
+
+end CostateEnvelopeDefs
+
+section CostateEnvelopePerturbation
+
+variable {K : ℝ → Set (ℝ × ℝ)} {f g : ℝ → ℝ → ℝ → ℝ} {D : ℝ → Set (ℝ × ℝ)}
+  {ω : ℝ → ℝ → ℝ → ℝ} {xh yh lam lam' : ℝ → ℝ} {a b : ℝ}
+
+/-- The costate conditions restrict to smaller intervals. -/
+theorem CostateEnvelopeExtremal.mono {I J : Set ℝ}
+    (h : CostateEnvelopeExtremal f g ω xh yh lam lam' I) (hJ : J ⊆ I) :
+    CostateEnvelopeExtremal f g ω xh yh lam lam' J :=
+  ⟨h.contv.mono hJ, h.cont.mono hJ, h.cont'.mono hJ,
+    fun t ht => h.deriv t (interior_mono hJ ht), fun t ht => h.fderiv t (hJ ht)⟩
+
+/-- Tube lemma: small perturbations `(X + sη, P + sζ)` of a continuous curve in the open set of
+feasible (state, velocity) pairs stay feasible on `[a, b]`, uniformly in time. -/
+theorem costateEnvelope_tube (hR : CostateEnvelopeReduced K f g D ω) {X P η ζ : ℝ → ℝ}
+    (hX : ContinuousOn X (Icc a b)) (hP : ContinuousOn P (Icc a b))
+    (hη : ContinuousOn η (Icc a b)) (hζ : ContinuousOn ζ (Icc a b))
+    (hmem : ∀ t ∈ Icc a b, (X t, P t) ∈ D t) :
+    ∀ᶠ s in 𝓝 (0 : ℝ), ∀ t ∈ Icc a b, (X t + s * η t, P t + s * ζ t) ∈ D t := by
+  have hX' := continuousOn_iff_continuous_domRestrict.1 hX
+  have hP' := continuousOn_iff_continuous_domRestrict.1 hP
+  have hη' := continuousOn_iff_continuous_domRestrict.1 hη
+  have hζ' := continuousOn_iff_continuous_domRestrict.1 hζ
+  have hΦ : Continuous fun z : ℝ × Icc a b => ((z.2 : ℝ),
+      X z.2 + z.1 * η z.2, P z.2 + z.1 * ζ z.2) :=
+    (continuous_subtype_val.comp continuous_snd).prodMk
+      (((hX'.comp continuous_snd).add (continuous_fst.mul (hη'.comp continuous_snd))).prodMk
+        ((hP'.comp continuous_snd).add (continuous_fst.mul (hζ'.comp continuous_snd))))
+  have h := (isCompact_univ (X := Icc a b)).eventually_forall_of_forall_eventually
+    (x₀ := (0 : ℝ)) (P := fun s t => (X t + s * η t, P t + s * ζ t) ∈ D t) (fun t _ => by
+      refine hΦ.continuousAt.eventually (hR.open_dom.mem_nhds ?_)
+      simpa using hmem t t.2)
+  filter_upwards [h] with s hs t ht
+  exact hs ⟨t, ht⟩ (mem_univ _)
+
+/-- Along a continuous curve of feasible (state, velocity) pairs the reduced payoff is
+continuous in time. -/
+theorem costateEnvelope_flow_continuousOn (hR : CostateEnvelopeReduced K f g D ω)
+    {X P : ℝ → ℝ} {I : Set ℝ} (hX : ContinuousOn X I) (hP : ContinuousOn P I)
+    (hmem : ∀ t ∈ I, (X t, P t) ∈ D t) :
+    ContinuousOn (fun t => f t (X t) (ω t (X t) (P t))) I :=
+  hR.cont.comp (f := fun t => (t, X t, P t)) (continuousOn_id.prodMk (hX.prodMk hP)) hmem
+
+/-- Slopes from `0` of a concave function on `[−r, r]` lie between the slopes at `r` and `−r`. -/
+theorem costateEnvelope_slope_bound {h : ℝ → ℝ} {r s : ℝ} (hr : 0 < r)
+    (hh : ConcaveOn ℝ (Icc (-r) r) h) (hs : s ∈ Icc (-r) r) (hs0 : s ≠ 0) :
+    |s⁻¹ * (h s - h 0)| ≤ |r⁻¹ * (h r - h 0)| + |(-r)⁻¹ * (h (-r) - h 0)| := by
+  have h0 : (0 : ℝ) ∈ Icc (-r) r := ⟨by linarith, hr.le⟩
+  have hanti := hh.slope_anti h0
+  have e : ∀ u, slope h 0 u = u⁻¹ * (h u - h 0) := fun u => by
+    simp [slope]
+  have h1 := hanti (a := s) (b := r) ⟨hs, by simpa using hs0⟩
+    ⟨⟨by linarith, le_rfl⟩, by simpa using hr.ne'⟩ hs.2
+  have h2 := hanti (a := -r) (b := s) ⟨⟨le_rfl, by linarith⟩, by simpa using hr.ne'⟩
+    ⟨hs, by simpa using hs0⟩ hs.1
+  rw [e, e] at h1 h2
+  rw [abs_le]
+  constructor
+  · linarith [neg_abs_le (r⁻¹ * (h r - h 0)), abs_nonneg ((-r)⁻¹ * (h (-r) - h 0))]
+  · linarith [le_abs_self ((-r)⁻¹ * (h (-r) - h 0)), abs_nonneg (r⁻¹ * (h r - h 0))]
+
+/-- Differentiation under the integral: the payoff on `[a, b]` of the perturbed curve
+`(X + sη, P + sζ)` is differentiable in `s` at `0`, and the derivative is the integral of the
+directional derivative of the reduced payoff. Domination comes from concavity alone. -/
+theorem costateEnvelope_perturb_hasDerivAt (hR : CostateEnvelopeReduced K f g D ω)
+    (hab : a ≤ b) {X P η ζ m : ℝ → ℝ}
+    (hX : ContinuousOn X (Icc a b)) (hP : ContinuousOn P (Icc a b))
+    (hη : ContinuousOn η (Icc a b)) (hζ : ContinuousOn ζ (Icc a b))
+    (hmem : ∀ t ∈ Icc a b, (X t, P t) ∈ D t)
+    (hm : ∀ t ∈ Icc a b, HasDerivAt
+      (fun s => f t (X t + s * η t) (ω t (X t + s * η t) (P t + s * ζ t))) (m t) 0) :
+    HasDerivAt (fun s => ∫ t in a..b, f t (X t + s * η t)
+      (ω t (X t + s * η t) (P t + s * ζ t))) (∫ t in a..b, m t) 0 := by
+  obtain ⟨r0, hr0, hball⟩ := Metric.eventually_nhds_iff.1
+    (costateEnvelope_tube hR hX hP hη hζ hmem)
+  set r := r0 / 2 with hr
+  have hrpos : 0 < r := by positivity
+  have htube : ∀ s ∈ Icc (-r) r, ∀ t ∈ Icc a b, (X t + s * η t, P t + s * ζ t) ∈ D t := by
+    intro s hs
+    refine hball ?_
+    rw [Real.dist_eq, sub_zero, abs_lt]
+    constructor <;> linarith [hs.1, hs.2]
+  set L : ℝ → ℝ → ℝ := fun s t => f t (X t + s * η t) (ω t (X t + s * η t) (P t + s * ζ t))
+    with hL
+  have hLc : ∀ s ∈ Icc (-r) r, ContinuousOn (L s) (Icc a b) := fun s hs =>
+    costateEnvelope_flow_continuousOn hR (hX.add (continuousOn_const.mul hη))
+      (hP.add (continuousOn_const.mul hζ)) (htube s hs)
+  have hLi : ∀ s ∈ Icc (-r) r, IntervalIntegrable (L s) volume a b := fun s hs =>
+    (hLc s hs).intervalIntegrable_of_Icc hab
+  have hrm : r ∈ Icc (-r) r := ⟨by linarith, le_rfl⟩
+  have hnm : -r ∈ Icc (-r) r := ⟨le_rfl, by linarith⟩
+  have h0m : (0 : ℝ) ∈ Icc (-r) r := ⟨by linarith, hrpos.le⟩
+  have hconc : ∀ t ∈ Icc a b, ConcaveOn ℝ (Icc (-r) r) (fun s => L s t) := by
+    intro t ht
+    refine ⟨convex_Icc _ _, fun s hs u hu α β hα hβ hαβ => ?_⟩
+    have := (hR.concave t).2 (htube s hs t ht) (htube u hu t ht) hα hβ hαβ
+    simp only [smul_eq_mul, Prod.smul_mk, Prod.mk_add_mk] at this ⊢
+    have e1 : α * (X t + s * η t) + β * (X t + u * η t) = X t + (α * s + β * u) * η t := by
+      linear_combination (X t) * hαβ
+    have e2 : α * (P t + s * ζ t) + β * (P t + u * ζ t) = P t + (α * s + β * u) * ζ t := by
+      linear_combination (P t) * hαβ
+    rw [e1, e2] at this
+    exact this
+  have hsmall : ∀ᶠ s in 𝓝[≠] (0 : ℝ), s ∈ Icc (-r) r ∧ s ≠ 0 :=
+    (eventually_nhdsWithin_of_eventually_nhds
+      (Icc_mem_nhds (by linarith : -r < 0) hrpos)).and self_mem_nhdsWithin
+  rw [hasDerivAt_iff_tendsto_slope_zero]
+  have hT : Tendsto (fun s => ∫ t in a..b, s⁻¹ * (L s t - L 0 t)) (𝓝[≠] 0)
+      (𝓝 (∫ t in a..b, m t)) := by
+    refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence
+      (fun t => |r⁻¹ * (L r t - L 0 t)| + |(-r)⁻¹ * (L (-r) t - L 0 t)|) ?_ ?_ ?_ ?_
+    · filter_upwards [hsmall] with s hs
+      rw [uIoc_of_le hab]
+      exact (((hLi s hs.1).sub (hLi 0 h0m)).const_mul s⁻¹).1.aestronglyMeasurable
+    · filter_upwards [hsmall] with s hs
+      refine Eventually.of_forall fun t ht => ?_
+      rw [uIoc_of_le hab] at ht
+      exact costateEnvelope_slope_bound hrpos (hconc t (Ioc_subset_Icc_self ht)) hs.1 hs.2
+    · exact (((hLi r hrm).sub (hLi 0 h0m)).const_mul _).abs.add
+        (((hLi _ hnm).sub (hLi 0 h0m)).const_mul _).abs
+    · refine Eventually.of_forall fun t ht => ?_
+      rw [uIoc_of_le hab] at ht
+      have := hasDerivAt_iff_tendsto_slope_zero.1 (hm t (Ioc_subset_Icc_self ht))
+      simpa [hL] using this
+  refine hT.congr' ?_
+  filter_upwards [hsmall] with s hs
+  rw [zero_add, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_sub (hLi s hs.1) (hLi 0 h0m), smul_eq_mul]
+
+/-- First variation along affine state perturbations: with the costate conditions on `[a, b]`,
+the payoff on `[a, b]` of `x̂ + s(c + et)` (velocity `ẋ + se`) has derivative
+`λ(a)η(a) − λ(b)η(b)` at `s = 0`, `η(t) = c + et`. -/
+theorem costateEnvelope_first_variation (hR : CostateEnvelopeReduced K f g D ω) (hab : a ≤ b)
+    (hE : CostateEnvelopeExtremal f g ω xh yh lam lam' (Icc a b))
+    (hx : ContinuousOn xh (Icc a b)) (hK : ∀ t ∈ Icc a b, (xh t, yh t) ∈ K t) (c e : ℝ) :
+    HasDerivAt (fun s => ∫ t in a..b, f t (xh t + s * (c + e * t))
+      (ω t (xh t + s * (c + e * t)) (g t (xh t) (yh t) + s * e)))
+      (lam a * (c + e * a) - lam b * (c + e * b)) 0 := by
+  have hηc : ContinuousOn (fun t => c + e * t) (Icc a b) := by fun_prop
+  have h := costateEnvelope_perturb_hasDerivAt hR hab hx hE.contv hηc
+    (continuousOn_const (c := e)) (fun t ht => hR.maps t _ _ (hK t ht))
+    (m := fun t => -(lam' t * (c + e * t) + lam t * e)) (fun t ht => ?_)
+  · convert h using 1
+    have hi : ContinuousOn (fun t => -(lam' t * (c + e * t) + lam t * e)) (Icc a b) :=
+      ((hE.cont'.mul hηc).add (hE.cont.mul continuousOn_const)).neg
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le
+      (f := fun t => -(lam t * (c + e * t))) hab (hE.cont.mul hηc).neg (fun t ht => ?_)
+      (hi.intervalIntegrable_of_Icc hab)]
+    · ring
+    · have h1 := hE.deriv t (by rwa [interior_Icc])
+      have h2 : HasDerivAt (fun t => c + e * t) e t := by
+        simpa using ((hasDerivAt_id t).const_mul e).const_add c
+      exact (h1.mul h2).neg
+  · have hd : HasDerivAt (fun s : ℝ => (xh t + s * (c + e * t), g t (xh t) (yh t) + s * e))
+        (c + e * t, e) 0 := by
+      refine HasDerivAt.prodMk ?_ ?_
+      · simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (c + e * t)).const_add (xh t)
+      · simpa using ((hasDerivAt_id (0 : ℝ)).mul_const e).const_add (g t (xh t) (yh t))
+    have h0 : HasFDerivAt (fun q : ℝ × ℝ => f t q.1 (ω t q.1 q.2))
+        ((-lam' t) • ContinuousLinearMap.fst ℝ ℝ ℝ + (-lam t) • ContinuousLinearMap.snd ℝ ℝ ℝ)
+        ((fun s : ℝ => (xh t + s * (c + e * t), g t (xh t) (yh t) + s * e)) 0) := by
+      simpa using hE.fderiv t ht
+    refine (h0.comp_hasDerivAt (0 : ℝ) hd).congr_deriv ?_
+    simp
+    ring
+
+/-- The reduced payoff lies below its tangent plane at the extremal: for feasible `(z, p)`,
+`f(t, z, ω(t, z, p)) ≤ f(t, x̂, ω̂) − λ'(z − x̂) − λ(p − ẋ)`. -/
+theorem costateEnvelope_tangent (hR : CostateEnvelopeReduced K f g D ω) {I : Set ℝ}
+    (hE : CostateEnvelopeExtremal f g ω xh yh lam lam' I) {t : ℝ} (ht : t ∈ I)
+    (hK : (xh t, yh t) ∈ K t) {z p : ℝ} (hz : (z, p) ∈ D t) :
+    f t z (ω t z p) ≤ f t (xh t) (ω t (xh t) (g t (xh t) (yh t))) -
+      lam' t * (z - xh t) - lam t * (p - g t (xh t) (yh t)) := by
+  set q0 : ℝ × ℝ := (xh t, g t (xh t) (yh t)) with hq0
+  have hq0D : q0 ∈ D t := hR.maps t _ _ hK
+  have hconv : ConcaveOn ℝ (Icc (0 : ℝ) 1)
+      (fun s => f t (xh t + s * (z - xh t))
+        (ω t (xh t + s * (z - xh t)) (g t (xh t) (yh t) + s * (p - g t (xh t) (yh t))))) := by
+    have hmemD : ∀ s ∈ Icc (0 : ℝ) 1, (xh t + s * (z - xh t),
+        g t (xh t) (yh t) + s * (p - g t (xh t) (yh t))) ∈ D t := by
+      intro s hs
+      have := (hR.concave t).1 hq0D hz (by linarith [hs.2] : 0 ≤ 1 - s) hs.1 (by ring)
+      simp only [hq0, smul_eq_mul, Prod.smul_mk, Prod.mk_add_mk] at this
+      convert this using 2 <;> ring
+    refine ⟨convex_Icc _ _, fun s hs u hu α β hα hβ hαβ => ?_⟩
+    have := (hR.concave t).2 (hmemD s hs) (hmemD u hu) hα hβ hαβ
+    simp only [smul_eq_mul, Prod.smul_mk, Prod.mk_add_mk] at this ⊢
+    convert this using 2
+    · linear_combination (-(xh t)) * hαβ
+    · congr 1
+      · linear_combination (-(xh t)) * hαβ
+      · linear_combination (-(g t (xh t) (yh t))) * hαβ
+  have hd : HasDerivAt (fun s : ℝ => (xh t + s * (z - xh t),
+      g t (xh t) (yh t) + s * (p - g t (xh t) (yh t))))
+      (z - xh t, p - g t (xh t) (yh t)) 0 := by
+    refine HasDerivAt.prodMk ?_ ?_
+    · simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (z - xh t)).const_add (xh t)
+    · simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (p - g t (xh t) (yh t))).const_add
+        (g t (xh t) (yh t))
+  have h0 : HasFDerivAt (fun q : ℝ × ℝ => f t q.1 (ω t q.1 q.2))
+      ((-lam' t) • ContinuousLinearMap.fst ℝ ℝ ℝ + (-lam t) • ContinuousLinearMap.snd ℝ ℝ ℝ)
+      ((fun s : ℝ => (xh t + s * (z - xh t),
+        g t (xh t) (yh t) + s * (p - g t (xh t) (yh t)))) 0) := by
+    simpa using hE.fderiv t ht
+  have hD := (h0.comp_hasDerivAt (0 : ℝ) hd)
+  have hslope := hconv.slope_le_of_hasDerivAt (x := 0) (y := 1) ⟨le_rfl, zero_le_one⟩
+    ⟨zero_le_one, le_rfl⟩ zero_lt_one hD
+  simp [slope] at hslope
+  linarith
+
+end CostateEnvelopePerturbation
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Costate envelope, step 2: value function with constraints, gluing and mixing
+
+* The infinite-horizon problem of `InfiniteHorizon` with constraints `(x(t), y(t)) ∈ K(t)`:
+  `CostateEnvelopeAdmissible`, `CostateEnvelopeOptimal`, `costateEnvelopeValue` (the supremum over
+  the admissible pairs), `CostateEnvelopeSupergradient`. With `K = univ` these are the existing
+  notions (`CostateEnvelopeClasses`).
+* `CostateEnvelopeFiniteValue`: no feasible pair has payoff `+∞`.
+* `costateEnvelope_glue`, `costateEnvelope_patch`, `costateEnvelope_segment`: building admissible
+  pairs from pieces.
+* `costateEnvelope_mixture`: `x̂ + ε(x − x̂)` is feasible with payoff flow at least the mixture.
+* `costateEnvelope_dichotomy`: its payoff converges or is `+∞`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open MeasureTheory Filter Topology Set
+
+section CostateEnvelopeValueDefs
+
+/-- An admissible pair (`InfHorizonAdmissible`) that also satisfies the constraints
+`(x(t), y(t)) ∈ K(t)` for `t ≥ t₀`. With `K = univ` this is `InfHorizonAdmissible`. -/
+def CostateEnvelopeAdmissible (K : ℝ → Set (ℝ × ℝ)) (f g : ℝ → ℝ → ℝ → ℝ) (t0 x0 x1 : ℝ)
+    (x y : ℝ → ℝ) : Prop :=
+  InfHorizonAdmissible f g t0 x0 x1 x y ∧ ∀ t, t0 ≤ t → (x t, y t) ∈ K t
+
+/-- An optimal pair of the problem with constraints `K`. -/
+def CostateEnvelopeOptimal (K : ℝ → Set (ℝ × ℝ)) (f g : ℝ → ℝ → ℝ → ℝ) (t0 x0 x1 : ℝ)
+    (x y : ℝ → ℝ) : Prop :=
+  CostateEnvelopeAdmissible K f g t0 x0 x1 x y ∧
+    ∀ x' y', CostateEnvelopeAdmissible K f g t0 x0 x1 x' y' →
+      infHorizonPayoff f t0 x' y' ≤ infHorizonPayoff f t0 x y
+
+/-- The value function of the problem with constraints `K`: the supremum of the payoffs of the
+admissible pairs from `(t₀, x₀)`. -/
+noncomputable def costateEnvelopeValue (K : ℝ → Set (ℝ × ℝ)) (f g : ℝ → ℝ → ℝ → ℝ)
+    (x1 t0 x0 : ℝ) : ℝ :=
+  sSup {W | ∃ x y, CostateEnvelopeAdmissible K f g t0 x0 x1 x y ∧ infHorizonPayoff f t0 x y = W}
+
+/-- `lam` is a supergradient of `V(T, ·)` at `z`, in the junk-free form of
+`InfHorizonValueSupergradient`: every admissible pair from `(T, z')` has payoff at most
+`V(T, z) + lam (z' − z)`. -/
+def CostateEnvelopeSupergradient (K : ℝ → Set (ℝ × ℝ)) (f g : ℝ → ℝ → ℝ → ℝ)
+    (x1 T z lam : ℝ) : Prop :=
+  ∀ z' x y, CostateEnvelopeAdmissible K f g T z' x1 x y →
+    infHorizonPayoff f T x y ≤ costateEnvelopeValue K f g x1 T z + lam * (z' - z)
+
+variable (K : ℝ → Set (ℝ × ℝ)) (f g : ℝ → ℝ → ℝ → ℝ)
+
+/-- A feasible pair on `[a, b]`. -/
+structure CostateEnvelopeSegment (a b : ℝ) (x y : ℝ → ℝ) : Prop where
+  cont : ContinuousOn x (Icc a b)
+  deriv : ∃ S : Set ℝ, S.Countable ∧ ∀ t ∈ Ioo a b, t ∉ S → HasDerivAt x (g t (x t) (y t)) t
+  mem : ∀ t ∈ Icc a b, (x t, y t) ∈ K t
+  intf : IntervalIntegrable (fun t => f t (x t) (y t)) volume a b
+  intg : IntervalIntegrable (fun t => g t (x t) (y t)) volume a b
+
+/-- A feasible pair on `[a, ∞)`: all the requirements of admissibility except convergence of the
+payoff. -/
+structure CostateEnvelopeFlow (a x1 : ℝ) (x y : ℝ → ℝ) : Prop where
+  cont : ContinuousOn x (Ici a)
+  deriv : ∃ S : Set ℝ, S.Countable ∧ ∀ t, a < t → t ∉ S → HasDerivAt x (g t (x t) (y t)) t
+  mem : ∀ t, a ≤ t → (x t, y t) ∈ K t
+  limGe : infHorizon_LimGe x x1
+  intf : ∀ T, a ≤ T → IntervalIntegrable (fun t => f t (x t) (y t)) volume a T
+  intg : ∀ T, a ≤ T → IntervalIntegrable (fun t => g t (x t) (y t)) volume a T
+
+/-- The problem from `(t₀, x₀)` has a finite value: no feasible pair has payoff `+∞`. (The payoff
+of a pair whose truncated payoffs diverge to `+∞` is not a real number, so `InfHorizonAdmissible`
+excludes such pairs from the maximisation; in the extended reals they would make the value
+`+∞`.) -/
+def CostateEnvelopeFiniteValue (K : ℝ → Set (ℝ × ℝ)) (f g : ℝ → ℝ → ℝ → ℝ) (t0 x0 x1 : ℝ) :
+    Prop :=
+  ∀ x y, x t0 = x0 → CostateEnvelopeFlow K f g t0 x1 x y →
+    ¬ Tendsto (fun T => ∫ t in t0..T, f t (x t) (y t)) atTop atTop
+
+end CostateEnvelopeValueDefs
+
+section CostateEnvelopeGlue
+
+variable {K : ℝ → Set (ℝ × ℝ)} {f g : ℝ → ℝ → ℝ → ℝ} {D : ℝ → Set (ℝ × ℝ)}
+  {ω : ℝ → ℝ → ℝ → ℝ} {xh yh lam lam' : ℝ → ℝ} {a b t0 x0 x1 : ℝ}
+
+/-- The flow part of an admissible pair, from any later date. -/
+theorem CostateEnvelopeAdmissible.flow {x y : ℝ → ℝ}
+    (h : CostateEnvelopeAdmissible K f g t0 x0 x1 x y) {T : ℝ} (hT : t0 ≤ T) :
+    CostateEnvelopeFlow K f g T x1 x y := by
+  obtain ⟨S, hS, hd⟩ := h.1.deriv
+  exact ⟨h.1.cont.mono (Ici_subset_Ici.2 hT), ⟨S, hS, fun t ht => hd t (hT.trans_lt ht)⟩,
+    fun t ht => h.2 t (hT.trans ht), h.1.limGe, fun S _ => (h.1.intf T).symm.trans (h.1.intf S),
+    fun S _ => (h.1.intg T).symm.trans (h.1.intg S)⟩
+
+/-- Tails of admissible pairs are admissible. -/
+theorem CostateEnvelopeAdmissible.tail {x y : ℝ → ℝ}
+    (h : CostateEnvelopeAdmissible K f g t0 x0 x1 x y) {T : ℝ} (hT : t0 ≤ T) :
+    CostateEnvelopeAdmissible K f g T (x T) x1 x y :=
+  ⟨(h.1.tail hT).1, fun t ht => h.2 t (hT.trans ht)⟩
+
+/-- A feasible flow from `T ≥ t₀` with a convergent payoff is an admissible pair after changing
+it before `T` to a reference admissible pair (only integrability before `T` is at stake). -/
+theorem costateEnvelope_patch {x y : ℝ → ℝ} {T W : ℝ}
+    (hh : CostateEnvelopeAdmissible K f g t0 x0 x1 xh yh)
+    (h : CostateEnvelopeFlow K f g T x1 x y)
+    (hW : Tendsto (fun S => ∫ t in T..S, f t (x t) (y t)) atTop (𝓝 W)) :
+    ∃ x' y', CostateEnvelopeAdmissible K f g T (x T) x1 x' y' ∧ infHorizonPayoff f T x' y' = W := by
+  set X : ℝ → ℝ := fun t => if t < T then xh t else x t with hX
+  set Y : ℝ → ℝ := fun t => if t < T then yh t else y t with hY
+  have hXe : ∀ t, T ≤ t → X t = x t := fun t ht => by simp [hX, not_lt.2 ht]
+  have hYe : ∀ t, T ≤ t → Y t = y t := fun t ht => by simp [hY, not_lt.2 ht]
+  have hint : ∀ φ : ℝ → ℝ → ℝ → ℝ,
+      (∀ S, IntervalIntegrable (fun t => φ t (xh t) (yh t)) volume t0 S) →
+      (∀ S, T ≤ S → IntervalIntegrable (fun t => φ t (x t) (y t)) volume T S) →
+      ∀ S, IntervalIntegrable (fun t => φ t (X t) (Y t)) volume T S := by
+    intro φ h1 h2 S
+    rcases le_total T S with hS | hS
+    · refine (h2 S hS).congr fun t ht => ?_
+      rw [uIoc_of_le hS] at ht
+      simp only [hXe t ht.1.le, hYe t ht.1.le]
+    · have h3 : IntervalIntegrable (fun t => φ t (xh t) (yh t)) volume S T :=
+        (h1 S).symm.trans (h1 T)
+      rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hS] at h3
+      refine IntervalIntegrable.symm ?_
+      rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hS]
+      refine h3.congr_fun (fun t ht => ?_) measurableSet_Ioo
+      simp [hX, hY, ht.2]
+  have hlim : Tendsto (fun S => ∫ t in T..S, f t (X t) (Y t)) atTop (𝓝 W) := by
+    refine hW.congr' ?_
+    filter_upwards [eventually_ge_atTop T] with S hS
+    refine intervalIntegral.integral_congr fun t ht => ?_
+    rw [uIcc_of_le hS] at ht
+    simp only [hXe t ht.1, hYe t ht.1]
+  obtain ⟨S, hS, hd⟩ := h.deriv
+  refine ⟨X, Y, ⟨⟨hXe T le_rfl, h.cont.congr fun t ht => hXe t ht,
+    ⟨S, hS, fun t ht hts => ?_⟩, fun δ hδ => ?_, hint f hh.1.intf h.intf,
+    hint g hh.1.intg h.intg, W, hlim⟩, fun t ht => ?_⟩, infHorizonPayoff_eq_of_tendsto hlim⟩
+  · rw [hXe t ht.le, hYe t ht.le]
+    refine (hd t ht hts).congr_of_eventuallyEq ?_
+    filter_upwards [lt_mem_nhds ht] with u hu
+    exact hXe u hu.le
+  · filter_upwards [h.limGe δ hδ, eventually_ge_atTop T] with t h1 h2
+    rwa [hXe t h2]
+  · rw [hXe t ht, hYe t ht]
+    exact h.mem t ht
+
+/-- Gluing a feasible segment on `[a, b]` to a feasible flow from `b`. -/
+theorem costateEnvelope_glue {x y x' y' : ℝ → ℝ} (hab : a ≤ b)
+    (h : CostateEnvelopeSegment K f g a b x y) (h' : CostateEnvelopeFlow K f g b x1 x' y')
+    (hb : x b = x' b) :
+    CostateEnvelopeFlow K f g a x1 (fun t => if t ≤ b then x t else x' t)
+        (fun t => if t ≤ b then y t else y' t) ∧
+      ∀ S, b ≤ S → ∫ t in a..S, f t (if t ≤ b then x t else x' t) (if t ≤ b then y t else y' t) =
+        (∫ t in a..b, f t (x t) (y t)) + ∫ t in b..S, f t (x' t) (y' t) := by
+  set X : ℝ → ℝ := fun t => if t ≤ b then x t else x' t with hX
+  set Y : ℝ → ℝ := fun t => if t ≤ b then y t else y' t with hY
+  have hX1 : ∀ t, t ≤ b → X t = x t := fun t ht => by simp [hX, ht]
+  have hY1 : ∀ t, t ≤ b → Y t = y t := fun t ht => by simp [hY, ht]
+  have hX2 : ∀ t, b < t → X t = x' t := fun t ht => by simp [hX, not_le.2 ht]
+  have hY2 : ∀ t, b < t → Y t = y' t := fun t ht => by simp [hY, not_le.2 ht]
+  have hi1 : ∀ φ : ℝ → ℝ → ℝ → ℝ, IntervalIntegrable (fun t => φ t (x t) (y t)) volume a b →
+      IntervalIntegrable (fun t => φ t (X t) (Y t)) volume a b := fun φ hφ =>
+    hφ.congr fun t ht => by
+      rw [uIoc_of_le hab] at ht
+      simp only [hX1 t ht.2, hY1 t ht.2]
+  have hi2 : ∀ φ : ℝ → ℝ → ℝ → ℝ, ∀ S, b ≤ S →
+      IntervalIntegrable (fun t => φ t (x' t) (y' t)) volume b S →
+      IntervalIntegrable (fun t => φ t (X t) (Y t)) volume b S := fun φ S hS hφ =>
+    hφ.congr fun t ht => by
+      rw [uIoc_of_le hS] at ht
+      simp only [hX2 t ht.1, hY2 t ht.1]
+  have hi : ∀ φ : ℝ → ℝ → ℝ → ℝ, IntervalIntegrable (fun t => φ t (x t) (y t)) volume a b →
+      (∀ S, b ≤ S → IntervalIntegrable (fun t => φ t (x' t) (y' t)) volume b S) →
+      ∀ S, a ≤ S → IntervalIntegrable (fun t => φ t (X t) (Y t)) volume a S := by
+    intro φ h1 h2 S hS
+    rcases le_total b S with hbS | hbS
+    · exact (hi1 φ h1).trans (hi2 φ S hbS (h2 S hbS))
+    · refine (hi1 φ h1).mono_set ?_
+      rw [uIcc_of_le hS, uIcc_of_le hab]
+      exact Icc_subset_Icc le_rfl hbS
+  refine ⟨⟨?_, ?_, fun t ht => ?_, fun δ hδ => ?_, hi f h.intf h'.intf, hi g h.intg h'.intg⟩,
+    fun S hS => ?_⟩
+  · have hu : Ici a = Icc a b ∪ Ici b := (Icc_union_Ici_eq_Ici hab).symm
+    rw [hu]
+    refine ContinuousOn.union_of_isClosed (h.cont.congr fun t ht => hX1 t ht.2)
+      (h'.cont.congr fun t ht => ?_) isClosed_Icc isClosed_Ici
+    rcases eq_or_lt_of_le (mem_Ici.1 ht) with h1 | h1
+    · rw [← h1, hX1 b le_rfl, hb]
+    · exact hX2 t h1
+  · obtain ⟨S1, hS1, hd1⟩ := h.deriv
+    obtain ⟨S2, hS2, hd2⟩ := h'.deriv
+    refine ⟨insert b (S1 ∪ S2), (hS1.union hS2).insert b, fun t ht hts => ?_⟩
+    simp only [mem_insert_iff, mem_union, not_or] at hts
+    rcases lt_or_gt_of_ne hts.1 with h1 | h1
+    · rw [hX1 t h1.le, hY1 t h1.le]
+      refine (hd1 t ⟨ht, h1⟩ hts.2.1).congr_of_eventuallyEq ?_
+      filter_upwards [gt_mem_nhds h1] with u hu
+      exact hX1 u hu.le
+    · rw [hX2 t h1, hY2 t h1]
+      refine (hd2 t h1 hts.2.2).congr_of_eventuallyEq ?_
+      filter_upwards [lt_mem_nhds h1] with u hu
+      exact hX2 u hu
+  · rcases le_or_gt t b with h1 | h1
+    · rw [hX1 t h1, hY1 t h1]
+      exact h.mem t ⟨ht, h1⟩
+    · rw [hX2 t h1, hY2 t h1]
+      exact h'.mem t h1.le
+  · filter_upwards [h'.limGe δ hδ, eventually_gt_atTop b] with t h1 h2
+    rwa [hX2 t h2]
+  · rw [← intervalIntegral.integral_add_adjacent_intervals (hi1 f h.intf)
+      (hi2 f S hS (h'.intf S hS))]
+    congr 1
+    · refine intervalIntegral.integral_congr fun t ht => ?_
+      rw [uIcc_of_le hab] at ht
+      simp only [hX1 t ht.2, hY1 t ht.2]
+    · refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun t ht => ?_)
+      rw [uIoc_of_le hS] at ht
+      simp only [hX2 t ht.1, hY2 t ht.1]
+
+/-- The restriction of a feasible flow to `[T, S]` is a feasible segment. -/
+theorem CostateEnvelopeFlow.segment {T S : ℝ} {x y : ℝ → ℝ}
+    (h : CostateEnvelopeFlow K f g T x1 x y) (hS : T ≤ S) :
+    CostateEnvelopeSegment K f g T S x y := by
+  obtain ⟨A, hA, hd⟩ := h.deriv
+  exact ⟨h.cont.mono Icc_subset_Ici_self, ⟨A, hA, fun t ht => hd t ht.1⟩,
+    fun t ht => h.mem t ht.1, h.intf S hS, h.intg S hS⟩
+
+/-- For small `s` the affine perturbation `x̂ + s(c + et)` is a feasible segment on `[a, b]`, with
+the control `ω(t, x̂ + s(c + et), ẋ + se)`. -/
+theorem costateEnvelope_segment (hR : CostateEnvelopeReduced K f g D ω) (hab : a ≤ b)
+    (hE : CostateEnvelopeExtremal f g ω xh yh lam lam' (Icc a b))
+    (hh : CostateEnvelopeSegment K f g a b xh yh) (c e : ℝ) :
+    ∀ᶠ s in 𝓝 (0 : ℝ), CostateEnvelopeSegment K f g a b (fun t => xh t + s * (c + e * t))
+      (fun t => ω t (xh t + s * (c + e * t)) (g t (xh t) (yh t) + s * e)) := by
+  have hηc : ContinuousOn (fun t => c + e * t) (Icc a b) := by fun_prop
+  filter_upwards [costateEnvelope_tube hR hh.cont hE.contv hηc (continuousOn_const (c := e))
+    fun t ht => hR.maps t _ _ (hh.mem t ht)] with s hs
+  have hXc := hh.cont.add ((continuousOn_const (c := s)).mul hηc)
+  have hPc := hE.contv.add (continuousOn_const (c := s * e))
+  obtain ⟨S, hS, hd⟩ := hh.deriv
+  refine ⟨hXc, ⟨S, hS, fun t ht hts => ?_⟩, fun t ht => hR.control_mem t _ _ (hs t ht),
+    (costateEnvelope_flow_continuousOn hR hXc hPc hs).intervalIntegrable_of_Icc hab,
+    ContinuousOn.intervalIntegrable_of_Icc hab (hPc.congr fun t ht => ?_)⟩
+  · rw [hR.realises t _ _ (hs t (Ioo_subset_Icc_self ht))]
+    have h2 : HasDerivAt (fun t => s * (c + e * t)) (s * e) t := by
+      simpa using (((hasDerivAt_id t).const_mul e).const_add c).const_mul s
+    exact (hd t ht hts).add h2
+  · exact hR.realises t _ _ (hs t ht)
+
+/-- Mixing a feasible flow with the extremal: for `ε ∈ [0, 1]` the state `x̂ + ε(x − x̂)`, with the
+best control giving the mixed velocity, is a feasible flow, and its payoff flow is at least the
+mixture of the payoff flows. Local integrability of the mixed payoff flow comes from the mixture
+below and the tangent plane at the extremal above. -/
+theorem costateEnvelope_mixture (hR : CostateEnvelopeReduced K f g D ω) {T : ℝ}
+    (hE : CostateEnvelopeExtremal f g ω xh yh lam lam' (Ici T))
+    (hh : CostateEnvelopeFlow K f g T x1 xh yh) {x y : ℝ → ℝ}
+    (h : CostateEnvelopeFlow K f g T x1 x y) {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
+    CostateEnvelopeFlow K f g T x1 (fun t => xh t + ε * (x t - xh t))
+        (fun t => ω t (xh t + ε * (x t - xh t))
+          (g t (xh t) (yh t) + ε * (g t (x t) (y t) - g t (xh t) (yh t)))) ∧
+      ∀ t, T ≤ t → f t (xh t) (yh t) + ε * (f t (x t) (y t) - f t (xh t) (yh t)) ≤
+        f t (xh t + ε * (x t - xh t)) (ω t (xh t + ε * (x t - xh t))
+          (g t (xh t) (yh t) + ε * (g t (x t) (y t) - g t (xh t) (yh t)))) := by
+  set X : ℝ → ℝ := fun t => xh t + ε * (x t - xh t) with hX
+  set P : ℝ → ℝ := fun t => g t (xh t) (yh t) + ε * (g t (x t) (y t) - g t (xh t) (yh t))
+    with hP
+  have h1ε : 0 ≤ 1 - ε := by linarith
+  have hmem : ∀ t, T ≤ t → (X t, P t) ∈ D t := by
+    intro t ht
+    have := (hR.concave t).1 (hR.maps t _ _ (hh.mem t ht)) (hR.maps t _ _ (h.mem t ht)) h1ε hε0
+      (by ring)
+    simp only [smul_eq_mul, Prod.smul_mk, Prod.mk_add_mk] at this
+    convert this using 2 <;> simp only [hX, hP] <;> ring
+  have hlow : ∀ t, T ≤ t → f t (xh t) (yh t) + ε * (f t (x t) (y t) - f t (xh t) (yh t)) ≤
+      f t (X t) (ω t (X t) (P t)) := by
+    intro t ht
+    have h1 := (hR.concave t).2 (hR.maps t _ _ (hh.mem t ht)) (hR.maps t _ _ (h.mem t ht)) h1ε hε0
+      (by ring)
+    simp only [smul_eq_mul, Prod.smul_mk, Prod.mk_add_mk] at h1
+    have e1 : (1 - ε) * xh t + ε * x t = X t := by simp only [hX]; ring
+    have e2 : (1 - ε) * g t (xh t) (yh t) + ε * g t (x t) (y t) = P t := by
+      simp only [hP]; ring
+    rw [e1, e2] at h1
+    have h2 := mul_le_mul_of_nonneg_left (hR.dominates t _ _ (hh.mem t ht)) h1ε
+    have h3 := mul_le_mul_of_nonneg_left (hR.dominates t _ _ (h.mem t ht)) hε0
+    linarith
+  have hXc : ContinuousOn X (Ici T) :=
+    hh.cont.add (continuousOn_const.mul (h.cont.sub hh.cont))
+  have hPi : ∀ S, T ≤ S → IntervalIntegrable P volume T S := fun S hS =>
+    (hh.intg S hS).add (((h.intg S hS).sub (hh.intg S hS)).const_mul ε)
+  have hhat : ContinuousOn (fun t => f t (xh t) (ω t (xh t) (g t (xh t) (yh t)))) (Ici T) :=
+    costateEnvelope_flow_continuousOn hR hh.cont hE.contv
+      fun t ht => hR.maps t _ _ (hh.mem t ht)
+  have hsub : ∀ S, Icc T S ⊆ Ici T := fun S => Icc_subset_Ici_self
+  have hfi : ∀ S, T ≤ S →
+      IntervalIntegrable (fun t => f t (X t) (ω t (X t) (P t))) volume T S := by
+    intro S hS
+    have hlo : IntervalIntegrable
+        (fun t => f t (xh t) (yh t) + ε * (f t (x t) (y t) - f t (xh t) (yh t))) volume T S :=
+      (hh.intf S hS).add (((h.intf S hS).sub (hh.intf S hS)).const_mul ε)
+    have hup : IntervalIntegrable (fun t => f t (xh t) (ω t (xh t) (g t (xh t) (yh t))) -
+        lam' t * (X t - xh t) - lam t * (P t - g t (xh t) (yh t))) volume T S := by
+      refine (((hhat.mono (hsub S)).sub ((hE.cont'.mono (hsub S)).mul
+        ((hXc.sub hh.cont).mono (hsub S)))).intervalIntegrable_of_Icc hS).sub ?_
+      refine ((hPi S hS).sub (hh.intg S hS)).continuousOn_mul ?_
+      rw [uIcc_of_le hS]
+      exact hE.cont.mono (hsub S)
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hS] at hlo hup ⊢
+    refine Integrable.mono' (hlo.abs.add hup.abs) ?_ ?_
+    · classical
+      have hms : MeasurableSet {q : ℝ × ℝ × ℝ | (q.2.1, q.2.2) ∈ D q.1} :=
+        hR.open_dom.measurableSet
+      have hpw := hR.cont.measurable_piecewise (g := fun _ => (0 : ℝ)) continuousOn_const hms
+      have hXm : AEMeasurable X (volume.restrict (Ioc T S)) :=
+        (hXc.mono (Ioc_subset_Icc_self.trans (hsub S))).aemeasurable measurableSet_Ioc
+      have hPm : AEMeasurable P (volume.restrict (Ioc T S)) :=
+        (hPi S hS).1.aestronglyMeasurable.aemeasurable
+      have hc := hpw.comp_aemeasurable (aemeasurable_id.prodMk (hXm.prodMk hPm))
+      refine (hc.congr ?_).aestronglyMeasurable
+      rw [EventuallyEq, ae_restrict_iff' measurableSet_Ioc]
+      refine Eventually.of_forall fun t ht => ?_
+      exact piecewise_eq_of_mem _ _ _ (hmem t ht.1.le)
+    · rw [ae_restrict_iff' measurableSet_Ioc]
+      refine Eventually.of_forall fun t ht => ?_
+      have h1 := hlow t ht.1.le
+      have h2 := costateEnvelope_tangent hR hE (mem_Ici.2 ht.1.le) (hh.mem t ht.1.le)
+        (hmem t ht.1.le)
+      rw [Real.norm_eq_abs, abs_le]
+      simp only [Pi.add_apply]
+      constructor
+      · linarith [neg_abs_le (f t (xh t) (yh t) + ε * (f t (x t) (y t) - f t (xh t) (yh t))),
+          abs_nonneg (f t (xh t) (ω t (xh t) (g t (xh t) (yh t))) -
+            lam' t * (X t - xh t) - lam t * (P t - g t (xh t) (yh t)))]
+      · linarith [abs_nonneg (f t (xh t) (yh t) + ε * (f t (x t) (y t) - f t (xh t) (yh t))),
+          le_abs_self (f t (xh t) (ω t (xh t) (g t (xh t) (yh t))) -
+            lam' t * (X t - xh t) - lam t * (P t - g t (xh t) (yh t)))]
+  obtain ⟨S1, hS1, hd1⟩ := hh.deriv
+  obtain ⟨S2, hS2, hd2⟩ := h.deriv
+  refine ⟨⟨hXc, ⟨S1 ∪ S2, hS1.union hS2, fun t ht hts => ?_⟩,
+    fun t ht => hR.control_mem t _ _ (hmem t ht), fun δ hδ => ?_, hfi, fun S hS => ?_⟩, hlow⟩
+  · simp only [mem_union, not_or] at hts
+    rw [hR.realises t _ _ (hmem t ht.le)]
+    exact (hd1 t ht hts.1).add (((hd2 t ht hts.2).sub (hd1 t ht hts.1)).const_mul ε)
+  · filter_upwards [hh.limGe δ hδ, h.limGe δ hδ] with t h1 h2
+    have h3 := mul_le_mul_of_nonneg_left h1 h1ε
+    have h4 := mul_le_mul_of_nonneg_left h2 hε0
+    simp only [hX]
+    linarith
+  · refine (hPi S hS).congr fun t ht => ?_
+    rw [uIoc_of_le hS] at ht
+    exact (hR.realises t _ _ (hmem t ht.1.le)).symm
+
+/-- Dichotomy: if `φ ≥ ψ` and `∫ψ` converges to `W`, then `∫φ` converges to some `W' ≥ W` or
+diverges to `+∞`. -/
+theorem costateEnvelope_dichotomy {φ ψ : ℝ → ℝ} {W : ℝ}
+    (hφ : ∀ S, b ≤ S → IntervalIntegrable φ volume b S)
+    (hψ : ∀ S, b ≤ S → IntervalIntegrable ψ volume b S)
+    (hle : ∀ t, b ≤ t → ψ t ≤ φ t) (hW : Tendsto (fun S => ∫ t in b..S, ψ t) atTop (𝓝 W)) :
+    Tendsto (fun S => ∫ t in b..S, φ t) atTop atTop ∨
+      ∃ W', W ≤ W' ∧ Tendsto (fun S => ∫ t in b..S, φ t) atTop (𝓝 W') := by
+  set R : ℝ → ℝ := fun S => ∫ t in b..max b S, (φ t - ψ t) with hRdef
+  have hi : ∀ S, b ≤ S → IntervalIntegrable (fun t => φ t - ψ t) volume b S := fun S hS =>
+    (hφ S hS).sub (hψ S hS)
+  have hmono : Monotone R := by
+    intro S S' hSS
+    refine intervalIntegral.integral_mono_interval le_rfl (le_max_left _ _)
+      (max_le_max le_rfl hSS) ?_ (hi _ (le_max_left _ _))
+    rw [EventuallyLE, ae_restrict_iff' measurableSet_Ioc]
+    exact Eventually.of_forall fun t ht => sub_nonneg.2 (hle t ht.1.le)
+  have heq : ∀ᶠ S in atTop, R S + ∫ t in b..S, ψ t = ∫ t in b..S, φ t := by
+    filter_upwards [eventually_ge_atTop b] with S hS
+    simp only [hRdef, max_eq_right hS]
+    rw [← intervalIntegral.integral_add (hi S hS) (hψ S hS)]
+    simp
+  have hR0 : ∀ S, 0 ≤ R S := fun S => intervalIntegral.integral_nonneg (le_max_left _ _)
+    fun t ht => sub_nonneg.2 (hle t ht.1)
+  rcases tendsto_atTop_of_monotone hmono with h | ⟨l, hl⟩
+  · exact Or.inl ((h.atTop_add hW).congr' heq)
+  · refine Or.inr ⟨l + W, ?_, (hl.add hW).congr' heq⟩
+    linarith [ge_of_tendsto' hl hR0]
+
+end CostateEnvelopeGlue
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # The costate is the derivative of the value function
+
+Acemoglu, *Introduction to Modern Economic Growth*, (7.44), MS p. 282; Theorem 7.13, MS p. 284.
+Hypotheses: a concave reduced form (`CostateEnvelopeReduced`), an optimal pair satisfying the
+costate conditions (`CostateEnvelopeExtremal`), a finite value (`CostateEnvelopeFiniteValue`).
+
+* `costateEnvelope_supergradient`: `V(T, z) ≤ V(T, x̂(T)) + λ(T)(z − x̂(T))` for `T ≥ t₀`.
+* `costateEnvelope_lower_support`, `costateEnvelope_hasDerivAt`: `V_x(T, x̂(T)) = λ(T)`
+  (Benveniste–Scheinkman).
+* `costateEnvelope_tvc`: `limsup λ(t)(x̂(t) − x(t)) ≤ 0` along every admissible pair;
+  `costateEnvelope_tvc_tendsto`: `λ(t)(x̂(t) − x₁) → 0`.
+* `costateEnvelope_sufficient`, `costateEnvelope_optimal_iff_tvc`: the costate conditions with this
+  transversality condition are necessary and sufficient.
+* `costateEnvelope_finiteValue`, `costateEnvelope_finiteValue_of_le`: conditions for a finite value.
+
+**The argument is not circular.** No transversality condition and no property of `V` is assumed.
+To compare a competitor from `(T, z)`, steer the optimal state from `x̂(t₀)` to
+`x̂(T) + ε(z − x̂(T))` during `[t₀, T]`, then follow the mixture of the optimal tail (weight
+`1 − ε`) and the competitor (weight `ε`). The first variation on `[t₀, T]` is
+`−λ(T)(z − x̂(T))`; by concavity the tail gains at least `ε` times the payoff difference;
+optimality and `ε → 0` give the inequality (`costateEnvelope_core_later`).
+-/
+
+namespace Acemoglu.OptimalControl
+
+open MeasureTheory Filter Topology Set
+
+section CostateEnvelopeTheorem
+
+variable {K : ℝ → Set (ℝ × ℝ)} {f g : ℝ → ℝ → ℝ → ℝ} {D : ℝ → Set (ℝ × ℝ)}
+  {ω : ℝ → ℝ → ℝ → ℝ} {xh yh lam lam' : ℝ → ℝ} {a b t0 x0 x1 : ℝ}
+
+/-- Principle of optimality with constraints `K`: tails of optimal pairs are optimal. -/
+theorem costateEnvelope_tail_optimal (h : CostateEnvelopeOptimal K f g t0 x0 x1 xh yh) {T : ℝ}
+    (hT : t0 ≤ T) : CostateEnvelopeOptimal K f g T (xh T) x1 xh yh := by
+  refine ⟨h.1.tail hT, fun x y hxy => ?_⟩
+  obtain ⟨hg, hgpay⟩ := h.1.1.glue hT hxy.1
+  have := h.2 _ _ ⟨hg, fun t ht => ?_⟩
+  · rw [hgpay] at this
+    rw [(h.1.1.tail hT).2]
+    linarith
+  · by_cases htT : t ≤ T
+    · simpa [htT] using h.1.2 t ht
+    · simpa [htT] using hxy.2 t (not_le.1 htT).le
+
+/-- When an optimum exists the value is its payoff. -/
+theorem costateEnvelopeValue_eq (h : CostateEnvelopeOptimal K f g t0 x0 x1 xh yh) :
+    costateEnvelopeValue K f g x1 t0 x0 = infHorizonPayoff f t0 xh yh :=
+  IsGreatest.csSup_eq ⟨⟨xh, yh, h.1, rfl⟩, fun _ ⟨x, y, hxy, hW⟩ => hW ▸ h.2 x y hxy⟩
+
+/-- An optimal pair is not beaten by a segment on `[t₀, T]` followed by a flow whose payoff
+dominates a convergent integral, when the problem has a finite value. -/
+theorem costateEnvelope_splice (h : CostateEnvelopeOptimal K f g t0 x0 x1 xh yh)
+    (hfin : CostateEnvelopeFiniteValue K f g t0 x0 x1) {T W : ℝ} (hT : t0 ≤ T)
+    {x y x' y' ψ : ℝ → ℝ} (hs : CostateEnvelopeSegment K f g t0 T x y) (hx0 : x t0 = x0)
+    (hf : CostateEnvelopeFlow K f g T x1 x' y') (hm : x T = x' T)
+    (hψ : ∀ S, T ≤ S → IntervalIntegrable ψ volume T S)
+    (hle : ∀ t, T ≤ t → ψ t ≤ f t (x' t) (y' t))
+    (hW : Tendsto (fun S => ∫ t in T..S, ψ t) atTop (𝓝 W)) :
+    (∫ t in t0..T, f t (x t) (y t)) + W ≤ infHorizonPayoff f t0 xh yh := by
+  obtain ⟨hfl, hint⟩ := costateEnvelope_glue hT hs hf hm
+  have hinit : (if t0 ≤ T then x t0 else x' t0) = x0 := by simp [hT, hx0]
+  have hev : ∀ᶠ S in atTop, (∫ t in t0..T, f t (x t) (y t)) + ∫ t in T..S, f t (x' t) (y' t) =
+      ∫ t in t0..S, f t (if t ≤ T then x t else x' t) (if t ≤ T then y t else y' t) := by
+    filter_upwards [eventually_ge_atTop T] with S hS
+    exact (hint S hS).symm
+  rcases costateEnvelope_dichotomy hf.intf hψ hle hW with hinf | ⟨W', hWW, hlim⟩
+  · exact absurd ((tendsto_atTop_add_const_left _ _ hinf).congr' hev) (hfin _ _ hinit hfl)
+  · obtain ⟨X, Y, hXY, hpay⟩ := costateEnvelope_patch h.1 hfl ((hlim.const_add _).congr' hev)
+    rw [hinit] at hXY
+    have := h.2 X Y hXY
+    rw [hpay] at this
+    linarith
+
+/-- Core inequality, later dates. At `T > t₀`, any admissible pair from `(T, z)` has payoff at
+most that of the optimal tail plus `λ(T)(z − x̂(T))`. Proof: for small `ε > 0` steer the optimal
+state from `x̂(t₀)` to `x̂(T) + ε(z − x̂(T))` on `[t₀, T]`, then follow the mixture of the optimal
+tail with weight `1 − ε` and the competitor with weight `ε`. The optimum beats this, the first
+variation on `[t₀, T]` is `−λ(T)(z − x̂(T))`, and the tail gains at least `ε` times the payoff
+difference. No transversality condition is used. -/
+theorem costateEnvelope_core_later (hR : CostateEnvelopeReduced K f g D ω)
+    (hE : CostateEnvelopeExtremal f g ω xh yh lam lam' (Ici t0))
+    (h : CostateEnvelopeOptimal K f g t0 x0 x1 xh yh)
+    (hfin : CostateEnvelopeFiniteValue K f g t0 x0 x1) {T z : ℝ} (hT : t0 < T) {x y : ℝ → ℝ}
+    (hxy : CostateEnvelopeAdmissible K f g T z x1 x y) :
+    infHorizonPayoff f T x y ≤ infHorizonPayoff f T xh yh + lam T * (z - xh T) := by
+  set P := infHorizonPayoff f T x y with hP
+  set V := infHorizonPayoff f T xh yh with hV
+  set d := z - xh T with hd
+  set e := d / (T - t0) with he
+  have hTt : T - t0 ≠ 0 := (sub_pos.2 hT).ne'
+  have heT : e * (T - t0) = d := div_mul_cancel₀ _ hTt
+  have hE1 : CostateEnvelopeExtremal f g ω xh yh lam lam' (Icc t0 T) :=
+    hE.mono Icc_subset_Ici_self
+  have hE2 : CostateEnvelopeExtremal f g ω xh yh lam lam' (Ici T) :=
+    hE.mono (Ici_subset_Ici.2 hT.le)
+  have hfl0 := h.1.flow le_rfl
+  have hflT := h.1.flow hT.le
+  have hflx := hxy.flow le_rfl
+  have hvar := costateEnvelope_first_variation hR hT.le hE1 (hfl0.cont.mono Icc_subset_Ici_self)
+    (fun t ht => h.1.2 t ht.1) (-(e * t0)) e
+  have hval : lam t0 * (-(e * t0) + e * t0) - lam T * (-(e * t0) + e * T) = -(lam T * d) := by
+    rw [← heT]; ring
+  rw [hval] at hvar
+  have hslope := hvar.tendsto_slope_zero_right
+  have hseg := costateEnvelope_segment hR hT.le hE1 (hfl0.segment hT.le) (-(e * t0)) e
+  have hψlim : ∀ ε : ℝ, Tendsto (fun S => ∫ t in T..S, (f t (xh t) (yh t) +
+      ε * (f t (x t) (y t) - f t (xh t) (yh t)))) atTop (𝓝 (V + ε * (P - V))) := by
+    intro ε
+    have h1 := (h.1.tail hT.le).1.tendsto_payoff
+    have h2 := hxy.1.tendsto_payoff
+    refine (h1.add ((h2.sub h1).const_mul ε)).congr' ?_
+    filter_upwards [eventually_ge_atTop T] with S hS
+    rw [intervalIntegral.integral_add (hflT.intf S hS)
+      (((hflx.intf S hS).sub (hflT.intf S hS)).const_mul ε), intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_sub (hflx.intf S hS) (hflT.intf S hS)]
+  have hbase : (∫ t in t0..T, f t (xh t) (yh t)) ≤
+      ∫ t in t0..T, f t (xh t + 0 * (-(e * t0) + e * t))
+      (ω t (xh t + 0 * (-(e * t0) + e * t)) (g t (xh t) (yh t) + 0 * e)) := by
+    refine intervalIntegral.integral_mono_on hT.le (hfl0.intf T hT.le)
+      hseg.self_of_nhds.intf fun t ht => ?_
+    simpa using hR.dominates t _ _ (h.1.2 t ht.1)
+  have key : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ε⁻¹ • ((∫ t in t0..T,
+      f t (xh t + (0 + ε) * (-(e * t0) + e * t)) (ω t (xh t + (0 + ε) * (-(e * t0) + e * t))
+        (g t (xh t) (yh t) + (0 + ε) * e))) - ∫ t in t0..T,
+      f t (xh t + 0 * (-(e * t0) + e * t)) (ω t (xh t + 0 * (-(e * t0) + e * t))
+        (g t (xh t) (yh t) + 0 * e))) ≤ V - P := by
+    filter_upwards [eventually_nhdsWithin_of_eventually_nhds hseg, self_mem_nhdsWithin,
+      Ioc_mem_nhdsGT (zero_lt_one' ℝ)] with ε hs hε hε1
+    obtain ⟨hmix, hmixle⟩ := costateEnvelope_mixture hR hE2 hflT hflx hε1.1.le hε1.2
+    have hsp := costateEnvelope_splice h hfin hT.le hs (by simp [h.1.1.init]) hmix
+      (by simp only [hxy.1.init]; linear_combination ε * heT)
+      (fun S hS => (hflT.intf S hS).add
+        (((hflx.intf S hS).sub (hflT.intf S hS)).const_mul ε)) hmixle (hψlim ε)
+    have htail : V = infHorizonPayoff f t0 xh yh - ∫ t in t0..T, f t (xh t) (yh t) :=
+      (h.1.1.tail hT.le).2
+    rw [zero_add, smul_eq_mul, inv_mul_le_iff₀ hε1.1]
+    linarith
+  have := le_of_tendsto hslope key
+  linarith
+
+/-- Core inequality at every date `T ≥ t₀` (the initial date by a limit from the right). -/
+theorem costateEnvelope_core (hR : CostateEnvelopeReduced K f g D ω)
+    (hE : CostateEnvelopeExtremal f g ω xh yh lam lam' (Ici t0))
+    (h : CostateEnvelopeOptimal K f g t0 x0 x1 xh yh)
+    (hfin : CostateEnvelopeFiniteValue K f g t0 x0 x1) {T z : ℝ} (hT : t0 ≤ T) {x y : ℝ → ℝ}
+    (hxy : CostateEnvelopeAdmissible K f g T z x1 x y) :
+    infHorizonPayoff f T x y ≤ infHorizonPayoff f T xh yh + lam T * (z - xh T) := by
+  rcases eq_or_lt_of_le hT with rfl | hT
+  · have hprim : ∀ u v : ℝ → ℝ, InfHorizonAdmissible f g t0 (u t0) x1 u v →
+        Tendsto (fun S => infHorizonPayoff f S u v) (𝓝[>] t0) (𝓝 (infHorizonPayoff f t0 u v)) := by
+      intro u v huv
+      have hc : ContinuousWithinAt (fun S => ∫ t in t0..S, f t (u t) (v t)) (Icc t0 (t0 + 1))
+          t0 := by
+        have := intervalIntegral.continuousOn_primitive_interval (μ := volume)
+          (f := fun t => f t (u t) (v t)) (a := t0) (b := t0 + 1) (by
+            rw [uIcc_of_le (by linarith), integrableOn_Icc_iff_integrableOn_Ioc]
+            exact (huv.intf (t0 + 1)).1)
+        rw [uIcc_of_le (by linarith)] at this
+        exact this t0 ⟨le_rfl, by linarith⟩
+      have hc' : Tendsto (fun S => ∫ t in t0..S, f t (u t) (v t)) (𝓝[>] t0) (𝓝 0) := by
+        have := hc.tendsto
+        rw [intervalIntegral.integral_same] at this
+        refine this.mono_left ?_
+        rw [← nhdsWithin_Ioc_eq_nhdsGT (by linarith : t0 < t0 + 1)]
+        exact nhdsWithin_mono _ Ioc_subset_Icc_self
+      have h2 := hc'.const_sub (infHorizonPayoff f t0 u v)
+      rw [sub_zero] at h2
+      refine h2.congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with S hS
+      exact ((huv.tail (le_of_lt hS)).2).symm
+    have hinit := hxy.1.init
+    have hl1 := hprim x y (by rw [hinit]; exact hxy.1)
+    have hl2 := hprim xh yh (by rw [h.1.1.init]; exact h.1.1)
+    have hcont : ∀ u : ℝ → ℝ, ContinuousOn u (Ici t0) → Tendsto u (𝓝[>] t0) (𝓝 (u t0)) :=
+      fun u hu => (hu t0 self_mem_Ici).tendsto.mono_left (nhdsWithin_mono _ Ioi_subset_Ici_self)
+    have hl3 := hl2.add ((hcont lam hE.cont).mul
+      ((hcont x hxy.1.cont).sub (hcont xh h.1.1.cont)))
+    rw [hinit] at hl3
+    refine le_of_tendsto_of_tendsto hl1 hl3 ?_
+    filter_upwards [self_mem_nhdsWithin] with S hS
+    exact costateEnvelope_core_later hR hE h hfin hS (hxy.tail (le_of_lt hS))
+  · exact costateEnvelope_core_later hR hE h hfin hT hxy
+
+/-- **The costate is a supergradient of the value function** (Acemoglu (7.44), MS p. 282, without
+assuming that `V` is differentiable or concave). For a concave reduced problem with a finite
+value, along an optimal pair satisfying the costate conditions,
+`V(T, z) ≤ V(T, x̂(T)) + λ(T)(z − x̂(T))` for all `T ≥ t₀`. -/
+theorem costateEnvelope_supergradient (hR : CostateEnvelopeReduced K f g D ω)
+    (hE : CostateEnvelopeExtremal f g ω xh yh lam lam' (Ici t0))
+    (h : CostateEnvelopeOptimal K f g t0 x0 x1 xh yh)
+    (hfin : CostateEnvelopeFiniteValue K f g t0 x0 x1) {T : ℝ} (hT : t0 ≤ T) :
+    CostateEnvelopeSupergradient K f g x1 T (xh T) (lam T) := by
+  intro z x y hxy
+  rw [costateEnvelopeValue_eq (costateEnvelope_tail_optimal h hT)]
+  exact costateEnvelope_core hR hE h hfin hT hxy
+
+/-- A supergradient bounds the value function itself at every state from which some pair is
+admissible, and the payoffs from there are bounded above. -/
+theorem costateEnvelope_value_le {T z lam0 : ℝ}
+    (hs : CostateEnvelopeSupergradient K f g x1 T z lam0) {z' : ℝ}
+    (hne : ∃ x y, CostateEnvelopeAdmissible K f g T z' x1 x y) :
+    BddAbove {W | ∃ x y, CostateEnvelopeAdmissible K f g T z' x1 x y ∧
+        infHorizonPayoff f T x y = W} ∧
+      costateEnvelopeValue K f g x1 T z' ≤ costateEnvelopeValue K f g x1 T z + lam0 * (z' - z) := by
+  obtain ⟨x, y, hxy⟩ := hne
+  exact ⟨⟨_, fun W ⟨x, y, h, hW⟩ => hW ▸ hs z' x y h⟩,
+    csSup_le ⟨_, x, y, hxy, rfl⟩ fun W ⟨x, y, h, hW⟩ => hW ▸ hs z' x y h⟩
+
+/-- **Differentiable lower support (Benveniste–Scheinkman).** From states `x̂(T) + s` with `s`
+small, follow `x̂ + s(T + 1 − t)` on `[T, T + 1]` and the optimal pair afterwards. This is
+admissible, and its payoff `W(s)` is differentiable at `0` with `W(0) = V(T, x̂(T))` and
+`W'(0) = λ(T)`. -/
+theorem costateEnvelope_lower_support (hR : CostateEnvelopeReduced K f g D ω)
+    (hE : CostateEnvelopeExtremal f g ω xh yh lam lam' (Ici t0))
+    (h : CostateEnvelopeOptimal K f g t0 x0 x1 xh yh) {T : ℝ} (hT : t0 ≤ T) :
+    ∃ W : ℝ → ℝ, W 0 = costateEnvelopeValue K f g x1 T (xh T) ∧ HasDerivAt W (lam T) 0 ∧
+      ∀ᶠ s in 𝓝 (0 : ℝ), ∃ x y, CostateEnvelopeAdmissible K f g T (xh T + s) x1 x y ∧
+        infHorizonPayoff f T x y = W s := by
+  have hT1 : T ≤ T + 1 := by linarith
+  have hE1 : CostateEnvelopeExtremal f g ω xh yh lam lam' (Icc T (T + 1)) :=
+    hE.mono fun t ht => hT.trans ht.1
+  have hopt := costateEnvelope_tail_optimal h hT
+  have hfl := hopt.1.flow le_rfl
+  have hfl1 := hopt.1.flow hT1
+  have hvar := costateEnvelope_first_variation hR hT1 hE1 (hfl.cont.mono Icc_subset_Ici_self)
+    (fun t ht => hopt.1.2 t ht.1) (T + 1) (-1)
+  have hval : lam T * (T + 1 + -1 * T) - lam (T + 1) * (T + 1 + -1 * (T + 1)) = lam T := by ring
+  rw [hval] at hvar
+  set Φ : ℝ → ℝ := fun s => ∫ t in T..T + 1, f t (xh t + s * (T + 1 + -1 * t))
+    (ω t (xh t + s * (T + 1 + -1 * t)) (g t (xh t) (yh t) + s * -1)) with hΦ
+  have hseg := costateEnvelope_segment hR hT1 hE1 (hfl.segment hT1) (T + 1) (-1)
+  have hadm : ∀ᶠ s in 𝓝 (0 : ℝ), ∃ x y, CostateEnvelopeAdmissible K f g T (xh T + s) x1 x y ∧
+      infHorizonPayoff f T x y = Φ s + infHorizonPayoff f (T + 1) xh yh := by
+    filter_upwards [hseg] with s hs
+    obtain ⟨hgl, hint⟩ := costateEnvelope_glue hT1 hs hfl1 (by ring)
+    have hlim := (hopt.1.1.tail hT1).1.tendsto_payoff.const_add (Φ s)
+    obtain ⟨X, Y, hXY, hpay⟩ := costateEnvelope_patch hopt.1 hgl (hlim.congr' (by
+      filter_upwards [eventually_ge_atTop (T + 1)] with S hS
+      exact (hint S hS).symm))
+    have hi : (if T ≤ T + 1 then xh T + s * (T + 1 + -1 * T) else xh T) = xh T + s := by
+      rw [ite_eq_left hT1]; ring
+    rw [hi] at hXY
+    exact ⟨X, Y, hXY, hpay⟩
+  refine ⟨fun s => Φ s + infHorizonPayoff f (T + 1) xh yh, ?_, hvar.add_const _, hadm⟩
+  rw [costateEnvelopeValue_eq hopt]
+  refine le_antisymm ?_ ?_
+  · obtain ⟨X, Y, hXY, hpay⟩ := hadm.self_of_nhds
+    rw [add_zero] at hXY
+    exact hpay.symm.le.trans (hopt.2 X Y hXY)
+  · have h1 : (∫ t in T..T + 1, f t (xh t) (yh t)) ≤ Φ 0 := by
+      refine intervalIntegral.integral_mono_on hT1 (hfl.intf _ hT1) hseg.self_of_nhds.intf
+        fun t ht => ?_
+      simpa using hR.dominates t _ _ (hopt.1.2 t ht.1)
+    have := (hopt.1.1.tail hT1).2
+    linarith
+
+/-- **Envelope theorem** (Acemoglu (7.44), MS p. 282; Benveniste–Scheinkman). Under the
+hypotheses of `costateEnvelope_supergradient`, `V(T, ·)` is differentiable at `x̂(T)` with
+derivative `λ(T)`, for every `T ≥ t₀`: it lies below the line of slope `λ(T)` and above the
+differentiable lower support of `costateEnvelope_lower_support`. -/
+theorem costateEnvelope_hasDerivAt (hR : CostateEnvelopeReduced K f g D ω)
+    (hE : CostateEnvelopeExtremal f g ω xh yh lam lam' (Ici t0))
+    (h : CostateEnvelopeOptimal K f g t0 x0 x1 xh yh)
+    (hfin : CostateEnvelopeFiniteValue K f g t0 x0 x1) {T : ℝ} (hT : t0 ≤ T) :
+    HasDerivAt (fun z => costateEnvelopeValue K f g x1 T z) (lam T) (xh T) := by
+  have hs := costateEnvelope_supergradient hR hE h hfin hT
+  obtain ⟨W, hW0, hWd, hWa⟩ := costateEnvelope_lower_support hR hE h hT
+  rw [hasDerivAt_iff_isLittleO_nhds_zero]
+  have hWo := hasDerivAt_iff_isLittleO_nhds_zero.1 hWd
+  refine Asymptotics.IsBigO.trans_isLittleO (Asymptotics.IsBigO.of_bound 1 ?_) hWo
+  filter_upwards [hWa] with s ⟨x, y, hxy, hpay⟩
+  obtain ⟨hbdd, hle⟩ := costateEnvelope_value_le hs ⟨x, y, hxy⟩
+  have hge : W s ≤ costateEnvelopeValue K f g x1 T (xh T + s) :=
+    le_csSup hbdd ⟨x, y, hxy, hpay⟩
+  rw [zero_add, hW0, one_mul, Real.norm_eq_abs, Real.norm_eq_abs, smul_eq_mul]
+  have e1 : lam T * (xh T + s - xh T) = s * lam T := by ring
+  rw [e1] at hle
+  exact abs_le_abs_of_nonpos (by linarith) (by linarith)
+
+/-- **Transversality condition for the actual costate**, general form (corrected Theorem 7.13,
+MS p. 284). Along an optimal pair with the costate conditions, for every admissible pair `(x, y)`
+from any date and state, `limsup λ(t)(x̂(t) − x(t)) ≤ 0`. No supergradient hypothesis and no
+scaling hypothesis. -/
+theorem costateEnvelope_tvc (hR : CostateEnvelopeReduced K f g D ω)
+    (hE : CostateEnvelopeExtremal f g ω xh yh lam lam' (Ici t0))
+    (h : CostateEnvelopeOptimal K f g t0 x0 x1 xh yh)
+    (hfin : CostateEnvelopeFiniteValue K f g t0 x0 x1) {T z : ℝ} {x y : ℝ → ℝ}
+    (hxy : CostateEnvelopeAdmissible K f g T z x1 x y) :
+    ∀ δ > 0, ∀ᶠ t in atTop, lam t * (xh t - x t) ≤ δ := by
+  intro δ hδ
+  have hz : ∀ (u v : ℝ → ℝ) (c w : ℝ), InfHorizonAdmissible f g c w x1 u v →
+      Tendsto (fun S => infHorizonPayoff f S u v) atTop (𝓝 0) := by
+    intro u v c w huv
+    have h1 := huv.tendsto_payoff.const_sub (infHorizonPayoff f c u v)
+    rw [sub_self] at h1
+    refine h1.congr' ?_
+    filter_upwards [eventually_ge_atTop c] with S hS
+    exact (huv.tail hS).2.symm
+  have hlim := (hz _ _ _ _ h.1.1).sub (hz _ _ _ _ hxy.1)
+  rw [sub_zero] at hlim
+  filter_upwards [hlim.eventually (gt_mem_nhds hδ), eventually_ge_atTop t0,
+    eventually_ge_atTop T] with t h1 h2 h3
+  have := costateEnvelope_core hR hE h hfin h2 (hxy.tail h3)
+  linarith
+
+/-- Transversality condition `λ(t)(x̂(t) − x₁) → 0` for the actual costate: it holds when
+`λ(x̂ − x₁) ≥ 0` eventually, `λ ≥ 0` eventually, and some admissible pair eventually lies a fixed
+fraction `θ > 0` closer to `x₁` (for example the rest path `x ≡ x₁` with `θ = 1`, or a scaled path
+`x = x₁ + (1 − θ)(x̂ − x₁)`). -/
+theorem costateEnvelope_tvc_tendsto (hR : CostateEnvelopeReduced K f g D ω)
+    (hE : CostateEnvelopeExtremal f g ω xh yh lam lam' (Ici t0))
+    (h : CostateEnvelopeOptimal K f g t0 x0 x1 xh yh)
+    (hfin : CostateEnvelopeFiniteValue K f g t0 x0 x1) {T z θ : ℝ} {x y : ℝ → ℝ} (hθ : 0 < θ)
+    (hxy : CostateEnvelopeAdmissible K f g T z x1 x y)
+    (hx : ∀ᶠ t in atTop, x t - x1 ≤ (1 - θ) * (xh t - x1))
+    (hlam : ∀ᶠ t in atTop, 0 ≤ lam t) (hnn : ∀ᶠ t in atTop, x1 ≤ xh t) :
+    Tendsto (fun t => lam t * (xh t - x1)) atTop (𝓝 0) := by
+  rw [Metric.tendsto_nhds]
+  intro δ hδ
+  filter_upwards [costateEnvelope_tvc hR hE h hfin hxy (θ * δ / 2) (by positivity), hx, hlam,
+    hnn] with t h1 h2 h3 h4
+  have h5 : 0 ≤ lam t * (xh t - x1) := mul_nonneg h3 (by linarith)
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg h5]
+  have h6 : lam t * (θ * (xh t - x1)) ≤ lam t * (xh t - x t) :=
+    mul_le_mul_of_nonneg_left (by linarith) h3
+  have h7 : θ * (lam t * (xh t - x1)) ≤ θ * (δ / 2) := by linarith
+  linarith [le_of_mul_le_mul_left h7 hθ]
+
+/-- Mangasarian's inequality on `[a, b]`: when `ŷ` is a best control for its velocity, a feasible
+segment satisfies `∫f(x, y) ≤ ∫f(x̂, ŷ) + λ(a)(x(a) − x̂(a)) − λ(b)(x(b) − x̂(b))`. -/
+theorem costateEnvelope_payoff_bound (hR : CostateEnvelopeReduced K f g D ω) (hab : a ≤ b)
+    (hE : CostateEnvelopeExtremal f g ω xh yh lam lam' (Icc a b))
+    (hh : CostateEnvelopeSegment K f g a b xh yh)
+    (hbest : ∀ t ∈ Icc a b, f t (xh t) (ω t (xh t) (g t (xh t) (yh t))) = f t (xh t) (yh t))
+    {x y : ℝ → ℝ} (h : CostateEnvelopeSegment K f g a b x y) :
+    ∫ t in a..b, f t (x t) (y t) ≤ (∫ t in a..b, f t (xh t) (yh t)) +
+      lam a * (x a - xh a) - lam b * (x b - xh b) := by
+  obtain ⟨S1, hS1, hd1⟩ := hh.deriv
+  obtain ⟨S2, hS2, hd2⟩ := h.deriv
+  set m : ℝ → ℝ := fun t => lam' t * (x t - xh t) +
+    lam t * (g t (x t) (y t) - g t (xh t) (yh t)) with hm
+  have hmi : IntervalIntegrable m volume a b := by
+    refine ((hE.cont'.mul (h.cont.sub hh.cont)).intervalIntegrable_of_Icc hab).add ?_
+    refine (h.intg.sub hh.intg).continuousOn_mul ?_
+    rw [uIcc_of_le hab]
+    exact hE.cont
+  have hI := integral_eq_of_hasDerivAt_off_countable_of_le
+    (fun t => lam t * (x t - xh t)) m hab (hS1.union hS2) (hE.cont.mul (h.cont.sub hh.cont))
+    (fun t ht => by
+      have hts := ht.2
+      simp only [mem_union, not_or] at hts
+      exact (hE.deriv t (by rw [interior_Icc]; exact ht.1)).mul
+        ((hd2 t ht.1 hts.2).sub (hd1 t ht.1 hts.1))) hmi
+  have hle : ∫ t in a..b, f t (x t) (y t) ≤ ∫ t in a..b, (f t (xh t) (yh t) - m t) := by
+    refine intervalIntegral.integral_mono_on hab h.intf (hh.intf.sub hmi) fun t ht => ?_
+    have h1 := hR.dominates t _ _ (h.mem t ht)
+    have h2 := costateEnvelope_tangent hR hE ht (hh.mem t ht) (hR.maps t _ _ (h.mem t ht))
+    rw [hbest t ht] at h2
+    simp only [hm]
+    linarith
+  rw [intervalIntegral.integral_sub hh.intf hmi, hI] at hle
+  linarith
+
+/-- The value is finite as soon as, along every feasible flow from `(t₀, x₀)`, `λ(x̂ − x)` stays
+bounded above at arbitrarily late dates. This is much weaker than a transversality condition. -/
+theorem costateEnvelope_finiteValue (hR : CostateEnvelopeReduced K f g D ω)
+    (hE : CostateEnvelopeExtremal f g ω xh yh lam lam' (Ici t0))
+    (hh : CostateEnvelopeAdmissible K f g t0 x0 x1 xh yh)
+    (hbest : ∀ t, t0 ≤ t → f t (xh t) (ω t (xh t) (g t (xh t) (yh t))) = f t (xh t) (yh t))
+    (hbd : ∀ x y, x t0 = x0 → CostateEnvelopeFlow K f g t0 x1 x y →
+      ∃ C, ∃ᶠ t in atTop, lam t * (xh t - x t) ≤ C) :
+    CostateEnvelopeFiniteValue K f g t0 x0 x1 := by
+  intro x y hx0 hfl hinf
+  obtain ⟨C, hC⟩ := hbd x y hx0 hfl
+  have hup := hh.1.tendsto_payoff.eventually
+    (gt_mem_nhds (lt_add_one (infHorizonPayoff f t0 xh yh)))
+  obtain ⟨S, h1, h2, h3, h4⟩ := (hC.and_eventually (hup.and ((eventually_ge_atTop t0).and
+    (hinf.eventually (eventually_gt_atTop (infHorizonPayoff f t0 xh yh + 1 + C)))))).exists
+  have := costateEnvelope_payoff_bound hR h3 (hE.mono Icc_subset_Ici_self)
+    ((hh.flow le_rfl).segment h3) (fun t ht => hbest t ht.1) (hfl.segment h3)
+  rw [hx0, hh.1.init] at this
+  linarith
+
+/-- The value is finite when the payoff flow is bounded above on `K` by a locally integrable
+function whose integrals over `[t₀, T]` are bounded above. -/
+theorem costateEnvelope_finiteValue_of_le {ψ : ℝ → ℝ} {C : ℝ}
+    (hle : ∀ t, t0 ≤ t → ∀ z v, (z, v) ∈ K t → f t z v ≤ ψ t)
+    (hψ : ∀ T, t0 ≤ T → IntervalIntegrable ψ volume t0 T)
+    (hC : ∀ T, t0 ≤ T → ∫ t in t0..T, ψ t ≤ C) : CostateEnvelopeFiniteValue K f g t0 x0 x1 := by
+  intro x y _ hfl hinf
+  obtain ⟨T, h1, h2⟩ := ((hinf.eventually (eventually_gt_atTop C)).and
+    (eventually_ge_atTop t0)).exists
+  have := intervalIntegral.integral_mono_on h2 (hfl.intf T h2) (hψ T h2)
+    fun t ht => hle t ht.1 _ _ (hfl.mem t ht.1)
+  linarith [hC T h2]
+
+/-- Sufficiency (Mangasarian) with constraints `K`: the costate conditions and
+`liminf λ(t)(x̂(t) − x(t)) ≤ 0` along every competitor give optimality. -/
+theorem costateEnvelope_sufficient (hR : CostateEnvelopeReduced K f g D ω)
+    (hE : CostateEnvelopeExtremal f g ω xh yh lam lam' (Ici t0))
+    (hh : CostateEnvelopeAdmissible K f g t0 x0 x1 xh yh)
+    (hbest : ∀ t, t0 ≤ t → f t (xh t) (ω t (xh t) (g t (xh t) (yh t))) = f t (xh t) (yh t))
+    (htvc : ∀ x y, CostateEnvelopeAdmissible K f g t0 x0 x1 x y →
+      ∀ δ > 0, ∃ᶠ t in atTop, lam t * (xh t - x t) ≤ δ) :
+    CostateEnvelopeOptimal K f g t0 x0 x1 xh yh := by
+  refine ⟨hh, fun x y hxy => le_of_forall_pos_le_add fun δ hδ => ?_⟩
+  have hl := (hh.1.tendsto_payoff.add_const (δ / 2)).sub hxy.1.tendsto_payoff
+  by_contra hcon
+  rw [not_le] at hcon
+  have hneg : infHorizonPayoff f t0 xh yh + δ / 2 - infHorizonPayoff f t0 x y < 0 := by linarith
+  obtain ⟨S, h1, h2, h3⟩ := ((htvc x y hxy (δ / 2) (by positivity)).and_eventually
+    ((hl.eventually (gt_mem_nhds hneg)).and (eventually_ge_atTop t0))).exists
+  have := costateEnvelope_payoff_bound hR h3 (hE.mono Icc_subset_Ici_self)
+    ((hh.flow le_rfl).segment h3) (fun t ht => hbest t ht.1) ((hxy.flow le_rfl).segment h3)
+  rw [hxy.1.init, hh.1.init] at this
+  linarith
+
+/-- **Necessary and sufficient conditions.** For a concave reduced problem with a finite value, an
+admissible pair satisfying the costate conditions is optimal if and only if
+`limsup λ(t)(x̂(t) − x(t)) ≤ 0` along every admissible competitor. -/
+theorem costateEnvelope_optimal_iff_tvc (hR : CostateEnvelopeReduced K f g D ω)
+    (hE : CostateEnvelopeExtremal f g ω xh yh lam lam' (Ici t0))
+    (hh : CostateEnvelopeAdmissible K f g t0 x0 x1 xh yh)
+    (hbest : ∀ t, t0 ≤ t → f t (xh t) (ω t (xh t) (g t (xh t) (yh t))) = f t (xh t) (yh t))
+    (hfin : CostateEnvelopeFiniteValue K f g t0 x0 x1) :
+    CostateEnvelopeOptimal K f g t0 x0 x1 xh yh ↔
+      ∀ x y, CostateEnvelopeAdmissible K f g t0 x0 x1 x y →
+        ∀ δ > 0, ∀ᶠ t in atTop, lam t * (xh t - x t) ≤ δ :=
+  ⟨fun h _ _ hxy => costateEnvelope_tvc hR hE h hfin hxy, fun h =>
+    costateEnvelope_sufficient hR hE hh hbest fun x y hxy δ hδ => (h x y hxy δ hδ).frequently⟩
+
+end CostateEnvelopeTheorem
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Costate envelope from the maximum principle's conditions
+
+* `costateEnvelope_reduced_hasFDerivAt`, `costateEnvelope_extremal_of_foc`: `f_y + λg_y = 0` (7.34),
+  `λ̇ = −(f_x + λg_x)` (7.35) and `g_y ≠ 0` give the reduced costate conditions.
+* `costateEnvelope_affine_reduced`, `costateEnvelope_affine_extremal`: `f` jointly concave,
+  `g = a(t)x + b(t)y + c(t)`, `b ≠ 0`.
+* `costateEnvelope_maxPrinciple`: for the unconstrained problem of `InfiniteHorizon`, a costate
+  satisfying (7.34)–(7.35) along an optimal pair is `V_x`, a supergradient, and satisfies the
+  transversality condition.
+* `theorem_7_9_envelope`: such a costate exists (from `theorem_7_9_general`; the problem is normal).
+-/
+
+namespace Acemoglu.OptimalControl
+
+open MeasureTheory Filter Topology Set
+
+section CostateEnvelopeFOC
+
+variable {K : ℝ → Set (ℝ × ℝ)} {f g : ℝ → ℝ → ℝ → ℝ} {D : ℝ → Set (ℝ × ℝ)}
+  {ω : ℝ → ℝ → ℝ → ℝ} {xh yh lam : ℝ → ℝ}
+
+/-- Envelope step for the static problem: if `f(t, ·)`, `g(t, ·)` are differentiable at `(x, y)`
+with partials `f_x, f_y, g_x, g_y`, `g_y ≠ 0`, `f_y + λg_y = 0`, and `ω` is a continuous local
+inverse of `g(t, z, ·)`, then the reduced payoff `(z, p) ↦ f(t, z, ω(t, z, p))` has partials
+`(f_x + λg_x, −λ)` at `(x, g(t, x, y))`. -/
+theorem costateEnvelope_reduced_hasFDerivAt {F G : ℝ → ℝ → ℝ} {w : ℝ → ℝ → ℝ}
+    {x y fx fy gx gy l : ℝ}
+    (hf : HasFDerivAt (fun q : ℝ × ℝ => F q.1 q.2)
+      (fx • ContinuousLinearMap.fst ℝ ℝ ℝ + fy • ContinuousLinearMap.snd ℝ ℝ ℝ) (x, y))
+    (hg : HasFDerivAt (fun q : ℝ × ℝ => G q.1 q.2)
+      (gx • ContinuousLinearMap.fst ℝ ℝ ℝ + gy • ContinuousLinearMap.snd ℝ ℝ ℝ) (x, y))
+    (hgy : gy ≠ 0) (hfoc : fy + l * gy = 0) (hw : w x (G x y) = y)
+    (hwc : ContinuousAt (fun q : ℝ × ℝ => w q.1 q.2) (x, G x y))
+    (hinv : ∀ᶠ q : ℝ × ℝ in 𝓝 (x, G x y), G q.1 (w q.1 q.2) = q.2) :
+    HasFDerivAt (fun q : ℝ × ℝ => F q.1 (w q.1 q.2))
+      ((fx + l * gx) • ContinuousLinearMap.fst ℝ ℝ ℝ + (-l) • ContinuousLinearMap.snd ℝ ℝ ℝ)
+      (x, G x y) := by
+  set A : ℝ × ℝ →L[ℝ] ℝ × ℝ := (ContinuousLinearMap.fst ℝ ℝ ℝ).prod
+    (gx • ContinuousLinearMap.fst ℝ ℝ ℝ + gy • ContinuousLinearMap.snd ℝ ℝ ℝ) with hA
+  set B : ℝ × ℝ →L[ℝ] ℝ × ℝ := (ContinuousLinearMap.fst ℝ ℝ ℝ).prod
+    ((-(gx / gy)) • ContinuousLinearMap.fst ℝ ℝ ℝ + gy⁻¹ • ContinuousLinearMap.snd ℝ ℝ ℝ) with hB
+  have hBA : Function.LeftInverse B A := fun q => by
+    ext <;> simp [hA, hB]
+    field_simp
+    ring
+  have hAB : Function.RightInverse B A := fun q => by
+    ext <;> simp [hA, hB]
+    field_simp
+    ring
+  have hΦ : HasFDerivAt (fun q : ℝ × ℝ => (q.1, G q.1 q.2))
+      ((ContinuousLinearEquiv.equivOfInverse A B hBA hAB : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ)) :
+        ℝ × ℝ →L[ℝ] ℝ × ℝ) ((fun q : ℝ × ℝ => (q.1, w q.1 q.2)) (x, G x y)) := by
+    simp only [hw]
+    exact hasFDerivAt_fst.prodMk hg
+  have hΨ := HasFDerivAt.of_local_left_inverse (f := fun q : ℝ × ℝ => (q.1, G q.1 q.2))
+    (g := fun q : ℝ × ℝ => (q.1, w q.1 q.2)) (a := (x, G x y))
+    (continuousAt_fst.prodMk hwc) hΦ (by
+      filter_upwards [hinv] with q hq
+      exact Prod.ext rfl hq)
+  have hf' : HasFDerivAt (fun q : ℝ × ℝ => F q.1 q.2)
+      (fx • ContinuousLinearMap.fst ℝ ℝ ℝ + fy • ContinuousLinearMap.snd ℝ ℝ ℝ)
+      ((fun q : ℝ × ℝ => (q.1, w q.1 q.2)) (x, G x y)) := by
+    simpa only [hw] using hf
+  refine (hf'.comp (x, G x y) hΨ).congr_fderiv ?_
+  have hfy : fy = -(l * gy) := by linarith
+  have hBs : (((ContinuousLinearEquiv.equivOfInverse A B hBA hAB).symm :
+      (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ)) : ℝ × ℝ →L[ℝ] ℝ × ℝ) = B := rfl
+  rw [hBs, hfy]
+  ext
+  · simp [hB]
+    field_simp
+  · simp [hB]
+    field_simp
+
+/-- **The maximum principle's costate conditions give the reduced costate conditions.** Along
+`(x̂, ŷ)`, with `f(t, ·)`, `g(t, ·)` differentiable there, `g_y ≠ 0`, `f_y + λg_y = 0` (7.34) and
+`λ̇ = −(f_x + λg_x)` (7.35), and `ω(t, ·)` continuous with `ω(t, x̂, ẋ) = ŷ`. -/
+theorem costateEnvelope_extremal_of_foc (hR : CostateEnvelopeReduced K f g D ω) {I : Set ℝ}
+    {fx fy gx gy : ℝ → ℝ} (hK : ∀ t ∈ I, (xh t, yh t) ∈ K t)
+    (hf : ∀ t ∈ I, HasFDerivAt (fun q : ℝ × ℝ => f t q.1 q.2)
+      (fx t • ContinuousLinearMap.fst ℝ ℝ ℝ + fy t • ContinuousLinearMap.snd ℝ ℝ ℝ) (xh t, yh t))
+    (hg : ∀ t ∈ I, HasFDerivAt (fun q : ℝ × ℝ => g t q.1 q.2)
+      (gx t • ContinuousLinearMap.fst ℝ ℝ ℝ + gy t • ContinuousLinearMap.snd ℝ ℝ ℝ) (xh t, yh t))
+    (hgy : ∀ t ∈ I, gy t ≠ 0) (hω : ∀ t ∈ I, ω t (xh t) (g t (xh t) (yh t)) = yh t)
+    (hωc : ∀ t ∈ I, ContinuousAt (fun q : ℝ × ℝ => ω t q.1 q.2) (xh t, g t (xh t) (yh t)))
+    (hgc : ContinuousOn (fun t => g t (xh t) (yh t)) I)
+    (hfxc : ContinuousOn fx I) (hgxc : ContinuousOn gx I) (hlc : ContinuousOn lam I)
+    (hfoc : ∀ t ∈ I, fy t + lam t * gy t = 0)
+    (hadj : ∀ t ∈ interior I, HasDerivAt lam (-(fx t + lam t * gx t)) t) :
+    CostateEnvelopeExtremal f g ω xh yh lam (fun t => -(fx t + lam t * gx t)) I := by
+  refine ⟨hgc, hlc, (hfxc.add (hlc.mul hgxc)).neg, hadj, fun t ht => ?_⟩
+  have hD : {q : ℝ × ℝ | q ∈ D t} ∈ 𝓝 (xh t, g t (xh t) (yh t)) := by
+    refine IsOpen.mem_nhds ?_ (hR.maps t _ _ (hK t ht))
+    exact hR.open_dom.preimage (Continuous.prodMk_right t)
+  have := costateEnvelope_reduced_hasFDerivAt (F := f t) (G := g t) (w := ω t) (hf t ht)
+    (hg t ht) (hgy t ht) (hfoc t ht) (hω t ht) (hωc t ht) (by
+      filter_upwards [hD] with q hq
+      exact hR.realises t q.1 q.2 hq)
+  simpa only [neg_neg] using this
+
+end CostateEnvelopeFOC
+
+section CostateEnvelopeAffine
+
+/-- **Affine technology.** If `f(t, ·, ·)` is concave on `I × ℝ` (`I` an open convex set of
+states), `f` is jointly continuous there and `g = a(t)x + b(t)y + c(t)` with `a, b, c` continuous
+and `b ≠ 0`, the problem with constraint `x ∈ I` has a concave reduced form. -/
+theorem costateEnvelope_affine_reduced {f : ℝ → ℝ → ℝ → ℝ} {a b c : ℝ → ℝ} {I : Set ℝ}
+    (hIo : IsOpen I) (hfc : ∀ t, ConcaveOn ℝ (I ×ˢ univ) (fun q : ℝ × ℝ => f t q.1 q.2))
+    (hf : ContinuousOn (fun q : ℝ × ℝ × ℝ => f q.1 q.2.1 q.2.2) {q | q.2.1 ∈ I})
+    (ha : Continuous a) (hb : Continuous b) (hc : Continuous c) (hb0 : ∀ t, b t ≠ 0) :
+    CostateEnvelopeReduced (fun _ => I ×ˢ univ) f (fun t z v => a t * z + b t * v + c t)
+      (fun _ => I ×ˢ univ) (fun t z p => (p - a t * z - c t) / b t) where
+  concave := fun t => by
+    refine ⟨(hfc t).1, fun q hq r hr α β hα hβ hαβ => ?_⟩
+    have := (hfc t).2 (x := (q.1, (q.2 - a t * q.1 - c t) / b t))
+      (y := (r.1, (r.2 - a t * r.1 - c t) / b t)) ⟨hq.1, mem_univ _⟩ ⟨hr.1, mem_univ _⟩ hα hβ hαβ
+    simp only [smul_eq_mul, Prod.smul_mk, Prod.mk_add_mk, Prod.fst_add, Prod.snd_add,
+      Prod.smul_fst, Prod.smul_snd] at this ⊢
+    convert this using 2
+    have := hb0 t
+    field_simp
+    linear_combination (c t) * hαβ
+  maps := fun t z v hz => ⟨hz.1, mem_univ _⟩
+  dominates := fun t z v _ => le_of_eq (by
+    congr 1
+    have := hb0 t
+    field_simp
+    ring)
+  realises := fun t z p _ => by
+    have := hb0 t
+    field_simp
+    ring
+  control_mem := fun t z p hz => ⟨hz.1, mem_univ _⟩
+  open_dom := by
+    simp only [mem_prod, mem_univ, and_true]
+    exact hIo.preimage (continuous_fst.comp continuous_snd)
+  cont := by
+    refine hf.comp (f := fun q : ℝ × ℝ × ℝ => (q.1, q.2.1, (q.2.2 - a q.1 * q.2.1 - c q.1) / b q.1))
+      (Continuous.continuousOn ?_) fun q hq => hq.1
+    exact continuous_fst.prodMk ((continuous_fst.comp continuous_snd).prodMk
+      (Continuous.div (by fun_prop) (by fun_prop) fun q => hb0 q.1))
+
+/-- Costate conditions for affine technology from the maximum principle: `f_y + λb = 0` and
+`λ̇ = −(f_x + λa)`. -/
+theorem costateEnvelope_affine_extremal {f : ℝ → ℝ → ℝ → ℝ} {a b c : ℝ → ℝ} {I J : Set ℝ}
+    {xh yh lam fx fy : ℝ → ℝ}
+    (hR : CostateEnvelopeReduced (fun _ => I ×ˢ univ) f (fun t z v => a t * z + b t * v + c t)
+      (fun _ => I ×ˢ univ) (fun t z p => (p - a t * z - c t) / b t))
+    (ha : Continuous a) (hb : Continuous b) (hc : Continuous c) (hb0 : ∀ t, b t ≠ 0)
+    (hx : ContinuousOn xh J) (hy : ContinuousOn yh J) (hI : ∀ t ∈ J, xh t ∈ I)
+    (hf : ∀ t ∈ J, HasFDerivAt (fun q : ℝ × ℝ => f t q.1 q.2)
+      (fx t • ContinuousLinearMap.fst ℝ ℝ ℝ + fy t • ContinuousLinearMap.snd ℝ ℝ ℝ) (xh t, yh t))
+    (hfx : ContinuousOn fx J) (hlc : ContinuousOn lam J)
+    (hfoc : ∀ t ∈ J, fy t + lam t * b t = 0)
+    (hadj : ∀ t ∈ interior J, HasDerivAt lam (-(fx t + lam t * a t)) t) :
+    CostateEnvelopeExtremal f (fun t z v => a t * z + b t * v + c t)
+      (fun t z p => (p - a t * z - c t) / b t) xh yh lam (fun t => -(fx t + lam t * a t)) J := by
+  refine costateEnvelope_extremal_of_foc hR (gy := b) (fun t ht => ⟨hI t ht, mem_univ _⟩) hf
+    (fun t _ => ?_) (fun t _ => hb0 t) (fun t _ => ?_) (fun t _ => ?_) ?_ hfx ha.continuousOn hlc
+    hfoc hadj
+  · exact (((hasFDerivAt_fst (𝕜 := ℝ) (p := (xh t, yh t))).const_mul (a t)).add
+      ((hasFDerivAt_snd (𝕜 := ℝ) (p := (xh t, yh t))).const_mul (b t))).add_const (c t)
+  · have := hb0 t
+    field_simp
+    ring
+  · exact Continuous.continuousAt (by fun_prop)
+  · exact ((ha.continuousOn.mul hx).add (hb.continuousOn.mul hy)).add hc.continuousOn
+
+end CostateEnvelopeAffine
+
+section CostateEnvelopeUnconstrained
+
+variable {f g : ℝ → ℝ → ℝ → ℝ} {t0 x0 x1 : ℝ} {x y : ℝ → ℝ}
+
+/-- With no constraints, admissibility is `InfHorizonAdmissible`. -/
+theorem costateEnvelope_admissible_univ :
+    CostateEnvelopeAdmissible (fun _ => univ) f g t0 x0 x1 x y ↔
+      InfHorizonAdmissible f g t0 x0 x1 x y :=
+  ⟨fun h => h.1, fun h => ⟨h, fun _ _ => mem_univ _⟩⟩
+
+/-- With no constraints, optimality is `InfHorizonOptimal`. -/
+theorem costateEnvelope_optimal_univ :
+    CostateEnvelopeOptimal (fun _ => univ) f g t0 x0 x1 x y ↔
+      InfHorizonOptimal f g t0 x0 x1 x y := by
+  simp only [CostateEnvelopeOptimal, InfHorizonOptimal, costateEnvelope_admissible_univ]
+
+/-- With no constraints, the value function is `infHorizonValue`. -/
+theorem costateEnvelope_value_univ :
+    costateEnvelopeValue (fun _ => univ) f g x1 t0 x0 = infHorizonValue f g x1 t0 x0 := by
+  simp only [costateEnvelopeValue, infHorizonValue, costateEnvelope_admissible_univ]
+
+/-- With no constraints, the supergradient property is `InfHorizonValueSupergradient`. -/
+theorem costateEnvelope_supergradient_univ {z l : ℝ} :
+    CostateEnvelopeSupergradient (fun _ => univ) f g x1 t0 z l ↔
+      InfHorizonValueSupergradient f g x1 t0 z l := by
+  simp only [CostateEnvelopeSupergradient, InfHorizonValueSupergradient,
+    costateEnvelope_admissible_univ, costateEnvelope_value_univ]
+
+/-- **The costate of the maximum principle is the derivative of the value function** (Acemoglu
+(7.44), and corrected Theorems 7.9 and 7.13, MS pp. 276–284). `f` is `C¹` and jointly concave in
+(state, control), the law of motion is affine, `g = a(t)x + b(t)y + c(t)` with `b ≠ 0`, `(x̂, ŷ)`
+is optimal with `ŷ` continuous, `λ` satisfies `f_y + λb = 0` (7.34) and `λ̇ = −(f_x + λa)` (7.35),
+and the value is finite. Then for every `T ≥ t₀`, `λ(T)` is a supergradient of `V(T, ·)` at
+`x̂(T)` and `V_x(T, x̂(T)) = λ(T)`; and `limsup λ(t)(x̂(t) − x(t)) ≤ 0` along every admissible
+pair `(x, y)`. -/
+theorem costateEnvelope_maxPrinciple {fx fy : ℝ → ℝ → ℝ → ℝ} {a b c xh yh lam : ℝ → ℝ}
+    (hf : variational_C1 f fx fy) (hfc : ∀ t, ConcaveOn ℝ univ (fun q : ℝ × ℝ => f t q.1 q.2))
+    (ha : Continuous a) (hb : Continuous b) (hc : Continuous c) (hb0 : ∀ t, b t ≠ 0)
+    (hopt : InfHorizonOptimal f (fun t z v => a t * z + b t * v + c t) t0 x0 x1 xh yh)
+    (hy : ContinuousOn yh (Ici t0))
+    (hfin : CostateEnvelopeFiniteValue (fun _ => univ) f
+      (fun t z v => a t * z + b t * v + c t) t0 x0 x1)
+    (hfoc : ∀ t, t0 ≤ t → fy t (xh t) (yh t) + lam t * b t = 0)
+    (hadj : ∀ t, t0 ≤ t → HasDerivAt lam (-(fx t (xh t) (yh t) + lam t * a t)) t) :
+    (∀ T, t0 ≤ T → InfHorizonValueSupergradient f (fun t z v => a t * z + b t * v + c t) x1 T
+        (xh T) (lam T)) ∧
+      (∀ T, t0 ≤ T → HasDerivAt (fun z => infHorizonValue f
+        (fun t z v => a t * z + b t * v + c t) x1 T z) (lam T) (xh T)) ∧
+      ∀ T z x y, InfHorizonAdmissible f (fun t z v => a t * z + b t * v + c t) T z x1 x y →
+        ∀ δ > 0, ∀ᶠ t in atTop, lam t * (xh t - x t) ≤ δ := by
+  have hR := costateEnvelope_affine_reduced (f := f) (I := univ) isOpen_univ
+    (by simpa using hfc) (by simpa using hf.2.2.1) ha hb hc hb0
+  have hx := hopt.1.cont
+  have hE := costateEnvelope_affine_extremal (J := Ici t0) hR ha hb hc hb0 hx hy
+    (fun _ _ => mem_univ _) (fun t _ => variational_hasFDerivAt hf t (xh t) (yh t))
+    (hf.2.2.2.1.comp_continuousOn (continuousOn_id.prodMk (hx.prodMk hy)))
+    (fun t ht => (hadj t ht).continuousAt.continuousWithinAt) hfoc
+    fun t ht => hadj t (interior_subset ht)
+  simp only [univ_prod_univ] at hR
+  have hopt' := costateEnvelope_optimal_univ.2 hopt
+  refine ⟨fun T hT => costateEnvelope_supergradient_univ.1
+    (costateEnvelope_supergradient hR hE hopt' hfin hT), fun T hT => ?_,
+    fun T z x y hxy => costateEnvelope_tvc hR hE hopt' hfin
+      (costateEnvelope_admissible_univ.2 hxy)⟩
+  simpa only [costateEnvelope_value_univ] using costateEnvelope_hasDerivAt hR hE hopt' hfin hT
+
+/-- **Theorem 7.9 corrected, with the envelope and transversality conditions** (concave
+problem, affine law of motion with `b ≠ 0`, finite value, continuous optimal control). There is a
+costate `λ` satisfying the maximum condition, (7.34) and (7.35) with `λ₀ = 1` (the problem is
+normal), `λ(T) = V_x(T, x̂(T))` for all `T ≥ t₀`, and `limsup λ(t)(x̂(t) − x(t)) ≤ 0` along every
+admissible pair. Nothing is assumed about the costate or about `V`. -/
+theorem theorem_7_9_envelope {fx fy : ℝ → ℝ → ℝ → ℝ} {a b c xh yh : ℝ → ℝ}
+    (hf : variational_C1 f fx fy) (hfc : ∀ t, ConcaveOn ℝ univ (fun q : ℝ × ℝ => f t q.1 q.2))
+    (ha : Continuous a) (hb : Continuous b) (hc : Continuous c) (hb0 : ∀ t, b t ≠ 0)
+    (hopt : InfHorizonOptimal f (fun t z v => a t * z + b t * v + c t) t0 x0 x1 xh yh)
+    (hy : Continuous yh)
+    (hfin : CostateEnvelopeFiniteValue (fun _ => univ) f
+      (fun t z v => a t * z + b t * v + c t) t0 x0 x1) :
+    ∃ lam : ℝ → ℝ,
+      (∀ t, t0 ≤ t → ∀ v, f t (xh t) v + lam t * (a t * xh t + b t * v + c t) ≤
+        f t (xh t) (yh t) + lam t * (a t * xh t + b t * yh t + c t)) ∧
+      (∀ t, t0 ≤ t → fy t (xh t) (yh t) + lam t * b t = 0) ∧
+      (∀ t, t0 ≤ t → HasDerivAt lam (-(fx t (xh t) (yh t) + lam t * a t)) t) ∧
+      (∀ T, t0 ≤ T → InfHorizonValueSupergradient f (fun t z v => a t * z + b t * v + c t) x1 T
+        (xh T) (lam T)) ∧
+      (∀ T, t0 ≤ T → HasDerivAt (fun z => infHorizonValue f
+        (fun t z v => a t * z + b t * v + c t) x1 T z) (lam T) (xh T)) ∧
+      ∀ T z x y, InfHorizonAdmissible f (fun t z v => a t * z + b t * v + c t) T z x1 x y →
+        ∀ δ > 0, ∀ᶠ t in atTop, lam t * (xh t - x t) ≤ δ := by
+  have hg : variational_C1 (fun t z v => a t * z + b t * v + c t) (fun t _ _ => a t)
+      (fun t _ _ => b t) := by
+    refine ⟨fun t z v => ?_, fun t z v => ?_, by fun_prop, by fun_prop, by fun_prop⟩
+    · simpa using (((hasDerivAt_id z).const_mul (a t)).add_const (b t * v)).add_const (c t)
+    · simpa using (((hasDerivAt_id v).const_mul (b t)).const_add (a t * z)).add_const (c t)
+  obtain ⟨l0, l, h0, hnt, hmax, hfoc, hadj⟩ := theorem_7_9_general hf hg hopt hy
+  have hl0 : l0 ≠ 0 := by
+    intro h
+    have h1 := hfoc t0 le_rfl
+    rw [h, zero_mul, zero_add] at h1
+    rcases hnt with h2 | h2
+    · exact h2 h
+    · exact (mul_ne_zero h2 (hb0 t0)) h1
+  have hpos : 0 < l0 := lt_of_le_of_ne h0 (Ne.symm hl0)
+  have hfoc' : ∀ t, t0 ≤ t → fy t (xh t) (yh t) + l t / l0 * b t = 0 := fun t ht => by
+    have := hfoc t ht
+    field_simp
+    linarith
+  have hadj' : ∀ t, t0 ≤ t →
+      HasDerivAt (fun t => l t / l0) (-(fx t (xh t) (yh t) + l t / l0 * a t)) t := fun t ht => by
+    refine ((hadj t ht).div_const l0).congr_deriv ?_
+    field_simp
+  refine ⟨fun t => l t / l0, fun t ht v => ?_, hfoc', hadj',
+    costateEnvelope_maxPrinciple hf hfc ha hb hc hb0 hopt hy.continuousOn hfin hfoc' hadj'⟩
+  have h1 := hmax t ht v
+  have e : ∀ w, f t (xh t) w + l t / l0 * (a t * xh t + b t * w + c t) =
+      (l0 * f t (xh t) w + l t * (a t * xh t + b t * w + c t)) / l0 := fun w => by
+    field_simp
+  rw [e, e]
+  exact div_le_div_of_nonneg_right h1 h0
+
+end CostateEnvelopeUnconstrained
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Costate envelope: discounted problems and the growth problem
+
+Acemoglu, *Introduction to Modern Economic Growth*, Theorem 7.14, MS pp. 285–287; §7.7, MS p. 291.
+
+* `theorem_7_14_envelope`: `F` concave, `G` affine: the current-value costate of (7.52)–(7.53) is
+  `V_x(0, x̂(t))` and a supergradient (`DiscountedValueSupergradient`).
+* `theorem_7_14_envelope_tvc`: `e^{−ρt}μ(t)(x̂(t) − x₁) → 0` with no supergradient or scaled-path
+  hypothesis.
+* `costateEnvelope_growth`, `costateEnvelope_growth_tvc`: the same for `u(c)`, `k̇ = φ(k) − c`,
+  `c > 0`, `φ` concave (not affine).
+* `costateEnvelope_discounted_finiteValue`: the value is finite when `F` is bounded above.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open MeasureTheory Filter Topology Set
+
+section CostateEnvelopeDiscounted
+
+variable {K0 : Set (ℝ × ℝ)} {ρ : ℝ} {F G : ℝ → ℝ → ℝ} {x0 x1 : ℝ} {xh yh μ : ℝ → ℝ}
+
+/-- Time shift of admissible pairs of a discounted autonomous problem with constant
+constraints. -/
+theorem costateEnvelope_discounted_shift {t0 : ℝ} {x y : ℝ → ℝ}
+    (h : CostateEnvelopeAdmissible (fun _ => K0) (discountedF ρ F) (autonomousG G) t0 x0 x1 x y)
+    (c : ℝ) :
+    CostateEnvelopeAdmissible (fun _ => K0) (discountedF ρ F) (autonomousG G) (t0 - c) x0 x1
+        (fun t => x (t + c)) (fun t => y (t + c)) ∧
+      infHorizonPayoff (discountedF ρ F) (t0 - c) (fun t => x (t + c)) (fun t => y (t + c)) =
+        Real.exp (ρ * c) * infHorizonPayoff (discountedF ρ F) t0 x y := by
+  obtain ⟨h1, h2⟩ := discounted_shift h.1 c
+  exact ⟨⟨h1, fun t ht => h.2 (t + c) (by linarith)⟩, h2⟩
+
+/-- `V(t, z) = e^{−ρt}V(0, z)` for a discounted autonomous problem with constant constraints. -/
+theorem costateEnvelope_discounted_value (t z : ℝ) :
+    costateEnvelopeValue (fun _ => K0) (discountedF ρ F) (autonomousG G) x1 t z =
+      Real.exp (-ρ * t) *
+        costateEnvelopeValue (fun _ => K0) (discountedF ρ F) (autonomousG G) x1 0 z := by
+  unfold costateEnvelopeValue
+  rw [← smul_eq_mul, ← Real.sSup_smul_of_nonneg (Real.exp_pos _).le]
+  congr 1
+  ext W
+  simp only [Set.mem_smul_set, smul_eq_mul]
+  constructor
+  · rintro ⟨x, y, hxy, rfl⟩
+    obtain ⟨h1, h2⟩ := costateEnvelope_discounted_shift hxy t
+    rw [sub_self] at h1 h2
+    refine ⟨_, ⟨_, _, h1, h2⟩, ?_⟩
+    rw [← mul_assoc, ← Real.exp_add]
+    simp
+  · rintro ⟨W', ⟨x, y, hxy, rfl⟩, rfl⟩
+    obtain ⟨h1, h2⟩ := costateEnvelope_discounted_shift hxy (-t)
+    rw [zero_sub, neg_neg] at h1 h2
+    exact ⟨_, _, h1, by rw [h2]; ring_nf⟩
+
+/-- From present to current value: if `V(t, ·)` has derivative `e^{−ρt}μ` at `z`, then
+`V(0, ·)` has derivative `μ` there. -/
+theorem costateEnvelope_discounted_hasDerivAt {t z m : ℝ}
+    (h : HasDerivAt (fun z => costateEnvelopeValue (fun _ => K0) (discountedF ρ F)
+      (autonomousG G) x1 t z) (Real.exp (-ρ * t) * m) z) :
+    HasDerivAt (fun z => costateEnvelopeValue (fun _ => K0) (discountedF ρ F)
+      (autonomousG G) x1 0 z) m z := by
+  have he : Real.exp (ρ * t) * Real.exp (-ρ * t) = 1 := by rw [← Real.exp_add]; simp
+  have h1 := h.const_mul (Real.exp (ρ * t))
+  rw [← mul_assoc, he, one_mul] at h1
+  refine h1.congr_of_eventuallyEq (Eventually.of_forall fun w => ?_)
+  simp only
+  rw [costateEnvelope_discounted_value t w, ← mul_assoc, he, one_mul]
+
+/-- From present to current value: if `e^{−ρt}μ` is a supergradient of `V(t, ·)` at `z`, then `μ`
+is a supergradient of `V(0, ·)` there. -/
+theorem costateEnvelope_discounted_supergradient {t z m : ℝ}
+    (h : CostateEnvelopeSupergradient (fun _ => K0) (discountedF ρ F) (autonomousG G) x1 t z
+      (Real.exp (-ρ * t) * m)) :
+    CostateEnvelopeSupergradient (fun _ => K0) (discountedF ρ F) (autonomousG G) x1 0 z m := by
+  intro z' x y hxy
+  obtain ⟨h1, h2⟩ := costateEnvelope_discounted_shift hxy (-t)
+  rw [zero_sub, neg_neg] at h1 h2
+  have := h z' _ _ h1
+  rw [h2, costateEnvelope_discounted_value t z, show ρ * -t = -ρ * t by ring] at this
+  refine le_of_mul_le_mul_left ?_ (Real.exp_pos (-ρ * t))
+  linarith
+
+/-- A discounted problem with `ρ > 0` and `F` bounded above on the constraint set has a finite
+value. -/
+theorem costateEnvelope_discounted_finiteValue (hρ : 0 < ρ) {M : ℝ}
+    (hM : ∀ z v, (z, v) ∈ K0 → F z v ≤ M) :
+    CostateEnvelopeFiniteValue (fun _ => K0) (discountedF ρ F) (autonomousG G) 0 x0 x1 := by
+  refine costateEnvelope_finiteValue_of_le (ψ := fun t => Real.exp (-ρ * t) * max M 0)
+    (C := max M 0 / ρ) (fun t _ z v hzv => ?_)
+    (fun T _ => Continuous.intervalIntegrable (by fun_prop) _ _) fun T hT => ?_
+  · exact mul_le_mul_of_nonneg_left ((hM z v hzv).trans (le_max_left _ _)) (Real.exp_pos _).le
+  · refine ge_of_tendsto (tvcNecessity_discount_const_tendsto hρ (max M 0)) ?_
+    filter_upwards [eventually_ge_atTop T] with S hS
+    refine intervalIntegral.integral_mono_interval le_rfl hT hS
+      (Eventually.of_forall fun t => ?_) (Continuous.intervalIntegrable (by fun_prop) _ _)
+    exact mul_nonneg (Real.exp_pos _).le (le_max_right _ _)
+
+/-- The present-value costate `λ = e^{−ρt}μ` solves `λ̇ = −(e^{−ρt}F_x + λG_x)` when
+`μ̇ = ρμ − (F_x + μG_x)` (7.53). -/
+theorem costateEnvelope_present_costate {t Fx Gx : ℝ}
+    (h : HasDerivAt μ (ρ * μ t - (Fx + μ t * Gx)) t) :
+    HasDerivAt (fun t => Real.exp (-ρ * t) * μ t)
+      (-(Real.exp (-ρ * t) * Fx + Real.exp (-ρ * t) * μ t * Gx)) t := by
+  refine ((((hasDerivAt_id t).const_mul (-ρ)).exp).mul h).congr_deriv ?_
+  simp only [id]
+  ring
+
+/-- A rest pair `(m, y₀)` with `G(m, y₀) = 0`, `m ≥ x₁`, is admissible from `(0, m)` for `ρ > 0`. -/
+theorem costateEnvelope_rest_admissible (hρ : 0 < ρ) {m y0 : ℝ} (hG : G m y0 = 0) (hm : x1 ≤ m)
+    (hK : (m, y0) ∈ K0) :
+    CostateEnvelopeAdmissible (fun _ => K0) (discountedF ρ F) (autonomousG G) 0 m x1
+      (fun _ => m) (fun _ => y0) := by
+  refine ⟨InfHorizonAdmissible.of_continuous rfl continuousOn_const (fun t _ => ?_) ?_ ?_
+    (fun δ hδ => Eventually.of_forall fun _ => by linarith)
+    ⟨_, tvcNecessity_discount_const_tendsto hρ (F m y0)⟩, fun _ _ => hK⟩
+  · simpa only [autonomousG, hG] using hasDerivAt_const t m
+  · simp only [discountedF]
+    fun_prop
+  · simp only [autonomousG]
+    fun_prop
+
+/-- **Theorem 7.14 corrected, for the costate of the maximum principle** (Acemoglu, MS
+pp. 285–287). `F` is `C¹` and jointly concave, `G(x, y) = ax + by + c` with `b ≠ 0`, `(x̂, ŷ)` is
+optimal for the discounted problem with `ŷ` continuous, `μ` satisfies `F_y + μb = 0` (7.52) and
+`μ̇ = ρμ − (F_x + μa)` (7.53), and the value is finite. Then for every `t ≥ 0`, `μ(t)` is a
+supergradient of `V(0, ·)` at `x̂(t)` and `V_x(0, x̂(t)) = μ(t)`; and
+`limsup e^{−ρt}μ(t)(x̂(t) − x(t)) ≤ 0` along every admissible pair. -/
+theorem theorem_7_14_envelope {Fx Fy : ℝ → ℝ → ℝ} {a b c : ℝ}
+    (hF : variational_C1 (fun _ => F) (fun _ => Fx) (fun _ => Fy))
+    (hFc : ConcaveOn ℝ univ (fun q : ℝ × ℝ => F q.1 q.2)) (hb : b ≠ 0)
+    (hopt : InfHorizonOptimal (discountedF ρ F) (autonomousG fun z v => a * z + b * v + c) 0
+      x0 x1 xh yh) (hy : ContinuousOn yh (Ici 0))
+    (hfin : CostateEnvelopeFiniteValue (fun _ => univ) (discountedF ρ F)
+      (autonomousG fun z v => a * z + b * v + c) 0 x0 x1)
+    (hfoc : ∀ t, 0 ≤ t → Fy (xh t) (yh t) + μ t * b = 0)
+    (hadj : ∀ t, 0 ≤ t → HasDerivAt μ (ρ * μ t - (Fx (xh t) (yh t) + μ t * a)) t) :
+    (∀ t, 0 ≤ t → DiscountedValueSupergradient ρ F (fun z v => a * z + b * v + c) x1 (xh t)
+        (μ t)) ∧
+      (∀ t, 0 ≤ t → HasDerivAt (fun z => infHorizonValue (discountedF ρ F)
+        (autonomousG fun z v => a * z + b * v + c) x1 0 z) (μ t) (xh t)) ∧
+      ∀ T z x y, InfHorizonAdmissible (discountedF ρ F)
+        (autonomousG fun z v => a * z + b * v + c) T z x1 x y →
+        ∀ δ > 0, ∀ᶠ t in atTop, Real.exp (-ρ * t) * μ t * (xh t - x t) ≤ δ := by
+  have hC1 : variational_C1 (discountedF ρ F) (fun t z v => Real.exp (-ρ * t) * Fx z v)
+      (fun t z v => Real.exp (-ρ * t) * Fy z v) := by
+    have he : Continuous fun p : ℝ × ℝ × ℝ => Real.exp (-ρ * p.1) := by fun_prop
+    exact ⟨fun t z v => (hF.1 0 z v).const_mul _, fun t z v => (hF.2.1 0 z v).const_mul _,
+      he.mul hF.2.2.1, he.mul hF.2.2.2.1, he.mul hF.2.2.2.2⟩
+  have hconc : ∀ t, ConcaveOn ℝ univ (fun q : ℝ × ℝ => discountedF ρ F t q.1 q.2) := fun t => by
+    simpa only [discountedF, smul_eq_mul] using hFc.smul (Real.exp_pos (-ρ * t)).le
+  obtain ⟨h1, h2, h3⟩ := costateEnvelope_maxPrinciple (f := discountedF ρ F)
+    (a := fun _ => a) (b := fun _ => b) (c := fun _ => c) (lam := fun t => Real.exp (-ρ * t) * μ t)
+    hC1 hconc continuous_const continuous_const continuous_const (fun _ => hb) hopt hy hfin
+    (fun t ht => by linear_combination Real.exp (-ρ * t) * hfoc t ht)
+    (fun t ht => costateEnvelope_present_costate (hadj t ht))
+  refine ⟨fun t ht => ?_, fun t ht => ?_, h3⟩
+  · exact costateEnvelope_supergradient_univ.1 (costateEnvelope_discounted_supergradient
+      (costateEnvelope_supergradient_univ.2 (h1 t ht)))
+  · have := h2 t ht
+    simp only [← costateEnvelope_value_univ] at this ⊢
+    exact costateEnvelope_discounted_hasDerivAt this
+
+/-- **The strong transversality condition for the costate of the maximum principle** (corrected
+(7.56), MS p. 286): under the hypotheses of `theorem_7_14_envelope`, if `ρ > 0`, `G` has a rest
+point `(x₁, y₀)` at the terminal bound, and `μ ≥ 0`, `x̂ ≥ x₁` eventually, then
+`e^{−ρt}μ(t)(x̂(t) − x₁) → 0`. There is no supergradient hypothesis, and no hypothesis on scaled
+paths. -/
+theorem theorem_7_14_envelope_tvc {Fx Fy : ℝ → ℝ → ℝ} {a b c y0 : ℝ}
+    (hF : variational_C1 (fun _ => F) (fun _ => Fx) (fun _ => Fy))
+    (hFc : ConcaveOn ℝ univ (fun q : ℝ × ℝ => F q.1 q.2)) (hb : b ≠ 0) (hρ : 0 < ρ)
+    (hopt : InfHorizonOptimal (discountedF ρ F) (autonomousG fun z v => a * z + b * v + c) 0
+      x0 x1 xh yh) (hy : ContinuousOn yh (Ici 0))
+    (hfin : CostateEnvelopeFiniteValue (fun _ => univ) (discountedF ρ F)
+      (autonomousG fun z v => a * z + b * v + c) 0 x0 x1)
+    (hfoc : ∀ t, 0 ≤ t → Fy (xh t) (yh t) + μ t * b = 0)
+    (hadj : ∀ t, 0 ≤ t → HasDerivAt μ (ρ * μ t - (Fx (xh t) (yh t) + μ t * a)) t)
+    (hrest : a * x1 + b * y0 + c = 0) (hμ : ∀ᶠ t in atTop, 0 ≤ μ t)
+    (hx : ∀ᶠ t in atTop, x1 ≤ xh t) :
+    Tendsto (fun t => Real.exp (-ρ * t) * μ t * (xh t - x1)) atTop (𝓝 0) := by
+  have hadm := costateEnvelope_rest_admissible (K0 := univ) (F := F)
+    (G := fun z v => a * z + b * v + c) hρ hrest le_rfl (mem_univ (x1, y0))
+  have h := (theorem_7_14_envelope hF hFc hb hopt hy hfin hfoc hadj).2.2 _ _ _ _ hadm.1
+  rw [Metric.tendsto_nhds]
+  intro δ hδ
+  filter_upwards [h (δ / 2) (by positivity), hμ, hx] with t h1 h2 h3
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg
+    (mul_nonneg (mul_nonneg (Real.exp_pos _).le h2) (by linarith))]
+  linarith
+
+end CostateEnvelopeDiscounted
+
+section CostateEnvelopeGrowth
+
+variable {ρ x0 x1 : ℝ} {u φ kh ch : ℝ → ℝ} {I : Set ℝ}
+
+/-- **The neoclassical growth problem has a concave reduced form**: `F = u(c)`, `G = φ(k) − c`,
+constraints `k ∈ I` (open, convex) and `c > 0`, with `φ` concave on `I`, `u` concave and
+nondecreasing on `(0, ∞)`. The law of motion is not affine in the state. -/
+theorem costateEnvelope_growth_reduced (hIo : IsOpen I) (hφ : ConcaveOn ℝ I φ)
+    (hu : ConcaveOn ℝ (Ioi 0) u) (hum : MonotoneOn u (Ioi 0)) :
+    CostateEnvelopeReduced (fun _ => I ×ˢ Ioi 0) (discountedF ρ fun _ c => u c)
+      (autonomousG fun k c => φ k - c) (fun _ => {q : ℝ × ℝ | q.1 ∈ I ∧ q.2 < φ q.1})
+      (fun _ z p => φ z - p) where
+  concave := fun t => by
+    have hstep : ∀ q ∈ {q : ℝ × ℝ | q.1 ∈ I ∧ q.2 < φ q.1},
+        ∀ r ∈ {q : ℝ × ℝ | q.1 ∈ I ∧ q.2 < φ q.1}, ∀ α β : ℝ, 0 ≤ α → 0 ≤ β → α + β = 1 →
+        α * q.1 + β * r.1 ∈ I ∧ 0 < α * (φ q.1 - q.2) + β * (φ r.1 - r.2) ∧
+        α * (φ q.1 - q.2) + β * (φ r.1 - r.2) ≤
+          φ (α * q.1 + β * r.1) - (α * q.2 + β * r.2) := by
+      intro q hq r hr α β hα hβ hαβ
+      have h1 := hφ.2 hq.1 hr.1 hα hβ hαβ
+      simp only [smul_eq_mul] at h1
+      refine ⟨hφ.1 hq.1 hr.1 hα hβ hαβ, ?_, by linarith⟩
+      exact (convex_Ioi (0 : ℝ)) (mem_Ioi.2 (sub_pos.2 hq.2)) (mem_Ioi.2 (sub_pos.2 hr.2))
+        hα hβ hαβ
+    refine ⟨fun q hq r hr α β hα hβ hαβ => ?_, fun q hq r hr α β hα hβ hαβ => ?_⟩
+    · obtain ⟨h1, h2, h3⟩ := hstep q hq r hr α β hα hβ hαβ
+      refine ⟨h1, ?_⟩
+      simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
+      linarith
+    · obtain ⟨h1, h2, h3⟩ := hstep q hq r hr α β hα hβ hαβ
+      have h4 := hu.2 (mem_Ioi.2 (sub_pos.2 hq.2)) (mem_Ioi.2 (sub_pos.2 hr.2)) hα hβ hαβ
+      have h5 := hum (mem_Ioi.2 h2) (mem_Ioi.2 (h2.trans_le h3)) h3
+      simp only [discountedF, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd,
+        smul_eq_mul] at h4 ⊢
+      have h6 := mul_le_mul_of_nonneg_left (h4.trans h5) (Real.exp_pos (-ρ * t)).le
+      linarith
+  maps := fun t z v hz => ⟨hz.1, by
+    have : 0 < v := hz.2
+    simp only [autonomousG]
+    linarith⟩
+  dominates := fun t z v _ => by simp [discountedF, autonomousG]
+  realises := fun t z p _ => by simp [autonomousG]
+  control_mem := fun t z p hz => ⟨hz.1, sub_pos.2 hz.2⟩
+  open_dom := by
+    have hφc : ContinuousOn φ I := hφ.continuousOn hIo
+    rw [isOpen_iff_mem_nhds]
+    rintro ⟨t, z, p⟩ ⟨hz, hp⟩
+    have h1 : ContinuousAt (fun q : ℝ × ℝ × ℝ => q.2.2 - φ q.2.1) (t, z, p) := by
+      refine (continuous_snd.comp continuous_snd).continuousAt.sub ?_
+      exact ContinuousAt.comp (f := fun q : ℝ × ℝ × ℝ => q.2.1) (g := φ)
+        (hφc.continuousAt (hIo.mem_nhds hz)) (continuous_fst.comp continuous_snd).continuousAt
+    have h2 : ∀ᶠ q : ℝ × ℝ × ℝ in 𝓝 (t, z, p), q.2.1 ∈ I :=
+      (continuous_fst.comp continuous_snd).continuousAt.eventually (hIo.mem_nhds hz)
+    filter_upwards [h2, h1.eventually (gt_mem_nhds (sub_neg.2 hp))] with q h3 h4
+    exact ⟨h3, sub_neg.1 h4⟩
+  cont := by
+    have hφc : ContinuousOn φ I := hφ.continuousOn hIo
+    have huc : ContinuousOn u (Ioi 0) := hu.continuousOn isOpen_Ioi
+    simp only [discountedF]
+    refine ContinuousOn.mul (by fun_prop) ?_
+    refine huc.comp ?_ fun q hq => mem_Ioi.2 (sub_pos.2 hq.2)
+    exact (hφc.comp (f := fun q : ℝ × ℝ × ℝ => q.2.1) (by fun_prop) fun q hq => hq.1).sub
+      (by fun_prop)
+
+/-- Costate conditions of the growth problem: `μ = u'(ĉ)` (7.52), `μ̇ = ρμ − μφ'(k̂)` (7.53). -/
+theorem costateEnvelope_growth_extremal (hIo : IsOpen I) (hφ : ConcaveOn ℝ I φ)
+    (hu : ConcaveOn ℝ (Ioi 0) u) (hum : MonotoneOn u (Ioi 0)) {u' φ' μ : ℝ → ℝ}
+    (hk : ContinuousOn kh (Ici 0)) (hc : ContinuousOn ch (Ici 0))
+    (hkI : ∀ t, 0 ≤ t → kh t ∈ I) (hcp : ∀ t, 0 ≤ t → 0 < ch t)
+    (hφd : ∀ k ∈ I, HasDerivAt φ (φ' k) k) (hφ'c : ContinuousOn φ' I)
+    (hud : ∀ c, 0 < c → HasDerivAt u (u' c) c)
+    (hμ : ∀ t, 0 ≤ t → μ t = u' (ch t))
+    (hadj : ∀ t, 0 ≤ t → HasDerivAt μ (ρ * μ t - μ t * φ' (kh t)) t) :
+    CostateEnvelopeExtremal (discountedF ρ fun _ c => u c) (autonomousG fun k c => φ k - c)
+      (fun _ z p => φ z - p) kh ch (fun t => Real.exp (-ρ * t) * μ t)
+      (fun t => -(0 + Real.exp (-ρ * t) * μ t * φ' (kh t))) (Ici 0) := by
+  have hφc : ContinuousOn φ I := hφ.continuousOn hIo
+  have hR := costateEnvelope_growth_reduced (ρ := ρ) hIo hφ hu hum
+  have hμc : ContinuousOn μ (Ici 0) := fun t ht => (hadj t ht).continuousAt.continuousWithinAt
+  refine costateEnvelope_extremal_of_foc hR (fx := fun _ => 0)
+    (fy := fun t => Real.exp (-ρ * t) * u' (ch t)) (gx := fun t => φ' (kh t)) (gy := fun _ => -1)
+    (fun t ht => ⟨hkI t ht, hcp t ht⟩) (fun t ht => ?_) (fun t ht => ?_) (fun _ _ => by norm_num)
+    (fun t _ => by simp [autonomousG]) (fun t ht => ?_) ((hφc.comp hk hkI).sub hc)
+    continuousOn_const (hφ'c.comp hk hkI) (ContinuousOn.mul (by fun_prop) hμc)
+    (fun t ht => by rw [hμ t ht]; ring) (fun t ht => ?_)
+  · have h1 := ((hud (ch t) (hcp t ht)).const_mul (Real.exp (-ρ * t))).comp_hasFDerivAt
+      (kh t, ch t) (hasFDerivAt_snd (𝕜 := ℝ) (E := ℝ) (F := ℝ))
+    simpa [discountedF, Function.comp_def] using h1
+  · have h1 := ((hφd (kh t) (hkI t ht)).comp_hasFDerivAt
+      (kh t, ch t) (hasFDerivAt_fst (𝕜 := ℝ) (E := ℝ) (F := ℝ))).sub
+      (hasFDerivAt_snd (𝕜 := ℝ) (E := ℝ) (F := ℝ))
+    refine HasFDerivAt.congr_fderiv h1 ?_
+    ext <;> simp
+  · have h1 : ContinuousAt (fun q : ℝ × ℝ => φ q.1)
+        (kh t, autonomousG (fun k c => φ k - c) t (kh t) (ch t)) :=
+      ContinuousAt.comp (f := fun q : ℝ × ℝ => q.1) (g := φ)
+        (hφc.continuousAt (hIo.mem_nhds (hkI t ht))) continuousAt_fst
+    exact h1.sub continuousAt_snd
+  · have := hadj t (interior_subset ht)
+    have h1 := costateEnvelope_present_costate (Fx := 0) (Gx := φ' (kh t))
+      (this.congr_deriv (by ring))
+    rwa [mul_zero] at h1
+
+/-- **Envelope theorem and transversality condition for the growth problem** (§7.7, MS p. 291;
+Ramsey–Cass–Koopmans): `max ∫e^{−ρt}u(c)`, `k̇ = φ(k) − c`, `k ∈ I`, `c > 0`, `lim k ≥ x₁`. Along
+an optimal pair with `ĉ` continuous and a costate `μ = u'(ĉ)`, `μ̇ = ρμ − μφ'(k̂)`, with a finite
+value: `V'(k̂(t)) = u'(ĉ(t))` for every `t ≥ 0`, and `limsup e^{−ρt}μ(k̂ − k) ≤ 0` along every
+admissible path. -/
+theorem costateEnvelope_growth (hIo : IsOpen I) (hφ : ConcaveOn ℝ I φ)
+    (hu : ConcaveOn ℝ (Ioi 0) u) (hum : MonotoneOn u (Ioi 0)) {u' φ' μ : ℝ → ℝ}
+    (hopt : CostateEnvelopeOptimal (fun _ => I ×ˢ Ioi 0) (discountedF ρ fun _ c => u c)
+      (autonomousG fun k c => φ k - c) 0 x0 x1 kh ch)
+    (hc : ContinuousOn ch (Ici 0))
+    (hfin : CostateEnvelopeFiniteValue (fun _ => I ×ˢ Ioi 0) (discountedF ρ fun _ c => u c)
+      (autonomousG fun k c => φ k - c) 0 x0 x1)
+    (hφd : ∀ k ∈ I, HasDerivAt φ (φ' k) k) (hφ'c : ContinuousOn φ' I)
+    (hud : ∀ c, 0 < c → HasDerivAt u (u' c) c)
+    (hμ : ∀ t, 0 ≤ t → μ t = u' (ch t))
+    (hadj : ∀ t, 0 ≤ t → HasDerivAt μ (ρ * μ t - μ t * φ' (kh t)) t) :
+    (∀ t, 0 ≤ t → HasDerivAt (fun z => costateEnvelopeValue (fun _ => I ×ˢ Ioi 0)
+        (discountedF ρ fun _ c => u c) (autonomousG fun k c => φ k - c) x1 0 z)
+        (u' (ch t)) (kh t)) ∧
+      ∀ T z k c, CostateEnvelopeAdmissible (fun _ => I ×ˢ Ioi 0) (discountedF ρ fun _ c => u c)
+        (autonomousG fun k c => φ k - c) T z x1 k c →
+        ∀ δ > 0, ∀ᶠ t in atTop, Real.exp (-ρ * t) * μ t * (kh t - k t) ≤ δ := by
+  have hR := costateEnvelope_growth_reduced (ρ := ρ) hIo hφ hu hum
+  have hE := costateEnvelope_growth_extremal (ρ := ρ) hIo hφ hu hum hopt.1.1.cont hc
+    (fun t ht => (hopt.1.2 t ht).1) (fun t ht => (hopt.1.2 t ht).2) hφd hφ'c hud hμ hadj
+  refine ⟨fun t ht => ?_, fun T z k c hkc => costateEnvelope_tvc hR hE hopt hfin hkc⟩
+  have := costateEnvelope_hasDerivAt hR hE hopt hfin ht
+  rw [hμ t ht] at this
+  exact costateEnvelope_discounted_hasDerivAt this
+
+/-- **`e^{−ρt}μ(t)(k̂(t) − x₁) → 0` for the growth problem**, with `μ = u'(ĉ)`: enough that some
+rest point `m ∈ I`, `m ≥ x₁`, with positive consumption `φ(m) > 0` eventually lies a fixed
+fraction `θ` closer to `x₁` than `k̂` (for example `k̂` bounded away from `x₁ = 0` and `φ > 0` near
+`0`). -/
+theorem costateEnvelope_growth_tvc (hIo : IsOpen I) (hφ : ConcaveOn ℝ I φ)
+    (hu : ConcaveOn ℝ (Ioi 0) u) (hum : MonotoneOn u (Ioi 0)) {u' φ' μ : ℝ → ℝ} (hρ : 0 < ρ)
+    (hopt : CostateEnvelopeOptimal (fun _ => I ×ˢ Ioi 0) (discountedF ρ fun _ c => u c)
+      (autonomousG fun k c => φ k - c) 0 x0 x1 kh ch)
+    (hc : ContinuousOn ch (Ici 0))
+    (hfin : CostateEnvelopeFiniteValue (fun _ => I ×ˢ Ioi 0) (discountedF ρ fun _ c => u c)
+      (autonomousG fun k c => φ k - c) 0 x0 x1)
+    (hφd : ∀ k ∈ I, HasDerivAt φ (φ' k) k) (hφ'c : ContinuousOn φ' I)
+    (hud : ∀ c, 0 < c → HasDerivAt u (u' c) c)
+    (hμ : ∀ t, 0 ≤ t → μ t = u' (ch t))
+    (hadj : ∀ t, 0 ≤ t → HasDerivAt μ (ρ * μ t - μ t * φ' (kh t)) t) {m θ : ℝ} (hθ : 0 < θ)
+    (hmI : m ∈ I) (hm1 : x1 ≤ m) (hφm : 0 < φ m)
+    (hgap : ∀ᶠ t in atTop, m - x1 ≤ (1 - θ) * (kh t - x1)) (hk1 : ∀ᶠ t in atTop, x1 ≤ kh t) :
+    Tendsto (fun t => Real.exp (-ρ * t) * μ t * (kh t - x1)) atTop (𝓝 0) := by
+  have hR := costateEnvelope_growth_reduced (ρ := ρ) hIo hφ hu hum
+  have hE := costateEnvelope_growth_extremal (ρ := ρ) hIo hφ hu hum hopt.1.1.cont hc
+    (fun t ht => (hopt.1.2 t ht).1) (fun t ht => (hopt.1.2 t ht).2) hφd hφ'c hud hμ hadj
+  refine costateEnvelope_tvc_tendsto hR hE hopt hfin hθ (costateEnvelope_rest_admissible
+    (K0 := I ×ˢ Ioi 0) (F := fun _ c => u c) (G := fun k c => φ k - c) hρ (m := m) (y0 := φ m)
+    (sub_self _) hm1 ⟨hmI, hφm⟩) hgap ?_ hk1
+  filter_upwards [eventually_ge_atTop 0] with t ht
+  have hcp : 0 < ch t := (hopt.1.2 t ht).2
+  refine mul_nonneg (Real.exp_pos _).le ?_
+  rw [hμ t ht, ← (hud _ hcp).hasDerivWithinAt.derivWithin
+    (isOpen_Ioi.uniqueDiffWithinAt (mem_Ioi.2 hcp))]
+  exact hum.derivWithin_nonneg
+
+end CostateEnvelopeGrowth
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # The q-theory of investment: `V'(k) = q` (7.67)
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.8, MS pp. 292–297. The firm's problem is set
+up as an optimisation: `max ∫e^{−rt}[f(k) − i − φ(i)]dt`, `k̇ = i − δk`, `k > 0` (`qTheoryPayoff`,
+`qTheoryLaw`, `qTheoryDomain`, `qTheoryValue`).
+
+* `equation_7_67`: along an optimal path satisfying (7.61)–(7.64), with a finite value,
+  `V'(k(t)) = q(t) = 1 + φ'(i(t))`.
+* `equation_7_67_convergent`: a convergent solution of (7.61), (7.64) with `q ≥ 0` eventually is
+  optimal, the value is finite, and `V'(k(t)) = q(t)`; optimality is proved, not assumed.
+* `equation_7_67_instance`: an explicit path that is not at rest.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open MeasureTheory Filter Topology Set
+
+section CostateEnvelopeQTheory
+
+/-- The firm's payoff `f(k) − i − φ(i)` in (7.61), MS p. 292. -/
+def qTheoryPayoff (f φ : ℝ → ℝ) : ℝ → ℝ → ℝ := fun k i => f k - i - φ i
+
+/-- Capital accumulation `k̇ = i − δk` in (7.61), MS p. 292. -/
+def qTheoryLaw (δ : ℝ) : ℝ → ℝ → ℝ := fun k i => i - δ * k
+
+/-- The constraint `k > 0` of the firm's problem (`i` is unrestricted). -/
+def qTheoryDomain : ℝ → Set (ℝ × ℝ) := fun _ => Ioi 0 ×ˢ univ
+
+/-- The firm's value function `V(k)` of §7.8, MS p. 297: the supremum of `∫_0^∞ e^{−rt}[f(k) − i −
+φ(i)]dt` over the paths from `k(0) = k` with `k̇ = i − δk`, `k > 0`. -/
+noncomputable def qTheoryValue (r δ : ℝ) (f φ : ℝ → ℝ) (k0 : ℝ) : ℝ :=
+  costateEnvelopeValue qTheoryDomain (discountedF r (qTheoryPayoff f φ))
+    (autonomousG (qTheoryLaw δ)) 0 0 k0
+
+variable {r δ : ℝ} {f f' f'' φ φ' φ'' k i : ℝ → ℝ}
+
+/-- Changing the pair off the time interval does not affect the costate conditions. -/
+theorem CostateEnvelopeExtremal.congr {F G ω : ℝ → ℝ → ℝ → ℝ} {xh yh x y lam lam' : ℝ → ℝ}
+    {I : Set ℝ} (h : CostateEnvelopeExtremal F G ω xh yh lam lam' I)
+    (hx : ∀ t ∈ I, x t = xh t) (hy : ∀ t ∈ I, y t = yh t) :
+    CostateEnvelopeExtremal F G ω x y lam lam' I :=
+  ⟨h.contv.congr fun t ht => by simp only [hx t ht, hy t ht], h.cont, h.cont', h.deriv,
+    fun t ht => by rw [hx t ht, hy t ht]; exact h.fderiv t ht⟩
+
+/-- The firm's problem has a concave reduced form: `f'' < 0` on `(0, ∞)`, `φ'' > 0`. -/
+theorem qTheory_reduced (P : QTheoryPath r δ f' f'' φ' φ'' k i)
+    (hf : ∀ x, 0 < x → HasDerivAt f (f' x) x) (hφ : ∀ x, HasDerivAt φ (φ' x) x) :
+    CostateEnvelopeReduced qTheoryDomain (discountedF r (qTheoryPayoff f φ))
+      (fun _ z v => -δ * z + 1 * v + 0) qTheoryDomain (fun _ z p => (p - -δ * z - 0) / 1) := by
+  have hfc : ConcaveOn ℝ (Ioi 0) f := by
+    refine concaveOn_of_hasDerivWithinAt2_nonpos (f' := f') (f'' := f'') (convex_Ioi 0)
+      (fun x hx => (hf x hx).continuousAt.continuousWithinAt) ?_ ?_ ?_
+    · rw [interior_Ioi]; exact fun x hx => (hf x hx).hasDerivWithinAt
+    · rw [interior_Ioi]; exact fun x hx => (P.hf' x hx).hasDerivWithinAt
+    · rw [interior_Ioi]; exact fun x hx => (P.hf'' x hx).le
+  have hφc : ConvexOn ℝ univ φ := by
+    refine convexOn_of_hasDerivWithinAt2_nonneg (f' := φ') (f'' := φ'') convex_univ
+      (fun x _ => (hφ x).continuousAt.continuousWithinAt)
+      (fun x _ => (hφ x).hasDerivWithinAt) (fun x _ => (P.hφ' x).hasDerivWithinAt)
+      (fun x _ => (P.hφ'' x).le)
+  have hfcont : ContinuousOn f (Ioi 0) := fun x hx => (hf x hx).continuousAt.continuousWithinAt
+  have hφcont : Continuous φ := continuous_iff_continuousAt.2 fun x => (hφ x).continuousAt
+  refine costateEnvelope_affine_reduced (a := fun _ => -δ) (b := fun _ => 1) (c := fun _ => 0)
+    isOpen_Ioi (fun t => ?_) ?_ continuous_const continuous_const continuous_const
+    fun _ => one_ne_zero
+  · refine ⟨(convex_Ioi 0).prod convex_univ, fun p hp q hq α β hα hβ hαβ => ?_⟩
+    have h1 := hfc.2 hp.1 hq.1 hα hβ hαβ
+    have h2 := hφc.2 (mem_univ p.2) (mem_univ q.2) hα hβ hαβ
+    simp only [discountedF, qTheoryPayoff, smul_eq_mul, Prod.fst_add, Prod.snd_add,
+      Prod.smul_fst, Prod.smul_snd] at h1 h2 ⊢
+    have h3 : α * (f p.1 - p.2 - φ p.2) + β * (f q.1 - q.2 - φ q.2) ≤
+        f (α * p.1 + β * q.1) - (α * p.2 + β * q.2) - φ (α * p.2 + β * q.2) := by linarith
+    have h4 := mul_le_mul_of_nonneg_left h3 (Real.exp_pos (-r * t)).le
+    linarith
+  · simp only [discountedF, qTheoryPayoff]
+    refine ContinuousOn.mul (by fun_prop) ?_
+    refine ((hfcont.comp (f := fun q : ℝ × ℝ × ℝ => q.2.1) (by fun_prop) fun q hq => hq).sub
+      (by fun_prop)).sub ?_
+    exact (hφcont.comp (continuous_snd.comp continuous_snd)).continuousOn
+
+/-- Along a path of the q-theory dynamics (7.61), (7.64), the present-value shadow price
+`λ = e^{−rt}q`, `q = 1 + φ'(i)` (7.62), satisfies the costate conditions. -/
+theorem qTheory_extremal (P : QTheoryPath r δ f' f'' φ' φ'' k i)
+    (hf : ∀ x, 0 < x → HasDerivAt f (f' x) x) (hφ : ∀ x, HasDerivAt φ (φ' x) x) :
+    CostateEnvelopeExtremal (discountedF r (qTheoryPayoff f φ)) (fun _ z v => -δ * z + 1 * v + 0)
+      (fun _ z p => (p - -δ * z - 0) / 1) k i (fun t => Real.exp (-r * t) * (1 + φ' (i t)))
+      (fun t => -(Real.exp (-r * t) * f' (k t) + Real.exp (-r * t) * (1 + φ' (i t)) * -δ))
+      (Ici 0) := by
+  have hkc : ContinuousOn k (Ici 0) := fun t ht => (P.hk t ht).continuousAt.continuousWithinAt
+  have hic : ContinuousOn i (Ici 0) := fun t ht => (P.hi t ht).continuousAt.continuousWithinAt
+  have hf'c : ContinuousOn f' (Ioi 0) := fun x hx => (P.hf' x hx).continuousAt.continuousWithinAt
+  have hφ'c : Continuous φ' := continuous_iff_continuousAt.2 fun x => (P.hφ' x).continuousAt
+  have hec : Continuous fun t : ℝ => Real.exp (-r * t) := by fun_prop
+  refine costateEnvelope_affine_extremal (a := fun _ => -δ) (b := fun _ => 1) (c := fun _ => 0)
+    (I := Ioi 0) (fx := fun t => Real.exp (-r * t) * f' (k t))
+    (fy := fun t => Real.exp (-r * t) * (-1 - φ' (i t))) (qTheory_reduced P hf hφ)
+    continuous_const continuous_const continuous_const (fun _ => one_ne_zero) hkc hic
+    (fun t ht => P.hkpos t ht) (fun t ht => ?_)
+    (hec.continuousOn.mul (hf'c.comp hkc fun t ht => P.hkpos t ht))
+    (hec.continuousOn.mul (continuousOn_const.add (hφ'c.comp_continuousOn hic)))
+    (fun t _ => by ring) (fun t ht => ?_)
+  · have h1 := (hf (k t) (P.hkpos t ht)).comp_hasFDerivAt (k t, i t)
+      (hasFDerivAt_fst (𝕜 := ℝ) (E := ℝ) (F := ℝ))
+    have h2 := (hφ (i t)).comp_hasFDerivAt (k t, i t)
+      (hasFDerivAt_snd (𝕜 := ℝ) (E := ℝ) (F := ℝ))
+    have h3 := ((h1.sub (hasFDerivAt_snd (𝕜 := ℝ) (E := ℝ) (F := ℝ))).sub h2).const_mul
+      (Real.exp (-r * t))
+    refine HasFDerivAt.congr_fderiv h3 ?_
+    ext <;> simp
+  · have ht0 : 0 ≤ t := interior_subset ht
+    have h1 := ((P.hφ' (i t)).comp t (P.hi t ht0)).const_add 1
+    refine costateEnvelope_present_costate (μ := fun t => 1 + φ' (i t)) (h1.congr_deriv ?_)
+    have := (P.hφ'' (i t)).ne'
+    field_simp
+    ring
+
+/-- The law of motion of the firm in affine form. -/
+theorem qTheory_law_eq (δ : ℝ) :
+    autonomousG (qTheoryLaw δ) = fun _ z v => -δ * z + 1 * v + 0 := by
+  funext t z v
+  simp only [autonomousG, qTheoryLaw]
+  ring
+
+/-- **Acemoglu, (7.67), MS p. 297: `V'(k(t)) = q(t)`.** For the firm's problem of §7.8 (`f'' < 0`,
+`φ'' > 0`, `k > 0`), along an optimal path satisfying the necessary conditions (7.61)–(7.64), with
+a finite value, the firm's value function is differentiable at `k(t)` and its derivative is
+`q(t) = 1 + φ'(i(t))` (7.62), for every `t ≥ 0`. -/
+theorem equation_7_67 (P : QTheoryPath r δ f' f'' φ' φ'' k i)
+    (hf : ∀ x, 0 < x → HasDerivAt f (f' x) x) (hφ : ∀ x, HasDerivAt φ (φ' x) x)
+    (hopt : CostateEnvelopeOptimal qTheoryDomain (discountedF r (qTheoryPayoff f φ))
+      (autonomousG (qTheoryLaw δ)) 0 (k 0) 0 k i)
+    (hfin : CostateEnvelopeFiniteValue qTheoryDomain (discountedF r (qTheoryPayoff f φ))
+      (autonomousG (qTheoryLaw δ)) 0 (k 0) 0) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivAt (qTheoryValue r δ f φ) (1 + φ' (i t)) (k t) := by
+  have hopt' := hopt
+  rw [qTheory_law_eq] at hopt' hfin
+  have h := costateEnvelope_hasDerivAt (qTheory_reduced P hf hφ) (qTheory_extremal P hf hφ)
+    hopt' hfin ht
+  rw [← qTheory_law_eq] at h
+  exact costateEnvelope_discounted_hasDerivAt h
+
+/-- **The firm's problem of §7.8 solved, and (7.67) with no optimality or finiteness
+hypothesis** (MS pp. 292–297). Let `(k, i)` solve (7.61), (7.64) and converge, `k → k*`, `i → i*`,
+with `q = 1 + φ'(i) ≥ 0` eventually and `r > 0`. Then (after an irrelevant change at dates `t < 0`)
+`(k, i)` is optimal among all paths with `k > 0`, the value is finite, and `V'(k(t)) = q(t)` for
+every `t ≥ 0`. -/
+theorem equation_7_67_convergent (P : QTheoryPath r δ f' f'' φ' φ'' k i)
+    (hf : ∀ x, 0 < x → HasDerivAt f (f' x) x) (hφ : ∀ x, HasDerivAt φ (φ' x) x) (hr : 0 < r)
+    {ks is : ℝ} (hks : 0 < ks) (hklim : Tendsto k atTop (𝓝 ks)) (hilim : Tendsto i atTop (𝓝 is))
+    (hq : ∀ᶠ t in atTop, 0 ≤ 1 + φ' (i t)) :
+    (∃ k' i' : ℝ → ℝ, (∀ t, 0 ≤ t → k' t = k t ∧ i' t = i t) ∧
+      CostateEnvelopeOptimal qTheoryDomain (discountedF r (qTheoryPayoff f φ))
+        (autonomousG (qTheoryLaw δ)) 0 (k 0) 0 k' i') ∧
+      CostateEnvelopeFiniteValue qTheoryDomain (discountedF r (qTheoryPayoff f φ))
+        (autonomousG (qTheoryLaw δ)) 0 (k 0) 0 ∧
+      ∀ t, 0 ≤ t → HasDerivAt (qTheoryValue r δ f φ) (1 + φ' (i t)) (k t) := by
+  have hR := qTheory_reduced P hf hφ
+  set k' : ℝ → ℝ := fun t => k (max t 0) with hk'
+  set i' : ℝ → ℝ := fun t => i (max t 0) with hi'
+  have hke : ∀ t, 0 ≤ t → k' t = k t := fun t ht => by simp only [hk', max_eq_left ht]
+  have hie : ∀ t, 0 ≤ t → i' t = i t := fun t ht => by simp only [hi', max_eq_left ht]
+  have hE := (qTheory_extremal P hf hφ).congr (x := k') (y := i') hke hie
+  have hkc : Continuous k' := continuous_iff_continuousAt.2 fun t =>
+    ContinuousAt.comp (g := k) (f := fun t => max t 0)
+      (P.hk _ (le_max_right _ _)).continuousAt (by fun_prop)
+  have hic : Continuous i' := continuous_iff_continuousAt.2 fun t =>
+    ContinuousAt.comp (g := i) (f := fun t => max t 0)
+      (P.hi _ (le_max_right _ _)).continuousAt (by fun_prop)
+  have hkpos : ∀ t, 0 < k' t := fun t => P.hkpos _ (le_max_right _ _)
+  have hφc : Continuous φ := continuous_iff_continuousAt.2 fun x => (hφ x).continuousAt
+  have hφ'c : Continuous φ' := continuous_iff_continuousAt.2 fun x => (P.hφ' x).continuousAt
+  have hfk : Continuous fun t => f (k' t) := continuous_iff_continuousAt.2 fun t =>
+    ContinuousAt.comp (g := f) (f := k') (hf _ (hkpos t)).continuousAt hkc.continuousAt
+  have hflow : Continuous fun t => discountedF r (qTheoryPayoff f φ) t (k' t) (i' t) := by
+    simp only [discountedF, qTheoryPayoff]
+    exact Continuous.mul (by fun_prop) ((hfk.sub hic).sub (hφc.comp hic))
+  have hklim' : Tendsto k' atTop (𝓝 ks) := hklim.congr' (by
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    exact (hke t ht).symm)
+  have hilim' : Tendsto i' atTop (𝓝 is) := hilim.congr' (by
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    exact (hie t ht).symm)
+  have hconv : ∃ W, Tendsto (fun T => ∫ t in (0 : ℝ)..T,
+      discountedF r (qTheoryPayoff f φ) t (k' t) (i' t)) atTop (𝓝 W) := by
+    have hlim : Tendsto (fun t => qTheoryPayoff f φ (k' t) (i' t)) atTop
+        (𝓝 (f ks - is - φ is)) :=
+      (((hf ks hks).continuousAt.tendsto.comp hklim').sub hilim').sub
+        ((hφc.tendsto is).comp hilim')
+    have hO : (fun t => discountedF r (qTheoryPayoff f φ) t (k' t) (i' t)) =O[atTop]
+        fun t => Real.exp (-r * t) := by
+      have := (Asymptotics.isBigO_refl (fun t : ℝ => Real.exp (-r * t)) atTop).mul
+        (hlim.isBigO_one ℝ)
+      simpa only [discountedF, mul_one] using this
+    exact ⟨_, intervalIntegral_tendsto_integral_Ioi 0
+      (integrable_of_isBigO_exp_neg hr hflow.continuousOn hO) tendsto_id⟩
+  have hadm : CostateEnvelopeAdmissible qTheoryDomain (discountedF r (qTheoryPayoff f φ))
+      (fun _ z v => -δ * z + 1 * v + 0) 0 (k 0) 0 k' i' := by
+    refine ⟨InfHorizonAdmissible.of_continuous (hke 0 le_rfl) hkc.continuousOn (fun t ht => ?_)
+      hflow (by fun_prop) (fun ε hε => Eventually.of_forall fun t => by linarith [hkpos t]) hconv,
+      fun t _ => ⟨hkpos t, mem_univ _⟩⟩
+    have h1 := P.hk t ht.le
+    rw [hke t ht.le, hie t ht.le]
+    refine (h1.congr_of_eventuallyEq ?_).congr_deriv (by ring)
+    filter_upwards [lt_mem_nhds ht] with s hs
+    exact hke s hs.le
+  have hbest : ∀ t, 0 ≤ t → discountedF r (qTheoryPayoff f φ) t (k' t)
+      (((-δ * k' t + 1 * i' t + 0) - -δ * k' t - 0) / 1) =
+        discountedF r (qTheoryPayoff f φ) t (k' t) (i' t) := fun t _ => by
+    congr 1
+    ring
+  have hexp : Tendsto (fun t : ℝ => Real.exp (-r * t)) atTop (𝓝 0) :=
+    Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (by linarith))
+  have hlam : Tendsto (fun t => Real.exp (-r * t) * (1 + φ' (i t)) * k' t) atTop (𝓝 0) := by
+    have := (hexp.mul (((hφ'c.tendsto is).comp hilim).const_add 1)).mul hklim'
+    simpa using this
+  have hbound : ∀ x : ℝ → ℝ, (∀ t, 0 ≤ t → 0 < x t) → ∀ ε > 0, ∀ᶠ t in atTop,
+      Real.exp (-r * t) * (1 + φ' (i t)) * (k' t - x t) ≤ ε := by
+    intro x hx ε hε
+    filter_upwards [hlam.eventually (gt_mem_nhds hε), hq, eventually_ge_atTop 0] with t h1 h2 h3
+    have := mul_nonneg (mul_nonneg (Real.exp_pos (-r * t)).le h2) (hx t h3).le
+    linarith
+  have hfin := costateEnvelope_finiteValue hR hE hadm hbest fun x y _ hfl =>
+    ⟨1, (hbound x (fun t ht => (hfl.mem t ht).1) 1 one_pos).frequently⟩
+  have hopt := costateEnvelope_sufficient hR hE hadm hbest fun x y hxy ε hε =>
+    (hbound x (fun t ht => (hxy.2 t ht).1) ε hε).frequently
+  refine ⟨⟨k', i', fun t ht => ⟨hke t ht, hie t ht⟩, ?_⟩, ?_, fun t ht => ?_⟩
+  · rw [qTheory_law_eq]; exact hopt
+  · rw [qTheory_law_eq]; exact hfin
+  · have h := costateEnvelope_hasDerivAt hR hE hopt hfin ht
+    rw [← qTheory_law_eq, hke t ht] at h
+    exact costateEnvelope_discounted_hasDerivAt h
+
+/-- Instance of `equation_7_67_convergent` with a path that is not at rest: `f(k) = 6k − k²`,
+`φ(i) = i²/2`, `r = δ = 1`, and the convergent path of `exercise_7_24_4_instance` from
+`k(0) < k* = 1`. Along it `V'(k(t)) = 1 + i(t)`. -/
+theorem equation_7_67_instance :
+    ∃ k i : ℝ → ℝ, QTheoryPath 1 1 (fun x => 6 - 2 * x) (fun _ => -2) id (fun _ => 1) k i ∧
+      k 0 < 1 ∧ Tendsto k atTop (𝓝 1) ∧
+      ∀ t, 0 ≤ t → HasDerivAt
+        (qTheoryValue 1 1 (fun x => 6 * x - x ^ 2) (fun x => x ^ 2 / 2)) (1 + i t) (k t) := by
+  obtain ⟨k, i, P, -, hk, hi, hk0⟩ := exercise_7_24_4_instance
+  refine ⟨k, i, P, hk0, hk, (equation_7_67_convergent P (fun x _ => ?_) (fun x => ?_) one_pos
+    one_pos hk hi ?_).2.2⟩
+  · refine (((hasDerivAt_id x).const_mul 6).sub (hasDerivAt_pow 2 x)).congr_deriv ?_
+    norm_num
+  · refine ((hasDerivAt_pow 2 x).div_const 2).congr_deriv ?_
+    simp
+  · filter_upwards [hi.eventually (lt_mem_nhds (show (0 : ℝ) < 1 * 1 by norm_num))] with t ht
+    simp only [id]
+    linarith
+
+end CostateEnvelopeQTheory
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Costate envelope for finite horizons
+
+`costateEnvelope_finiteHorizon`: on `[t₀, t₁]` with terminal set `E` (free, fixed or inequality
+endpoint), a feasible pair with the costate conditions and `λ(t₁)(e − x̂(t₁)) ≥ 0` on `E` is
+optimal, and `V_x(T, x̂(T)) = λ(T)` for `T ∈ [t₀, t₁)`.
+The terminal condition is given here, so the upper
+bound is Mangasarian's inequality; the lower support is as in the infinite-horizon case.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open MeasureTheory Filter Topology Set
+
+section CostateEnvelopeFiniteHorizon
+
+/-- An admissible pair on `[T, t₁]` from state `z`, with constraints `K` and terminal state in `E`
+(`E = univ`: free endpoint; `E = {x₁}`: fixed endpoint; `E = [x₁, ∞)`: `x(t₁) ≥ x₁`). -/
+def CostateEnvelopeFHAdmissible (K : ℝ → Set (ℝ × ℝ)) (f g : ℝ → ℝ → ℝ → ℝ) (E : Set ℝ)
+    (t1 T z : ℝ) (x y : ℝ → ℝ) : Prop :=
+  x T = z ∧ CostateEnvelopeSegment K f g T t1 x y ∧ x t1 ∈ E
+
+/-- The finite-horizon value function: the supremum of `∫_T^{t₁} f` over the admissible pairs from
+`(T, z)`. -/
+noncomputable def costateEnvelopeFHValue (K : ℝ → Set (ℝ × ℝ)) (f g : ℝ → ℝ → ℝ → ℝ) (E : Set ℝ)
+    (t1 T z : ℝ) : ℝ :=
+  sSup {W | ∃ x y, CostateEnvelopeFHAdmissible K f g E t1 T z x y ∧
+    ∫ t in T..t1, f t (x t) (y t) = W}
+
+variable {K : ℝ → Set (ℝ × ℝ)} {f g : ℝ → ℝ → ℝ → ℝ} {D : ℝ → Set (ℝ × ℝ)}
+  {ω : ℝ → ℝ → ℝ → ℝ} {xh yh lam lam' : ℝ → ℝ} {E : Set ℝ} {t0 t1 : ℝ}
+
+/-- Feasible segments restrict to later starting dates. -/
+theorem CostateEnvelopeSegment.tail {x y : ℝ → ℝ} (h : CostateEnvelopeSegment K f g t0 t1 x y)
+    {T : ℝ} (h0 : t0 ≤ T) (h1 : T ≤ t1) : CostateEnvelopeSegment K f g T t1 x y := by
+  obtain ⟨S, hS, hd⟩ := h.deriv
+  have hsub : uIcc T t1 ⊆ uIcc t0 t1 := by
+    rw [uIcc_of_le h1, uIcc_of_le (h0.trans h1)]
+    exact Icc_subset_Icc h0 le_rfl
+  exact ⟨h.cont.mono (Icc_subset_Icc h0 le_rfl),
+    ⟨S, hS, fun t ht => hd t ⟨h0.trans_lt ht.1, ht.2⟩⟩,
+    fun t ht => h.mem t ⟨h0.trans ht.1, ht.2⟩, h.intf.mono_set hsub, h.intg.mono_set hsub⟩
+
+/-- **Finite-horizon envelope theorem** (Acemoglu §7.1–7.2, with (7.44) for a finite horizon).
+For a concave reduced problem on `[t₀, t₁]` with terminal set `E`, let the feasible pair `(x̂, ŷ)`
+satisfy the costate conditions and the terminal condition `λ(t₁)(e − x̂(t₁)) ≥ 0` for `e ∈ E`
+(free endpoint: `λ(t₁) = 0`; fixed endpoint: automatic). Then for every `T ∈ [t₀, t₁)` the tail is
+optimal, `λ(T)` is a supergradient of `V(T, ·)` at `x̂(T)`, and `V_x(T, x̂(T)) = λ(T)`. -/
+theorem costateEnvelope_finiteHorizon (hR : CostateEnvelopeReduced K f g D ω)
+    (hE : CostateEnvelopeExtremal f g ω xh yh lam lam' (Icc t0 t1))
+    (hh : CostateEnvelopeSegment K f g t0 t1 xh yh) (hh1 : xh t1 ∈ E)
+    (hbest : ∀ t ∈ Icc t0 t1, f t (xh t) (ω t (xh t) (g t (xh t) (yh t))) = f t (xh t) (yh t))
+    (hterm : ∀ e ∈ E, 0 ≤ lam t1 * (e - xh t1)) {T : ℝ} (h0 : t0 ≤ T) (h1 : T < t1) :
+    costateEnvelopeFHValue K f g E t1 T (xh T) = ∫ t in T..t1, f t (xh t) (yh t) ∧
+      (∀ z x y, CostateEnvelopeFHAdmissible K f g E t1 T z x y → ∫ t in T..t1, f t (x t) (y t) ≤
+        costateEnvelopeFHValue K f g E t1 T (xh T) + lam T * (z - xh T)) ∧
+      HasDerivAt (fun z => costateEnvelopeFHValue K f g E t1 T z) (lam T) (xh T) := by
+  have hsub : Icc T t1 ⊆ Icc t0 t1 := Icc_subset_Icc h0 le_rfl
+  have hET := hE.mono hsub
+  have hhT := hh.tail h0 h1.le
+  have hub : ∀ z x y, CostateEnvelopeFHAdmissible K f g E t1 T z x y →
+      ∫ t in T..t1, f t (x t) (y t) ≤
+        (∫ t in T..t1, f t (xh t) (yh t)) + lam T * (z - xh T) := by
+    rintro z x y ⟨hz, hs, he⟩
+    have := costateEnvelope_payoff_bound hR h1.le hET hhT (fun t ht => hbest t (hsub ht)) hs
+    rw [hz] at this
+    linarith [hterm _ he]
+  have hval : costateEnvelopeFHValue K f g E t1 T (xh T) = ∫ t in T..t1, f t (xh t) (yh t) := by
+    refine IsGreatest.csSup_eq ⟨⟨xh, yh, ⟨rfl, hhT, hh1⟩, rfl⟩, ?_⟩
+    rintro W ⟨x, y, hxy, rfl⟩
+    simpa using hub _ x y hxy
+  refine ⟨hval, fun z x y hxy => by rw [hval]; exact hub z x y hxy, ?_⟩
+  set d := t1 - T with hd
+  have hdpos : 0 < d := sub_pos.2 h1
+  have hvar := costateEnvelope_first_variation hR h1.le hET hhT.cont hhT.mem (t1 / d) (-(1 / d))
+  have hv1 : t1 / d + -(1 / d) * T = 1 := by
+    field_simp
+    rw [hd]
+    ring
+  have hv2 : t1 / d + -(1 / d) * t1 = 0 := by
+    field_simp
+    ring
+  rw [hv1, hv2, mul_one, mul_zero, sub_zero] at hvar
+  have hseg := costateEnvelope_segment hR h1.le hET hhT (t1 / d) (-(1 / d))
+  rw [hasDerivAt_iff_isLittleO_nhds_zero] at hvar ⊢
+  refine Asymptotics.IsBigO.trans_isLittleO (Asymptotics.IsBigO.of_bound 1 ?_) hvar
+  filter_upwards [hseg] with s hs
+  have hadm : CostateEnvelopeFHAdmissible K f g E t1 T (xh T + s) _ _ :=
+    ⟨by simp only [hv1, mul_one], hs, by simp only [hv2, mul_zero, add_zero]; exact hh1⟩
+  have hbase : ∫ t in T..t1, f t (xh t + 0 * (t1 / d + -(1 / d) * t))
+      (ω t (xh t + 0 * (t1 / d + -(1 / d) * t)) (g t (xh t) (yh t) + 0 * -(1 / d))) =
+        ∫ t in T..t1, f t (xh t) (yh t) := by
+    refine intervalIntegral.integral_congr fun t ht => ?_
+    rw [uIcc_of_le h1.le] at ht
+    simpa using hbest t (hsub ht)
+  have hbdd : BddAbove {W | ∃ x y, CostateEnvelopeFHAdmissible K f g E t1 T (xh T + s) x y ∧
+      ∫ t in T..t1, f t (x t) (y t) = W} :=
+    ⟨_, fun W ⟨x, y, h, hW⟩ => hW ▸ hub _ x y h⟩
+  have hge := le_csSup hbdd ⟨_, _, hadm, rfl⟩
+  have hle : costateEnvelopeFHValue K f g E t1 T (xh T + s) ≤
+      (∫ t in T..t1, f t (xh t) (yh t)) + lam T * (xh T + s - xh T) :=
+    csSup_le ⟨_, _, _, hadm, rfl⟩ fun W ⟨x, y, h, hW⟩ => hW ▸ hub _ x y h
+  have e1 : lam T * (xh T + s - xh T) = s * lam T := by ring
+  rw [e1] at hle
+  change _ ≤ costateEnvelopeFHValue K f g E t1 T (xh T + s) at hge
+  rw [zero_add, hbase, hval, one_mul, Real.norm_eq_abs, Real.norm_eq_abs, smul_eq_mul]
+  exact abs_le_abs_of_nonpos (by linarith) (by linarith)
+
+end CostateEnvelopeFiniteHorizon
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Costate envelope: instances and counterexamples
+
+Instances with the value function in closed form:
+* `theorem_7_14_envelope_instance`: `F = x − y²/2`, `G = y`, `V = z + 1/2`;
+* `costateEnvelope_log_instance`: `u = log c`, `k̇ = Ak − c`, `V = log(ρk)/ρ + (A − ρ)/ρ²`;
+* `costateEnvelope_finiteHorizon_instance`: a free-endpoint problem on `[0, 1]`.
+
+Hypotheses that cannot be dropped (each problem has a finite value and an optimal pair):
+* concavity: `costateEnvelope_nonconcave_counterexample`;
+* `g_y ≠ 0`: `costateEnvelope_uncontrollable_counterexample`;
+* an interior control: `costateEnvelope_corner_counterexample`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open MeasureTheory Filter Topology Set
+
+section CostateEnvelopeInstances
+
+/-- `∫_0^T e^{−ρt}(a + bt)dt → a/ρ + b/ρ²` for `ρ > 0`. -/
+theorem costateEnvelope_integral_lin {ρ : ℝ} (hρ : 0 < ρ) (a b : ℝ) :
+    Tendsto (fun T => ∫ t in (0 : ℝ)..T, Real.exp (-ρ * t) * (a + b * t)) atTop
+      (𝓝 (a / ρ + b / ρ ^ 2)) := by
+  have hd : ∀ t : ℝ, HasDerivAt (fun t => -(Real.exp (-ρ * t) * (a / ρ + b / ρ ^ 2 + b / ρ * t)))
+      (Real.exp (-ρ * t) * (a + b * t)) t := by
+    intro t
+    have h1 := ((hasDerivAt_id t).const_mul (-ρ)).exp
+    have h2 := ((hasDerivAt_id t).const_mul (b / ρ)).const_add (a / ρ + b / ρ ^ 2)
+    refine (h1.mul h2).neg.congr_deriv ?_
+    simp only [id]
+    field_simp
+    ring
+  have hval : ∀ T : ℝ, ∫ t in (0 : ℝ)..T, Real.exp (-ρ * t) * (a + b * t) =
+      a / ρ + b / ρ ^ 2 - Real.exp (-ρ * T) * (a / ρ + b / ρ ^ 2 + b / ρ * T) := by
+    intro T
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hd t)
+      (Continuous.intervalIntegrable (by fun_prop) _ _)]
+    simp
+    ring
+  have h0 : Tendsto (fun T : ℝ => Real.exp (-ρ * T)) atTop (𝓝 0) :=
+    Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (by linarith))
+  have h1 : Tendsto (fun T : ℝ => Real.exp (-ρ * T) * T) atTop (𝓝 0) := by
+    have h2 := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).comp
+      (tendsto_id.const_mul_atTop hρ)
+    have h3 := h2.const_mul ρ⁻¹
+    rw [mul_zero] at h3
+    refine h3.congr fun T => ?_
+    simp only [Function.comp_apply, id, pow_one, neg_mul]
+    field_simp
+  simp_rw [hval]
+  have h4 := ((h0.mul_const (a / ρ + b / ρ ^ 2)).add (h1.const_mul (b / ρ))).const_sub
+    (a / ρ + b / ρ ^ 2)
+  simp only [zero_mul, mul_zero, add_zero, sub_zero] at h4
+  refine h4.congr fun T => ?_
+  ring
+
+/-- **Instance of the theorems without constraints** (`theorem_7_14_envelope`,
+`theorem_7_14_envelope_tvc`): `F = x − y²/2`, `G = y`, `ρ = 1`, `x₁ = 0`, from any `x₀`. The path
+`x̂ = x₀ + t`, `ŷ = 1` with `μ = 1` satisfies every hypothesis: it is optimal, the value is finite,
+(7.52) and (7.53) hold, `V(0, z) = z + 1/2` for every `z`, so `V_x = 1 = μ`, and
+`e^{−t}μx̂ → 0`. -/
+theorem theorem_7_14_envelope_instance (x0 : ℝ) :
+    InfHorizonOptimal (discountedF 1 fun z v => z - v ^ 2 / 2)
+        (autonomousG fun z v => 0 * z + 1 * v + 0) 0 x0 0 (fun t => x0 + t) (fun _ => 1) ∧
+      CostateEnvelopeFiniteValue (fun _ => univ) (discountedF 1 fun z v => z - v ^ 2 / 2)
+        (autonomousG fun z v => 0 * z + 1 * v + 0) 0 x0 0 ∧
+      infHorizonValue (discountedF 1 fun z v => z - v ^ 2 / 2)
+        (autonomousG fun z v => 0 * z + 1 * v + 0) 0 0 x0 = x0 + 1 / 2 ∧
+      (∀ t, 0 ≤ t → HasDerivAt (fun z => infHorizonValue (discountedF 1 fun z v => z - v ^ 2 / 2)
+        (autonomousG fun z v => 0 * z + 1 * v + 0) 0 0 z) 1 (x0 + t)) ∧
+      Tendsto (fun t => Real.exp (-1 * t) * 1 * (x0 + t - 0)) atTop (𝓝 0) := by
+  have hC1 : variational_C1 (fun _ z v => z - v ^ 2 / 2) (fun _ _ _ => (1 : ℝ))
+      (fun _ _ v => -v) := by
+    refine ⟨fun t z v => ?_, fun t z v => ?_, by fun_prop, by fun_prop, by fun_prop⟩
+    · simpa using (hasDerivAt_id z).sub_const (v ^ 2 / 2)
+    · refine (((hasDerivAt_pow 2 v).div_const 2).const_sub z).congr_deriv ?_
+      simp
+  have hFc : ConcaveOn ℝ univ (fun q : ℝ × ℝ => q.1 - q.2 ^ 2 / 2) := by
+    refine ⟨convex_univ, fun p _ q _ α β hα hβ hαβ => ?_⟩
+    simp only [smul_eq_mul, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd]
+    have hβ' : β = 1 - α := by linarith
+    subst hβ'
+    nlinarith [mul_nonneg (mul_nonneg hα hβ) (sq_nonneg (p.2 - q.2))]
+  have hlim := costateEnvelope_integral_lin one_pos (x0 - 1 / 2) 1
+  have hflow : (fun t => discountedF 1 (fun z v => z - v ^ 2 / 2) t (x0 + t) 1) =
+      fun t => Real.exp (-1 * t) * (x0 - 1 / 2 + 1 * t) := by
+    funext t
+    simp only [discountedF]
+    ring
+  have hlim' : Tendsto (fun T => ∫ t in (0 : ℝ)..T,
+      discountedF 1 (fun z v => z - v ^ 2 / 2) t (x0 + t) 1) atTop (𝓝 (x0 + 1 / 2)) := by
+    simp_rw [hflow]
+    convert hlim using 2
+    ring
+  have hadm : InfHorizonAdmissible (discountedF 1 fun z v => z - v ^ 2 / 2)
+      (autonomousG fun z v => 0 * z + 1 * v + 0) 0 x0 0 (fun t => x0 + t) (fun _ => 1) := by
+    refine InfHorizonAdmissible.of_continuous (by simp) (by fun_prop) (fun t _ => ?_)
+      (by rw [hflow]; fun_prop) (by simp only [autonomousG]; fun_prop) (fun ε hε => ?_)
+      ⟨_, hlim'⟩
+    · refine ((hasDerivAt_id t).const_add x0).congr_deriv ?_
+      simp [autonomousG]
+    · filter_upwards [eventually_ge_atTop (-x0)] with t ht
+      linarith
+  have hR := costateEnvelope_affine_reduced (f := discountedF 1 fun z v => z - v ^ 2 / 2)
+    (a := fun _ => 0) (b := fun _ => 1) (c := fun _ => 0) (I := univ) isOpen_univ
+    (fun t => by
+      simpa only [discountedF, smul_eq_mul, univ_prod_univ] using
+        hFc.smul (Real.exp_pos (-1 * t)).le)
+    (Continuous.continuousOn (by simp only [discountedF]; fun_prop)) continuous_const
+    continuous_const continuous_const (fun _ => one_ne_zero)
+  have hE := costateEnvelope_affine_extremal (J := Ici 0) (xh := fun t => x0 + t)
+    (yh := fun _ => 1) (lam := fun t => Real.exp (-1 * t) * 1) hR continuous_const
+    continuous_const continuous_const (fun _ => one_ne_zero) (by fun_prop) continuousOn_const
+    (fun _ _ => mem_univ _) (fun t _ => by
+      have := (variational_hasFDerivAt hC1 t (x0 + t) 1).const_mul (Real.exp (-1 * t))
+      refine HasFDerivAt.congr_fderiv this
+        (g' := (Real.exp (-1 * t) * 1) • ContinuousLinearMap.fst ℝ ℝ ℝ +
+          (Real.exp (-1 * t) * -1) • ContinuousLinearMap.snd ℝ ℝ ℝ) ?_
+      ext <;> simp) (by fun_prop) (by fun_prop) (fun t _ => by ring)
+    (fun t _ => costateEnvelope_present_costate (μ := fun _ => 1)
+      ((hasDerivAt_const t (1 : ℝ)).congr_deriv (by ring)))
+  have hK : (fun _ : ℝ => (univ : Set ℝ) ×ˢ (univ : Set ℝ)) = fun _ => univ := by
+    funext _
+    exact univ_prod_univ
+  rw [hK] at hR
+  have hadm' := costateEnvelope_admissible_univ.2 hadm
+  have h0 : Tendsto (fun t : ℝ => Real.exp (-1 * t) * 1 * (x0 + t - 0)) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun T : ℝ => Real.exp (-1 * T)) atTop (𝓝 0) :=
+      Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (by norm_num))
+    have h2 := Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1
+    have h3 := (h1.const_mul x0).add h2
+    rw [mul_zero, add_zero] at h3
+    refine h3.congr fun t => ?_
+    rw [pow_one, neg_one_mul]
+    ring
+  have hexp : Tendsto (fun T : ℝ => Real.exp (-1 * T)) atTop (𝓝 0) :=
+    Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg (by norm_num))
+  have hbound : ∀ x : ℝ → ℝ, infHorizon_LimGe x 0 → ∀ ε > 0, ∀ᶠ t in atTop,
+      Real.exp (-1 * t) * 1 * (x0 + t - x t) ≤ ε := by
+    intro x hx ε hε
+    have h2 := h0.add hexp
+    rw [add_zero] at h2
+    filter_upwards [hx 1 one_pos, h2.eventually (gt_mem_nhds hε)] with t h3 h4
+    have := mul_le_mul_of_nonneg_left h3 (Real.exp_pos (-1 * t)).le
+    linarith
+  have hbest : ∀ t : ℝ, 0 ≤ t → discountedF 1 (fun z v => z - v ^ 2 / 2) t (x0 + t)
+      (((0 * (x0 + t) + 1 * 1 + 0) - 0 * (x0 + t) - 0) / 1) =
+        discountedF 1 (fun z v => z - v ^ 2 / 2) t (x0 + t) 1 := fun t _ => by
+    congr 1
+    ring
+  have hfin := costateEnvelope_finiteValue hR hE hadm' hbest fun x y _ hfl =>
+    ⟨1, (hbound x hfl.limGe 1 one_pos).frequently⟩
+  have hopt := costateEnvelope_sufficient hR hE hadm' hbest fun x y hxy ε hε =>
+    (hbound x hxy.1.limGe ε hε).frequently
+  have hopt' : InfHorizonOptimal (discountedF 1 fun z v => z - v ^ 2 / 2)
+      (autonomousG fun z v => 0 * z + 1 * v + 0) 0 x0 0 (fun t => x0 + t) (fun _ => 1) :=
+    costateEnvelope_optimal_univ.1 hopt
+  refine ⟨hopt', hfin, ?_, ?_, h0⟩
+  · rw [infHorizonValue_eq_of_optimal hopt']
+    exact infHorizonPayoff_eq_of_tendsto hlim'
+  · exact (theorem_7_14_envelope (μ := fun _ => 1) hC1 hFc one_ne_zero hopt' continuousOn_const
+      hfin (fun t _ => by ring) fun t _ => (hasDerivAt_const t (1 : ℝ)).congr_deriv (by ring)).2.1
+
+/-- **Log utility and linear technology**: `u = log c`, `k̇ = Ak − c`, `k, c > 0`, `ρ > 0`. From
+`k₀ > 0` the path `k̂ = k₀e^{(A−ρ)t}`, `ĉ = ρk̂` is optimal, the value is finite, and
+`V(k₀) = log(ρk₀)/ρ + (A − ρ)/ρ²`. The envelope theorem gives `V'(k̂(t)) = u'(ĉ(t)) = 1/(ρk̂(t))`,
+which is the derivative of the closed form. -/
+theorem costateEnvelope_log_instance {A ρ k0 : ℝ} (hρ : 0 < ρ) (hk0 : 0 < k0) :
+    CostateEnvelopeOptimal (fun _ => Ioi 0 ×ˢ Ioi 0) (discountedF ρ fun _ c => Real.log c)
+        (autonomousG fun k c => A * k - c) 0 k0 0 (fun t => k0 * Real.exp ((A - ρ) * t))
+        (fun t => ρ * (k0 * Real.exp ((A - ρ) * t))) ∧
+      CostateEnvelopeFiniteValue (fun _ => Ioi 0 ×ˢ Ioi 0) (discountedF ρ fun _ c => Real.log c)
+        (autonomousG fun k c => A * k - c) 0 k0 0 ∧
+      costateEnvelopeValue (fun _ => Ioi 0 ×ˢ Ioi 0) (discountedF ρ fun _ c => Real.log c)
+        (autonomousG fun k c => A * k - c) 0 0 k0 = Real.log (ρ * k0) / ρ + (A - ρ) / ρ ^ 2 ∧
+      ∀ t, 0 ≤ t → HasDerivAt (fun z => costateEnvelopeValue (fun _ => Ioi 0 ×ˢ Ioi 0)
+        (discountedF ρ fun _ c => Real.log c) (autonomousG fun k c => A * k - c) 0 0 z)
+        (ρ * (k0 * Real.exp ((A - ρ) * t)))⁻¹ (k0 * Real.exp ((A - ρ) * t)) := by
+  set kh : ℝ → ℝ := fun t => k0 * Real.exp ((A - ρ) * t) with hkh
+  have hkpos : ∀ t, 0 < kh t := fun t => by positivity
+  have hcpos : ∀ t, 0 < ρ * kh t := fun t => mul_pos hρ (hkpos t)
+  have hkd : ∀ t, HasDerivAt kh ((A - ρ) * kh t) t := fun t => by
+    refine (((hasDerivAt_id t).const_mul (A - ρ)).exp.const_mul k0).congr_deriv ?_
+    simp only [hkh, id]
+    ring
+  have hkc : Continuous kh := by simp only [hkh]; fun_prop
+  have hlog : ∀ t, Real.log (ρ * kh t) = Real.log (ρ * k0) + (A - ρ) * t := fun t => by
+    simp only [hkh]
+    rw [← mul_assoc, Real.log_mul (mul_pos hρ hk0).ne' (Real.exp_pos _).ne', Real.log_exp]
+  have hflow : (fun t => discountedF ρ (fun _ c => Real.log c) t (kh t) (ρ * kh t)) =
+      fun t => Real.exp (-ρ * t) * (Real.log (ρ * k0) + (A - ρ) * t) := by
+    funext t
+    simp only [discountedF, hlog]
+  have hlim : Tendsto (fun T => ∫ t in (0 : ℝ)..T,
+      discountedF ρ (fun _ c => Real.log c) t (kh t) (ρ * kh t)) atTop
+      (𝓝 (Real.log (ρ * k0) / ρ + (A - ρ) / ρ ^ 2)) := by
+    simp_rw [hflow]
+    exact costateEnvelope_integral_lin hρ _ _
+  have hadm : CostateEnvelopeAdmissible (fun _ => Ioi 0 ×ˢ Ioi 0)
+      (discountedF ρ fun _ c => Real.log c) (autonomousG fun k c => A * k - c) 0 k0 0 kh
+      (fun t => ρ * kh t) := by
+    refine ⟨InfHorizonAdmissible.of_continuous (by simp [hkh]) hkc.continuousOn
+      (fun t _ => (hkd t).congr_deriv (by simp only [autonomousG]; ring))
+      (by rw [hflow]; fun_prop) (by simp only [autonomousG]; fun_prop)
+      (fun ε hε => Eventually.of_forall fun t => by linarith [hkpos t]) ⟨_, hlim⟩,
+      fun t _ => ⟨hkpos t, hcpos t⟩⟩
+  have hφ : ConcaveOn ℝ (Ioi 0) (fun k => A * k) :=
+    ⟨convex_Ioi 0, fun p _ q _ α β _ _ _ => le_of_eq (by simp only [smul_eq_mul]; ring)⟩
+  have hu : ConcaveOn ℝ (Ioi 0) Real.log := strictConcaveOn_log_Ioi.concaveOn
+  have hum : MonotoneOn Real.log (Ioi 0) := Real.strictMonoOn_log.monotoneOn
+  have hφd : ∀ k ∈ Ioi (0 : ℝ), HasDerivAt (fun k => A * k) ((fun _ => A) k) k := fun k _ => by
+    simpa using (hasDerivAt_id k).const_mul A
+  have hud : ∀ c, 0 < c → HasDerivAt Real.log ((fun c => c⁻¹) c) c :=
+    fun c hc => Real.hasDerivAt_log hc.ne'
+  have hadj : ∀ t, 0 ≤ t → HasDerivAt (fun t => (ρ * kh t)⁻¹)
+      (ρ * (ρ * kh t)⁻¹ - (ρ * kh t)⁻¹ * (fun _ => A) (kh t)) t := fun t _ => by
+    refine (((hkd t).const_mul ρ).inv (hcpos t).ne').congr_deriv ?_
+    have := (hkpos t).ne'
+    field_simp
+    ring
+  have hR := costateEnvelope_growth_reduced (ρ := ρ) isOpen_Ioi hφ hu hum
+  have hE := costateEnvelope_growth_extremal (ρ := ρ) (μ := fun t => (ρ * kh t)⁻¹) isOpen_Ioi hφ
+    hu hum hkc.continuousOn (hkc.const_mul ρ).continuousOn (fun t _ => hkpos t)
+    (fun t _ => hcpos t) hφd continuousOn_const hud (fun _ _ => rfl) hadj
+  have hexp : Tendsto (fun T : ℝ => Real.exp (-ρ * T) * ρ⁻¹) atTop (𝓝 0) := by
+    have := (Real.tendsto_exp_atBot.comp
+      (tendsto_id.const_mul_atTop_of_neg (neg_neg_of_pos hρ))).mul_const ρ⁻¹
+    simpa using this
+  have hbound : ∀ x : ℝ → ℝ, (∀ t, 0 ≤ t → 0 < x t) → ∀ ε > 0, ∀ᶠ t in atTop,
+      Real.exp (-ρ * t) * (ρ * kh t)⁻¹ * (kh t - x t) ≤ ε := by
+    intro x hx ε hε
+    filter_upwards [hexp.eventually (gt_mem_nhds hε), eventually_ge_atTop 0] with t h1 h2
+    have h3 : 0 ≤ Real.exp (-ρ * t) * (ρ * kh t)⁻¹ * x t :=
+      mul_nonneg (mul_nonneg (Real.exp_pos _).le (inv_pos.2 (hcpos t)).le) (hx t h2).le
+    have h4 : (ρ * kh t)⁻¹ * kh t = ρ⁻¹ := by
+      have := (hkpos t).ne'
+      field_simp
+    have h5 : Real.exp (-ρ * t) * (ρ * kh t)⁻¹ * kh t = Real.exp (-ρ * t) * ρ⁻¹ := by
+      rw [mul_assoc, h4]
+    linarith
+  have hbest : ∀ t : ℝ, 0 ≤ t → discountedF ρ (fun _ c => Real.log c) t (kh t)
+      (A * kh t - (A * kh t - ρ * kh t)) =
+        discountedF ρ (fun _ c => Real.log c) t (kh t) (ρ * kh t) := fun t _ => by
+    rw [sub_sub_cancel]
+  have hfin := costateEnvelope_finiteValue hR hE hadm hbest fun x y _ hfl =>
+    ⟨1, (hbound x (fun t ht => (hfl.mem t ht).1) 1 one_pos).frequently⟩
+  have hopt := costateEnvelope_sufficient hR hE hadm hbest fun x y hxy ε hε =>
+    (hbound x (fun t ht => (hxy.2 t ht).1) ε hε).frequently
+  refine ⟨hopt, hfin, ?_, ?_⟩
+  · rw [costateEnvelopeValue_eq hopt]
+    exact infHorizonPayoff_eq_of_tendsto hlim
+  · exact (costateEnvelope_growth (μ := fun t => (ρ * kh t)⁻¹) isOpen_Ioi hφ hu hum hopt
+      (hkc.const_mul ρ).continuousOn hfin hφd continuousOn_const hud (fun _ _ => rfl) hadj).1
+
+/-- Finite-horizon instance (free endpoint): `f = x − y²/2`, `g = y` on `[0, 1]`, from `x(0) = 0`.
+With `λ = 1 − t`, `ŷ = 1 − t`, `x̂ = t − t²/2`, the conclusion of `costateEnvelope_finiteHorizon`
+is `V_x(T, x̂(T)) = 1 − T` for `T ∈ [0, 1)`. -/
+theorem costateEnvelope_finiteHorizon_instance {T : ℝ} (h0 : 0 ≤ T) (h1 : T < 1) :
+    HasDerivAt (fun z => costateEnvelopeFHValue (fun _ => univ) (fun _ x y => x - y ^ 2 / 2)
+      (fun _ z v => 0 * z + 1 * v + 0) univ 1 T z) (1 - T) (T - T ^ 2 / 2) := by
+  have hC1 : variational_C1 (fun _ z v => z - v ^ 2 / 2) (fun _ _ _ => (1 : ℝ))
+      (fun _ _ v => -v) := by
+    refine ⟨fun t z v => ?_, fun t z v => ?_, by fun_prop, by fun_prop, by fun_prop⟩
+    · simpa using (hasDerivAt_id z).sub_const (v ^ 2 / 2)
+    · refine (((hasDerivAt_pow 2 v).div_const 2).const_sub z).congr_deriv ?_
+      simp
+  have hFc : ConcaveOn ℝ univ (fun q : ℝ × ℝ => q.1 - q.2 ^ 2 / 2) := by
+    refine ⟨convex_univ, fun p _ q _ α β hα hβ hαβ => ?_⟩
+    simp only [smul_eq_mul, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd]
+    have hβ' : β = 1 - α := by linarith
+    subst hβ'
+    nlinarith [mul_nonneg (mul_nonneg hα hβ) (sq_nonneg (p.2 - q.2))]
+  have hR := costateEnvelope_affine_reduced (f := fun _ z v => z - v ^ 2 / 2)
+    (a := fun _ => 0) (b := fun _ => 1) (c := fun _ => 0) (I := univ) isOpen_univ
+    (fun t => by simpa only [univ_prod_univ] using hFc)
+    (Continuous.continuousOn (by fun_prop)) continuous_const
+    continuous_const continuous_const (fun _ => one_ne_zero)
+  have hE := costateEnvelope_affine_extremal (J := Icc 0 1) (xh := fun t => t - t ^ 2 / 2)
+    (yh := fun t => 1 - t) (lam := fun t => 1 - t) hR continuous_const
+    continuous_const continuous_const (fun _ => one_ne_zero) (by fun_prop) (by fun_prop)
+    (fun _ _ => mem_univ _) (fun t _ => variational_hasFDerivAt hC1 t (t - t ^ 2 / 2) (1 - t))
+    (by fun_prop) (by fun_prop) (fun t _ => by ring)
+    (fun t _ => ((hasDerivAt_id t).const_sub 1).congr_deriv (by ring))
+  have hK : (fun _ : ℝ => (univ : Set ℝ) ×ˢ (univ : Set ℝ)) = fun _ => univ := by
+    funext _
+    exact univ_prod_univ
+  rw [hK] at hR
+  have hseg : CostateEnvelopeSegment (fun _ => univ) (fun _ x y => x - y ^ 2 / 2)
+      (fun _ z v => 0 * z + 1 * v + 0) 0 1 (fun t => t - t ^ 2 / 2) (fun t => 1 - t) := by
+    refine ⟨by fun_prop, ⟨∅, countable_empty, fun t _ _ => ?_⟩, fun _ _ => mem_univ _,
+      Continuous.intervalIntegrable (by fun_prop) _ _,
+      Continuous.intervalIntegrable (by fun_prop) _ _⟩
+    refine ((hasDerivAt_id t).sub ((hasDerivAt_pow 2 t).div_const 2)).congr_deriv ?_
+    simp
+  exact (costateEnvelope_finiteHorizon (E := univ) hR hE hseg (mem_univ _)
+    (fun t _ => by ring_nf) (fun e _ => by simp) h0 h1).2.2
+
+end CostateEnvelopeInstances
+
+section CostateEnvelopeCounterexamples
+
+/-- The integral of a nonpositive function over `[0, T]` is nonpositive. -/
+theorem costateEnvelope_integral_nonpos {h : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
+    (hh : ∀ t ∈ Icc 0 T, h t ≤ 0) : ∫ t in (0 : ℝ)..T, h t ≤ 0 := by
+  have := intervalIntegral.integral_nonneg (μ := volume) hT fun t ht => neg_nonneg.2 (hh t ht)
+  rw [intervalIntegral.integral_neg] at this
+  linarith
+
+/-- If all truncated payoffs of admissible pairs are `≤ 0`, so are the payoffs, and the value is
+finite. -/
+theorem costateEnvelope_nonpos {K : ℝ → Set (ℝ × ℝ)} {f g : ℝ → ℝ → ℝ → ℝ} {x0 x1 : ℝ}
+    (h : ∀ x y, x 0 = x0 → CostateEnvelopeFlow K f g 0 x1 x y →
+      ∀ T, 0 ≤ T → ∫ t in (0 : ℝ)..T, f t (x t) (y t) ≤ 0) :
+    CostateEnvelopeFiniteValue K f g 0 x0 x1 ∧
+      ∀ x y, CostateEnvelopeAdmissible K f g 0 x0 x1 x y → infHorizonPayoff f 0 x y ≤ 0 := by
+  refine ⟨fun x y hx hfl hinf => ?_, fun x y hxy => ?_⟩
+  · obtain ⟨T, h1, h2⟩ := ((hinf.eventually (eventually_gt_atTop 0)).and
+      (eventually_ge_atTop 0)).exists
+    exact absurd (h x y hx hfl T h2) (not_le.2 h1)
+  · refine le_of_tendsto hxy.1.tendsto_payoff ?_
+    filter_upwards [eventually_ge_atTop 0] with T hT
+    exact h x y hxy.1.init (hxy.flow le_rfl) T hT
+
+/-- A constant pair at a rest point with zero payoff flow is admissible with payoff `0`. -/
+theorem costateEnvelope_const_zero {K : ℝ → Set (ℝ × ℝ)} {f g : ℝ → ℝ → ℝ → ℝ} {x1 m v : ℝ}
+    (hK : ∀ t, (m, v) ∈ K t) (hf : ∀ t, f t m v = 0) (hg : ∀ t, g t m v = 0) (hm : x1 ≤ m) :
+    CostateEnvelopeAdmissible K f g 0 m x1 (fun _ => m) (fun _ => v) ∧
+      infHorizonPayoff f 0 (fun _ => m) (fun _ => v) = 0 := by
+  have hlim : Tendsto (fun T => ∫ t in (0 : ℝ)..T, f t m v) atTop (𝓝 0) := by
+    simp [hf]
+  refine ⟨⟨InfHorizonAdmissible.of_continuous rfl continuousOn_const (fun t _ => ?_)
+    (by simp only [hf]; fun_prop) (by simp only [hg]; fun_prop)
+    (fun ε hε => Eventually.of_forall fun _ => by linarith) ⟨0, hlim⟩, fun t _ => hK t⟩,
+    infHorizonPayoff_eq_of_tendsto hlim⟩
+  rw [hg]
+  exact hasDerivAt_const t m
+
+/-- **Concavity is essential.** `F = x²/4 − y²`, `G = y`, `ρ = 1`, from `x₀ = 0` with `x₁ = 0`:
+`x̂ = ŷ = 0` is optimal and the value is finite; `μ = 0` satisfies (7.52), (7.53) (indeed
+`G_y = 1 ≠ 0` forces it). But `μ = 0` is not a supergradient of `V(0, ·)` at `0`: resting at
+`x = 2` has payoff `1`. -/
+theorem costateEnvelope_nonconcave_counterexample :
+    InfHorizonOptimal (discountedF 1 fun x y => x ^ 2 / 4 - y ^ 2) (autonomousG fun _ y => y) 0 0 0
+        (fun _ => 0) (fun _ => 0) ∧
+      CostateEnvelopeFiniteValue (fun _ => univ) (discountedF 1 fun x y => x ^ 2 / 4 - y ^ 2)
+        (autonomousG fun _ y => y) 0 0 0 ∧
+      (∀ μ : ℝ → ℝ, (∀ t, 0 ≤ t → -(2 * (0 : ℝ)) + μ t * 1 = 0) → ∀ t, 0 ≤ t →
+        μ t = 0 ∧ ¬ DiscountedValueSupergradient 1 (fun x y => x ^ 2 / 4 - y ^ 2)
+          (fun _ y => y) 0 0 (μ t)) := by
+  set f := discountedF 1 fun x y => x ^ 2 / 4 - y ^ 2 with hf
+  set g := autonomousG fun _ y => y with hg
+  have hbd : ∀ x y, x 0 = 0 → CostateEnvelopeFlow (fun _ => univ) f g 0 0 x y →
+      ∀ T, 0 ≤ T → ∫ t in (0 : ℝ)..T, f t (x t) (y t) ≤ 0 := by
+    intro x y hx hfl T hT
+    obtain ⟨S, hS, hd⟩ := hfl.deriv
+    have hxc : ContinuousOn x (Icc 0 T) := hfl.cont.mono Icc_subset_Ici_self
+    have hmc : ContinuousOn (fun t => Real.exp (-1 * t) * x t) (uIcc 0 T) := by
+      rw [uIcc_of_le hT]
+      exact ContinuousOn.mul (by fun_prop) hxc
+    have hmi : IntervalIntegrable (fun t => Real.exp (-1 * t) * (x t ^ 2 / 2) -
+        Real.exp (-1 * t) * x t * g t (x t) (y t)) volume 0 T := by
+      refine ContinuousOn.intervalIntegrable_of_Icc hT ?_ |>.sub
+        ((hfl.intg T hT).continuousOn_mul hmc)
+      exact ContinuousOn.mul (by fun_prop) ((hxc.pow 2).div_const 2)
+    have hI := integral_eq_of_hasDerivAt_off_countable_of_le
+      (fun t => -(Real.exp (-1 * t) * (x t ^ 2 / 2))) _ hT hS
+      (ContinuousOn.mul (by fun_prop) ((hxc.pow 2).div_const 2)).neg (fun t ht => by
+        have h1 := hd t ht.1.1 ht.2
+        have h2 := ((hasDerivAt_id t).const_mul (-1)).exp
+        refine (h2.mul ((h1.pow 2).div_const 2)).neg.congr_deriv ?_
+        simp only [id, Pi.pow_apply]
+        push_cast
+        ring) hmi
+    have hle : ∫ t in (0 : ℝ)..T, f t (x t) (y t) ≤ ∫ t in (0 : ℝ)..T,
+        (Real.exp (-1 * t) * (x t ^ 2 / 2) - Real.exp (-1 * t) * x t * g t (x t) (y t)) := by
+      refine intervalIntegral.integral_mono_on hT (hfl.intf T hT) hmi fun t _ => ?_
+      simp only [hf, hg, discountedF, autonomousG]
+      nlinarith [mul_nonneg (Real.exp_pos (-1 * t)).le (sq_nonneg (y t - x t / 2))]
+    rw [hI, hx] at hle
+    have : 0 ≤ Real.exp (-1 * T) * (x T ^ 2 / 2) := by positivity
+    linarith
+  obtain ⟨hfin, hle⟩ := costateEnvelope_nonpos hbd
+  obtain ⟨hadm, hpay⟩ := costateEnvelope_const_zero (K := fun _ => univ) (f := f) (g := g)
+    (x1 := 0) (m := 0) (v := 0) (fun _ => mem_univ _) (fun t => by simp [hf, discountedF])
+    (fun t => rfl) le_rfl
+  have hopt : InfHorizonOptimal f g 0 0 0 (fun _ => 0) (fun _ => 0) :=
+    ⟨hadm.1, fun x y hxy => by
+      rw [hpay]
+      exact hle x y (costateEnvelope_admissible_univ.2 hxy)⟩
+  refine ⟨hopt, hfin, fun μ hμ t ht => ?_⟩
+  have h0 : μ t = 0 := by linarith [hμ t ht]
+  refine ⟨h0, fun hs => ?_⟩
+  have hrest := costateEnvelope_rest_admissible (K0 := univ) (ρ := 1) (x1 := 0)
+    (F := fun x y => x ^ 2 / 4 - y ^ 2) (G := fun _ y => y) one_pos (m := 2) (y0 := 0) rfl
+    (by norm_num) (mem_univ _)
+  have h1 := hs 2 _ _ hrest.1
+  have h2 : infHorizonPayoff (discountedF 1 fun x y => x ^ 2 / 4 - y ^ 2) 0 (fun _ => 2)
+      (fun _ => 0) = 1 := by
+    have := tvcNecessity_discount_const_tendsto one_pos ((2 : ℝ) ^ 2 / 4 - 0 ^ 2)
+    rw [show ((2 : ℝ) ^ 2 / 4 - 0 ^ 2) / 1 = 1 by norm_num] at this
+    exact infHorizonPayoff_eq_of_tendsto this
+  rw [h2, infHorizonValue_eq_of_optimal hopt, hpay, h0] at h1
+  norm_num at h1
+
+/-- **`g_y ≠ 0` is essential.** `f = −y²`, `g = 0`, `x₁ = 0`, from `x₀ = 1`: a concave problem with
+finite value and optimal pair `x̂ = 1`, `ŷ = 0`. The constant costate `λ = 1` satisfies
+`f_y + λg_y = 0`, `λ̇ = −(f_x + λg_x)` and the maximum condition, but it is not a supergradient of
+`V(0, ·)` at `1` (where `V(0, z) = 0` for all `z ≥ 0`). -/
+theorem costateEnvelope_uncontrollable_counterexample :
+    InfHorizonOptimal (fun _ _ y => -y ^ 2) (fun _ _ _ => 0) 0 1 0 (fun _ => 1) (fun _ => 0) ∧
+      CostateEnvelopeFiniteValue (fun _ => univ) (fun _ _ y => -y ^ 2) (fun _ _ _ => 0) 0 1 0 ∧
+      ConcaveOn ℝ univ (fun q : ℝ × ℝ => -q.2 ^ 2) ∧
+      (∀ v : ℝ, -v ^ 2 + 1 * 0 ≤ -(0 : ℝ) ^ 2 + 1 * 0) ∧
+      ¬ InfHorizonValueSupergradient (fun _ _ y => -y ^ 2) (fun _ _ _ => 0) 0 0 1 1 := by
+  obtain ⟨hfin, hle⟩ := costateEnvelope_nonpos (K := fun _ => univ) (f := fun _ _ y => -y ^ 2)
+    (g := fun _ _ _ => 0) (x0 := 1) (x1 := 0) fun x y _ hfl T hT =>
+      costateEnvelope_integral_nonpos hT fun t _ => by nlinarith [sq_nonneg (y t)]
+  have hc : ∀ m : ℝ, 0 ≤ m → _ := fun m hm =>
+    costateEnvelope_const_zero (K := fun _ => univ) (f := fun _ _ y => -y ^ 2)
+      (g := fun _ _ _ => 0) (x1 := 0) (m := m) (v := 0) (fun _ => mem_univ _)
+      (fun t => by norm_num) (fun t => rfl) hm
+  have hopt : InfHorizonOptimal (fun _ _ y => -y ^ 2) (fun _ _ _ => 0) 0 1 0 (fun _ => 1)
+      (fun _ => 0) := ⟨(hc 1 zero_le_one).1.1, fun x y hxy => by
+    rw [(hc 1 zero_le_one).2]
+    exact hle x y (costateEnvelope_admissible_univ.2 hxy)⟩
+  refine ⟨hopt, hfin, ⟨convex_univ, fun p _ q _ α β hα hβ hαβ => ?_⟩, fun v => by
+    nlinarith [sq_nonneg v], fun hs => ?_⟩
+  · simp only [smul_eq_mul, Prod.snd_add, Prod.smul_snd]
+    have hβ' : β = 1 - α := by linarith
+    subst hβ'
+    nlinarith [mul_nonneg (mul_nonneg hα hβ) (sq_nonneg (p.2 - q.2))]
+  · have h1 := hs 0 _ _ (hc 0 le_rfl).1.1
+    rw [(hc 0 le_rfl).2, infHorizonValue_eq_of_optimal hopt, (hc 1 zero_le_one).2] at h1
+    norm_num at h1
+
+/-- **An interior control is essential.** `f = −y`, `g = y`, `y ∈ [0, 1]`, `x₁ = 0`, from `x₀ = 1`
+(linear, so concave, with `g_y = 1`): `x̂ = 1`, `ŷ = 0` is optimal with a corner control and the
+value is finite. The constant costate `λ = −1` satisfies `λ̇ = −(f_x + λg_x) = 0` and the maximum
+condition over `[0, 1]`, but it is not a supergradient of `V(0, ·)` at `1` (where `V(0, z) = 0` for
+all `z ≥ 0`): `f_y + λg_y = −2 < 0` does not pin `λ` down. -/
+theorem costateEnvelope_corner_counterexample :
+    CostateEnvelopeOptimal (fun _ => univ ×ˢ Icc 0 1) (fun _ _ y => -y) (fun _ _ y => y) 0 1 0
+        (fun _ => 1) (fun _ => 0) ∧
+      CostateEnvelopeFiniteValue (fun _ => univ ×ˢ Icc 0 1) (fun _ _ y => -y) (fun _ _ y => y)
+        0 1 0 ∧
+      (∀ v ∈ Icc (0 : ℝ) 1, -v + -1 * v ≤ -0 + -1 * 0) ∧
+      ¬ CostateEnvelopeSupergradient (fun _ => univ ×ˢ Icc 0 1) (fun _ _ y => -y)
+        (fun _ _ y => y) 0 0 1 (-1) := by
+  obtain ⟨hfin, hle⟩ := costateEnvelope_nonpos (K := fun _ => univ ×ˢ Icc 0 1)
+    (f := fun _ _ y => -y) (g := fun _ _ y => y) (x0 := 1) (x1 := 0) fun x y _ hfl T hT =>
+      costateEnvelope_integral_nonpos hT fun t ht => neg_nonpos.2 (hfl.mem t ht.1).2.1
+  have hc : ∀ m : ℝ, 0 ≤ m → _ := fun m hm =>
+    costateEnvelope_const_zero (K := fun _ => univ ×ˢ Icc (0 : ℝ) 1) (f := fun _ _ y => -y)
+      (g := fun _ _ y => y) (x1 := 0) (m := m) (v := 0)
+      (fun _ => ⟨mem_univ _, le_rfl, zero_le_one⟩) (fun t => by norm_num) (fun t => rfl) hm
+  have hopt : CostateEnvelopeOptimal (fun _ => univ ×ˢ Icc 0 1) (fun _ _ y => -y)
+      (fun _ _ y => y) 0 1 0 (fun _ => 1) (fun _ => 0) :=
+    ⟨(hc 1 zero_le_one).1, fun x y hxy => by
+      rw [(hc 1 zero_le_one).2]
+      exact hle x y hxy⟩
+  refine ⟨hopt, hfin, fun v hv => by linarith [hv.1], fun hs => ?_⟩
+  have h1 := hs 2 _ _ (hc 2 zero_le_two).1
+  rw [(hc 2 zero_le_two).2, costateEnvelopeValue_eq hopt, (hc 1 zero_le_one).2] at h1
+  norm_num at h1
+
+end CostateEnvelopeCounterexamples
+
+end Acemoglu.OptimalControl
+
 set_option linter.style.longLine false
 #print axioms Acemoglu.OptimalControl.variational_C1
 #print axioms Acemoglu.OptimalControl.variational_C1_poly
@@ -20243,3 +22862,118 @@ set_option linter.style.longLine false
 #print axioms Acemoglu.OptimalControl.piecewise_optimal_of_continuous
 #print axioms Acemoglu.OptimalControl.theorem_7_3_piecewise_of_continuous
 #print axioms Acemoglu.OptimalControl.fixedEndpoint_continuous_not_piecewise
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeReduced
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeReduced.mk
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeReduced.concave
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeReduced.maps
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeReduced.dominates
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeReduced.realises
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeReduced.control_mem
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeReduced.open_dom
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeReduced.cont
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeExtremal
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeExtremal.mk
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeExtremal.contv
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeExtremal.cont
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeExtremal.cont'
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeExtremal.deriv
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeExtremal.fderiv
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeExtremal.mono
+#print axioms Acemoglu.OptimalControl.costateEnvelope_tube
+#print axioms Acemoglu.OptimalControl.costateEnvelope_flow_continuousOn
+#print axioms Acemoglu.OptimalControl.costateEnvelope_slope_bound
+#print axioms Acemoglu.OptimalControl.costateEnvelope_perturb_hasDerivAt
+#print axioms Acemoglu.OptimalControl.costateEnvelope_first_variation
+#print axioms Acemoglu.OptimalControl.costateEnvelope_tangent
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeAdmissible
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeOptimal
+#print axioms Acemoglu.OptimalControl.costateEnvelopeValue
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeSupergradient
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeSegment
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeSegment.mk
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeSegment.cont
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeSegment.deriv
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeSegment.mem
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeSegment.intf
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeSegment.intg
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeFlow
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeFlow.mk
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeFlow.cont
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeFlow.deriv
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeFlow.mem
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeFlow.limGe
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeFlow.intf
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeFlow.intg
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeFiniteValue
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeAdmissible.flow
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeAdmissible.tail
+#print axioms Acemoglu.OptimalControl.costateEnvelope_patch
+#print axioms Acemoglu.OptimalControl.costateEnvelope_glue
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeFlow.segment
+#print axioms Acemoglu.OptimalControl.costateEnvelope_segment
+#print axioms Acemoglu.OptimalControl.costateEnvelope_mixture
+#print axioms Acemoglu.OptimalControl.costateEnvelope_dichotomy
+#print axioms Acemoglu.OptimalControl.costateEnvelope_tail_optimal
+#print axioms Acemoglu.OptimalControl.costateEnvelopeValue_eq
+#print axioms Acemoglu.OptimalControl.costateEnvelope_splice
+#print axioms Acemoglu.OptimalControl.costateEnvelope_core_later
+#print axioms Acemoglu.OptimalControl.costateEnvelope_core
+#print axioms Acemoglu.OptimalControl.costateEnvelope_supergradient
+#print axioms Acemoglu.OptimalControl.costateEnvelope_value_le
+#print axioms Acemoglu.OptimalControl.costateEnvelope_lower_support
+#print axioms Acemoglu.OptimalControl.costateEnvelope_hasDerivAt
+#print axioms Acemoglu.OptimalControl.costateEnvelope_tvc
+#print axioms Acemoglu.OptimalControl.costateEnvelope_tvc_tendsto
+#print axioms Acemoglu.OptimalControl.costateEnvelope_payoff_bound
+#print axioms Acemoglu.OptimalControl.costateEnvelope_finiteValue
+#print axioms Acemoglu.OptimalControl.costateEnvelope_finiteValue_of_le
+#print axioms Acemoglu.OptimalControl.costateEnvelope_sufficient
+#print axioms Acemoglu.OptimalControl.costateEnvelope_optimal_iff_tvc
+#print axioms Acemoglu.OptimalControl.costateEnvelope_reduced_hasFDerivAt
+#print axioms Acemoglu.OptimalControl.costateEnvelope_extremal_of_foc
+#print axioms Acemoglu.OptimalControl.costateEnvelope_affine_reduced
+#print axioms Acemoglu.OptimalControl.costateEnvelope_affine_extremal
+#print axioms Acemoglu.OptimalControl.costateEnvelope_admissible_univ
+#print axioms Acemoglu.OptimalControl.costateEnvelope_optimal_univ
+#print axioms Acemoglu.OptimalControl.costateEnvelope_value_univ
+#print axioms Acemoglu.OptimalControl.costateEnvelope_supergradient_univ
+#print axioms Acemoglu.OptimalControl.costateEnvelope_maxPrinciple
+#print axioms Acemoglu.OptimalControl.theorem_7_9_envelope
+#print axioms Acemoglu.OptimalControl.costateEnvelope_discounted_shift
+#print axioms Acemoglu.OptimalControl.costateEnvelope_discounted_value
+#print axioms Acemoglu.OptimalControl.costateEnvelope_discounted_hasDerivAt
+#print axioms Acemoglu.OptimalControl.costateEnvelope_discounted_supergradient
+#print axioms Acemoglu.OptimalControl.costateEnvelope_discounted_finiteValue
+#print axioms Acemoglu.OptimalControl.costateEnvelope_present_costate
+#print axioms Acemoglu.OptimalControl.costateEnvelope_rest_admissible
+#print axioms Acemoglu.OptimalControl.theorem_7_14_envelope
+#print axioms Acemoglu.OptimalControl.theorem_7_14_envelope_tvc
+#print axioms Acemoglu.OptimalControl.costateEnvelope_growth_reduced
+#print axioms Acemoglu.OptimalControl.costateEnvelope_growth_extremal
+#print axioms Acemoglu.OptimalControl.costateEnvelope_growth
+#print axioms Acemoglu.OptimalControl.costateEnvelope_growth_tvc
+#print axioms Acemoglu.OptimalControl.qTheoryPayoff
+#print axioms Acemoglu.OptimalControl.qTheoryLaw
+#print axioms Acemoglu.OptimalControl.qTheoryDomain
+#print axioms Acemoglu.OptimalControl.qTheoryValue
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeExtremal.congr
+#print axioms Acemoglu.OptimalControl.qTheory_reduced
+#print axioms Acemoglu.OptimalControl.qTheory_extremal
+#print axioms Acemoglu.OptimalControl.qTheory_law_eq
+#print axioms Acemoglu.OptimalControl.equation_7_67
+#print axioms Acemoglu.OptimalControl.equation_7_67_convergent
+#print axioms Acemoglu.OptimalControl.equation_7_67_instance
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeFHAdmissible
+#print axioms Acemoglu.OptimalControl.costateEnvelopeFHValue
+#print axioms Acemoglu.OptimalControl.CostateEnvelopeSegment.tail
+#print axioms Acemoglu.OptimalControl.costateEnvelope_finiteHorizon
+#print axioms Acemoglu.OptimalControl.costateEnvelope_integral_lin
+#print axioms Acemoglu.OptimalControl.theorem_7_14_envelope_instance
+#print axioms Acemoglu.OptimalControl.costateEnvelope_log_instance
+#print axioms Acemoglu.OptimalControl.costateEnvelope_finiteHorizon_instance
+#print axioms Acemoglu.OptimalControl.costateEnvelope_integral_nonpos
+#print axioms Acemoglu.OptimalControl.costateEnvelope_nonpos
+#print axioms Acemoglu.OptimalControl.costateEnvelope_const_zero
+#print axioms Acemoglu.OptimalControl.costateEnvelope_nonconcave_counterexample
+#print axioms Acemoglu.OptimalControl.costateEnvelope_uncontrollable_counterexample
+#print axioms Acemoglu.OptimalControl.costateEnvelope_corner_counterexample

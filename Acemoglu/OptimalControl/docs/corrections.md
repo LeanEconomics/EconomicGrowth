@@ -108,6 +108,7 @@ general proof is deferred.
    `x̂(t)`: `theorem_7_14_corrected` (and `_limsup`, `_concave`, `_growth`); general problems
    `theorem_7_13_corrected`. The instance `theorem_7_14_corrected_tvc_instance` follows from it
    (`theorem_7_14_corrected_tvc_instance_general`).
+   For the costate of (7.52)–(7.53) itself: `theorem_7_14_envelope_tvc`.
 21. **Thms 7.15, 7.16, p. 288**. Printed:
    (7.52)–(7.54), (7.56), concavity, weak monotonicity and existence of lim V give the unique
    global maximum. False: same problem with x₁ = −1/2 and candidate exhausting to 0
@@ -191,10 +192,13 @@ general proof is deferred.
 - Theorem 7.9 (corrected) is proved for continuous controls (`theorem_7_9`) and, with vector states,
   for piecewise-continuous ones (`theorem_7_9_piecewise`). Filippov–Cesari existence (corrected 7.17) stays stated as
   a Prop with proved instances.
-- TVC necessity (corrected 7.13/7.14) is proved with the costate taken as a supergradient of the
-  value function (`TVCNecessity`), and with finite payoff of the scaled path assumed (Kamihigashi's
-  condition). Not proved: that the costate of the maximum principle / Euler equation is such a
-  supergradient (an envelope / Benveniste–Scheinkman result, as for (7.67)).
+- TVC necessity (corrected 7.13/7.14) holds for the costate of the maximum principle itself: for
+  concave problems with `g_y ≠ 0`, an interior control and a finite value, `λ(t) = V_x(t, x̂(t))`
+  (`costateEnvelope_hasDerivAt`, `theorem_7_9_envelope`, `theorem_7_14_envelope_tvc`,
+  `costateEnvelope_growth_tvc`). Concavity, `g_y ≠ 0` and interiority cannot be dropped
+  (`costateEnvelope_*_counterexample`). Concavity is required of the payoff as a function of state
+  and velocity, which covers affine `g` and the growth model, not a general nonlinear `g`. The
+  version with a supergradient as hypothesis is in `TVCNecessity`.
 - Ex 7.14(2)–(4) (free-terminal-time variational derivation), Ex 7.20(2), Example 7.2's claim that
   optimal paths converge to the golden rule, Ex 7.19(1) non-differentiability of √y at 0.
 - Ex 7.21(2): "proportional weights" is taken as the definition of time consistency
@@ -211,12 +215,12 @@ general proof is deferred.
   StableManifoldConverse). Convergence alone puts a solution on the local graph only from some date
   on (`eventually_mem`), since it may leave the neighbourhood and return. Not shown: smoothness of
   `h` away from `0` (it is Lipschitz, and differentiable at `0`).
-* (7.67) `V'(k) = q`: needs an envelope theorem for the infinite-horizon problem.
 * Exercise 7.23(2) necessity and 7.23(3) transition from `x(0) ≠ x*`: see the source map.
 * Exercise 7.24(6) dynamic path with the irreversibility corner: only the static Hamiltonian
   maximisation is proved.
-* The §7.8 firm problem itself is not set up as an optimisation with a proved optimum; its
-  necessary conditions are taken as hypotheses (they come from Theorem 7.14, §7.5).
+* The §7.8 firm problem is set up with `k > 0`, and convergent solutions of (7.61), (7.64) with
+  `q ≥ 0` eventually are proved optimal, with `V'(k) = q`, (7.67) (`equation_7_67_convergent`). Not
+  proved: that every optimal path satisfies (7.62)–(7.64).
 * Exercise 7.24(4) is proved for the nonlinear system along any convergent solution; the
   existence of the convergent solution (the stable arm) is Theorem 7.19's content and is not
   proved for general `f, φ` (non-vacuity is shown by the explicit linear instance
