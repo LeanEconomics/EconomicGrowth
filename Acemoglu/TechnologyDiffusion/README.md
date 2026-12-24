@@ -22,11 +22,10 @@ The chapter's models, all formalised here:
   and incomplete contracts (Propositions 18.9, 18.11–18.12) and the asymptotic Shapley value
   (Proposition 18.10), from the Shapley value of LeanMicroeconomics' MWG project.
 
-The saddle path of Proposition 18.3 when the country's growth rate varies over time is proved
-locally (Phase 2: near the steady state from any late enough date, by the stable manifold theorem
-in the variables `(e^{−βt/2}, k, c)`). Two results are stated precisely, with proved instances,
-and their general proofs are deferred: that saddle path from every `k(0) > 0`, and the global
-stability of Proposition 18.4.
+The saddle path of Proposition 18.3 when the country's growth rate varies over time is proved from
+every `k(0) > 0`, with a unique initial consumption (`proposition_18_3_unconditional`). One result
+is stated precisely, with proved instances, and its general proof is deferred: the global stability
+of Proposition 18.4.
 
 The results reuse Chapter 2 (Solow), Chapter 8 (the neoclassical growth model), Chapter 13 (the
 lab-equipment model), Chapter 15 (directed technical change), Appendix B, and the repository's
@@ -42,7 +41,7 @@ SolowSwan and RamseyCassKoopmans projects. **13 corrections and notes** are in
 - Proposition 18.3 also needs `ρ > nⱼ` (as Chapter 8 does).
 
 Every numbered item and exercise is located in the [source map](docs/source-map.md). The library
-contains **288 theorems**.
+contains **346 theorems**.
 
 * **BenchmarkDiffusion**, **BenchmarkDiffusionRamsey** (§18.2, Exercises 18.1–18.10).
 * **TechTransfer**, **TechTransferDynamics**, **WorldGrowth** (§18.3, Exercises 18.11–18.19).

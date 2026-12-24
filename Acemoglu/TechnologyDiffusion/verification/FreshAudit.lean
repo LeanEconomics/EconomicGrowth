@@ -7,6 +7,9 @@ import AcemogluDirectedTechnicalChange
 import AcemogluExpandingVariety
 import MWGWelfareBargaining.Shapley
 import AcemogluOptimalControl.LyapunovPerron
+import AcemogluOptimalControl.StableManifoldForced
+import AcemogluDifferentialEquations.ExistenceUniqueness
+import Mathlib.Analysis.Calculus.DerivativeTest
 set_option autoImplicit false
 
 /-
@@ -736,8 +739,8 @@ Each country has a CRRA household (18.6) with discount rate `ρ − nⱼ`. With 
 * `proposition_18_3_limit`: every equilibrium path that converges (to positive limits) with
   `gⱼ(t) → g` converges to `(k*, c*)` (via `diffusion_deriv_limit_zero`).
 * `diffusionSaddleStatement`: existence of a convergent path from every `k(0) > 0` for a given
-  technology growth path `gⱼ(·)`. For the non-autonomous system this is the stable manifold of an
-  asymptotically autonomous flow, deferred under the programme's decision 6. Proved instances:
+  technology growth path `gⱼ(·)`. Proved for every continuous
+  `gⱼ → g` in `DiffusionSaddleGlobal` (`diffusionSaddleStatement_global`). Instances here:
   `diffusionSaddleStatement_const` (constant `gⱼ = g`, from Chapter 8's `proposition_8_7`) and
   `diffusionSaddleStatement_at_gap_star` (a country starting at `aⱼ(0) = aⱼ*`).
 * `proposition_18_3` (= Exercise 18.8 (2), as far as proved): assembles the above, the gap
@@ -915,8 +918,8 @@ theorem proposition_18_3_limit {f : ℝ → ℝ} {θ ρ n δ g : ℝ} (hθ : 0 <
 
 /-- Global saddle-path stability for a given technology growth path `gⱼ(·)`: from every
 `k(0) > 0` there is an equilibrium path (`diffusionRamseyPath`) converging to `(ks, cs)`. For a
-non-constant `gⱼ` this is the stable manifold of an asymptotically autonomous planar flow, not
-proved here (programme decision 6); it enters Proposition 18.3 as a hypothesis, with the proved
+non-constant `gⱼ` this is the stable manifold of an asymptotically autonomous planar flow, proved
+in `DiffusionSaddleGlobal`; in this module it enters Proposition 18.3 as a hypothesis, with the
 instances `diffusionSaddleStatement_const` and `diffusionSaddleStatement_at_gap_star`. -/
 def diffusionSaddleStatement (f : ℝ → ℝ) (θ ρ n δ : ℝ) (gj : ℝ → ℝ) (ks cs : ℝ) : Prop :=
   ∀ k0 : ℝ, 0 < k0 → ∃ k c : ℝ → ℝ, k 0 = k0 ∧ diffusionRamseyPath f θ ρ n δ gj k c ∧
@@ -6369,9 +6372,8 @@ point with a two-dimensional stable manifold, which is a graph over `(q, x)`.
 * `proposition_18_3_local` (= Exercise 18.8 (2), local), `exercise_18_9_3_local`;
   non-vacuity: `dsl_cobbDouglas_second_neg`, `proposition_18_3_local_instance`.
 
-Not proved: the global statement `diffusionSaddleStatement` (from every `k(0) > 0` at date 0),
-which needs a shooting argument with global continuation and continuous dependence for the
-non-autonomous planar system.
+The global statement `diffusionSaddleStatement` (from every `k(0) > 0` at date 0) is proved in
+`DiffusionSaddleGlobal` by a shooting argument.
 -/
 
 namespace Acemoglu.TechnologyDiffusion
@@ -7222,7 +7224,7 @@ theorem diffusionSaddleStatement_local {f : ℝ → ℝ} {θ ρ n δ σ g lam : 
 path proved locally: the steady state, gap convergence `a → a*`, `gⱼ → g`, uniqueness of the
 limit of a convergent path, and the local saddle path `diffusionSaddleLocalStatement` for the
 country's own `gⱼ(·)` (under `f''(k*) < 0`). The global version from every `k(0) > 0`
-(`diffusionSaddleStatement`) remains a hypothesis of `proposition_18_3`. -/
+is `proposition_18_3_unconditional`. -/
 theorem proposition_18_3_local {f : ℝ → ℝ} {θ ρ n δ σ g lam : ℝ} (hσ : 0 < σ) (hlam : lam < g)
     (hθ : 0 < θ) (P : CassPrimitives f (crraUtility θ) (ρ - n - (1 - θ) * g) (n + g + δ))
     (hf2 : deriv (deriv f) (cassSteady P) < 0) {a : ℝ → ℝ}
@@ -7283,6 +7285,2127 @@ theorem proposition_18_3_local_instance {α θ ρ n δ σ g lam : ℝ} (hα0 : 0
     (dsl_cobbDouglas_second_neg hα0 hα1 (cassSteady_spec _).1) ha
 
 end DiffusionSaddleLocal
+
+end Acemoglu.TechnologyDiffusion
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Uniqueness of the local saddle path of the diffusion Ramsey system (Proposition 18.3)
+
+Acemoglu, *Introduction to Modern Economic Growth*, Proposition 18.3, MS pp. 709–710. The local
+saddle path of `diffusionSaddleStatement_local` is the only path of the country's non-autonomous
+normalised system with the given `k(T)` that stays near `(k*, c*)`, whatever its `c(T)`
+(`diffusionSaddleStatement_local_unique`). From `stableManifold_jump_planar_forced` (Ch 7: the
+converse of the stable manifold theorem for a planar saddle with exponentially vanishing forcing).
+-/
+
+namespace Acemoglu.TechnologyDiffusion
+
+open Filter Topology Set
+open Acemoglu.OptimalControl RamseyCassKoopmans AKMM.ContinuousTime
+
+section DiffusionSaddleUnique
+
+/-- `dslSmallLip F` says that `(q, x, y) ↦ F q x y` has strict derivative `0` at the origin. -/
+theorem dslSmallLip_hasStrictFDerivAt {F : ℝ → ℝ → ℝ → ℝ} (hF : dslSmallLip F) :
+    HasStrictFDerivAt (fun v : Fin 3 → ℝ => F (v 0) (v 1) (v 2))
+      (0 : (Fin 3 → ℝ) →L[ℝ] ℝ) 0 := by
+  refine HasStrictFDerivAt.of_isLittleO (Asymptotics.isLittleO_iff.2 fun c hc => ?_)
+  obtain ⟨R, hR, H⟩ := hF c hc
+  have h1 : Metric.closedBall (0 : Fin 3 → ℝ) R ×ˢ Metric.closedBall (0 : Fin 3 → ℝ) R ∈
+      𝓝 ((0 : Fin 3 → ℝ), (0 : Fin 3 → ℝ)) :=
+    prod_mem_nhds (Metric.closedBall_mem_nhds _ hR) (Metric.closedBall_mem_nhds _ hR)
+  filter_upwards [h1] with p hp
+  have ha : ∀ i, |p.1 i| ≤ R := fun i =>
+    (norm_le_pi_norm p.1 i).trans (mem_closedBall_zero_iff.1 hp.1)
+  have hb : ∀ i, |p.2 i| ≤ R := fun i =>
+    (norm_le_pi_norm p.2 i).trans (mem_closedBall_zero_iff.1 hp.2)
+  have hd : ∀ i, |p.1 i - p.2 i| ≤ ‖p.1 - p.2‖ := fun i => norm_le_pi_norm (p.1 - p.2) i
+  rw [_root_.zero_apply, sub_zero, Real.norm_eq_abs]
+  exact (H _ _ _ _ _ _ (ha 0) (ha 1) (ha 2) (hb 0) (hb 1) (hb 2)).trans
+    (mul_le_mul_of_nonneg_left (max_le (max_le (hd 0) (hd 1)) (hd 2)) hc.le)
+
+/-- Acemoglu, Proposition 18.3, MS pp. 709–710, saddle path, local part, with uniqueness among all
+nearby paths: under the hypotheses of `diffusionSaddleStatement_local` there are `T₀` and
+`η, r > 0` such that from every date `T ≥ T₀` and every `k(T)` with `|k(T) - k*| ≤ η` there is a
+path of the non-autonomous normalised system on `[T, ∞)` that converges to `(k*, c*)` and stays
+within `r` of it, and every path on `[T, ∞)` with the same `k(T)` that stays within `r` of
+`(k*, c*)`, whatever its `c(T)`, equals it. -/
+theorem diffusionSaddleStatement_local_unique {f : ℝ → ℝ} {θ ρ n δ σ g lam : ℝ} (hσ : 0 < σ)
+    (hlam : lam < g) (hθ : 0 < θ)
+    (P : CassPrimitives f (crraUtility θ) (ρ - n - (1 - θ) * g) (n + g + δ))
+    (hf2 : deriv (deriv f) (cassSteady P) < 0) {a : ℝ → ℝ}
+    (ha : ∀ t, HasDerivAt a (σ - (σ + g - lam) * a t) t) :
+    ∃ T₀ η r : ℝ, 0 < η ∧ 0 < r ∧ ∀ T, T₀ ≤ T → ∀ kT, |kT - cassSteady P| ≤ η →
+      ∃ k c : ℝ → ℝ, k T = kT ∧
+        (∀ t, T ≤ t → 0 < k t ∧ 0 < c t ∧
+          HasDerivAt k (f (k t) - c t - (n + diffusionTechGrowth σ lam (a t) + δ) * k t) t ∧
+          HasDerivAt c (c t * ((deriv f (k t) - δ - ρ) / θ - diffusionTechGrowth σ lam (a t))) t ∧
+          |k t - cassSteady P| < r ∧ |c t - cassSteadyConsumption P| < r) ∧
+        Tendsto k atTop (𝓝 (cassSteady P)) ∧ Tendsto c atTop (𝓝 (cassSteadyConsumption P)) ∧
+        ∀ k' c' : ℝ → ℝ, k' T = kT →
+          (∀ t, T ≤ t →
+            HasDerivAt k' (f (k' t) - c' t - (n + diffusionTechGrowth σ lam (a t) + δ) * k' t) t ∧
+            HasDerivAt c' (c' t * ((deriv f (k' t) - δ - ρ) / θ -
+              diffusionTechGrowth σ lam (a t))) t ∧
+            |k' t - cassSteady P| ≤ r ∧ |c' t - cassSteadyConsumption P| ≤ r) →
+          ∀ t, T ≤ t → k' t = k t ∧ c' t = c t := by
+  set β := σ + g - lam with hβdef
+  have hβ : 0 < β := by rw [hβdef]; linarith
+  set as := diffusionGapStar σ g lam
+  have has : 0 < as := diffusionGapStar_pos hσ hβ
+  set D := a 0 - as
+  set ks := cassSteady P
+  set cs := cassSteadyConsumption P
+  have hks : 0 < ks := (cassSteady_spec P).1
+  have hks' : deriv f ks = ρ - n - (1 - θ) * g + (n + g + δ) := (cassSteady_spec P).2
+  have hcs : 0 < cs := cassSteadyConsumption_pos P
+  have hcsd : cs = f ks - (n + g + δ) * ks := rfl
+  have hb : cs * deriv (deriv f) ks / θ < 0 :=
+    div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hcs hf2) hθ
+  set F : (Fin 3 → ℝ) → Fin 2 → ℝ := fun v =>
+    ![dslF1 f ks σ as D (v 0) (v 1) (v 2), dslF2 f θ ks cs σ as D (v 0) (v 1) (v 2)]
+  have hF : HasStrictFDerivAt F (0 : (Fin 3 → ℝ) →L[ℝ] (Fin 2 → ℝ)) 0 := by
+    refine hasStrictFDerivAt_pi'.2 fun i => ?_
+    fin_cases i
+    · exact (dslSmallLip_hasStrictFDerivAt
+        (dslF1_smallLip hks has P.f_diff P.f_prime_cont)).congr_fderiv (by ext; simp)
+    · exact (dslSmallLip_hasStrictFDerivAt
+        (dslF2_smallLip hks has P.f_second P.f_second_cont)).congr_fderiv (by ext; simp)
+  have hF0 : F 0 = 0 := by
+    funext i
+    fin_cases i <;> simp [F, dslF1, dslF2, dslPhi]
+  obtain ⟨r, η, hr, hrκ, hη, H⟩ := stableManifold_jump_planar_forced (β := β / 2) (by positivity)
+    !![ρ - n - (1 - θ) * g, -1; cs * deriv (deriv f) ks / θ, 0]
+    (by rw [Matrix.det_fin_two]; simpa using hb) (by simp) F hF0 hF
+    (r₀ := min ks cs / 2) (by positivity)
+  refine ⟨-(2 / β) * Real.log (η / 2), η / 2, r, by positivity, hr, fun T hT kT hkT => ?_⟩
+  set q0 := Real.exp (-(β / 2) * T)
+  have hq0 : |q0| < η := by
+    rw [abs_of_pos (Real.exp_pos _)]
+    calc q0 ≤ Real.exp (-(β / 2) * (-(2 / β) * Real.log (η / 2))) :=
+          Real.exp_le_exp.2 (by nlinarith)
+      _ = η / 2 := by
+          rw [show -(β / 2) * (-(2 / β) * Real.log (η / 2)) = Real.log (η / 2) by field_simp,
+            Real.exp_log (by positivity)]
+      _ < η := by linarith
+  obtain ⟨x, y, hx0, hsol, hxl, hyl, huniq⟩ := H q0 (kT - ks) hq0 (by linarith)
+  -- the technology growth rate as a function of the forcing state
+  have hgj : ∀ t, diffusionTechGrowth σ lam (a t) =
+      g + dslPhi σ as D (q0 * Real.exp (-(β / 2) * (t - T))) := by
+    intro t
+    have e : (q0 * Real.exp (-(β / 2) * (t - T))) ^ 2 = Real.exp (-β * t) := by
+      rw [mul_pow, ← Real.exp_nat_mul, ← Real.exp_nat_mul, ← Real.exp_add]
+      congr 1
+      push_cast
+      ring
+    have hat : a t = as + D * (q0 * Real.exp (-(β / 2) * (t - T))) ^ 2 := by
+      rw [e, diffusion_gap_closed_form hβ ha t]
+      unfold diffusionGapPath
+      rw [hβdef]
+    have k : diffusionTechGrowth σ lam (a t) - diffusionTechGrowth σ lam as =
+        σ * ((a t)⁻¹ - as⁻¹) := by
+      unfold diffusionTechGrowth; simp only [one_div]; ring
+    have hgs : diffusionTechGrowth σ lam as = g := diffusionTechGrowth_star hσ
+    rw [hat] at k ⊢
+    unfold dslPhi
+    linarith
+  -- the right sides in levels and in deviations agree
+  have e1 : ∀ t X Y : ℝ,
+      f (ks + X) - (cs + Y) - (n + diffusionTechGrowth σ lam (a t) + δ) * (ks + X) =
+      (!![ρ - n - (1 - θ) * g, -1; cs * deriv (deriv f) ks / θ, 0] : Matrix _ _ ℝ) 0 0 * X +
+        (!![ρ - n - (1 - θ) * g, -1; cs * deriv (deriv f) ks / θ, 0] : Matrix _ _ ℝ) 0 1 * Y +
+        F ![q0 * Real.exp (-(β / 2) * (t - T)), X, Y] 0 := by
+    intro t X Y
+    rw [hgj t]
+    simp only [F, dslF1, neg_mul, Fin.isValue, Matrix.of_apply, Matrix.cons_val',
+      Matrix.cons_val_zero, Matrix.cons_val_fin_one, Matrix.cons_val_one, one_mul]
+    rw [hks', hcsd]
+    ring
+  have e2 : ∀ t X Y : ℝ,
+      (cs + Y) * ((deriv f (ks + X) - δ - ρ) / θ - diffusionTechGrowth σ lam (a t)) =
+      (!![ρ - n - (1 - θ) * g, -1; cs * deriv (deriv f) ks / θ, 0] : Matrix _ _ ℝ) 1 0 * X +
+        (!![ρ - n - (1 - θ) * g, -1; cs * deriv (deriv f) ks / θ, 0] : Matrix _ _ ℝ) 1 1 * Y +
+        F ![q0 * Real.exp (-(β / 2) * (t - T)), X, Y] 1 := by
+    intro t X Y
+    rw [hgj t]
+    simp only [F, dslF2, neg_mul, Fin.isValue, Matrix.of_apply, Matrix.cons_val',
+      Matrix.cons_val_zero, Matrix.cons_val_fin_one, Matrix.cons_val_one, zero_mul,
+      add_zero, Matrix.cons_val]
+    rw [hks']
+    field_simp
+    ring
+  refine ⟨fun t => ks + x (t - T), fun t => cs + y (t - T), by simp only [sub_self, hx0]; ring,
+    fun t ht => ?_, ?_, ?_, fun k' c' hk' hkc t ht => ?_⟩
+  · obtain ⟨hxd, hyd, hxb, hyb⟩ := hsol (t - T) (by linarith)
+    have hmin1 : min ks cs ≤ ks := min_le_left _ _
+    have hmin2 : min ks cs ≤ cs := min_le_right _ _
+    have hxb' := abs_lt.1 hxb
+    have hyb' := abs_lt.1 hyb
+    refine ⟨by linarith, by linarith, ?_, ?_, by simpa using hxb, by simpa using hyb⟩
+    · exact ((hxd.comp_sub_const t T).const_add ks).congr_deriv (e1 t _ _).symm
+    · exact ((hyd.comp_sub_const t T).const_add cs).congr_deriv (e2 t _ _).symm
+  · have := (hxl.comp (tendsto_atTop_add_const_right atTop (-T) tendsto_id)).const_add ks
+    simpa [sub_eq_add_neg] using this
+  · have := (hyl.comp (tendsto_atTop_add_const_right atTop (-T) tendsto_id)).const_add cs
+    simpa [sub_eq_add_neg] using this
+  · have h := huniq (fun s => k' (s + T) - ks) (fun s => c' (s + T) - cs)
+      (by simp only [zero_add, hk']) (fun s hs => by
+        obtain ⟨h1, h2, h3, h4⟩ := hkc (s + T) (by linarith)
+        have e3 := e1 (s + T) (k' (s + T) - ks) (c' (s + T) - cs)
+        have e4 := e2 (s + T) (k' (s + T) - ks) (c' (s + T) - cs)
+        rw [add_sub_cancel, add_sub_cancel, add_sub_cancel_right] at e3 e4
+        exact ⟨((h1.comp_add_const s T).sub_const ks).congr_deriv e3,
+          ((h2.comp_add_const s T).sub_const cs).congr_deriv e4, h3, h4⟩)
+      (t - T) (by linarith)
+    simp only [sub_add_cancel] at h
+    exact ⟨by linarith [h.1], by linarith [h.2]⟩
+
+end DiffusionSaddleUnique
+
+end Acemoglu.TechnologyDiffusion
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Tools for the global saddle path of the diffusion Ramsey system
+
+Elementary lemmas used by `DiffusionSaddleGlobal` (Acemoglu, Proposition 18.3, MS pp. 709–710):
+
+* `gsp_first_zero`, `gsp_last_zero`, `gsp_deriv_nonneg_right`, `gsp_deriv_nonpos_left`,
+  `gsp_barrier`: scalar crossing arguments;
+* `gsp_persist`: a two-variable persistence (invariance) lemma for a quasi-monotone pair;
+* `gsp_exists_global`: a non-autonomous field on `ℝ × ℝ`, globally Lipschitz in the state and
+  continuous in time, has a solution defined on all of `ℝ`;
+* `gsp_dep`, `gsp_dep_continuous`: Lipschitz dependence on the initial state;
+* `gsp_omega_invariant`: the set of cluster points at `+∞` of a bounded solution of an
+  asymptotically autonomous system is invariant under the limiting autonomous system;
+* `gsp_no_interior_max`: a second-order condition at an interior extremum;
+* `gsp_average`: a perturbation `μ(t) → 0` differs from a `C¹` function with vanishing derivative
+  by the derivative of a function tending to `0` (moving averages).
+-/
+
+namespace Acemoglu.TechnologyDiffusion
+
+open Set Filter Topology
+open Acemoglu.DifferentialEquations
+open scoped NNReal
+
+section SaddleODETools
+
+/-- First zero of a continuous function that starts positive. -/
+theorem gsp_first_zero {w : ℝ → ℝ} {s t : ℝ} (hst : s ≤ t) (hw : Continuous w)
+    (h0 : 0 < w s) (h1 : w t ≤ 0) :
+    ∃ u, s < u ∧ u ≤ t ∧ w u = 0 ∧ ∀ v, s ≤ v → v < u → 0 < w v := by
+  set S := Icc s t ∩ {v | w v ≤ 0}
+  have hS : IsCompact S := isCompact_Icc.inter_right (isClosed_le hw continuous_const)
+  obtain ⟨u, ⟨⟨hsu, hut⟩, hu⟩, hmin⟩ := hS.exists_isLeast ⟨t, ⟨hst, le_rfl⟩, h1⟩
+  have hsu' : s < u := lt_of_le_of_ne hsu fun h => by
+    subst h; exact absurd h0 (not_lt.2 hu)
+  have hpos : ∀ v, s ≤ v → v < u → 0 < w v := fun v hv hvu => by
+    by_contra hn
+    exact absurd (hmin ⟨⟨hv, hvu.le.trans hut⟩, not_lt.1 hn⟩) (not_le.2 hvu)
+  refine ⟨u, hsu', hut, le_antisymm hu ?_, hpos⟩
+  refine ge_of_tendsto (hw.continuousWithinAt (s := Iio u) (x := u)) ?_
+  filter_upwards [Ioo_mem_nhdsLT hsu'] with v hv using (hpos v hv.1.le hv.2).le
+
+/-- Last zero of a continuous function that ends positive. -/
+theorem gsp_last_zero {w : ℝ → ℝ} {s t : ℝ} (hst : s ≤ t) (hw : Continuous w)
+    (h0 : w s ≤ 0) (h1 : 0 < w t) :
+    ∃ u, s ≤ u ∧ u < t ∧ w u = 0 ∧ ∀ v, u < v → v ≤ t → 0 < w v := by
+  obtain ⟨u, h1', h2, h3, h4⟩ := gsp_first_zero (w := fun x => w (-x)) (s := -t) (t := -s)
+    (by linarith) (by fun_prop) (by simpa using h1) (by simpa using h0)
+  refine ⟨-u, by linarith, by linarith, h3, fun v hv hvt => ?_⟩
+  simpa using h4 (-v) (by linarith) (by linarith)
+
+theorem gsp_deriv_nonneg_right {w : ℝ → ℝ} {w' s t : ℝ} (hst : s < t) (hd : HasDerivAt w w' s)
+    (h0 : w s = 0) (h : ∀ v, s < v → v ≤ t → 0 < w v) : 0 ≤ w' := by
+  have h2 := (hasDerivAt_iff_tendsto_slope.1 hd).mono_left (nhdsGT_le_nhdsNE s)
+  refine ge_of_tendsto h2 ?_
+  filter_upwards [Ioo_mem_nhdsGT hst] with v hv
+  rw [slope_def_field, h0, sub_zero]
+  exact div_nonneg (h v hv.1 hv.2.le).le (by linarith [hv.1])
+
+theorem gsp_deriv_nonpos_left {w : ℝ → ℝ} {w' s t : ℝ} (hst : s < t) (hd : HasDerivAt w w' t)
+    (h0 : w t = 0) (h : ∀ v, s ≤ v → v < t → 0 < w v) : w' ≤ 0 := by
+  have h2 := (hasDerivAt_iff_tendsto_slope.1 hd).mono_left (nhdsLT_le_nhdsNE t)
+  refine le_of_tendsto h2 ?_
+  filter_upwards [Ioo_mem_nhdsLT hst] with v hv
+  rw [slope_def_field, h0, sub_zero]
+  exact div_nonpos_of_nonneg_of_nonpos (h v hv.1.le hv.2).le (by linarith [hv.2])
+
+/-- Barrier: a function that starts positive and has a positive derivative at each of its zeros
+stays positive. -/
+theorem gsp_barrier {w w' : ℝ → ℝ} {s t : ℝ} (hd : ∀ u, HasDerivAt w (w' u) u) (h0 : 0 < w s)
+    (h : ∀ u, s ≤ u → u ≤ t → w u = 0 → 0 < w' u) (hst : s ≤ t) : 0 < w t := by
+  by_contra hn
+  obtain ⟨u, h1, h2, h3, h4⟩ := gsp_first_zero hst
+    (continuous_iff_continuousAt.2 fun u => (hd u).continuousAt) h0 (not_lt.1 hn)
+  exact absurd (h u h1.le h2 h3) (not_lt.2 (gsp_deriv_nonpos_left h1 (hd u) h3 h4))
+
+/-- Growth from a derivative bound on an interval. -/
+theorem gsp_growth_on {w w' : ℝ → ℝ} {s t C : ℝ}
+    (hd : ∀ u, s ≤ u → u ≤ t → HasDerivAt w (w' u) u) (hst : s ≤ t)
+    (h : ∀ u, s ≤ u → u ≤ t → C ≤ w' u) : w s + C * (t - s) ≤ w t := by
+  have := (convex_Icc s t).mul_sub_le_image_sub_of_le_deriv (f := w) (C := C)
+    (fun u hu => (hd u hu.1 hu.2).continuousAt.continuousWithinAt)
+    (fun u hu => by
+      rw [interior_Icc] at hu
+      exact (hd u hu.1.le hu.2.le).differentiableAt.differentiableWithinAt)
+    (fun u hu => by
+      rw [interior_Icc] at hu
+      rw [(hd u hu.1.le hu.2.le).deriv]; exact h u hu.1.le hu.2.le)
+    s ⟨le_rfl, hst⟩ t ⟨hst, le_rfl⟩ hst
+  linarith
+
+theorem gsp_growth {w w' : ℝ → ℝ} {s t C : ℝ} (hd : ∀ u, HasDerivAt w (w' u) u) (hst : s ≤ t)
+    (h : ∀ u, s ≤ u → u ≤ t → C ≤ w' u) : w s + C * (t - s) ≤ w t :=
+  gsp_growth_on (fun u _ _ => hd u) hst h
+
+theorem gsp_growth_le {w w' : ℝ → ℝ} {s t C : ℝ} (hd : ∀ u, HasDerivAt w (w' u) u) (hst : s ≤ t)
+    (h : ∀ u, s ≤ u → u ≤ t → w' u ≤ C) : w t ≤ w s + C * (t - s) := by
+  have := gsp_growth (w := fun u => -w u) (C := -C) (fun u => (hd u).neg) hst
+    fun u h1 h2 => neg_le_neg (h u h1 h2)
+  linarith
+
+/-- Persistence: if `ż ≥ 0` whenever `w ≥ 0`, and `ẇ ≥ −Mw` whenever `w, z ≥ 0`, then from
+`w(s) > 0`, `z(s) ≥ 0` onwards `w` stays positive and `z` does not fall below `z(s)`. -/
+theorem gsp_persist {w w' z z' : ℝ → ℝ} {s M : ℝ}
+    (hw : ∀ u, s ≤ u → HasDerivAt w (w' u) u)
+    (hz : ∀ u, s ≤ u → HasDerivAt z (z' u) u) (h1 : ∀ u, s ≤ u → 0 ≤ w u → 0 ≤ z' u)
+    (h2 : ∀ u, s ≤ u → 0 ≤ w u → 0 ≤ z u → -M * w u ≤ w' u) (hs : 0 < w s) (hzs : 0 ≤ z s)
+    {t : ℝ} (ht : s ≤ t) : 0 < w t ∧ z s ≤ z t := by
+  have hzmono : ∀ t, s ≤ t → (∀ u, s ≤ u → u ≤ t → 0 ≤ w u) → z s ≤ z t := fun t ht h => by
+    have := gsp_growth_on (C := 0) (fun u hu _ => hz u hu) ht fun u hu hut => h1 u hu (h u hu hut)
+    linarith
+  have hpos : ∀ t, s ≤ t → 0 < w t := by
+    intro t ht
+    by_contra hn
+    have hcont : Continuous fun u => w (max s u) := continuous_iff_continuousAt.2 fun u =>
+      ContinuousAt.comp (f := fun u => max s u) (hw _ (le_max_left _ _)).continuousAt
+        (by fun_prop)
+    obtain ⟨u, hsu, hut, hu0, hup'⟩ := gsp_first_zero ht hcont (by simpa using hs)
+      (by rw [max_eq_right ht]; exact not_lt.1 hn)
+    rw [max_eq_right hsu.le] at hu0
+    have hup : ∀ v, s ≤ v → v < u → 0 < w v := fun v hv hvu => by
+      have := hup' v hv hvu
+      rwa [max_eq_right hv] at this
+    have hnn : ∀ v, s ≤ v → v ≤ u → 0 ≤ w v := fun v hv hvu => by
+      rcases hvu.lt_or_eq with h | h
+      · exact (hup v hv h).le
+      · rw [h, hu0]
+    have hE : ∀ v, s ≤ v → HasDerivAt (fun v => w v * Real.exp (M * v))
+        (w' v * Real.exp (M * v) + w v * (Real.exp (M * v) * M)) v := fun v hv => by
+      have := ((hasDerivAt_id v).const_mul M).exp
+      simp only [id, mul_one] at this
+      exact (hw v hv).mul this
+    have := gsp_growth_on (C := 0) (fun v hv _ => hE v hv) hsu.le fun v hv hvu => by
+      have h3 := h2 v hv (hnn v hv hvu)
+        (hzs.trans (hzmono v hv fun x hx hxv => hnn x hx (hxv.trans hvu)))
+      have : 0 ≤ (w' v + M * w v) * Real.exp (M * v) :=
+        mul_nonneg (by linarith) (Real.exp_pos _).le
+      linarith
+    rw [hu0] at this
+    have := mul_pos hs (Real.exp_pos (M * s))
+    linarith
+  exact ⟨hpos t ht, hzmono t ht fun u hu _ => (hpos u hu).le⟩
+
+/-- A field on `ℝ × ℝ` that is continuous in time and globally Lipschitz in the state (uniformly
+in time) has a solution on all of `ℝ` through every initial state. -/
+theorem gsp_exists_global (g : ℝ × ℝ → ℝ → ℝ × ℝ) {K : ℝ≥0} (hc : ∀ x, Continuous (g x))
+    (hl : ∀ t, LipschitzWith K fun x => g x t) (x₀ : ℝ × ℝ) :
+    ∃ X : ℝ → ℝ × ℝ, X 0 = x₀ ∧ ∀ t, HasDerivAt X (g (X t) t) t := by
+  have hret : ∀ R : ℝ, 0 ≤ R → ∃ ρ : ℝ × ℝ → ℝ × ℝ, LipschitzWith 1 ρ ∧
+      (∀ x, ρ x ∈ Metric.closedBall x₀ R) ∧ ∀ x ∈ Metric.closedBall x₀ R, ρ x = x := by
+    intro R hR
+    obtain ⟨p, hp1, hp2, hp3⟩ := existUniq_retract_real x₀.1 R hR
+    obtain ⟨q, hq1, hq2, hq3⟩ := existUniq_retract_real x₀.2 R hR
+    refine ⟨fun x => (p x.1, q x.2), ?_, fun x => ?_, fun x hx => ?_⟩
+    · have := (hp1.comp LipschitzWith.prod_fst).prodMk (hq1.comp LipschitzWith.prod_snd)
+      simpa using this
+    · rw [← closedBall_prod_same]; exact ⟨hp2 _, hq2 _⟩
+    · rw [← closedBall_prod_same] at hx
+      simp only [hp3 _ hx.1, hq3 _ hx.2]
+  have hN : ∀ N : ℕ, (0 : ℝ) ∈ Icc (-(N : ℝ)) N := fun N => by constructor <;> simp
+  have hex : ∀ N : ℕ, ∃ x : ℝ → ℝ × ℝ, IsIVPSolutionOn g univ x₀ 0 (Icc (-(N : ℝ)) N) x :=
+    fun N => existUniq_exists_global g x₀ (hN N) (fun x => (hc x).continuousOn)
+      (fun t _ => hl t) hret
+  choose x hx using hex
+  have heq : ∀ M N : ℕ, M ≤ N → EqOn (x M) (x N) (Icc (-(M : ℝ)) M) := fun M N h => by
+    have h' : (M : ℝ) ≤ N := Nat.cast_le.2 h
+    refine existUniq_eqOn (X := univ) (hN M) (fun t _ => (hl t).lipschitzOnWith) (hx M)
+      ⟨(hx N).1, fun t ht => ⟨(((hx N).2 t ⟨?_, ?_⟩).1).mono (Icc_subset_Icc ?_ h'), trivial⟩⟩
+    · linarith [ht.1]
+    · linarith [ht.2]
+    · linarith
+  have hval : ∀ (N : ℕ) (t : ℝ), |t| ≤ N → x ⌈|t|⌉₊ t = x N t := fun N t ht =>
+    heq _ N (Nat.ceil_le.2 ht) (abs_le.1 (Nat.le_ceil _))
+  refine ⟨fun t => x ⌈|t|⌉₊ t, by simpa using (hx 0).1, fun t => ?_⟩
+  obtain ⟨N, hNt⟩ := exists_nat_gt |t|
+  have hev : (fun s => x ⌈|s|⌉₊ s) =ᶠ[𝓝 t] x N := by
+    filter_upwards [(continuous_abs.tendsto t).eventually (gt_mem_nhds hNt)] with s hs
+      using hval N s hs.le
+  have hd := ((hx N).2 t (abs_le.1 hNt.le)).1.hasDerivAt
+    (Icc_mem_nhds (abs_lt.1 hNt).1 (abs_lt.1 hNt).2)
+  have hvt := hval N t hNt.le
+  beta_reduce
+  rw [hvt]
+  exact hd.congr_of_eventuallyEq hev
+
+/-- Lipschitz dependence on the initial state. -/
+theorem gsp_dep {g : ℝ × ℝ → ℝ → ℝ × ℝ} {K : ℝ≥0} (hl : ∀ t, LipschitzWith K fun x => g x t)
+    {X Y : ℝ → ℝ × ℝ} (hX : ∀ t, HasDerivAt X (g (X t) t) t)
+    (hY : ∀ t, HasDerivAt Y (g (Y t) t) t) {t : ℝ} (ht : 0 ≤ t) :
+    dist (X t) (Y t) ≤ dist (X 0) (Y 0) * Real.exp (K * t) := by
+  have := dist_le_of_trajectories_ODE (v := fun t x => g x t) hl
+    (fun s _ => (hX s).continuousAt.continuousWithinAt) (fun s _ => (hX s).hasDerivWithinAt)
+    (fun s _ => (hY s).continuousAt.continuousWithinAt) (fun s _ => (hY s).hasDerivWithinAt)
+    (a := 0) (b := t) le_rfl t ⟨ht, le_rfl⟩
+  simpa using this
+
+/-- Continuity in the initial state at a fixed date. -/
+theorem gsp_dep_continuous {g : ℝ × ℝ → ℝ → ℝ × ℝ} {K : ℝ≥0}
+    (hl : ∀ t, LipschitzWith K fun x => g x t) {S : ℝ → ℝ → ℝ × ℝ} {x₀ : ℝ → ℝ × ℝ}
+    (hx₀ : Continuous x₀) (hS0 : ∀ q, S q 0 = x₀ q)
+    (hS : ∀ q t, HasDerivAt (S q) (g (S q t) t) t) {t : ℝ} (ht : 0 ≤ t) :
+    Continuous fun q => S q t := by
+  rw [continuous_iff_continuousAt]
+  intro q
+  refine tendsto_iff_dist_tendsto_zero.2 ?_
+  have h1 : Tendsto (fun p => dist (x₀ p) (x₀ q) * Real.exp (K * t)) (𝓝 q) (𝓝 0) := by
+    have := (tendsto_iff_dist_tendsto_zero.1 (hx₀.tendsto q)).mul_const (Real.exp (K * t))
+    simpa using this
+  refine squeeze_zero (fun _ => dist_nonneg) (fun p => ?_) h1
+  rw [← hS0 p, ← hS0 q]
+  exact gsp_dep hl (hS p) (hS q) ht
+
+/-- Invariance of the set of cluster points at `+∞`: if `Ẋ = g(X, t)` stays in a compact set `S`
+on which `g(·, t) → G` uniformly, `G` globally Lipschitz, then through every cluster point `p` of
+`X` at `+∞` there is a solution `Y` of `Ẏ = G(Y)` with `Y(1) = p`, all of whose values on `[0, 2]`
+are cluster points of `X`. -/
+theorem gsp_omega_invariant {g : ℝ × ℝ → ℝ → ℝ × ℝ} {G : ℝ × ℝ → ℝ × ℝ} {K : ℝ≥0}
+    (hG : LipschitzWith K G) {S : Set (ℝ × ℝ)} (hS : IsCompact S) {X : ℝ → ℝ × ℝ}
+    (hX : ∀ t, HasDerivAt X (g (X t) t) t) (hXS : ∀ t, 0 ≤ t → X t ∈ S)
+    (hg : ∀ ε, 0 < ε → ∃ T, ∀ t, T ≤ t → ∀ x ∈ S, dist (g x t) (G x) ≤ ε) {p : ℝ × ℝ}
+    (hp : MapClusterPt p atTop X) :
+    ∃ Y : ℝ → ℝ × ℝ, Y 1 = p ∧ (∀ t, HasDerivAt Y (G (Y t)) t) ∧
+      ∀ t, 0 ≤ t → t ≤ 2 → MapClusterPt (Y t) atTop X := by
+  -- times `u n → ∞` with `X (u n) → p`
+  have hfreq : ∀ n : ℕ, ∃ u : ℝ, (n : ℝ) + 1 ≤ u ∧ dist (X u) p < 1 / ((n : ℝ) + 1) := fun n => by
+    have h1 := mapClusterPt_iff_frequently.1 hp _
+      (Metric.ball_mem_nhds p (show (0 : ℝ) < 1 / ((n : ℝ) + 1) by positivity))
+    obtain ⟨u, hu1, hu2⟩ := (h1.and_eventually (eventually_ge_atTop ((n : ℝ) + 1))).exists
+    exact ⟨u, hu2, hu1⟩
+  choose u hu1 hu2 using hfreq
+  have hup : Tendsto (fun n => X (u n)) atTop (𝓝 p) :=
+    tendsto_iff_dist_tendsto_zero.2 (squeeze_zero (fun _ => dist_nonneg) (fun n => (hu2 n).le)
+      tendsto_one_div_add_atTop_nhds_zero_nat)
+  obtain ⟨p0, -, φ, hφ, hlim⟩ := hS.tendsto_subseq (x := fun n => X (u n - 1))
+    fun n => hXS _ (by linarith [hu1 n, (Nat.cast_nonneg n : (0 : ℝ) ≤ n)])
+  obtain ⟨Y, hY0, hY⟩ := gsp_exists_global (fun x _ => G x) (fun x => continuous_const)
+    (fun _ => hG) p0
+  have hub : Tendsto (fun n => u (φ n) - 1) atTop atTop := by
+    refine tendsto_atTop_mono (fun n => ?_) (tendsto_natCast_atTop_atTop.comp hφ.tendsto_atTop)
+    simp only [Function.comp]
+    linarith [hu1 (φ n)]
+  -- convergence of the translates
+  have hconv : ∀ t, 0 ≤ t → t ≤ 2 → Tendsto (fun n => X (u (φ n) - 1 + t)) atTop (𝓝 (Y t)) := by
+    intro t ht0 ht2
+    rw [tendsto_iff_dist_tendsto_zero]
+    have hbound : ∀ ε, 0 < ε → ∀ᶠ n in atTop, dist (X (u (φ n) - 1 + t)) (Y t) ≤
+        gronwallBound (dist (X (u (φ n) - 1)) p0) K ε t := by
+      intro ε hε
+      obtain ⟨T, hT⟩ := hg ε hε
+      filter_upwards [hub.eventually (eventually_ge_atTop (max T 0))] with n hn
+      have hn1 := (le_max_left _ _).trans hn
+      have hn2 := (le_max_right _ _).trans hn
+      have hZ : ∀ s, HasDerivAt (fun s => X (u (φ n) - 1 + s))
+          (g (X (u (φ n) - 1 + s)) (u (φ n) - 1 + s)) s := fun s =>
+        (hX _).comp_const_add (u (φ n) - 1) s
+      have := dist_le_of_approx_trajectories_ODE (v := fun _ x => G x) (K := K) (a := 0) (b := t)
+        (εf := ε) (εg := 0) (δ := dist (X (u (φ n) - 1)) p0) (fun _ => hG)
+        (fun s _ => (hZ s).continuousAt.continuousWithinAt)
+        (fun s _ => (hZ s).hasDerivWithinAt)
+        (fun s hs => hT _ (by linarith [hs.1]) _ (hXS _ (by linarith [hs.1])))
+        (fun s _ => (hY s).continuousAt.continuousWithinAt) (fun s _ => (hY s).hasDerivWithinAt)
+        (fun s _ => by simp) (by simp [hY0]) t ⟨ht0, le_rfl⟩
+      simpa using this
+    have hd : Tendsto (fun n => dist (X (u (φ n) - 1)) p0) atTop (𝓝 0) :=
+      tendsto_iff_dist_tendsto_zero.1 hlim
+    rw [Metric.tendsto_atTop]
+    intro η hη
+    -- the Grönwall bound is `δ e^{Kt} + ε C`
+    have hC : ∀ δ ε : ℝ, gronwallBound δ K ε t =
+        δ * Real.exp (K * t) + ε * gronwallBound 0 K 1 t := by
+      intro δ ε
+      by_cases hK : (K : ℝ) = 0
+      · simp [hK, gronwallBound_K0]
+      · rw [gronwallBound_of_K_ne_0 hK, gronwallBound_of_K_ne_0 hK]; ring
+    have hC0 : 0 ≤ gronwallBound 0 K 1 t := by
+      have := gronwallBound_mono (δ := 0) (ε := 1) (K := K) le_rfl zero_le_one K.2 ht0
+      simpa [gronwallBound_x0] using this
+    set C := gronwallBound 0 K 1 t
+    have h1 := hbound (η / (2 * (C + 1))) (by positivity)
+    have h2 : ∀ᶠ n in atTop, dist (X (u (φ n) - 1)) p0 * Real.exp (K * t) < η / 2 := by
+      have := hd.mul_const (Real.exp (K * t))
+      rw [zero_mul] at this
+      exact this.eventually (gt_mem_nhds (by positivity))
+    obtain ⟨N, hN⟩ := eventually_atTop.1 (h1.and h2)
+    refine ⟨N, fun n hn => ?_⟩
+    obtain ⟨h3, h4⟩ := hN n hn
+    rw [hC] at h3
+    have h5 : η / (2 * (C + 1)) * C ≤ η / 2 := by
+      rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by positivity)]
+      nlinarith
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg dist_nonneg]
+    linarith
+  refine ⟨Y, ?_, hY, fun t h0 h2 => ?_⟩
+  · refine tendsto_nhds_unique (hconv 1 zero_le_one one_le_two) ?_
+    simpa [Function.comp_def] using hup.comp hφ.tendsto_atTop
+  · refine MapClusterPt.of_comp (φ := fun n => u (φ n) - 1 + t)
+      (tendsto_atTop_add_const_right _ t hub) ?_
+    exact (hconv t h0 h2).mapClusterPt
+
+/-- At an interior local maximum `y'` vanishes and `y''` is not positive. -/
+theorem gsp_no_interior_max {y y' : ℝ → ℝ} {t y'' : ℝ} (hy : ∀ s, HasDerivAt y (y' s) s)
+    (hy' : HasDerivAt y' y'' t) (hmax : IsLocalMax y t) : y' t = 0 ∧ y'' ≤ 0 := by
+  have h0 : y' t = 0 := hmax.hasDerivAt_eq_zero (hy t)
+  refine ⟨h0, ?_⟩
+  by_contra hn
+  have hde : deriv y = y' := funext fun s => (hy s).deriv
+  have hmin := isLocalMin_of_deriv_deriv_pos (f := y) (x₀ := t)
+    (by rw [hde, hy'.deriv]; exact not_le.1 hn) (by rw [hde, h0]) (hy t).continuousAt
+  have hc : y =ᶠ[𝓝 t] fun _ => y t := by
+    filter_upwards [hmin, hmax] with s h1 h2 using le_antisymm h2 h1
+  have h2 := hc.deriv.deriv_eq
+  rw [hde, hy'.deriv] at h2
+  simp only [deriv_const'] at h2
+  exact hn h2.le
+
+/-- Moving averages: a continuous `μ` with `|μ| ≤ B` on `ℝ` and `μ(t) → 0` can be written as
+`μ = ν − ḣ` with `h, ν → 0`, `|h|, |ν| ≤ B`, and `ν` differentiable with bounded derivative
+tending to `0`. (`ν(t) = ∫_t^{t+1} μ`.) -/
+theorem gsp_average {μ : ℝ → ℝ} {B : ℝ} (hμ : Continuous μ) (hB : ∀ t, |μ t| ≤ B)
+    (hlim : Tendsto μ atTop (𝓝 0)) :
+    ∃ h ν ν' : ℝ → ℝ, (∀ t, HasDerivAt h (ν t - μ t) t) ∧ (∀ t, HasDerivAt ν (ν' t) t) ∧
+      (∀ t, |h t| ≤ B) ∧ (∀ t, |ν t| ≤ B) ∧ (∀ t, |ν' t| ≤ 2 * B) ∧
+      Tendsto h atTop (𝓝 0) ∧ Tendsto ν atTop (𝓝 0) ∧ Tendsto ν' atTop (𝓝 0) := by
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
+  set M : ℝ → ℝ := fun t => ∫ s in (0 : ℝ)..t, μ s
+  have hM : ∀ t, HasDerivAt M (μ t) t := fun t => hμ.integral_hasStrictDerivAt 0 t |>.hasDerivAt
+  have hMc : Continuous M := continuous_iff_continuousAt.2 fun t => (hM t).continuousAt
+  set J : ℝ → ℝ := fun t => ∫ s in (0 : ℝ)..t, M s
+  have hJ : ∀ t, HasDerivAt J (M t) t := fun t => hMc.integral_hasStrictDerivAt 0 t |>.hasDerivAt
+  have hJ1 : ∀ t, HasDerivAt (fun s => J (s + 1)) (M (t + 1)) t := fun t =>
+    (hJ (t + 1)).comp_add_const t 1
+  have hM1 : ∀ t, HasDerivAt (fun s => M (s + 1)) (μ (t + 1)) t := fun t =>
+    (hM (t + 1)).comp_add_const t 1
+  -- increments of `M` over at most one unit
+  have hMd : ∀ (C t v : ℝ), 0 ≤ C → (∀ s, t ≤ s → |μ s| ≤ C) → t ≤ v → v ≤ t + 1 →
+      |M v - M t| ≤ C := fun C t v hC0 hC h1 h2 => by
+    have a1 := gsp_growth (C := -C) hM h1 fun s hs _ => (abs_le.1 (hC s hs)).1
+    have a2 := gsp_growth_le (C := C) hM h1 fun s hs _ => (abs_le.1 (hC s hs)).2
+    rw [abs_le]
+    constructor <;> nlinarith
+  have hJd : ∀ (C t : ℝ), 0 ≤ C → (∀ s, t ≤ s → |μ s| ≤ C) →
+      |J (t + 1) - J t - M t| ≤ C := fun C t hC0 hC => by
+    have a1 := gsp_growth (C := M t - C) hJ (by linarith : t ≤ t + 1) fun s h1 h2 => by
+      linarith [(abs_le.1 (hMd C t s hC0 hC h1 h2)).1]
+    have a2 := gsp_growth_le (C := M t + C) hJ (by linarith : t ≤ t + 1) fun s h1 h2 => by
+      linarith [(abs_le.1 (hMd C t s hC0 hC h1 h2)).2]
+    rw [abs_le]
+    constructor <;> linarith
+  have hev : ∀ ε, 0 < ε → ∃ T, ∀ t, T ≤ t → ∀ s, t ≤ s → |μ s| ≤ ε := fun ε hε => by
+    obtain ⟨T, hT⟩ := eventually_atTop.1 (hlim.eventually (Metric.ball_mem_nhds 0 hε))
+    refine ⟨T, fun t ht s hs => ?_⟩
+    have := hT s (ht.trans hs)
+    rw [Real.dist_eq, sub_zero] at this
+    exact this.le
+  have hto : ∀ F : ℝ → ℝ, (∀ (C t : ℝ), 0 ≤ C → (∀ s, t ≤ s → |μ s| ≤ C) → |F t| ≤ C) →
+      Tendsto F atTop (𝓝 0) := fun F hF => by
+    rw [Metric.tendsto_atTop]
+    intro ε hε
+    obtain ⟨T, hT⟩ := hev (ε / 2) (by linarith)
+    refine ⟨T, fun t ht => ?_⟩
+    rw [Real.dist_eq, sub_zero]
+    linarith [hF (ε / 2) t (by linarith) (hT t ht)]
+  refine ⟨fun t => J (t + 1) - J t - M t, fun t => M (t + 1) - M t, fun t => μ (t + 1) - μ t,
+    fun t => ((hJ1 t).sub (hJ t)).sub (hM t), fun t => (hM1 t).sub (hM t),
+    fun t => hJd B t hB0 fun s _ => hB s,
+    fun t => hMd B t _ hB0 (fun s _ => hB s) (by linarith) le_rfl, fun t => ?_, hto _ hJd,
+    hto _ fun C t h0 hC => hMd C t _ h0 hC (by linarith) le_rfl, ?_⟩
+  · have h1 := abs_le.1 (hB (t + 1))
+    have h2 := abs_le.1 (hB t)
+    rw [abs_le]
+    constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
+  · have := (hlim.comp (tendsto_atTop_add_const_right atTop (1 : ℝ) tendsto_id)).sub hlim
+    simpa using this
+
+end SaddleODETools
+
+end Acemoglu.TechnologyDiffusion
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Global saddle path of the diffusion Ramsey system: truncation, barriers, persistence
+
+Acemoglu, *Introduction to Modern Economic Growth*, Proposition 18.3, MS pp. 709–710.
+
+With `μ(t) = gⱼ(t) − g → 0`, `m = n + g + δ`, `r = ρ + δ + θg` and `q = ln c` the normalised
+system is `k̇ = f(k) − e^q − (m + μ(t))k`, `q̇ = (f'(k) − r)/θ − μ(t)`. This module contains
+
+* `gspField`: the system with `k` clamped to `[a, b]` inside `f, f'` and `q` capped at `Q` inside
+  the exponential, and `gspField_lipschitz` (globally Lipschitz);
+* `gsp_low_curve`, `gsp_up_curve`: two moving barriers `κ(t) = x₀e^{h(t)}` with
+  `γ = f(κ) − (m + μ)κ − κ̇`, one near `k = 0` (consumption `γ` grows more slowly than the Euler
+  equation requires) and one slightly above `k*` (faster);
+* `gsp_low_persist`, `gsp_up_persist`: below the low barrier with `c > γ`, or above the upper
+  barrier with `c < γ`, a path stays there for ever; `gsp_low_cross`: a path that crosses the low
+  barrier does so with `c > γ`;
+* `gsp_over`: too low consumption leads above the upper barrier; `gsp_under`: too high consumption
+  leads below the low one.
+-/
+
+namespace Acemoglu.TechnologyDiffusion
+
+open Set Filter Topology
+open RamseyCassKoopmans
+open scoped NNReal
+
+section DiffusionSaddleBarriers
+
+/-- Clamp of `k` to `[a, b]`. -/
+noncomputable def gspClamp (a b k : ℝ) : ℝ := max a (min b k)
+
+/-- The normalised diffusion Ramsey system in `(k, ln c)`, truncated: `k` is clamped to `[a, b]`
+inside `f, f'`, and `ln c` is capped at `Q` inside the exponential. -/
+noncomputable def gspField (f : ℝ → ℝ) (θ m r a b Q : ℝ) (μ : ℝ → ℝ) (x : ℝ × ℝ) (t : ℝ) :
+    ℝ × ℝ :=
+  (f (gspClamp a b x.1) - Real.exp (min x.2 Q) - (m + μ t) * x.1,
+    (deriv f (gspClamp a b x.1) - r) / θ - μ t)
+
+theorem gspClamp_ge (a b k : ℝ) : a ≤ gspClamp a b k := le_max_left _ _
+
+theorem gspClamp_le {a b : ℝ} (hab : a ≤ b) (k : ℝ) : gspClamp a b k ≤ b :=
+  max_le hab (min_le_left _ _)
+
+theorem gspClamp_of_mem {a b k : ℝ} (h1 : a ≤ k) (h2 : k ≤ b) : gspClamp a b k = k := by
+  unfold gspClamp; rw [min_eq_right h2, max_eq_right h1]
+
+theorem gspClamp_abs_sub_le (a b x y : ℝ) : |gspClamp a b x - gspClamp a b y| ≤ |x - y| := by
+  have := ((LipschitzWith.id.const_min b).const_max a).dist_le_mul x y
+  simpa [Real.dist_eq, gspClamp] using this
+
+theorem gsp_lip_of_deriv {φ φ' : ℝ → ℝ} {s : Set ℝ} (hs : Convex ℝ s) {L : ℝ}
+    (hd : ∀ x ∈ s, HasDerivAt φ (φ' x) x) (hL : ∀ x ∈ s, |φ' x| ≤ L) {x y : ℝ} (hx : x ∈ s)
+    (hy : y ∈ s) : |φ x - φ y| ≤ L * |x - y| :=
+  hs.norm_image_sub_le_of_norm_hasDerivWithin_le (fun z hz => (hd z hz).hasDerivWithinAt) hL hy hx
+
+/-- The truncated field is Lipschitz in the state, uniformly in time. -/
+theorem gspField_lipschitz {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m)
+    {θ r a b Q B : ℝ} (hθ : 0 < θ) (ha : 0 < a) (hab : a ≤ b) {μ : ℝ → ℝ}
+    (hB : ∀ t, |μ t| ≤ B) :
+    ∃ K : ℝ≥0, ∀ t, LipschitzWith K fun x => gspField f θ m r a b Q μ x t := by
+  have hsub : Icc a b ⊆ Ioi 0 := fun x hx => ha.trans_le hx.1
+  obtain ⟨L1, hL1⟩ := isCompact_Icc.exists_bound_of_continuousOn (P.f_prime_cont.mono hsub)
+  obtain ⟨L2, hL2⟩ := isCompact_Icc.exists_bound_of_continuousOn (P.f_second_cont.mono hsub)
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
+  have hL10 : 0 ≤ L1 := (norm_nonneg _).trans (hL1 a ⟨le_rfl, hab⟩)
+  have hL20 : 0 ≤ L2 := (norm_nonneg _).trans (hL2 a ⟨le_rfl, hab⟩)
+  have hcl : ∀ x, gspClamp a b x ∈ Icc a b := fun x => ⟨gspClamp_ge _ _ _, gspClamp_le hab _⟩
+  have h1 : ∀ x y, |f (gspClamp a b x) - f (gspClamp a b y)| ≤ L1 * |x - y| := fun x y =>
+    (gsp_lip_of_deriv (convex_Icc a b) (fun z hz => (P.f_diff z (hsub hz)).hasDerivAt) hL1
+      (hcl x) (hcl y)).trans (mul_le_mul_of_nonneg_left (gspClamp_abs_sub_le a b x y) hL10)
+  have h2 : ∀ x y, |deriv f (gspClamp a b x) - deriv f (gspClamp a b y)| ≤ L2 * |x - y| :=
+    fun x y =>
+    (gsp_lip_of_deriv (convex_Icc a b) (fun z hz => (P.f_second z (hsub hz)).hasDerivAt) hL2
+      (hcl x) (hcl y)).trans (mul_le_mul_of_nonneg_left (gspClamp_abs_sub_le a b x y) hL20)
+  have h3 : ∀ x y, |Real.exp (min x Q) - Real.exp (min y Q)| ≤ Real.exp Q * |x - y| :=
+    fun x y => by
+    have a1 := gsp_lip_of_deriv (convex_Iic Q) (L := Real.exp Q)
+      (fun z _ => Real.hasDerivAt_exp z)
+      (fun z hz => by rw [abs_of_pos (Real.exp_pos _)]; exact Real.exp_le_exp.2 hz)
+      (mem_Iic.2 (min_le_right x Q)) (mem_Iic.2 (min_le_right y Q))
+    refine a1.trans (mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le)
+    have := (LipschitzWith.id.min_const Q).dist_le_mul x y
+    simpa [Real.dist_eq] using this
+  refine ⟨Real.toNNReal (L1 + Real.exp Q + (|m| + B) + L2 / θ), fun t => ?_⟩
+  refine LipschitzWith.of_dist_le_mul fun x y => ?_
+  have hx1 : |x.1 - y.1| ≤ dist x y := by rw [← Real.dist_eq]; exact le_max_left _ _
+  have hx2 : |x.2 - y.2| ≤ dist x y := by rw [← Real.dist_eq]; exact le_max_right _ _
+  have hD : 0 ≤ dist x y := dist_nonneg
+  have hE := Real.exp_pos Q
+  have hθ2 : 0 ≤ L2 / θ := by positivity
+  rw [Real.coe_toNNReal _ (by positivity)]
+  refine max_le ?_ ?_
+  · rw [Real.dist_eq]
+    simp only [gspField]
+    have hmμ : |m + μ t| ≤ |m| + B := (abs_add_le _ _).trans (by linarith [hB t])
+    have e : f (gspClamp a b x.1) - Real.exp (min x.2 Q) - (m + μ t) * x.1 -
+        (f (gspClamp a b y.1) - Real.exp (min y.2 Q) - (m + μ t) * y.1) =
+        (f (gspClamp a b x.1) - f (gspClamp a b y.1)) -
+          (Real.exp (min x.2 Q) - Real.exp (min y.2 Q)) - (m + μ t) * (x.1 - y.1) := by ring
+    rw [e]
+    have a1 := (h1 x.1 y.1).trans (mul_le_mul_of_nonneg_left hx1 hL10)
+    have a2 := (h3 x.2 y.2).trans (mul_le_mul_of_nonneg_left hx2 hE.le)
+    have a3 : |(m + μ t) * (x.1 - y.1)| ≤ (|m| + B) * dist x y := by
+      rw [abs_mul]; exact mul_le_mul hmμ hx1 (abs_nonneg _) (by positivity)
+    have a4 := mul_nonneg hθ2 hD
+    calc _ ≤ |f (gspClamp a b x.1) - f (gspClamp a b y.1)| +
+          |Real.exp (min x.2 Q) - Real.exp (min y.2 Q)| + |(m + μ t) * (x.1 - y.1)| :=
+          (abs_sub _ _).trans (add_le_add_left (abs_sub _ _) _)
+      _ ≤ _ := by linarith
+  · rw [Real.dist_eq]
+    simp only [gspField]
+    have e : (deriv f (gspClamp a b x.1) - r) / θ - μ t -
+        ((deriv f (gspClamp a b y.1) - r) / θ - μ t) =
+        (deriv f (gspClamp a b x.1) - deriv f (gspClamp a b y.1)) / θ := by ring
+    rw [e, abs_div, abs_of_pos hθ]
+    have a1 := (h2 x.1 y.1).trans (mul_le_mul_of_nonneg_left hx1 hL20)
+    have a2 : |deriv f (gspClamp a b x.1) - deriv f (gspClamp a b y.1)| / θ ≤
+        L2 / θ * dist x y := by
+      rw [div_mul_eq_mul_div]; exact div_le_div_of_nonneg_right a1 hθ.le
+    have a3 : 0 ≤ (L1 + Real.exp Q + (|m| + B)) * dist x y := by positivity
+    linarith
+
+theorem gspField_continuous (f : ℝ → ℝ) (θ m r a b Q : ℝ) {μ : ℝ → ℝ} (hμ : Continuous μ)
+    (x : ℝ × ℝ) : Continuous (gspField f θ m r a b Q μ x) := by
+  unfold gspField; fun_prop
+
+/-! ### Concavity facts -/
+
+theorem gsp_deriv_anti {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m) :
+    StrictAntiOn (deriv f) (Ioi 0) :=
+  (P.f_conc.subset Ioi_subset_Ici_self (convex_Ioi 0)).strictAntiOn_deriv P.f_diff
+
+theorem gsp_deriv_anti_le {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m) {x y : ℝ}
+    (hx : 0 < x) (hxy : x ≤ y) : deriv f y ≤ deriv f x :=
+  (gsp_deriv_anti P).antitoneOn (mem_Ioi.2 hx) (mem_Ioi.2 (hx.trans_le hxy)) hxy
+
+theorem gsp_f_mono {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m) {x y : ℝ}
+    (hx : 0 < x) (hxy : x ≤ y) : f x ≤ f y := by
+  have : MonotoneOn f (Ioi 0) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Ioi 0)
+      (fun z hz => (P.f_diff z hz).continuousAt.continuousWithinAt)
+      (fun z hz => ?_) fun z hz => ?_
+    · rw [interior_Ioi] at hz; exact (P.f_diff z hz).differentiableWithinAt
+    · rw [interior_Ioi] at hz; exact (P.f_prime_pos z hz).le
+  exact this (mem_Ioi.2 hx) (mem_Ioi.2 (hx.trans_le hxy)) hxy
+
+theorem gsp_tangent {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m) {k : ℝ} (hk : 0 < k) :
+    deriv f k * k ≤ f k := by
+  have := P.f_conc.concaveOn.deriv_le_slope (x := 0) (y := k) (mem_Ici.2 le_rfl)
+    (mem_Ici.2 hk.le) hk (P.f_diff k hk)
+  rwa [slope_def_field, P.f_zero, sub_zero, sub_zero, le_div_iff₀ hk] at this
+
+theorem gsp_f_pos {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m) {k : ℝ} (hk : 0 < k) :
+    0 < f k :=
+  (mul_pos (P.f_prime_pos k hk) hk).trans_le (gsp_tangent P hk)
+
+theorem gsp_chord {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m) {y K : ℝ} (hy : 0 < y)
+    (hyK : y ≤ K) : y / K * f K ≤ f y := by
+  have hK : 0 < K := hy.trans_le hyK
+  have h1 : y / K ≤ 1 := (div_le_one hK).2 hyK
+  have := P.f_conc.concaveOn.2 (mem_Ici.2 le_rfl : (0 : ℝ) ∈ Ici 0) (mem_Ici.2 hK.le)
+    (sub_nonneg.2 h1) (by positivity : 0 ≤ y / K) (by ring)
+  simpa [P.f_zero, div_mul_cancel₀ y hK.ne'] using this
+
+/-! ### Barrier curves -/
+
+/-- The derivatives along `κ = x₀e^h`, `ḣ = ν − μ`, and `γ = f(κ) − (m + ν)κ`. -/
+theorem gsp_curve_deriv {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m)
+    {μ h ν ν' : ℝ → ℝ} (hh : ∀ t, HasDerivAt h (ν t - μ t) t) (hν : ∀ t, HasDerivAt ν (ν' t) t)
+    {x₀ : ℝ} (hx₀ : 0 < x₀) (t : ℝ) :
+    HasDerivAt (fun s => x₀ * Real.exp (h s)) ((ν t - μ t) * (x₀ * Real.exp (h t))) t ∧
+    HasDerivAt (fun s => f (x₀ * Real.exp (h s)) - (m + ν s) * (x₀ * Real.exp (h s)))
+      (deriv f (x₀ * Real.exp (h t)) * ((ν t - μ t) * (x₀ * Real.exp (h t))) -
+        (ν' t * (x₀ * Real.exp (h t)) +
+          (m + ν t) * ((ν t - μ t) * (x₀ * Real.exp (h t))))) t := by
+  have h1 : HasDerivAt (fun s => x₀ * Real.exp (h s)) ((ν t - μ t) * (x₀ * Real.exp (h t))) t :=
+    ((hh t).exp.const_mul x₀).congr_deriv (by ring)
+  refine ⟨h1, ?_⟩
+  exact ((P.f_diff _ (mul_pos hx₀ (Real.exp_pos (h t)))).hasDerivAt.comp t h1).sub
+    (((hν t).const_add m).mul h1)
+
+/-- Near `k = 0` the marginal product is so high that `γ = f(κ) − (m + ν)κ` is positive and grows
+more slowly than the Euler equation requires. -/
+theorem gsp_low_curve {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m) {θ B : ℝ} (r : ℝ)
+    (hθ : 0 < θ) (hB : 0 ≤ B) :
+    ∃ κ₀, 0 < κ₀ ∧ ∀ κ, 0 < κ → κ ≤ κ₀ → ∀ μ ν ν' : ℝ, |μ| ≤ B → |ν| ≤ B → |ν'| ≤ 2 * B →
+      0 < f κ - (m + ν) * κ ∧
+      deriv f κ * ((ν - μ) * κ) - (ν' * κ + (m + ν) * ((ν - μ) * κ)) <
+        (f κ - (m + ν) * κ) * ((deriv f κ - r) / θ - μ) := by
+  have hm := P.m_pos
+  obtain ⟨κ₀, hκ₀, hκ⟩ := (mem_nhdsGT_iff_exists_Ioc_subset).1
+    (P.f_inada0.eventually (eventually_ge_atTop (max (2 * (m + B) + 1) (r + θ * (11 * B + 1)))))
+  refine ⟨κ₀, hκ₀, fun κ h0 h1 μ ν ν' hμ hν hν' => ?_⟩
+  have hp := hκ ⟨h0, h1⟩
+  simp only [mem_ofPred_eq, max_le_iff] at hp
+  obtain ⟨hp1, hp2⟩ := hp
+  have hD := gsp_tangent P h0
+  set p := deriv f κ
+  set D := f κ
+  obtain ⟨hμ1, hμ2⟩ := abs_le.1 hμ
+  obtain ⟨hν1, hν2⟩ := abs_le.1 hν
+  obtain ⟨hν3, hν4⟩ := abs_le.1 hν'
+  have hpκ : (2 * (m + B) + 1) * κ ≤ D := (mul_le_mul_of_nonneg_right hp1 h0.le).trans hD
+  have hγ : D / 2 ≤ D - (m + ν) * κ := by
+    have : (m + ν) * κ ≤ (m + B) * κ := mul_le_mul_of_nonneg_right (by linarith) h0.le
+    nlinarith
+  have hDpos : 0 < D := gsp_f_pos P h0
+  refine ⟨by linarith, ?_⟩
+  have hBκ : 0 ≤ B * κ := by positivity
+  have t1 : p * ((ν - μ) * κ) ≤ 2 * B * D := by
+    have : p * κ * (ν - μ) ≤ p * κ * (2 * B) :=
+      mul_le_mul_of_nonneg_left (by linarith) (mul_pos (P.f_prime_pos κ h0) h0).le
+    nlinarith
+  have t2 : -(ν' * κ) ≤ 2 * B * D := by
+    have a1 : -(ν' * κ) ≤ 2 * (B * κ) := by nlinarith
+    have a2 : κ ≤ D := by nlinarith [mul_nonneg (add_nonneg hm.le hB) h0.le]
+    nlinarith
+  have t3 : -((m + ν) * ((ν - μ) * κ)) ≤ B * D := by
+    have a0 : |(m + ν) * (ν - μ)| ≤ (m + B) * (2 * B) := by
+      rw [abs_mul]
+      refine mul_le_mul ?_ ?_ (abs_nonneg _) (by positivity)
+      · rw [abs_le]; constructor <;> linarith
+      · rw [abs_le]; constructor <;> linarith
+    have a1 : -((m + ν) * ((ν - μ) * κ)) ≤ (m + B) * (2 * B) * κ := by
+      nlinarith [neg_abs_le ((m + ν) * (ν - μ))]
+    have a2 : 2 * (m + B) * κ ≤ D := by nlinarith
+    nlinarith
+  have hrate : 10 * B < (p - r) / θ - μ := by
+    have : 11 * B + 1 ≤ (p - r) / θ := by rw [le_div_iff₀ hθ]; linarith
+    linarith
+  have hfin : D / 2 * (10 * B) < (D - (m + ν) * κ) * ((p - r) / θ - μ) :=
+    mul_lt_mul' hγ hrate (by positivity) (by linarith)
+  linarith
+
+/-- Slightly above `k*` a moving barrier whose consumption eventually grows faster than the Euler
+equation requires, together with the bounds used later. -/
+theorem gsp_up_curve {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m) {θ : ℝ}
+    (hθ : 0 < θ) {μ h ν ν' : ℝ → ℝ} (hμ : Tendsto μ atTop (𝓝 0)) (hh : Tendsto h atTop (𝓝 0))
+    (hν : Tendsto ν atTop (𝓝 0)) (hν' : Tendsto ν' atTop (𝓝 0)) :
+    ∃ K₁ K₂ Γ m₂ T : ℝ, 0 < K₁ ∧ 0 < Γ ∧ m₂ * K₂ < f K₂ ∧ 0 < K₂ ∧ 0 ≤ T ∧ ∀ t, T ≤ t →
+      0 < m + μ t ∧ m + μ t < m₂ ∧ K₁ * Real.exp (h t) < K₂ ∧
+      Γ < f (K₁ * Real.exp (h t)) - (m + ν t) * (K₁ * Real.exp (h t)) ∧
+      (f (K₁ * Real.exp (h t)) - (m + ν t) * (K₁ * Real.exp (h t))) *
+          ((deriv f (K₁ * Real.exp (h t)) - (d + m)) / θ - μ t) <
+        deriv f (K₁ * Real.exp (h t)) * ((ν t - μ t) * (K₁ * Real.exp (h t))) -
+          (ν' t * (K₁ * Real.exp (h t)) +
+            (m + ν t) * ((ν t - μ t) * (K₁ * Real.exp (h t)))) := by
+  obtain ⟨hks, hks'⟩ := cassSteady_spec P
+  set ks := cassSteady P
+  have hcs : 0 < f ks - m * ks := cassSteadyConsumption_pos P
+  have hcont : ContinuousAt (fun k => f k - m * k) ks :=
+    (P.f_diff ks hks).continuousAt.sub (continuousAt_const.mul continuousAt_id)
+  obtain ⟨K₂, hK₂c, hK₂⟩ := (((hcont.eventually (lt_mem_nhds hcs)).filter_mono
+    nhdsWithin_le_nhds).and (self_mem_nhdsWithin : Ioi ks ∈ 𝓝[>] ks)).exists
+  have hK₂' : ks < K₂ := hK₂
+  have hK₂0 : 0 < K₂ := hks.trans hK₂'
+  set K₁ := (ks + K₂) / 2
+  have hK₁ : ks < K₁ := by simp only [K₁]; linarith
+  have hK₁2 : K₁ < K₂ := by simp only [K₁]; linarith
+  have hK₁0 : 0 < K₁ := hks.trans hK₁
+  have hΓ : 0 < f K₁ - m * K₁ := by
+    have h1 := gsp_chord P hK₁0 hK₁2.le
+    have h2 : m * K₁ < K₁ / K₂ * f K₂ := by
+      rw [div_mul_eq_mul_div, lt_div_iff₀ hK₂0]; nlinarith
+    linarith
+  have hd1 : deriv f K₁ < d + m := by
+    rw [← hks']; exact gsp_deriv_anti P (mem_Ioi.2 hks) (mem_Ioi.2 hK₁0) hK₁
+  -- limits along the curve
+  have hκ : Tendsto (fun t => K₁ * Real.exp (h t)) atTop (𝓝 K₁) := by
+    have := ((Real.continuous_exp.tendsto 0).comp hh).const_mul K₁
+    simpa [Function.comp_def] using this
+  have hfκ : Tendsto (fun t => f (K₁ * Real.exp (h t))) atTop (𝓝 (f K₁)) :=
+    (P.f_diff K₁ hK₁0).continuousAt.tendsto.comp hκ
+  have hfκ' : Tendsto (fun t => deriv f (K₁ * Real.exp (h t))) atTop (𝓝 (deriv f K₁)) :=
+    (P.f_second K₁ hK₁0).continuousAt.tendsto.comp hκ
+  have hmν : Tendsto (fun t => m + ν t) atTop (𝓝 m) := by simpa using hν.const_add m
+  have hmμ : Tendsto (fun t => m + μ t) atTop (𝓝 m) := by simpa using hμ.const_add m
+  have hγ := hfκ.sub (hmν.mul hκ)
+  have hdκ : Tendsto (fun t => (ν t - μ t) * (K₁ * Real.exp (h t))) atTop (𝓝 0) := by
+    simpa using (hν.sub hμ).mul hκ
+  have hdγ : Tendsto (fun t => deriv f (K₁ * Real.exp (h t)) * ((ν t - μ t) *
+      (K₁ * Real.exp (h t))) - (ν' t * (K₁ * Real.exp (h t)) +
+        (m + ν t) * ((ν t - μ t) * (K₁ * Real.exp (h t))))) atTop (𝓝 0) := by
+    simpa using (hfκ'.mul hdκ).sub ((hν'.mul hκ).add (hmν.mul hdκ))
+  have hrhs := hγ.mul (((hfκ'.sub_const (d + m)).div_const θ).sub hμ)
+  have hneg : (f K₁ - m * K₁) * ((deriv f K₁ - (d + m)) / θ - 0) < 0 := by
+    rw [sub_zero]
+    exact mul_neg_of_pos_of_neg hΓ (div_neg_of_neg_of_pos (by linarith) hθ)
+  have hm2 : m < (m + f K₂ / K₂) / 2 := by
+    have : m < f K₂ / K₂ := by rw [lt_div_iff₀ hK₂0]; linarith
+    linarith
+  obtain ⟨T, hT⟩ := eventually_atTop.1 ((hmμ.eventually (lt_mem_nhds P.m_pos)).and
+    ((hmμ.eventually (gt_mem_nhds hm2)).and ((hκ.eventually (gt_mem_nhds hK₁2)).and
+      ((hγ.eventually (lt_mem_nhds (half_lt_self hΓ))).and
+        (hrhs.eventually_lt hdγ hneg)))))
+  refine ⟨K₁, K₂, (f K₁ - m * K₁) / 2, (m + f K₂ / K₂) / 2, max T 0, hK₁0, by linarith, ?_, hK₂0,
+    le_max_right _ _, fun t ht => hT t ((le_max_left _ _).trans ht)⟩
+  have : f K₂ / K₂ * K₂ = f K₂ := div_mul_cancel₀ _ hK₂0.ne'
+  nlinarith
+
+/-! ### Persistence beyond the barriers -/
+
+/-- Below the low barrier with consumption above `e^ℓ` a path stays there. -/
+theorem gsp_low_persist {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m)
+    {θ r a b Q B : ℝ} (hθ : 0 < θ) (ha : 0 < a) {μ k q κ ℓ ℓ' : ℝ → ℝ}
+    (hB : ∀ t, |μ t| ≤ B)
+    (hk : ∀ t, HasDerivAt k
+      (f (gspClamp a b (k t)) - Real.exp (min (q t) Q) - (m + μ t) * k t) t)
+    (hq : ∀ t, HasDerivAt q ((deriv f (gspClamp a b (k t)) - r) / θ - μ t) t)
+    (hκ : ∀ t, HasDerivAt κ (f (κ t) - Real.exp (ℓ t) - (m + μ t) * κ t) t)
+    (hℓ : ∀ t, HasDerivAt ℓ (ℓ' t) t)
+    (hℓ' : ∀ t, ℓ' t < (deriv f (κ t) - r) / θ - μ t) (hκa : ∀ t, a ≤ κ t)
+    (hℓQ : ∀ t, ℓ t ≤ Q) {s t : ℝ} (hst : s ≤ t) (h1 : k s < κ s) (h2 : ℓ s < q s) :
+    k t < κ t ∧ ℓ t < q t := by
+  have hcl : ∀ u, 0 ≤ κ u - k u → gspClamp a b (k u) ≤ κ u := fun u hu =>
+    max_le (hκa u) ((min_le_right _ _).trans (by linarith))
+  have hcl0 : ∀ u, 0 < gspClamp a b (k u) := fun u => ha.trans_le (gspClamp_ge _ _ _)
+  have H1 : ∀ u, s ≤ u → 0 ≤ κ u - k u →
+      0 ≤ (deriv f (gspClamp a b (k u)) - r) / θ - μ u - ℓ' u := fun u _ hu => by
+    have a1 := gsp_deriv_anti_le P (hcl0 u) (hcl u hu)
+    have a2 : (deriv f (κ u) - r) / θ ≤ (deriv f (gspClamp a b (k u)) - r) / θ :=
+      div_le_div_of_nonneg_right (by linarith) hθ.le
+    linarith [hℓ' u]
+  have H2 : ∀ u, s ≤ u → 0 ≤ κ u - k u → 0 ≤ q u - ℓ u → -(m + B) * (κ u - k u) ≤
+      f (κ u) - Real.exp (ℓ u) - (m + μ u) * κ u -
+        (f (gspClamp a b (k u)) - Real.exp (min (q u) Q) - (m + μ u) * k u) :=
+    fun u _ hu hzu => by
+    have a1 := gsp_f_mono P (hcl0 u) (hcl u hu)
+    have a2 : Real.exp (ℓ u) ≤ Real.exp (min (q u) Q) :=
+      Real.exp_le_exp.2 (le_min (by linarith) (hℓQ u))
+    have a3 : (m + μ u) * (κ u - k u) ≤ (m + B) * (κ u - k u) :=
+      mul_le_mul_of_nonneg_right (by linarith [(abs_le.1 (hB u)).2]) hu
+    linarith
+  have h3 := gsp_persist (w := fun u => κ u - k u) (z := fun u => q u - ℓ u)
+    (fun u _ => (hκ u).sub (hk u)) (fun u _ => (hq u).sub (hℓ u)) H1 H2 (by linarith)
+    (by linarith) hst
+  exact ⟨by linarith [h3.1], by linarith [h3.2]⟩
+
+/-- A path that is below the low barrier at some date, having started above it, has consumption
+above `e^ℓ` there. -/
+theorem gsp_low_cross {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m)
+    {θ r a b Q : ℝ} (hθ : 0 < θ) (ha : 0 < a) {μ k q κ ℓ ℓ' : ℝ → ℝ}
+    (hk : ∀ t, HasDerivAt k
+      (f (gspClamp a b (k t)) - Real.exp (min (q t) Q) - (m + μ t) * k t) t)
+    (hq : ∀ t, HasDerivAt q ((deriv f (gspClamp a b (k t)) - r) / θ - μ t) t)
+    (hκ : ∀ t, HasDerivAt κ (f (κ t) - Real.exp (ℓ t) - (m + μ t) * κ t) t)
+    (hℓ : ∀ t, HasDerivAt ℓ (ℓ' t) t)
+    (hℓ' : ∀ t, ℓ' t < (deriv f (κ t) - r) / θ - μ t) (hκa : ∀ t, a ≤ κ t)
+    (hκb : ∀ t, κ t ≤ b) {s t : ℝ} (hst : s ≤ t) (h1 : κ s ≤ k s) (h2 : k t < κ t) :
+    ℓ t < q t := by
+  have hcl0 : ∀ u, 0 < gspClamp a b (k u) := fun u => ha.trans_le (gspClamp_ge _ _ _)
+  have hw : ∀ u, HasDerivAt (fun u => κ u - k u) _ u := fun u => (hκ u).sub (hk u)
+  obtain ⟨u, hsu, hut, hu0, hup⟩ := gsp_last_zero (w := fun u => κ u - k u) hst
+    (continuous_iff_continuousAt.2 fun u => (hw u).continuousAt) (by linarith) (by linarith)
+  have hku : k u = κ u := by linarith
+  have h3 := gsp_deriv_nonneg_right hut (hw u) hu0 hup
+  rw [hku, gspClamp_of_mem (hκa u) (hκb u)] at h3
+  have h4 : ℓ u ≤ q u := (Real.exp_le_exp.1 (by linarith : Real.exp (ℓ u) ≤ _)).trans
+    (min_le_left _ _)
+  obtain ⟨v, hv, hve⟩ := exists_hasDerivAt_eq_slope (fun u => q u - ℓ u) _ hut
+    (fun v _ => ((hq v).sub (hℓ v)).continuousAt.continuousWithinAt)
+    fun v _ => (hq v).sub (hℓ v)
+  have a0 : gspClamp a b (k v) ≤ κ v :=
+    max_le (hκa v) ((min_le_right _ _).trans (by linarith [hup v hv.1 hv.2.le]))
+  have a1 := gsp_deriv_anti_le P (hcl0 v) a0
+  have a2 : (deriv f (κ v) - r) / θ ≤ (deriv f (gspClamp a b (k v)) - r) / θ :=
+    div_le_div_of_nonneg_right (by linarith) hθ.le
+  have h5 : 0 < (q t - ℓ t - (q u - ℓ u)) / (t - u) := by rw [← hve]; linarith [hℓ' v]
+  have := (div_pos_iff_of_pos_right (sub_pos.2 hut)).1 h5
+  linarith
+
+/-- Above the upper barrier with consumption below `e^ℓ` a path stays there (from `T` on). -/
+theorem gsp_up_persist {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m)
+    {θ r a b Q B T : ℝ} (hθ : 0 < θ) {μ k q κ ℓ ℓ' : ℝ → ℝ} (hB : ∀ t, |μ t| ≤ B)
+    (hk : ∀ t, HasDerivAt k
+      (f (gspClamp a b (k t)) - Real.exp (min (q t) Q) - (m + μ t) * k t) t)
+    (hq : ∀ t, HasDerivAt q ((deriv f (gspClamp a b (k t)) - r) / θ - μ t) t)
+    (hκ : ∀ t, T ≤ t → HasDerivAt κ (f (κ t) - Real.exp (ℓ t) - (m + μ t) * κ t) t)
+    (hℓ : ∀ t, T ≤ t → HasDerivAt ℓ (ℓ' t) t)
+    (hℓ' : ∀ t, T ≤ t → (deriv f (κ t) - r) / θ - μ t < ℓ' t) (hκ0 : ∀ t, 0 < κ t)
+    (hκb : ∀ t, T ≤ t → κ t ≤ b) {s t : ℝ} (hTs : T ≤ s) (hst : s ≤ t) (h1 : κ s < k s)
+    (h2 : q s < ℓ s) : κ t < k t ∧ q t < ℓ t := by
+  have hcl : ∀ u, s ≤ u → 0 ≤ k u - κ u → κ u ≤ gspClamp a b (k u) := fun u hsu hu =>
+    (le_min (hκb u (hTs.trans hsu)) (by linarith)).trans (le_max_right _ _)
+  have H1 : ∀ u, s ≤ u → 0 ≤ k u - κ u →
+      0 ≤ ℓ' u - ((deriv f (gspClamp a b (k u)) - r) / θ - μ u) := fun u hsu hu => by
+    have a1 := gsp_deriv_anti_le P (hκ0 u) (hcl u hsu hu)
+    have a2 : (deriv f (gspClamp a b (k u)) - r) / θ ≤ (deriv f (κ u) - r) / θ :=
+      div_le_div_of_nonneg_right (by linarith) hθ.le
+    linarith [hℓ' u (hTs.trans hsu)]
+  have H2 : ∀ u, s ≤ u → 0 ≤ k u - κ u → 0 ≤ ℓ u - q u → -(m + B) * (k u - κ u) ≤
+      f (gspClamp a b (k u)) - Real.exp (min (q u) Q) - (m + μ u) * k u -
+        (f (κ u) - Real.exp (ℓ u) - (m + μ u) * κ u) := fun u hsu hu hzu => by
+    have a1 := gsp_f_mono P (hκ0 u) (hcl u hsu hu)
+    have a2 : Real.exp (min (q u) Q) ≤ Real.exp (ℓ u) :=
+      Real.exp_le_exp.2 ((min_le_left _ _).trans (by linarith))
+    have a3 : (m + μ u) * (k u - κ u) ≤ (m + B) * (k u - κ u) :=
+      mul_le_mul_of_nonneg_right (by linarith [(abs_le.1 (hB u)).2]) hu
+    linarith
+  have h3 := gsp_persist (w := fun u => k u - κ u) (z := fun u => ℓ u - q u)
+    (fun u hu => (hk u).sub (hκ u (hTs.trans hu)))
+    (fun u hu => (hℓ u (hTs.trans hu)).sub (hq u)) H1 H2 (by linarith)
+    (by linarith) hst
+  exact ⟨by linarith [h3.1], by linarith [h3.2]⟩
+
+/-! ### Too low and too high consumption -/
+
+/-- From `T` on, a path with consumption below some threshold is later found above the upper
+barrier with consumption below `e^ℓ`. The threshold does not depend on the path. -/
+theorem gsp_over {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m)
+    {a b Q R T K₂ m₂ Λ : ℝ} (ha : 0 < a) (haK : a ≤ K₂) (hKb : K₂ ≤ b) (hm₂ : m₂ * K₂ < f K₂)
+    {μ κ ℓ : ℝ → ℝ} (hμ : ∀ t, T ≤ t → 0 < m + μ t ∧ m + μ t < m₂)
+    (hκ : ∀ t, T ≤ t → κ t < K₂) (hℓ : ∀ t, T ≤ t → Λ ≤ ℓ t) (hR : 0 ≤ R) :
+    ∃ q₀ : ℝ, ∀ k q q' : ℝ → ℝ, (∀ t, HasDerivAt k
+        (f (gspClamp a b (k t)) - Real.exp (min (q t) Q) - (m + μ t) * k t) t) →
+      (∀ t, HasDerivAt q (q' t) t) → (∀ t, |q' t| ≤ R) → ∀ t, T ≤ t → 0 ≤ k t → q t ≤ q₀ →
+      ∃ s, T ≤ s ∧ κ s < k s ∧ q s < ℓ s := by
+  have hK₂ : 0 < K₂ := ha.trans_le haK
+  set a₀ := a / K₂ * (f K₂ - m₂ * K₂) / 2
+  have ha₀ : 0 < a₀ := by
+    have : 0 < f K₂ - m₂ * K₂ := by linarith
+    positivity
+  set L := K₂ / a₀
+  have hL : 0 < L := by positivity
+  have haL : a₀ * L = K₂ := mul_div_cancel₀ _ ha₀.ne'
+  refine ⟨min (Real.log a₀) (Λ - 1) - R * L, fun k q q' hk hq hq' t ht hk0 hqt => ?_⟩
+  by_contra hcon
+  have hqs : ∀ s, t ≤ s → s ≤ t + L → q s ≤ min (Real.log a₀) (Λ - 1) := fun s h1 h2 => by
+    have := gsp_growth_le hq h1 fun u _ _ => (abs_le.1 (hq' u)).2
+    have : R * (s - t) ≤ R * L := mul_le_mul_of_nonneg_left (by linarith) hR
+    linarith
+  have hks : ∀ s, t ≤ s → s ≤ t + L → k s < K₂ := fun s h1 h2 => by
+    have hTs := ht.trans h1
+    have a1 : q s < ℓ s := by linarith [(hqs s h1 h2).trans (min_le_right _ _), hℓ s hTs]
+    by_contra hn
+    exact hcon ⟨s, hTs, by linarith [hκ s hTs, not_lt.1 hn], a1⟩
+  have hgrow := gsp_growth (C := a₀) hk (by linarith : t ≤ t + L) fun s h1 h2 => by
+    have hTs := ht.trans h1
+    obtain ⟨hm1, hm2⟩ := hμ s hTs
+    have hkK := hks s h1 h2
+    set y := gspClamp a b (k s)
+    have hy1 : a ≤ y := gspClamp_ge _ _ _
+    have hyk : k s ≤ y := (le_min (by linarith) le_rfl).trans (le_max_right _ _)
+    have hyK : y ≤ K₂ := max_le haK ((min_le_right _ _).trans hkK.le)
+    have hy0 : 0 < y := ha.trans_le hy1
+    have b1 := gsp_chord P hy0 hyK
+    have b2 : (m + μ s) * k s ≤ m₂ * y := by
+      have c1 : (m + μ s) * k s ≤ (m + μ s) * y := mul_le_mul_of_nonneg_left hyk hm1.le
+      have c2 : (m + μ s) * y ≤ m₂ * y := mul_le_mul_of_nonneg_right hm2.le hy0.le
+      linarith
+    have b3 : Real.exp (min (q s) Q) ≤ a₀ := by
+      rw [← Real.exp_log ha₀]
+      exact Real.exp_le_exp.2 ((min_le_left _ _).trans ((hqs s h1 h2).trans (min_le_left _ _)))
+    have b4 : 2 * a₀ ≤ y / K₂ * (f K₂ - m₂ * K₂) := by
+      have : a / K₂ ≤ y / K₂ := div_le_div_of_nonneg_right hy1 hK₂.le
+      have := mul_le_mul_of_nonneg_right this (by linarith : 0 ≤ f K₂ - m₂ * K₂)
+      simp only [a₀]
+      linarith
+    have b5 : y / K₂ * (m₂ * K₂) = m₂ * y := by field_simp
+    linarith
+  have := hks (t + L) (by linarith) le_rfl
+  have e : a₀ * (t + L - t) = K₂ := by rw [← haL]; ring
+  linarith
+
+/-- A path whose log consumption reaches `Q₀` is within one unit of time found below the
+low barrier with consumption above `e^ℓ`. -/
+theorem gsp_under {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m)
+    {a b Q Q₀ R B : ℝ} (ha : 0 < a) (hab : a ≤ b)
+    (hQ : f b + B * b + b + 1 ≤ Real.exp (Q₀ - R)) (hQ₀ : Q₀ ≤ Q) (hR : 0 ≤ R)
+    {μ κ ℓ k q q' : ℝ → ℝ} (hB : ∀ t, |μ t| ≤ B) (hκ : ∀ t, 0 < κ t)
+    (hℓ : ∀ t, ℓ t < Q₀ - R) (hk : ∀ t, HasDerivAt k
+        (f (gspClamp a b (k t)) - Real.exp (min (q t) Q) - (m + μ t) * k t) t)
+    (hq : ∀ t, HasDerivAt q (q' t) t) (hq' : ∀ t, |q' t| ≤ R) {t : ℝ}
+    (hkb : ∀ s, t ≤ s → k s ≤ b) (hqt : Q₀ ≤ q t) :
+    ∃ s, t ≤ s ∧ k s < κ s ∧ ℓ s < q s := by
+  by_contra hcon
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
+  have hm := P.m_pos
+  have hqs : ∀ s, t ≤ s → s ≤ t + 1 → Q₀ - R ≤ q s := fun s h1 h2 => by
+    have := gsp_growth hq h1 fun u _ _ => (abs_le.1 (hq' u)).1
+    have : R * (s - t) ≤ R * 1 := mul_le_mul_of_nonneg_left (by linarith) hR
+    linarith
+  have hks : ∀ s, t ≤ s → s ≤ t + 1 → 0 < k s := fun s h1 h2 => by
+    by_contra hn
+    exact hcon ⟨s, h1, (not_lt.1 hn).trans_lt (hκ s), (hℓ s).trans_le (hqs s h1 h2)⟩
+  have := gsp_growth_le (C := -b - 1) hk (by linarith : t ≤ t + 1) fun s h1 h2 => by
+    have a1 : f (gspClamp a b (k s)) ≤ f b :=
+      gsp_f_mono P (ha.trans_le (gspClamp_ge _ _ _)) (gspClamp_le hab _)
+    have a2 : Real.exp (Q₀ - R) ≤ Real.exp (min (q s) Q) :=
+      Real.exp_le_exp.2 (le_min (hqs s h1 h2) (by linarith))
+    have a3 : -((m + μ s) * k s) ≤ B * b := by
+      have c1 : -(m + μ s) * k s ≤ B * k s :=
+        mul_le_mul_of_nonneg_right (by linarith [(abs_le.1 (hB s)).1]) (hks s h1 h2).le
+      have c2 := mul_le_mul_of_nonneg_left (hkb s h1) hB0
+      linarith
+    linarith
+  have h1 := hks (t + 1) (by linarith) le_rfl
+  have h2 := hkb t le_rfl
+  linarith
+
+end DiffusionSaddleBarriers
+
+end Acemoglu.TechnologyDiffusion
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Global saddle path of the diffusion Ramsey system: shooting and convergence
+
+Acemoglu, *Introduction to Modern Economic Growth*, Proposition 18.3, MS pp. 709–710.
+
+* `gsp_bounded_path`: **shooting in `ln c(0)`**. For every `k(0) > 0` there is a path of the
+  truncated system that stays, for all `t ≥ 0`, in a compact box strictly inside the region where
+  the truncation is inactive. The initial values that lead below the low barrier (with high
+  consumption) and those that lead above the upper barrier (with low consumption) form two
+  disjoint nonempty open sets, so by connectedness of `ℝ` some value is in neither.
+* `gsp_converges`: every such path converges to `(k*, ln c*)`: the set of its cluster points is
+  invariant under the limiting autonomous system, and at a cluster point with the largest
+  (smallest) `k` the second-order condition for `k(·)` gives `f'(k) ≥ r` (`f'(k) ≤ r`).
+  No linearisation is used, so `f''(k*) = 0` is allowed.
+-/
+
+namespace Acemoglu.TechnologyDiffusion
+
+open Set Filter Topology
+open RamseyCassKoopmans
+open scoped NNReal
+
+section DiffusionSaddleBounded
+
+/-- The barrier curves in the form used by the persistence lemmas: `κ = x₀e^h`,
+`ℓ = ln(f(κ) − (m + ν)κ)`. -/
+theorem gsp_log_curve {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m)
+    {μ h ν ν' : ℝ → ℝ} (hh : ∀ t, HasDerivAt h (ν t - μ t) t) (hν : ∀ t, HasDerivAt ν (ν' t) t)
+    {x₀ : ℝ} (hx₀ : 0 < x₀) {t : ℝ}
+    (hγ : 0 < f (x₀ * Real.exp (h t)) - (m + ν t) * (x₀ * Real.exp (h t))) :
+    HasDerivAt (fun s => x₀ * Real.exp (h s))
+      (f (x₀ * Real.exp (h t)) -
+        Real.exp (Real.log (f (x₀ * Real.exp (h t)) - (m + ν t) * (x₀ * Real.exp (h t)))) -
+        (m + μ t) * (x₀ * Real.exp (h t))) t ∧
+    HasDerivAt
+      (fun s => Real.log (f (x₀ * Real.exp (h s)) - (m + ν s) * (x₀ * Real.exp (h s))))
+      ((deriv f (x₀ * Real.exp (h t)) * ((ν t - μ t) * (x₀ * Real.exp (h t))) -
+        (ν' t * (x₀ * Real.exp (h t)) +
+          (m + ν t) * ((ν t - μ t) * (x₀ * Real.exp (h t))))) /
+        (f (x₀ * Real.exp (h t)) - (m + ν t) * (x₀ * Real.exp (h t)))) t := by
+  obtain ⟨h1, h2⟩ := gsp_curve_deriv P hh hν hx₀ t
+  refine ⟨h1.congr_deriv ?_, h2.log hγ.ne'⟩
+  rw [Real.exp_log hγ]
+  ring
+
+/-- A uniform bound for capital: every path of the truncated system from `k₀` stays below `C`,
+whatever consumption does, provided the truncation level `b` is at least `C`. -/
+theorem gsp_capital_bound {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m) {B : ℝ}
+    {μ : ℝ → ℝ} (hB : ∀ t, |μ t| ≤ B) (hlim : Tendsto μ atTop (𝓝 0)) (k₀ : ℝ) :
+    ∃ C, 0 < C ∧ k₀ < C ∧ ∀ a b Q : ℝ, 0 < a → a ≤ k₀ → C ≤ b → ∀ k q : ℝ → ℝ, k 0 = k₀ →
+      (∀ t, HasDerivAt k
+        (f (gspClamp a b (k t)) - Real.exp (min (q t) Q) - (m + μ t) * k t) t) →
+      ∀ t, 0 ≤ t → k t < C := by
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
+  have hm := P.m_pos
+  obtain ⟨T, hT⟩ := eventually_atTop.1 (hlim.eventually (Metric.ball_mem_nhds 0 (half_pos hm)))
+  have P' : CassPrimitives f U d (m / 2) := { P with m_pos := half_pos hm }
+  obtain ⟨B₀, hB₀, hcap⟩ := P'.exists_capacity (max k₀ 0 + 1)
+  have hB₀k : k₀ < B₀ := by linarith [le_max_left k₀ 0]
+  have hB₀0 : 0 < B₀ := by linarith [le_max_right k₀ 0]
+  set H : ℝ → ℝ := fun t => B * Real.exp T * (1 - Real.exp (-t))
+  have hH : ∀ t, HasDerivAt H (B * Real.exp T * Real.exp (-t)) t := fun t => by
+    have := ((hasDerivAt_neg t).exp.const_sub 1).const_mul (B * Real.exp T)
+    exact this.congr_deriv (by ring)
+  have hBT : 0 ≤ B * Real.exp T := by positivity
+  have hH0 : ∀ t, 0 ≤ t → 0 ≤ H t := fun t ht =>
+    mul_nonneg hBT (sub_nonneg.2 (Real.exp_le_one_iff.2 (by linarith)))
+  have hH1 : ∀ t, H t ≤ B * Real.exp T := fun t => by
+    have := mul_nonneg hBT (Real.exp_pos (-t)).le
+    simp only [H]; linarith
+  have hE1 : 1 ≤ Real.exp (B * Real.exp T) := Real.one_le_exp hBT
+  refine ⟨B₀ * Real.exp (B * Real.exp T), by positivity, by nlinarith,
+    fun a b Q ha hak hCb k q hk0 hk t ht => ?_⟩
+  have hκ : ∀ u, HasDerivAt (fun u => B₀ * Real.exp (H u))
+      (B * Real.exp T * Real.exp (-u) * (B₀ * Real.exp (H u))) u := fun u =>
+    ((hH u).exp.const_mul B₀).congr_deriv (by ring)
+  have hκC : ∀ u, B₀ * Real.exp (H u) ≤ B₀ * Real.exp (B * Real.exp T) := fun u =>
+    mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (hH1 u)) hB₀0.le
+  have := gsp_barrier (w := fun u => B₀ * Real.exp (H u) - k u) (s := 0) (t := t)
+    (fun u => (hκ u).sub (hk u)) (by simp [H, hk0, hB₀k]) (fun u hu _ hw => ?_) ht
+  · linarith [hκC t]
+  · have hku : k u = B₀ * Real.exp (H u) := by linarith
+    set κ := B₀ * Real.exp (H u)
+    have hκB : B₀ ≤ κ := le_mul_of_one_le_right hB₀0.le (Real.one_le_exp (hH0 u hu))
+    have hκ0 : 0 < κ := hB₀0.trans_le hκB
+    rw [hku, gspClamp_of_mem (by linarith) ((hκC u).trans hCb)]
+    have h1 := hcap κ hκB
+    have h2 : -(m / 2) - μ u ≤ B * Real.exp T * Real.exp (-u) := by
+      rcases le_total T u with h | h
+      · have := hT u h
+        rw [Real.dist_eq, sub_zero, abs_lt] at this
+        have := mul_nonneg hBT (Real.exp_pos (-u)).le
+        linarith
+      · have h3 : 1 ≤ Real.exp T * Real.exp (-u) := by
+          rw [← Real.exp_add]; exact Real.one_le_exp (by linarith)
+        have := (abs_le.1 (hB u)).1
+        nlinarith
+    have h3 := mul_le_mul_of_nonneg_right h2 hκ0.le
+    have := Real.exp_pos (min (q u) Q)
+    linarith
+
+/-- **Shooting.** From every `k₀ > 0` there is a path of the truncated system that stays, for all
+`t ≥ 0`, in a compact box on which the truncation is inactive (`a < k₁ ≤ k ≤ k₂ < b`,
+`q₁ ≤ ln c ≤ q₂ < Q`). -/
+theorem gsp_bounded_path {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m) {θ B : ℝ}
+    (hθ : 0 < θ) {μ : ℝ → ℝ} (hμ : Continuous μ) (hB : ∀ t, |μ t| ≤ B)
+    (hlim : Tendsto μ atTop (𝓝 0)) {k₀ : ℝ} (hk₀ : 0 < k₀) :
+    ∃ a b Q k₁ k₂ q₁ q₂ : ℝ, 0 < a ∧ a < k₁ ∧ k₂ < b ∧ q₂ < Q ∧ ∃ X : ℝ → ℝ × ℝ,
+      (X 0).1 = k₀ ∧ (∀ t, HasDerivAt X (gspField f θ m (d + m) a b Q μ (X t) t) t) ∧
+      ∀ t, 0 ≤ t → X t ∈ Icc k₁ k₂ ×ˢ Icc q₁ q₂ := by
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
+  have hm := P.m_pos
+  have hr : 0 < d + m := add_pos P.d_pos P.m_pos
+  obtain ⟨h, ν, ν', hh, hν, hhB, hνB, hν'B, hh0, hν0, hν'0⟩ := gsp_average hμ hB hlim
+  obtain ⟨K₁, K₂, Γ, m₂, T, hK₁, hΓ, hm₂, hK₂, hT0, hup⟩ :=
+    gsp_up_curve P hθ hlim hh0 hν0 hν'0
+  obtain ⟨κ₀, hκ₀, hlow⟩ := gsp_low_curve P (d + m) hθ hB0
+  obtain ⟨C, hC0, hkC, hcapb⟩ := gsp_capital_bound P hB hlim k₀
+  -- the low barrier
+  set ε := min (min κ₀ k₀) (K₁ / 2) * Real.exp (-B)
+  have hmin0 : 0 < min (min κ₀ k₀) (K₁ / 2) := by positivity
+  have hε : 0 < ε := mul_pos hmin0 (Real.exp_pos _)
+  have hεB : ε * Real.exp B = min (min κ₀ k₀) (K₁ / 2) := by
+    simp only [ε]; rw [mul_assoc, ← Real.exp_add]; simp
+  have hεK : ε < K₁ := by
+    have h1 : ε ≤ min (min κ₀ k₀) (K₁ / 2) :=
+      mul_le_of_le_one_right hmin0.le (Real.exp_le_one_iff.2 (by linarith))
+    linarith [h1.trans (min_le_right _ _)]
+  set κl : ℝ → ℝ := fun t => ε * Real.exp (h t)
+  have hκl0 : ∀ t, 0 < κl t := fun t => mul_pos hε (Real.exp_pos _)
+  have hκl1 : ∀ t, ε * Real.exp (-B) ≤ κl t := fun t =>
+    mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (abs_le.1 (hhB t)).1) hε.le
+  have hκl2 : ∀ t, κl t ≤ min (min κ₀ k₀) (K₁ / 2) := fun t => by
+    rw [← hεB]
+    exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (abs_le.1 (hhB t)).2) hε.le
+  have hκl3 : ∀ t, κl t ≤ k₀ := fun t =>
+    (hκl2 t).trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hlow' := fun t => hlow (κl t) (hκl0 t)
+    ((hκl2 t).trans ((min_le_left _ _).trans (min_le_left _ _))) (μ t) (ν t) (ν' t) (hB t)
+    (hνB t) (hν'B t)
+  set ℓl : ℝ → ℝ := fun t => Real.log (f (κl t) - (m + ν t) * κl t)
+  have hlc := fun t => gsp_log_curve P hh hν hε (hlow' t).1
+  -- the truncation levels
+  set k₁ := ε * Real.exp (-B)
+  have hk₁ : 0 < k₁ := mul_pos hε (Real.exp_pos _)
+  have hk₁k : k₁ ≤ k₀ := (hκl1 0).trans (hκl3 0)
+  set a := min k₁ K₂ / 2
+  have ha : 0 < a := by positivity
+  have hak₁ : a < k₁ := by
+    have := min_le_left k₁ K₂
+    simp only [a]; linarith
+  have haK₂ : a ≤ K₂ := by
+    have := min_le_right k₁ K₂
+    simp only [a]; linarith
+  set b := max C K₂ + 1
+  have hCb : C < b := by have := le_max_left C K₂; simp only [b]; linarith
+  have hK₂b : K₂ < b := by have := le_max_right C K₂; simp only [b]; linarith
+  have hab : a ≤ b := haK₂.trans hK₂b.le
+  have hb0 : 0 < b := hK₂.trans hK₂b
+  set R := (deriv f a + (d + m)) / θ + B
+  have hfa := P.f_prime_pos a ha
+  have hR0 : 0 ≤ R := by positivity
+  have hfb := gsp_f_pos P hb0
+  set Q₀ := R + Real.log (f b + B * b + b + 1)
+  have hM : 0 < f b + B * b + b + 1 := by positivity
+  have hQ₀ : Real.exp (Q₀ - R) = f b + B * b + b + 1 := by
+    simp only [Q₀]; rw [add_sub_cancel_left, Real.exp_log hM]
+  set Q := Q₀ + 1
+  have hℓlQ : ∀ t, ℓl t < Q₀ - R := fun t => by
+    rw [← Real.exp_lt_exp, hQ₀]
+    simp only [ℓl]
+    rw [Real.exp_log (hlow' t).1]
+    have h1 := gsp_f_mono P (hκl0 t) ((hκl3 t).trans (hkC.trans hCb).le)
+    have h2 : -(m + ν t) * κl t ≤ B * κl t :=
+      mul_le_mul_of_nonneg_right (by linarith [(abs_le.1 (hνB t)).1]) (hκl0 t).le
+    have h3 := mul_le_mul_of_nonneg_left ((hκl3 t).trans (hkC.trans hCb).le) hB0
+    linarith
+  -- the family of solutions
+  obtain ⟨K, hK⟩ := gspField_lipschitz P (r := d + m) (Q := Q) hθ ha hab hB
+  have hsol := fun p : ℝ => gsp_exists_global (gspField f θ m (d + m) a b Q μ)
+    (gspField_continuous f θ m (d + m) a b Q hμ) hK (k₀, p)
+  choose S hS0 hS using hsol
+  have hk : ∀ p t, HasDerivAt (fun t => (S p t).1) (f (gspClamp a b (S p t).1) -
+      Real.exp (min (S p t).2 Q) - (m + μ t) * (S p t).1) t := fun p t => (hS p t).fst
+  have hq : ∀ p t, HasDerivAt (fun t => (S p t).2)
+      ((deriv f (gspClamp a b (S p t).1) - (d + m)) / θ - μ t) t := fun p t => (hS p t).snd
+  have hqR : ∀ p t, |(deriv f (gspClamp a b (S p t).1) - (d + m)) / θ - μ t| ≤ R := fun p t => by
+    have h0 : 0 < gspClamp a b (S p t).1 := ha.trans_le (gspClamp_ge _ _ _)
+    have h1 := P.f_prime_pos _ h0
+    have h2 := gsp_deriv_anti_le P ha (gspClamp_ge a b (S p t).1)
+    have h3 : (deriv f (gspClamp a b (S p t).1) - (d + m)) / θ ≤ (deriv f a + (d + m)) / θ :=
+      div_le_div_of_nonneg_right (by linarith) hθ.le
+    have h4 : -((deriv f a + (d + m)) / θ) ≤
+        (deriv f (gspClamp a b (S p t).1) - (d + m)) / θ := by
+      rw [← neg_div]; exact div_le_div_of_nonneg_right (by linarith) hθ.le
+    obtain ⟨h5, h6⟩ := abs_le.1 (hB t)
+    rw [abs_le]
+    constructor <;> simp only [R] <;> linarith
+  have hkCp : ∀ p t, 0 ≤ t → (S p t).1 < C := fun p =>
+    hcapb a b Q ha (hak₁.le.trans hk₁k) hCb.le _ _ (by simp [hS0]) (hk p)
+  -- the upper barrier
+  set κu : ℝ → ℝ := fun t => K₁ * Real.exp (h t)
+  set ℓu : ℝ → ℝ := fun t => Real.log (f (κu t) - (m + ν t) * κu t)
+  have hκu0 : ∀ t, 0 < κu t := fun t => mul_pos hK₁ (Real.exp_pos _)
+  have huc := fun t (ht : T ≤ t) => gsp_log_curve P hh hν hK₁ (hΓ.trans (hup t ht).2.2.2.1)
+  have hlu : ∀ t, κl t < κu t := fun t => mul_lt_mul_of_pos_right hεK (Real.exp_pos _)
+  -- persistence, for every initial value
+  have hUp : ∀ p s t, s ≤ t → (S p s).1 < κl s → ℓl s < (S p s).2 →
+      (S p t).1 < κl t ∧ ℓl t < (S p t).2 := fun p s t hst h1 h2 =>
+    gsp_low_persist P hθ ha hB (hk p) (hq p) (fun t => (hlc t).1) (fun t => (hlc t).2)
+      (fun t => by
+        rw [div_lt_iff₀ (hlow' t).1]
+        exact (hlow' t).2.trans_eq (mul_comm _ _))
+      (fun t => hak₁.le.trans (hκl1 t))
+      (fun t => (hℓlQ t).le.trans (by simp only [Q]; linarith)) hst h1 h2
+  have hVp : ∀ p s t, T ≤ s → s ≤ t → κu s < (S p s).1 → (S p s).2 < ℓu s →
+      κu t < (S p t).1 ∧ (S p t).2 < ℓu t := fun p s t hs hst h1 h2 =>
+    gsp_up_persist P hθ hB (hk p) (hq p) (fun t ht => (huc t ht).1) (fun t ht => (huc t ht).2)
+      (fun t ht => by
+        rw [lt_div_iff₀ (hΓ.trans (hup t ht).2.2.2.1)]
+        exact (mul_comm _ _).trans_lt (hup t ht).2.2.2.2)
+      hκu0 (fun t ht => (hup t ht).2.2.1.le.trans hK₂b.le) hs hst h1 h2
+  -- the two bad sets
+  set Ulow : Set ℝ := {p | ∃ t, 0 ≤ t ∧ (S p t).1 < κl t ∧ ℓl t < (S p t).2}
+  set Vup : Set ℝ := {p | ∃ t, T ≤ t ∧ κu t < (S p t).1 ∧ (S p t).2 < ℓu t}
+  have hcS : ∀ t, 0 ≤ t → Continuous fun p => S p t := fun t ht =>
+    gsp_dep_continuous hK (x₀ := fun p => (k₀, p)) (by fun_prop) hS0 hS ht
+  have hUo : IsOpen Ulow := by
+    have : Ulow = ⋃ t, ⋃ (_ : 0 ≤ t), {p | (S p t).1 < κl t ∧ ℓl t < (S p t).2} := by
+      ext p; simp only [Ulow, mem_iUnion, mem_ofPred_eq, exists_prop]
+    rw [this]
+    refine isOpen_iUnion fun t => isOpen_iUnion fun ht => ?_
+    exact (isOpen_lt (hcS t ht).fst continuous_const).inter
+      (isOpen_lt continuous_const (hcS t ht).snd)
+  have hVo : IsOpen Vup := by
+    have : Vup = ⋃ t, ⋃ (_ : T ≤ t), {p | κu t < (S p t).1 ∧ (S p t).2 < ℓu t} := by
+      ext p; simp only [Vup, mem_iUnion, mem_ofPred_eq, exists_prop]
+    rw [this]
+    refine isOpen_iUnion fun t => isOpen_iUnion fun ht => ?_
+    exact (isOpen_lt continuous_const (hcS t (hT0.trans ht)).fst).inter
+      (isOpen_lt (hcS t (hT0.trans ht)).snd continuous_const)
+  have hdisj : ∀ p, p ∈ Ulow → p ∈ Vup → False := by
+    rintro p ⟨t, ht, h1, h2⟩ ⟨s, hs, h3, h4⟩
+    rcases le_total t s with hts | hts
+    · linarith [(hUp p t s hts h1 h2).1, hlu s]
+    · linarith [(hVp p s t hs hts h3 h4).1, hlu t]
+  -- high and low consumption
+  have hhigh : ∀ p t, 0 ≤ t → Q₀ ≤ (S p t).2 → p ∈ Ulow := fun p t ht hqt => by
+    obtain ⟨s, hs, h1, h2⟩ := gsp_under P (Q := Q) ha hab hQ₀.ge (by simp only [Q]; linarith) hR0
+      hB hκl0 hℓlQ (hk p) (hq p) (hqR p) (fun s hs => ((hkCp p s (ht.trans hs)).trans hCb).le) hqt
+    exact ⟨s, ht.trans hs, h1, h2⟩
+  obtain ⟨q₀, hq₀⟩ := gsp_over P (a := a) (b := b) (Q := Q) (κ := κu) (ℓ := ℓu)
+    (Λ := Real.log Γ) ha haK₂ hK₂b.le hm₂ (fun t ht => ⟨(hup t ht).1, (hup t ht).2.1⟩)
+    (fun t ht => (hup t ht).2.2.1) (fun t ht => Real.log_le_log hΓ (hup t ht).2.2.2.1.le) hR0
+  have hUn : Q₀ ∈ Ulow := hhigh Q₀ 0 le_rfl (by simp [hS0])
+  have hfa0 := gsp_f_pos P ha
+  have hVn : min q₀ (Real.log (f a) - 1) - R * T ∈ Vup := by
+    set p := min q₀ (Real.log (f a) - 1) - R * T
+    have hqp : ∀ t, 0 ≤ t → t ≤ T → (S p t).2 ≤ min q₀ (Real.log (f a) - 1) := fun t h0 h1 => by
+      have h2 := gsp_growth_le (hq p) h0 fun u _ _ => (abs_le.1 (hqR p u)).2
+      have h3 : R * (t - 0) ≤ R * T := mul_le_mul_of_nonneg_left (by linarith) hR0
+      have h4 : (S p 0).2 = p := by simp [hS0]
+      rw [h4] at h2
+      simp only [p] at h2 ⊢
+      linarith
+    refine hq₀ _ _ _ (hk p) (hq p) (hqR p) T le_rfl ?_ ((hqp T hT0 le_rfl).trans (min_le_left _ _))
+    refine (gsp_barrier (hk p) (by simp [hS0, hk₀]) (fun u hu huT hu0 => ?_) hT0).le
+    have h1 : gspClamp a b 0 = a := max_eq_left ((min_le_right _ _).trans ha.le)
+    rw [hu0, h1, mul_zero, sub_zero, sub_pos]
+    calc _ ≤ Real.exp (Real.log (f a) - 1) := Real.exp_le_exp.2
+          ((min_le_left _ _).trans ((hqp u hu huT).trans (min_le_right _ _)))
+      _ < Real.exp (Real.log (f a)) := Real.exp_lt_exp.2 (by linarith)
+      _ = f a := Real.exp_log hfa0
+  -- an initial value in neither set
+  obtain ⟨p, hpU, hpV⟩ : ∃ p, p ∉ Ulow ∧ p ∉ Vup := by
+    by_contra hcon
+    push Not at hcon
+    obtain ⟨p, -, h1, h2⟩ := isPreconnected_univ Ulow Vup hUo hVo
+      (fun p _ => or_iff_not_imp_left.2 (hcon p)) ⟨_, trivial, hUn⟩ ⟨_, trivial, hVn⟩
+    exact hdisj p h1 h2
+  have hkl : ∀ t, 0 ≤ t → κl t ≤ (S p t).1 := fun t ht => by
+    by_contra hn
+    refine hpU ⟨t, ht, not_le.1 hn, ?_⟩
+    exact gsp_low_cross P hθ ha (hk p) (hq p) (fun t => (hlc t).1) (fun t => (hlc t).2)
+      (fun t => by
+        rw [div_lt_iff₀ (hlow' t).1]
+        exact (hlow' t).2.trans_eq (mul_comm _ _))
+      (fun t => hak₁.le.trans (hκl1 t)) (fun t => (hκl3 t).trans (hkC.trans hCb).le) ht
+      (by simpa [hS0] using hκl3 0) (not_le.1 hn)
+  have hqlow : ∀ t, T ≤ t → q₀ < (S p t).2 := fun t ht => by
+    by_contra hn
+    exact hpV (hq₀ _ _ _ (hk p) (hq p) (hqR p) t ht
+      ((hκl0 t).le.trans (hkl t (hT0.trans ht))) (not_lt.1 hn))
+  refine ⟨a, b, Q, k₁, C, q₀ - R * T, Q₀, ha, hak₁, hCb, by simp only [Q]; linarith, S p,
+    by simp [hS0], hS p, fun t ht => ⟨⟨(hκl1 t).trans (hkl t ht), (hkCp p t ht).le⟩, ?_, ?_⟩⟩
+  · have hRT : 0 ≤ R * T := mul_nonneg hR0 hT0
+    rcases le_total T t with h1 | h1
+    · linarith [hqlow t h1]
+    · have h2 := gsp_growth_le (hq p) h1 fun u _ _ => (abs_le.1 (hqR p u)).2
+      have h3 : R * (T - t) ≤ R * T := mul_le_mul_of_nonneg_left (by linarith) hR0
+      linarith [hqlow T le_rfl]
+  · by_contra hn
+    exact hpU (hhigh p t ht (not_le.1 hn).le)
+
+/-- The second derivative of `k` along a solution of the limiting autonomous system, at a point
+where the truncation is inactive. -/
+theorem gsp_second_deriv {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m)
+    {θ r a b Q : ℝ} {Y : ℝ → ℝ × ℝ} {t : ℝ}
+    (hY : HasDerivAt Y (gspField f θ m r a b Q (fun _ => 0) (Y t) 0) t) (ha : 0 < a)
+    (h1 : a < (Y t).1) (h2 : (Y t).1 < b) (h3 : (Y t).2 < Q)
+    (h0 : (gspField f θ m r a b Q (fun _ => 0) (Y t) 0).1 = 0) :
+    HasDerivAt (fun s => (gspField f θ m r a b Q (fun _ => 0) (Y s) 0).1)
+      (-(Real.exp (Y t).2 * ((deriv f (Y t).1 - r) / θ))) t := by
+  have hk : HasDerivAt (fun s => (Y s).1) (gspField f θ m r a b Q (fun _ => 0) (Y t) 0).1 t :=
+    hY.fst
+  have hq : HasDerivAt (fun s => (Y s).2) (gspField f θ m r a b Q (fun _ => 0) (Y t) 0).2 t :=
+    hY.snd
+  rw [h0] at hk
+  have hcl : (fun s => gspClamp a b (Y s).1) =ᶠ[𝓝 t] fun s => (Y s).1 := by
+    filter_upwards [hk.continuousAt.eventually (lt_mem_nhds h1),
+      hk.continuousAt.eventually (gt_mem_nhds h2)] with s h4 h5
+      using gspClamp_of_mem h4.le h5.le
+  have hmn : (fun s => min (Y s).2 Q) =ᶠ[𝓝 t] fun s => (Y s).2 := by
+    filter_upwards [hq.continuousAt.eventually (gt_mem_nhds h3)] with s h4 using min_eq_left h4.le
+  have hf := (P.f_diff (Y t).1 (ha.trans h1)).hasDerivAt.comp t hk
+  have hall := (hf.sub hq.exp).sub (hk.const_mul (m + 0))
+  have hev : (fun s => (gspField f θ m r a b Q (fun _ => 0) (Y s) 0).1) =ᶠ[𝓝 t]
+      fun s => f (Y s).1 - Real.exp (Y s).2 - (m + 0) * (Y s).1 := by
+    filter_upwards [hcl, hmn] with s h4 h5
+    simp only [gspField, h4, h5]
+  refine (hall.congr_of_eventuallyEq hev).congr_deriv ?_
+  simp only [gspField, gspClamp_of_mem h1.le h2.le]
+  ring
+
+/-- **Convergence.** A path of the truncated system that stays, for `t ≥ 0`, in a compact box on
+which the truncation is inactive converges to the steady state `(k*, ln c*)`. -/
+theorem gsp_converges {f U : ℝ → ℝ} {d m : ℝ} (P : CassPrimitives f U d m) {θ : ℝ}
+    (hθ : 0 < θ) {μ : ℝ → ℝ} (hlim : Tendsto μ atTop (𝓝 0)) {a b Q k₁ k₂ q₁ q₂ : ℝ}
+    (ha : 0 < a) (hak : a < k₁) (hkb : k₂ < b) (hqQ : q₂ < Q) {X : ℝ → ℝ × ℝ}
+    (hX : ∀ t, HasDerivAt X (gspField f θ m (d + m) a b Q μ (X t) t) t)
+    (hXS : ∀ t, 0 ≤ t → X t ∈ Icc k₁ k₂ ×ˢ Icc q₁ q₂) :
+    Tendsto X atTop (𝓝 (cassSteady P, Real.log (cassSteadyConsumption P))) := by
+  obtain ⟨hks, hks'⟩ := cassSteady_spec P
+  have hcs := cassSteadyConsumption_pos P
+  set S := Icc k₁ k₂ ×ˢ Icc q₁ q₂
+  have hS : IsCompact S := isCompact_Icc.prod isCompact_Icc
+  have hab : a ≤ b := (hak.le.trans (hXS 0 le_rfl).1.1).trans
+    ((hXS 0 le_rfl).1.2.trans hkb.le)
+  obtain ⟨K, hK⟩ := gspField_lipschitz P (θ := θ) (r := d + m) (a := a) (b := b) (Q := Q) (B := 0)
+    (μ := fun _ => 0) hθ ha hab (by simp)
+  have hev : ∀ᶠ t in atTop, X t ∈ S := by
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht using hXS t ht
+  -- cluster points and their invariance
+  set Ω : Set (ℝ × ℝ) := {p | MapClusterPt p atTop X}
+  have hΩc : IsClosed Ω := isClosed_setOfPred_clusterPt
+  have hΩS : Ω ⊆ S := fun p hp => by
+    by_contra hn
+    obtain ⟨t, h1, h2⟩ := ((mapClusterPt_iff_frequently.1 hp _
+      (hS.isClosed.isOpen_compl.mem_nhds hn)).and_eventually hev).exists
+    exact h1 h2
+  have hΩk : IsCompact Ω := hS.of_isClosed_subset hΩc hΩS
+  have hΩn : Ω.Nonempty := by
+    obtain ⟨p, -, hp⟩ := hS.exists_mapClusterPt (f := atTop) (u := X) (tendsto_principal.2 hev)
+    exact ⟨p, hp⟩
+  have hinv := fun (p : ℝ × ℝ) (hp : p ∈ Ω) => gsp_omega_invariant (g := gspField f θ m (d + m)
+    a b Q μ) (G := fun x => gspField f θ m (d + m) a b Q (fun _ => 0) x 0) (hK 0) hS hX hXS
+    (fun ε hε => by
+      set N := max |k₁| |k₂| + 1
+      have hN : 0 < N := by positivity
+      obtain ⟨T, hT⟩ := eventually_atTop.1 (hlim.eventually (Metric.ball_mem_nhds 0
+        (show 0 < ε / N by positivity)))
+      refine ⟨T, fun t ht x hx => ?_⟩
+      have hμt := hT t ht
+      rw [Real.dist_eq, sub_zero] at hμt
+      have hN1 : 1 ≤ N := by
+        have : 0 ≤ max |k₁| |k₂| := by positivity
+        simp only [N]; linarith
+      have hx1 : |x.1| ≤ N := by
+        have := abs_le_max_abs_abs hx.1.1 hx.1.2
+        simp only [N]; linarith
+      have h1 : |μ t| * N ≤ ε := by rw [lt_div_iff₀ hN] at hμt; exact hμt.le
+      refine max_le ?_ ?_
+      · rw [Real.dist_eq]
+        simp only [gspField]
+        rw [show f (gspClamp a b x.1) - Real.exp (min x.2 Q) - (m + μ t) * x.1 -
+          (f (gspClamp a b x.1) - Real.exp (min x.2 Q) - (m + 0) * x.1) = -(μ t * x.1) by ring,
+          abs_neg, abs_mul]
+        exact (mul_le_mul_of_nonneg_left hx1 (abs_nonneg _)).trans h1
+      · rw [Real.dist_eq]
+        simp only [gspField]
+        rw [show (deriv f (gspClamp a b x.1) - (d + m)) / θ - μ t -
+          ((deriv f (gspClamp a b x.1) - (d + m)) / θ - 0) = -(μ t) by ring, abs_neg]
+        exact (le_mul_of_one_le_right (abs_nonneg _) hN1).trans h1) hp
+  have hbox : ∀ p ∈ Ω, a < p.1 ∧ p.1 < b ∧ p.2 < Q := fun p hp =>
+    ⟨hak.trans_le (hΩS hp).1.1, (hΩS hp).1.2.trans_lt hkb, (hΩS hp).2.2.trans_lt hqQ⟩
+  have hnhds : Icc (0 : ℝ) 2 ∈ 𝓝 (1 : ℝ) := Icc_mem_nhds (by norm_num) (by norm_num)
+  have hanti := gsp_deriv_anti P
+  -- the largest `k` among the cluster points is at most `k*`
+  have hmax : ∀ p ∈ Ω, p.1 ≤ cassSteady P := by
+    obtain ⟨p, hp, hpm⟩ := hΩk.exists_isMaxOn hΩn continuous_fst.continuousOn
+    suffices h : p.1 ≤ cassSteady P from fun q hq => (hpm hq).trans h
+    obtain ⟨Y, hY1, hY, hYΩ⟩ := hinv p hp
+    obtain ⟨h1, h2, h3⟩ := hbox p hp
+    have hloc : IsLocalMax (fun s => (Y s).1) 1 := by
+      filter_upwards [hnhds] with s hs
+      rw [hY1]; exact hpm (hYΩ s hs.1 hs.2)
+    have hd := fun s => (hY s).fst
+    have h0 : (gspField f θ m (d + m) a b Q (fun _ => 0) (Y 1) 0).1 = 0 :=
+      hloc.hasDerivAt_eq_zero (hd 1)
+    rw [← hY1] at h1 h2 h3 ⊢
+    have h4 := (gsp_no_interior_max
+      (y' := fun s => (gspField f θ m (d + m) a b Q (fun _ => 0) (Y s) 0).1) hd
+      (gsp_second_deriv P (hY 1) ha h1 h2 h3 h0) hloc).2
+    by_contra hn
+    have h5 := hanti (mem_Ioi.2 hks) (mem_Ioi.2 (ha.trans h1)) (not_le.1 hn)
+    rw [hks'] at h5
+    have := mul_neg_of_pos_of_neg (Real.exp_pos (Y 1).2)
+      (div_neg_of_neg_of_pos (sub_neg.2 h5) hθ)
+    linarith
+  have hmin : ∀ p ∈ Ω, cassSteady P ≤ p.1 := by
+    obtain ⟨p, hp, hpm⟩ := hΩk.exists_isMinOn hΩn continuous_fst.continuousOn
+    suffices h : cassSteady P ≤ p.1 from fun q hq => h.trans (hpm hq)
+    obtain ⟨Y, hY1, hY, hYΩ⟩ := hinv p hp
+    obtain ⟨h1, h2, h3⟩ := hbox p hp
+    have hloc : IsLocalMax (fun s => -(Y s).1) 1 := by
+      filter_upwards [hnhds] with s hs
+      rw [hY1]; exact neg_le_neg (hpm (hYΩ s hs.1 hs.2))
+    have hd0 : ∀ s, HasDerivAt (fun s => (Y s).1)
+        (gspField f θ m (d + m) a b Q (fun _ => 0) (Y s) 0).1 s := fun s => (hY s).fst
+    have hd := fun s => (hd0 s).fun_neg
+    have h0 : (gspField f θ m (d + m) a b Q (fun _ => 0) (Y 1) 0).1 = 0 :=
+      neg_eq_zero.1 (hloc.hasDerivAt_eq_zero (hd 1))
+    rw [← hY1] at h1 h2 h3 ⊢
+    have h4 := (gsp_no_interior_max
+      (y' := fun s => -(gspField f θ m (d + m) a b Q (fun _ => 0) (Y s) 0).1) hd
+      (gsp_second_deriv P (hY 1) ha h1 h2 h3 h0).neg hloc).2
+    by_contra hn
+    have h5 := hanti (mem_Ioi.2 (ha.trans h1)) (mem_Ioi.2 hks) (not_le.1 hn)
+    rw [hks'] at h5
+    have := mul_pos (Real.exp_pos (Y 1).2) (div_pos (sub_pos.2 h5) hθ)
+    linarith
+  -- so there is a single cluster point
+  refine hS.tendsto_nhds_of_unique_mapClusterPt hev fun p _ hp => ?_
+  have hpk : p.1 = cassSteady P := le_antisymm (hmax p hp) (hmin p hp)
+  obtain ⟨Y, hY1, hY, hYΩ⟩ := hinv p hp
+  obtain ⟨h1, h2, h3⟩ := hbox p hp
+  have hloc : IsLocalMax (fun s => (Y s).1) 1 := by
+    filter_upwards [hnhds] with s hs
+    rw [hY1, hpk]; exact hmax _ (hYΩ s hs.1 hs.2)
+  have h0 : (gspField f θ m (d + m) a b Q (fun _ => 0) (Y 1) 0).1 = 0 :=
+    hloc.hasDerivAt_eq_zero (hY 1).fst
+  rw [hY1] at h0
+  simp only [gspField, gspClamp_of_mem h1.le h2.le, min_eq_left h3.le, add_zero] at h0
+  rw [hpk] at h0
+  have hc : Real.exp p.2 = cassSteadyConsumption P := by
+    change _ = f (cassSteady P) - m * cassSteady P
+    linarith
+  exact Prod.ext hpk (by rw [← hc, Real.log_exp])
+
+end DiffusionSaddleBounded
+
+end Acemoglu.TechnologyDiffusion
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Global saddle-path stability with technology diffusion (Proposition 18.3), proved
+
+Acemoglu, *Introduction to Modern Economic Growth*, Proposition 18.3, MS pp. 709–710,
+Exercise 18.8 (2), p. 745, Exercise 18.9 (3), p. 746.
+
+* `diffusionSaddleStatement_global`: for **every** technology growth path `gⱼ(·)` that is
+  continuous on `[0, ∞)` with `gⱼ(t) → g`, and from **every** `k(0) > 0`, the non-autonomous
+  normalised system has a solution on `[0, ∞)` with `k, c > 0` converging to `(k*, c*)`. The
+  primitives are `CassPrimitives` with any utility (only `f`, `ρ − n > (1 − θ)g` and `n + g + δ > 0`
+  matter); in particular `f''(k*) = 0` and `θ = 1` are allowed.
+* `diffusionSaddle_unique`: the converging path is unique; `diffusionSaddle_existsUnique_c0`:
+  there is exactly one initial consumption level from which the path converges to the steady state.
+* `diffusionSaddle_from_date`: the same from every date `T ≥ 0` and every `k(T) > 0`; hence
+  `diffusionSaddleLocalStatement_general`, the local statement without `f''(k*) < 0`.
+* `diffusionSaddleStatement_gap`: the country's own `gⱼ(t) = σ(1/a(t) − 1) + λ`, `a(0) > 0`.
+* `proposition_18_3_unconditional` (= Exercise 18.8 (2)), `exercise_18_9_3_unconditional`.
+* `diffusionSaddleStatement_false_of_gap_nonpos`: `a(0) > 0` cannot be dropped; for `a(0) ≤ 0`
+  no path exists from any `k(0) > 0`.
+* `proposition_18_3_unconditional_instance`: Cobb–Douglas and CRRA, with a genuinely
+  non-constant `gⱼ(·)`.
+-/
+
+namespace Acemoglu.TechnologyDiffusion
+
+open Set Filter Topology
+open RamseyCassKoopmans AKMM.ContinuousTime
+open scoped NNReal
+
+section DiffusionSaddleGlobal
+
+/-- A function continuous on `[0, ∞)` with a limit, extended by its value at `0`, minus the limit:
+continuous, bounded and tending to `0`. -/
+theorem gsp_extend {gj : ℝ → ℝ} {g : ℝ} (hc : ContinuousOn gj (Ici 0))
+    (hg : Tendsto gj atTop (𝓝 g)) :
+    Continuous (fun t => gj (max t 0) - g) ∧ (∃ B, ∀ t, |gj (max t 0) - g| ≤ B) ∧
+      Tendsto (fun t => gj (max t 0) - g) atTop (𝓝 0) := by
+  have h1 : Continuous fun t => gj (max t 0) - g :=
+    (hc.comp_continuous (by fun_prop) fun t => mem_Ici.2 (le_max_right t 0)).sub continuous_const
+  have h2 : Tendsto (fun t => gj (max t 0) - g) atTop (𝓝 0) := by
+    have : Tendsto (fun t => gj t - g) atTop (𝓝 0) := by simpa using hg.sub_const g
+    refine this.congr' ?_
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht using by rw [max_eq_left ht]
+  refine ⟨h1, ?_, h2⟩
+  obtain ⟨T, hT⟩ := eventually_atTop.1 (h2.eventually (Metric.ball_mem_nhds 0 one_pos))
+  obtain ⟨B, hB⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := max T 0)).exists_bound_of_continuousOn
+    h1.continuousOn
+  refine ⟨max B 1, fun t => ?_⟩
+  rcases le_total T t with h | h
+  · have := hT t h
+    rw [Real.dist_eq, sub_zero] at this
+    exact this.le.trans (le_max_right _ _)
+  · have := hB (max t 0) ⟨le_max_right _ _, max_le_max h le_rfl⟩
+    rw [Real.norm_eq_abs, max_eq_left (le_max_right t 0)] at this
+    exact this.trans (le_max_left _ _)
+
+/-- **Global saddle path of the non-autonomous normalised Ramsey system** (Acemoglu,
+Proposition 18.3, MS pp. 709–710): for every `gⱼ(·)` continuous on `[0, ∞)` with `gⱼ(t) → g`,
+from every `k(0) > 0` there is an equilibrium path converging to `(k*, c*)`. -/
+theorem diffusionSaddleStatement_global {f U : ℝ → ℝ} {θ ρ n δ g : ℝ} (hθ : 0 < θ)
+    (P : CassPrimitives f U (ρ - n - (1 - θ) * g) (n + g + δ)) {gj : ℝ → ℝ}
+    (hc : ContinuousOn gj (Ici 0)) (hg : Tendsto gj atTop (𝓝 g)) :
+    diffusionSaddleStatement f θ ρ n δ gj (cassSteady P) (cassSteadyConsumption P) := by
+  intro k₀ hk₀
+  obtain ⟨h1, ⟨B, hB⟩, h2⟩ := gsp_extend hc hg
+  obtain ⟨a, b, Q, k₁, k₂, q₁, q₂, ha, hak, hkb, hqQ, X, hX0, hX, hXS⟩ :=
+    gsp_bounded_path P hθ h1 hB h2 hk₀
+  have hlim := gsp_converges P hθ h2 ha hak hkb hqQ hX hXS
+  have hk : ∀ t, HasDerivAt (fun t => (X t).1) _ t := fun t => (hX t).fst
+  have hq : ∀ t, HasDerivAt (fun t => (X t).2) _ t := fun t => (hX t).snd
+  refine ⟨fun t => (X t).1, fun t => Real.exp (X t).2, hX0,
+    ⟨fun t ht => (ha.trans hak).trans_le (hXS t ht).1.1, fun t _ => Real.exp_pos _,
+      fun t ht => ?_, fun t ht => ?_⟩, (continuous_fst.tendsto _).comp hlim, ?_⟩
+  · refine (hk t).congr_deriv ?_
+    have h3 := hXS t ht
+    simp only [gspField]
+    rw [gspClamp_of_mem (hak.le.trans h3.1.1) (h3.1.2.trans hkb.le),
+      min_eq_left (h3.2.2.trans hqQ.le), max_eq_left ht]
+    ring
+  · refine (hq t).exp.congr_deriv ?_
+    have h3 := hXS t ht.le
+    simp only [gspField]
+    rw [gspClamp_of_mem (hak.le.trans h3.1.1) (h3.1.2.trans hkb.le), max_eq_left ht.le]
+    field_simp
+    ring
+  · have := (Real.continuous_exp.tendsto _).comp ((continuous_snd.tendsto _).comp hlim)
+    rwa [Real.exp_log (cassSteadyConsumption_pos P)] at this
+
+/-! ### Uniqueness of the converging path -/
+
+/-- Along an equilibrium path `c = e^q` on `[0, ∞)` with `q` differentiable everywhere: the Euler
+equation, required only for `t > 0`, and the resource constraint at `t = 0` also determine
+`c(0)`. -/
+theorem gsp_path_log {f U : ℝ → ℝ} {d m θ ρ n δ : ℝ} (P : CassPrimitives f U d m)
+    {gj k c : ℝ → ℝ} (hgj : ContinuousOn gj (Ici 0))
+    (hp : diffusionRamseyPath f θ ρ n δ gj k c) :
+    ∃ q : ℝ → ℝ, (∀ t, 0 ≤ t → c t = Real.exp (q t)) ∧
+      ∀ t, HasDerivAt q ((deriv f (k (max t 0)) - δ - ρ) / θ - gj (max t 0)) t := by
+  obtain ⟨hk0, hc0, hk, hc⟩ := hp
+  have hmx : ∀ t : ℝ, max t 0 ∈ Ici (0 : ℝ) := fun t => mem_Ici.2 (le_max_right t 0)
+  have hkc : ContinuousOn k (Ici 0) := fun t ht => (hk t ht).continuousAt.continuousWithinAt
+  have hkm : Continuous fun t => k (max t 0) := hkc.comp_continuous (by fun_prop) hmx
+  have hgm : Continuous fun t => gj (max t 0) := hgj.comp_continuous (by fun_prop) hmx
+  have hf'm : Continuous fun t => deriv f (k (max t 0)) :=
+    P.f_prime_cont.comp_continuous hkm fun t => mem_Ioi.2 (hk0 _ (hmx t))
+  have hAc : Continuous fun t => (deriv f (k (max t 0)) - δ - ρ) / θ - gj (max t 0) :=
+    (((hf'm.sub continuous_const).sub continuous_const).div_const θ).sub hgm
+  set A : ℝ → ℝ := fun t => (deriv f (k (max t 0)) - δ - ρ) / θ - gj (max t 0)
+  set q : ℝ → ℝ := fun t => Real.log (c 1) + ∫ s in (1 : ℝ)..t, A s
+  have hq : ∀ t, HasDerivAt q (A t) t := fun t =>
+    (hAc.integral_hasStrictDerivAt 1 t).hasDerivAt.const_add _
+  have hq1 : q 1 = Real.log (c 1) := by simp [q]
+  -- the difference is constant for `t > 0`
+  have hD : ∀ t, 0 < t → HasDerivAt (fun t => Real.log (c t) - q t) 0 t := fun t ht => by
+    refine (((hc t ht).log (hc0 t ht.le).ne').sub (hq t)).congr_deriv ?_
+    simp only [A]
+    rw [max_eq_left ht.le, mul_div_cancel_left₀ _ (hc0 t ht.le).ne', sub_self]
+  have hconst : ∀ s t, 0 < s → s ≤ t →
+      Real.log (c t) - q t = Real.log (c s) - q s := fun s t hs hst => by
+    have a1 := gsp_growth_on (C := 0) (fun u hu _ => hD u (hs.trans_le hu)) hst
+      fun _ _ _ => le_rfl
+    have a2 := gsp_growth_on (C := 0) (fun u hu _ => (hD u (hs.trans_le hu)).fun_neg) hst
+      fun _ _ _ => by simp
+    linarith
+  have hpos : ∀ t, 0 < t → c t = Real.exp (q t) := fun t ht => by
+    have : Real.log (c t) = q t := by
+      rcases le_total t 1 with h | h
+      · have := hconst t 1 ht h
+        rw [hq1] at this; linarith
+      · have := hconst 1 t one_pos h
+        rw [hq1] at this; linarith
+    rw [← this, Real.exp_log (hc0 t ht.le)]
+  refine ⟨q, fun t ht => ?_, hq⟩
+  rcases ht.lt_or_eq with h | h
+  · exact hpos t h
+  subst h
+  -- at `0`: `k̇(0)` is the limit of `k̇(t)`
+  have hfk : ContinuousWithinAt (fun t => f (k t)) (Ioi 0) 0 :=
+    ((P.f_diff _ (hk0 0 le_rfl)).continuousAt.comp (hk 0 le_rfl).continuousAt).continuousWithinAt
+  have hlim : Tendsto (fun t => f (k t) - Real.exp (q t) - (n + gj t + δ) * k t) (𝓝[>] 0)
+      (𝓝 (f (k 0) - Real.exp (q 0) - (n + gj 0 + δ) * k 0)) := by
+    have h1 : Tendsto (fun t => Real.exp (q t)) (𝓝[>] 0) (𝓝 (Real.exp (q 0))) :=
+      (hq 0).continuousAt.rexp.continuousWithinAt
+    have h2 : Tendsto gj (𝓝[>] 0) (𝓝 (gj 0)) :=
+      (hgj 0 (mem_Ici.2 le_rfl)).mono Ioi_subset_Ici_self
+    have h3 : Tendsto k (𝓝[>] 0) (𝓝 (k 0)) := (hk 0 le_rfl).continuousAt.continuousWithinAt
+    exact (hfk.tendsto.sub h1).sub (((h2.const_add n).add_const δ).mul h3)
+  have hder := hasDerivWithinAt_Ici_of_tendsto_deriv (f := k) (s := Ioi 0) (a := 0)
+    (fun t ht => (hk t (mem_Ioi.1 ht).le).differentiableAt.differentiableWithinAt)
+    (hk 0 le_rfl).continuousAt.continuousWithinAt self_mem_nhdsWithin
+    (hlim.congr' (by
+      filter_upwards [self_mem_nhdsWithin] with t ht
+      rw [(hk t (mem_Ioi.1 ht).le).deriv, hpos t ht]))
+  have := (uniqueDiffWithinAt_Ici (0 : ℝ)).eq_deriv _ hder (hk 0 le_rfl).hasDerivWithinAt
+  linarith
+
+/-- Two equilibrium paths from the same `k(0)`: the one with higher initial consumption keeps
+consumption higher by at least a fixed factor, so they cannot both have the same positive
+consumption limit. -/
+theorem gsp_unique_aux {f U : ℝ → ℝ} {d m θ ρ n δ g cs : ℝ} (P : CassPrimitives f U d m)
+    (hθ : 0 < θ) {gj k₁ c₁ k₂ c₂ q₁ q₂ : ℝ → ℝ} (hgj : ContinuousOn gj (Ici 0))
+    (hg : Tendsto gj atTop (𝓝 g)) (hp₁ : diffusionRamseyPath f θ ρ n δ gj k₁ c₁)
+    (hp₂ : diffusionRamseyPath f θ ρ n δ gj k₂ c₂)
+    (hc₁ : ∀ t, 0 ≤ t → c₁ t = Real.exp (q₁ t)) (hc₂ : ∀ t, 0 ≤ t → c₂ t = Real.exp (q₂ t))
+    (hq₁ : ∀ t, HasDerivAt q₁ ((deriv f (k₁ (max t 0)) - δ - ρ) / θ - gj (max t 0)) t)
+    (hq₂ : ∀ t, HasDerivAt q₂ ((deriv f (k₂ (max t 0)) - δ - ρ) / θ - gj (max t 0)) t)
+    (h0 : k₁ 0 = k₂ 0) (hcs : 0 < cs) (hl₁ : Tendsto c₁ atTop (𝓝 cs))
+    (hl₂ : Tendsto c₂ atTop (𝓝 cs)) : q₁ 0 ≤ q₂ 0 := by
+  by_contra hlt
+  have hlt := not_le.1 hlt
+  obtain ⟨-, ⟨B, hB⟩, -⟩ := gsp_extend hgj hg
+  have hw0 := (hp₂.2.2.1 0 le_rfl).fun_sub (hp₁.2.2.1 0 le_rfl)
+  have hw0pos : 0 < f (k₂ 0) - c₂ 0 - (n + gj 0 + δ) * k₂ 0 -
+      (f (k₁ 0) - c₁ 0 - (n + gj 0 + δ) * k₁ 0) := by
+    rw [h0, hc₁ 0 le_rfl, hc₂ 0 le_rfl]
+    linarith [Real.exp_lt_exp.2 hlt]
+  -- shortly after `0` capital is strictly lower and consumption strictly higher
+  obtain ⟨s, ⟨hs1, hs2⟩, hs0⟩ : ∃ s, (0 < k₂ s - k₁ s ∧ 0 < q₁ s - q₂ s) ∧ 0 < s := by
+    have e1 := ((hasDerivAt_iff_tendsto_slope.1 hw0).mono_left
+      (nhdsGT_le_nhdsNE 0)).eventually (lt_mem_nhds hw0pos)
+    have e2 : ∀ᶠ s in 𝓝[>] (0 : ℝ), 0 < q₁ s - q₂ s :=
+      (((hq₁ 0).continuousAt.sub (hq₂ 0).continuousAt).eventually
+        (lt_mem_nhds (by simpa using hlt))).filter_mono nhdsWithin_le_nhds
+    refine ((e1.and e2).and self_mem_nhdsWithin).exists.imp fun s hs => ?_
+    have hs0 : 0 < s := hs.2
+    refine ⟨⟨?_, hs.1.2⟩, hs0⟩
+    have h3 := hs.1.1
+    rw [slope_def_field, h0, sub_self, sub_zero, sub_zero] at h3
+    exact (div_pos_iff_of_pos_right hs0).1 h3
+  have hpers : ∀ t, s ≤ t → 0 < k₂ t - k₁ t ∧ q₁ s - q₂ s ≤ q₁ t - q₂ t := fun t ht =>
+    gsp_persist (w := fun t => k₂ t - k₁ t) (z := fun t => q₁ t - q₂ t) (M := n + g + δ + B)
+      (fun u hu => (hp₂.2.2.1 u (hs0.le.trans hu)).fun_sub (hp₁.2.2.1 u (hs0.le.trans hu)))
+      (fun u _ => (hq₁ u).fun_sub (hq₂ u))
+      (fun u hu hw => by
+        have hu0 := hs0.le.trans hu
+        rw [max_eq_left hu0]
+        have := gsp_deriv_anti_le P (hp₁.1 u hu0) (by linarith : k₁ u ≤ k₂ u)
+        have : (deriv f (k₂ u) - δ - ρ) / θ ≤ (deriv f (k₁ u) - δ - ρ) / θ :=
+          div_le_div_of_nonneg_right (by linarith) hθ.le
+        linarith)
+      (fun u hu hw hz => by
+        have hu0 := hs0.le.trans hu
+        have a1 := gsp_f_mono P (hp₁.1 u hu0) (by linarith : k₁ u ≤ k₂ u)
+        have a2 := Real.exp_le_exp.2 (by linarith : q₂ u ≤ q₁ u)
+        have a3 := (abs_le.1 (hB u)).2
+        rw [max_eq_left hu0] at a3
+        have a4 := mul_le_mul_of_nonneg_right
+          (by linarith : n + gj u + δ ≤ n + g + δ + B) hw
+        rw [hc₁ u hu0, hc₂ u hu0]
+        linarith) hs1 hs2.le ht
+  -- so `c₁ ≥ e^{z(s)} c₂` for ever
+  have hle : cs * Real.exp (q₁ s - q₂ s) ≤ cs := by
+    refine le_of_tendsto_of_tendsto (hl₂.mul_const _) hl₁ ?_
+    filter_upwards [eventually_ge_atTop s] with t ht
+    rw [hc₁ t (hs0.le.trans ht), hc₂ t (hs0.le.trans ht), ← Real.exp_add]
+    exact Real.exp_le_exp.2 (by linarith [(hpers t ht).2])
+  have := Real.one_lt_exp_iff.2 hs2
+  nlinarith
+
+/-- **Uniqueness of the saddle path** (Acemoglu, Proposition 18.3, MS pp. 709–710): two
+equilibrium paths from the same `k(0)` whose consumption converges to the same positive limit
+coincide for all `t ≥ 0`. -/
+theorem diffusionSaddle_unique {f U : ℝ → ℝ} {d m θ ρ n δ g cs : ℝ} (P : CassPrimitives f U d m)
+    (hθ : 0 < θ) {gj k₁ c₁ k₂ c₂ : ℝ → ℝ} (hgj : ContinuousOn gj (Ici 0))
+    (hg : Tendsto gj atTop (𝓝 g)) (hp₁ : diffusionRamseyPath f θ ρ n δ gj k₁ c₁)
+    (hp₂ : diffusionRamseyPath f θ ρ n δ gj k₂ c₂) (h0 : k₁ 0 = k₂ 0) (hcs : 0 < cs)
+    (hl₁ : Tendsto c₁ atTop (𝓝 cs)) (hl₂ : Tendsto c₂ atTop (𝓝 cs)) :
+    ∀ t, 0 ≤ t → k₁ t = k₂ t ∧ c₁ t = c₂ t := by
+  obtain ⟨q₁, hc₁, hq₁⟩ := gsp_path_log P hgj hp₁
+  obtain ⟨q₂, hc₂, hq₂⟩ := gsp_path_log P hgj hp₂
+  have hq0 : q₁ 0 = q₂ 0 := le_antisymm
+    (gsp_unique_aux P hθ hgj hg hp₁ hp₂ hc₁ hc₂ hq₁ hq₂ h0 hcs hl₁ hl₂)
+    (gsp_unique_aux P hθ hgj hg hp₂ hp₁ hc₂ hc₁ hq₂ hq₁ h0.symm hcs hl₂ hl₁)
+  intro T hT
+  obtain ⟨-, ⟨B, hB⟩, -⟩ := gsp_extend hgj hg
+  -- compact ranges on `[0, T]`
+  have hkc : ∀ {k c : ℝ → ℝ}, diffusionRamseyPath f θ ρ n δ gj k c →
+      ContinuousOn k (Icc 0 T) := fun hp t ht =>
+    (hp.2.2.1 t ht.1).continuousAt.continuousWithinAt
+  have hqc : ∀ {q q' : ℝ → ℝ}, (∀ t, HasDerivAt q (q' t) t) → ContinuousOn q (Icc 0 T) :=
+    fun hq t _ => (hq t).continuousAt.continuousWithinAt
+  have hne : (Icc 0 T).Nonempty := ⟨0, le_rfl, hT⟩
+  obtain ⟨s₁, hs₁, hm₁⟩ := isCompact_Icc.exists_isMinOn hne (hkc hp₁)
+  obtain ⟨s₂, hs₂, hm₂⟩ := isCompact_Icc.exists_isMinOn hne (hkc hp₂)
+  obtain ⟨b₁, hb₁⟩ := isCompact_Icc.bddAbove_image (hkc hp₁)
+  obtain ⟨b₂, hb₂⟩ := isCompact_Icc.bddAbove_image (hkc hp₂)
+  obtain ⟨Q₁, hQ₁⟩ := isCompact_Icc.bddAbove_image (hqc hq₁)
+  obtain ⟨Q₂, hQ₂⟩ := isCompact_Icc.bddAbove_image (hqc hq₂)
+  set a := min (k₁ s₁) (k₂ s₂)
+  set b := max b₁ b₂
+  set Q := max Q₁ Q₂
+  have ha : 0 < a := lt_min (hp₁.1 _ hs₁.1) (hp₂.1 _ hs₂.1)
+  have hab : a ≤ b := (min_le_left _ _).trans
+    ((hb₁ (mem_image_of_mem _ hs₁)).trans (le_max_left _ _))
+  obtain ⟨K, hK⟩ := gspField_lipschitz P (θ := θ) (r := ρ + δ + θ * g) (a := a) (b := b)
+    (Q := Q) hθ ha hab hB
+  -- both paths solve the truncated system for the depreciation constant `n + g + δ`
+  have hpair : ∀ {k c q : ℝ → ℝ}, diffusionRamseyPath f θ ρ n δ gj k c →
+      (∀ t, 0 ≤ t → c t = Real.exp (q t)) →
+      (∀ t, HasDerivAt q ((deriv f (k (max t 0)) - δ - ρ) / θ - gj (max t 0)) t) →
+      (∀ t ∈ Icc 0 T, a ≤ k t ∧ k t ≤ b ∧ q t ≤ Q) → ∀ t ∈ Icc 0 T,
+      HasDerivAt (fun t => (k t, q t)) (gspField f θ m (ρ + δ + θ * g) a b Q
+        (fun t => gj (max t 0) - g) (k t, q t) t + ((m - (n + g + δ)) * k t, 0)) t := by
+    intro k c q hp hc hq hbd t ht
+    obtain ⟨h1, h2, h3⟩ := hbd t ht
+    refine ((hp.2.2.1 t ht.1).prodMk (hq t)).congr_deriv ?_
+    simp only [gspField, gspClamp_of_mem h1 h2, min_eq_left h3, max_eq_left ht.1, hc t ht.1]
+    refine Prod.ext ?_ ?_
+    · simp only [Prod.fst_add]; ring
+    · simp only [Prod.snd_add]; field_simp; ring
+  have hE : LipschitzWith (Real.toNNReal |m - (n + g + δ)|)
+      fun x : ℝ × ℝ => ((m - (n + g + δ)) * x.1, (0 : ℝ)) := by
+    refine LipschitzWith.of_dist_le_mul fun x y => ?_
+    rw [Real.coe_toNNReal _ (abs_nonneg _)]
+    refine max_le ?_ ?_
+    · rw [Real.dist_eq, ← mul_sub, abs_mul]
+      refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+      rw [← Real.dist_eq]; exact le_max_left _ _
+    · simp only [dist_self]
+      exact mul_nonneg (abs_nonneg _) dist_nonneg
+  have h1 := hpair hp₁ hc₁ hq₁ fun t ht => ⟨(min_le_left _ _).trans (hm₁ ht),
+    (hb₁ (mem_image_of_mem _ ht)).trans (le_max_left _ _),
+    (hQ₁ (mem_image_of_mem _ ht)).trans (le_max_left _ _)⟩
+  have h2 := hpair hp₂ hc₂ hq₂ fun t ht => ⟨(min_le_right _ _).trans (hm₂ ht),
+    (hb₂ (mem_image_of_mem _ ht)).trans (le_max_right _ _),
+    (hQ₂ (mem_image_of_mem _ ht)).trans (le_max_right _ _)⟩
+  have heq := ODE_solution_unique (v := fun t x => gspField f θ m (ρ + δ + θ * g) a b Q
+      (fun t => gj (max t 0) - g) x t + ((m - (n + g + δ)) * x.1, 0))
+    (fun t => (hK t).add hE) (a := 0) (b := T)
+    (fun t ht => (h1 t ht).continuousAt.continuousWithinAt)
+    (fun t ht => (h1 t ⟨ht.1, ht.2.le⟩).hasDerivWithinAt)
+    (fun t ht => (h2 t ht).continuousAt.continuousWithinAt)
+    (fun t ht => (h2 t ⟨ht.1, ht.2.le⟩).hasDerivWithinAt) (by rw [h0, hq0])
+    ⟨hT, le_rfl⟩
+  have e1 := congrArg Prod.fst heq
+  have e2 := congrArg Prod.snd heq
+  simp only at e1 e2
+  exact ⟨e1, by rw [hc₁ T hT, hc₂ T hT, e2]⟩
+
+/-- Saddle-path stability in the textbook form (Acemoglu, Proposition 18.3): for every
+`k(0) > 0` there is exactly one initial consumption level `c(0)` from which an equilibrium path
+converges to the steady state `(k*, c*)`. -/
+theorem diffusionSaddle_existsUnique_c0 {f U : ℝ → ℝ} {θ ρ n δ g : ℝ} (hθ : 0 < θ)
+    (P : CassPrimitives f U (ρ - n - (1 - θ) * g) (n + g + δ)) {gj : ℝ → ℝ}
+    (hc : ContinuousOn gj (Ici 0)) (hg : Tendsto gj atTop (𝓝 g)) {k₀ : ℝ} (hk₀ : 0 < k₀) :
+    ∃! c₀ : ℝ, ∃ k c : ℝ → ℝ, k 0 = k₀ ∧ c 0 = c₀ ∧ diffusionRamseyPath f θ ρ n δ gj k c ∧
+      Tendsto k atTop (𝓝 (cassSteady P)) ∧ Tendsto c atTop (𝓝 (cassSteadyConsumption P)) := by
+  obtain ⟨k, c, h0, hp, hk, hcl⟩ := diffusionSaddleStatement_global hθ P hc hg k₀ hk₀
+  refine ⟨c 0, ⟨k, c, h0, rfl, hp, hk, hcl⟩, ?_⟩
+  rintro c₀ ⟨k', c', h0', rfl, hp', -, hcl'⟩
+  exact (diffusionSaddle_unique P hθ hc hg hp' hp (h0'.trans h0.symm)
+    (cassSteadyConsumption_pos P) hcl' hcl 0 le_rfl).2
+
+/-- The saddle path started at any date `T ≥ 0` from any `k(T) > 0`, with both equations holding
+on all of `[T, ∞)`. -/
+theorem diffusionSaddle_from_date {f U : ℝ → ℝ} {θ ρ n δ g : ℝ} (hθ : 0 < θ)
+    (P : CassPrimitives f U (ρ - n - (1 - θ) * g) (n + g + δ)) {gj : ℝ → ℝ}
+    (hc : ContinuousOn gj (Ici 0)) (hg : Tendsto gj atTop (𝓝 g)) {T kT : ℝ} (hT : 0 ≤ T)
+    (hkT : 0 < kT) :
+    ∃ k c : ℝ → ℝ, k T = kT ∧
+      (∀ t, T ≤ t → 0 < k t ∧ 0 < c t ∧
+        HasDerivAt k (f (k t) - c t - (n + gj t + δ) * k t) t ∧
+        HasDerivAt c (c t * ((deriv f (k t) - δ - ρ) / θ - gj t)) t) ∧
+      Tendsto k atTop (𝓝 (cassSteady P)) ∧
+      Tendsto c atTop (𝓝 (cassSteadyConsumption P)) := by
+  have hc' : ContinuousOn (fun t => gj (t + T)) (Ici 0) :=
+    hc.comp (by fun_prop) fun t ht => mem_Ici.2 (by linarith [mem_Ici.1 ht])
+  have hg' : Tendsto (fun t => gj (t + T)) atTop (𝓝 g) :=
+    hg.comp (tendsto_atTop_add_const_right atTop T tendsto_id)
+  obtain ⟨k, c, h0, hp, hk, hcl⟩ := diffusionSaddleStatement_global hθ P hc' hg' kT hkT
+  obtain ⟨q, hq, hqd⟩ := gsp_path_log P hc' hp
+  have hsh : Tendsto (fun t : ℝ => t - T) atTop atTop := by
+    simpa [sub_eq_add_neg] using tendsto_atTop_add_const_right atTop (-T) tendsto_id
+  refine ⟨fun t => k (t - T), fun t => Real.exp (q (t - T)), by simpa using h0, fun t ht => ?_,
+    hk.comp hsh, ?_⟩
+  · have ht0 : 0 ≤ t - T := by linarith
+    refine ⟨hp.1 _ ht0, Real.exp_pos _, ?_, ?_⟩
+    · have h1 := (hp.2.2.1 _ ht0).comp_sub_const t T
+      beta_reduce at h1
+      rw [hq _ ht0, sub_add_cancel] at h1
+      exact h1
+    · have h1 := ((hqd (t - T)).comp_sub_const t T).exp
+      rw [max_eq_left ht0, sub_add_cancel] at h1
+      exact h1
+  · refine (hcl.comp hsh).congr' ?_
+    filter_upwards [eventually_ge_atTop T] with t ht using hq _ (by linarith)
+
+/-- The local statement of `DiffusionSaddleLocal` for every `gⱼ(·)` continuous on `[0, ∞)` with
+`gⱼ(t) → g`, and without the hypothesis `f''(k*) < 0` used there. -/
+theorem diffusionSaddleLocalStatement_general {f U : ℝ → ℝ} {θ ρ n δ g : ℝ} (hθ : 0 < θ)
+    (P : CassPrimitives f U (ρ - n - (1 - θ) * g) (n + g + δ)) {gj : ℝ → ℝ}
+    (hc : ContinuousOn gj (Ici 0)) (hg : Tendsto gj atTop (𝓝 g)) :
+    diffusionSaddleLocalStatement f θ ρ n δ gj (cassSteady P) (cassSteadyConsumption P) := by
+  have hks := (cassSteady_spec P).1
+  refine ⟨0, cassSteady P / 2, by positivity, fun T hT kT hkT => ?_⟩
+  exact diffusionSaddle_from_date hθ P hc hg hT (by linarith [(abs_le.1 hkT).1])
+
+/-! ### The country's own technology growth path -/
+
+/-- `diffusionSaddleStatement` for the diffusion model's own `gⱼ(t) = σ(1/a(t) − 1) + λ` with
+`a(0) > 0`. -/
+theorem diffusionSaddleStatement_gap {f U : ℝ → ℝ} {θ ρ n δ σ g lam : ℝ} (hσ : 0 < σ)
+    (hβ : 0 < σ + g - lam) (hθ : 0 < θ)
+    (P : CassPrimitives f U (ρ - n - (1 - θ) * g) (n + g + δ)) {a : ℝ → ℝ}
+    (ha : ∀ t, HasDerivAt a (σ - (σ + g - lam) * a t) t) (ha0 : 0 < a 0) :
+    diffusionSaddleStatement f θ ρ n δ (fun t => diffusionTechGrowth σ lam (a t))
+      (cassSteady P) (cassSteadyConsumption P) := by
+  refine diffusionSaddleStatement_global hθ P (fun t ht => ?_) (diffusion_growth_tendsto hσ hβ ha)
+  have hne : a t ≠ 0 := (diffusion_gap_bounds hσ hβ ha ha0 ht).2.2.ne'
+  have : ContinuousAt (fun t => diffusionTechGrowth σ lam (a t)) t := by
+    unfold diffusionTechGrowth
+    exact (((continuousAt_const.div (ha t).continuousAt hne).sub continuousAt_const).const_mul
+      σ).add continuousAt_const
+  exact this.continuousWithinAt
+
+/-- Acemoglu, Proposition 18.3, MS pp. 709–710 (= Exercise 18.8 (2), p. 745), **with no
+saddle-path hypothesis**: `proposition_18_3` with `diffusionSaddleStatement` discharged. The only
+addition to its hypotheses is `a(0) > 0` (the book's `Aⱼ(0) > 0`). -/
+theorem proposition_18_3_unconditional {f : ℝ → ℝ} {θ ρ n δ σ g lam : ℝ} (hσ : 0 < σ)
+    (hlam : lam < g) (hθ : 0 < θ)
+    (P : CassPrimitives f (crraUtility θ) (ρ - n - (1 - θ) * g) (n + g + δ)) {a : ℝ → ℝ}
+    (ha : ∀ t, HasDerivAt a (σ - (σ + g - lam) * a t) t) (ha0 : 0 < a 0) :
+    (∃! k : ℝ, 0 < k ∧ deriv f k = ρ + δ + θ * g) ∧
+    deriv f (cassSteady P) = ρ + δ + θ * g ∧ 0 < cassSteadyConsumption P ∧
+    Tendsto a atTop (𝓝 (diffusionGapStar σ g lam)) ∧
+    Tendsto (fun t => diffusionTechGrowth σ lam (a t)) atTop (𝓝 g) ∧
+    (∀ k c : ℝ → ℝ, ∀ kbar cbar : ℝ,
+      diffusionRamseyPath f θ ρ n δ (fun t => diffusionTechGrowth σ lam (a t)) k c →
+      Tendsto k atTop (𝓝 kbar) → Tendsto c atTop (𝓝 cbar) → 0 < kbar → 0 < cbar →
+      kbar = cassSteady P ∧ cbar = cassSteadyConsumption P) ∧
+    diffusionSaddleStatement f θ ρ n δ (fun t => diffusionTechGrowth σ lam (a t))
+      (cassSteady P) (cassSteadyConsumption P) :=
+  proposition_18_3 hσ hlam hθ P ha
+    (diffusionSaddleStatement_gap hσ (by linarith) hθ P ha ha0)
+
+/-- Acemoglu, Exercise 18.9 (3), MS p. 746, with no saddle-path hypothesis: with country-specific
+`ρⱼ, nⱼ, σⱼ, λⱼ` and `aⱼ(0) > 0`, every country has a saddle path to its own `(kⱼ*, cⱼ*)` from
+every `kⱼ(0) > 0`. -/
+theorem exercise_18_9_3_unconditional {ι : Type*} {f : ℝ → ℝ} {θ δ g : ℝ} (ρ n σ lam : ι → ℝ)
+    (hσ : ∀ j, 0 < σ j) (hβ : ∀ j, 0 < σ j + g - lam j) (hθ : 0 < θ)
+    (P : ∀ j, CassPrimitives f (crraUtility θ) (ρ j - n j - (1 - θ) * g) (n j + g + δ))
+    (a : ι → ℝ → ℝ) (ha : ∀ j t, HasDerivAt (a j) (σ j - (σ j + g - lam j) * a j t) t)
+    (ha0 : ∀ j, 0 < a j 0) (j : ι) :
+    diffusionSaddleStatement f θ (ρ j) (n j) δ
+      (fun t => diffusionTechGrowth (σ j) (lam j) (a j t)) (cassSteady (P j))
+      (cassSteadyConsumption (P j)) :=
+  diffusionSaddleStatement_gap (hσ j) (hβ j) hθ (P j) (ha j) (ha0 j)
+
+/-! ### `a(0) > 0` is needed -/
+
+/-- With `a(0) ≤ 0` (excluded in the book, where `a = Aⱼ/A > 0`) the growth rate
+`σ(1/a − 1) + λ` is singular at the date where `a = 0`, and there is no equilibrium path from any
+`k(0) > 0`, so `diffusionSaddleStatement` is false whatever the target. -/
+theorem diffusionSaddleStatement_false_of_gap_nonpos {f : ℝ → ℝ} {θ ρ n δ σ g lam : ℝ}
+    (hσ : 0 < σ) (hβ : 0 < σ + g - lam) (hfd : ∀ k, 0 < k → DifferentiableAt ℝ f k)
+    (hfd' : ContinuousOn (deriv f) (Ioi 0)) {a : ℝ → ℝ}
+    (ha : ∀ t, HasDerivAt a (σ - (σ + g - lam) * a t) t) (ha0 : a 0 ≤ 0) (ks cs : ℝ) :
+    ¬ diffusionSaddleStatement f θ ρ n δ (fun t => diffusionTechGrowth σ lam (a t)) ks cs := by
+  intro hS
+  obtain ⟨k, c, -, ⟨hk0, hc0, hk, hc⟩, -, -⟩ := hS 1 one_pos
+  have hac : Continuous a := continuous_iff_continuousAt.2 fun t => (ha t).continuousAt
+  have hkc : ContinuousOn k (Ici 0) := fun t ht => (hk t ht).continuousAt.continuousWithinAt
+  -- while `a ≤ 0`, `a` grows at least at rate `σ`
+  have hform := diffusion_gap_closed_form hβ ha
+  have has : 0 < diffusionGapStar σ g lam := diffusionGapStar_pos hσ hβ
+  have hasσ : (σ + g - lam) * diffusionGapStar σ g lam = σ := by
+    unfold diffusionGapStar; field_simp
+  have hmono : ∀ s t, s ≤ t → a s ≤ a t := fun s t hst => by
+    rw [hform s, hform t]
+    unfold diffusionGapPath
+    have : Real.exp (-(σ + g - lam) * t) ≤ Real.exp (-(σ + g - lam) * s) :=
+      Real.exp_le_exp.2 (by nlinarith)
+    nlinarith
+  rcases ha0.lt_or_eq with hneg | hzero
+  · -- `a` crosses zero at some `t₀ > 0`, where `ca → 0`; but `ca` cannot vanish
+    obtain ⟨T, hT1, hT2⟩ := ((diffusion_gap_tendsto hβ ha).eventually (lt_mem_nhds has)).and
+      (eventually_ge_atTop 0) |>.exists
+    obtain ⟨t₀, ht0, -, hat, hlt⟩ := gsp_first_zero (w := fun t => -a t) hT2 hac.neg
+      (by linarith) (by linarith)
+    have hat0 : a t₀ = 0 := by linarith
+    have hsub : Icc (t₀ / 2) t₀ ⊆ Ici 0 := fun t ht => mem_Ici.2 (by linarith [ht.1])
+    have hEc : ContinuousOn (fun t => (deriv f (k t) - δ - ρ) / θ - g) (Icc (t₀ / 2) t₀) := by
+      have : ContinuousOn (fun t => deriv f (k t)) (Icc (t₀ / 2) t₀) :=
+        hfd'.comp (hkc.mono hsub) fun t ht => mem_Ioi.2 (hk0 t (hsub ht))
+      exact (((this.sub continuousOn_const).sub continuousOn_const).div_const θ).sub
+        continuousOn_const
+    obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hEc
+    have hy : ∀ t, t₀ / 2 ≤ t → t < t₀ → HasDerivAt (fun t => -(a t * c t) * Real.exp (M * t))
+        (-(a t * c t) * (((deriv f (k t) - δ - ρ) / θ - g) + M) * Real.exp (M * t)) t := by
+      intro t h1 h2
+      have hane : a t ≠ 0 := by have := hlt t (by linarith) h2; linarith [this] |> ne_of_lt
+      have hE : HasDerivAt (fun t => Real.exp (M * t)) (Real.exp (M * t) * M) t := by
+        simpa using ((hasDerivAt_id t).const_mul M).exp
+      refine ((((ha t).mul (hc t (by linarith))).neg).mul hE).congr_deriv ?_
+      simp only [Pi.neg_apply, Pi.mul_apply, diffusionTechGrowth]
+      field_simp
+      ring
+    have hmonoOn : MonotoneOn (fun t => -(a t * c t) * Real.exp (M * t)) (Icc (t₀ / 2) t₀) := by
+      refine monotoneOn_of_deriv_nonneg (convex_Icc _ _) (fun t ht => ?_) ?_ ?_
+      · have h1 : ContinuousAt c t := (hc t (by linarith [ht.1])).continuousAt
+        exact ((hac.continuousAt.mul h1).neg.mul (by fun_prop)).continuousWithinAt
+      · intro t ht
+        rw [interior_Icc] at ht
+        exact (hy t ht.1.le ht.2).differentiableAt.differentiableWithinAt
+      · intro t ht
+        rw [interior_Icc] at ht
+        rw [(hy t ht.1.le ht.2).deriv]
+        have h1 := hlt t (by linarith [ht.1]) ht.2
+        have h2 := hc0 t (by linarith [ht.1])
+        have h3 := (abs_le.1 (hM t ⟨ht.1.le, ht.2.le⟩)).1
+        have h4 : 0 ≤ -(a t * c t) := by nlinarith
+        exact mul_nonneg (mul_nonneg h4 (by linarith)) (Real.exp_pos _).le
+    have := hmonoOn ⟨le_rfl, by linarith⟩ ⟨by linarith, le_rfl⟩ (by linarith : t₀ / 2 ≤ t₀)
+    simp only [hat0, zero_mul, neg_zero] at this
+    have h1 := hlt (t₀ / 2) (by linarith) (by linarith)
+    have h2 := hc0 (t₀ / 2) (by linarith)
+    have h3 : 0 < -(a (t₀ / 2) * c (t₀ / 2)) * Real.exp (M * (t₀ / 2)) := by
+      refine mul_pos ?_ (Real.exp_pos _)
+      nlinarith
+    linarith
+  · -- `a(0) = 0`: `(ak)˙ = a(f(k) − c − (n + g + δ)k) ≤ C a(t)`, so `k(t) ≤ Ct`
+    have hapos : ∀ t, 0 < t → 0 < a t := fun t ht => by
+      rw [hform t, hzero]
+      unfold diffusionGapPath
+      have : Real.exp (-(σ + g - lam) * t) < 1 := Real.exp_lt_one_iff.2 (by nlinarith)
+      nlinarith
+    have hsub : Icc (0 : ℝ) 1 ⊆ Ici 0 := fun t ht => ht.1
+    have hfk : ContinuousOn (fun t => f (k t) - (n + g + δ) * k t) (Icc 0 1) := by
+      have : ContinuousOn (fun t => f (k t)) (Icc (0 : ℝ) 1) := fun t ht =>
+        ((hfd _ (hk0 t ht.1)).continuousAt.comp (hk t ht.1).continuousAt).continuousWithinAt
+      exact this.sub (continuousOn_const.mul (hkc.mono hsub))
+    obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hfk
+    have hbd : ∀ t, 0 < t → t ≤ 1 → k t ≤ C * t := fun t ht ht1 => by
+      have hd : ∀ s, 0 < s → HasDerivAt (fun s => a s * k s)
+          (a s * (f (k s) - c s - (n + g + δ) * k s)) s := fun s hs => by
+        have hane := (hapos s hs).ne'
+        refine ((ha s).mul (hk s hs.le)).congr_deriv ?_
+        simp only [diffusionTechGrowth]
+        field_simp
+        ring
+      have := (convex_Icc 0 t).image_sub_le_mul_sub_of_deriv_le (f := fun s => a s * k s)
+        (C := a t * C) (fun s hs => (hac.continuousAt.mul
+          (hk s hs.1).continuousAt).continuousWithinAt)
+        (fun s hs => by
+          rw [interior_Icc] at hs
+          exact (hd s hs.1).differentiableAt.differentiableWithinAt)
+        (fun s hs => by
+          rw [interior_Icc] at hs
+          rw [(hd s hs.1).deriv]
+          have h1 := (abs_le.1 (hC s ⟨hs.1.le, hs.2.le.trans ht1⟩)).2
+          have h2 := hc0 s hs.1.le
+          have h3 := hapos s hs.1
+          have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0 ⟨le_rfl, zero_le_one⟩)
+          calc _ ≤ a s * C := mul_le_mul_of_nonneg_left (by linarith) h3.le
+            _ ≤ a t * C := mul_le_mul_of_nonneg_right (hmono s t hs.2.le) hC0)
+        0 ⟨le_rfl, ht.le⟩ t ⟨ht.le, le_rfl⟩ ht.le
+      simp only [hzero, zero_mul, sub_zero] at this
+      rw [mul_assoc] at this
+      exact le_of_mul_le_mul_left this (hapos t ht)
+    have hl : k 0 ≤ C * 0 := by
+      refine le_of_tendsto_of_tendsto (b := 𝓝[>] (0 : ℝ))
+        ((hk 0 le_rfl).continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
+        ((show Continuous fun t : ℝ => C * t by fun_prop).tendsto 0 |>.mono_left
+          nhdsWithin_le_nhds) ?_
+      filter_upwards [Ioc_mem_nhdsGT (zero_lt_one' ℝ)] with t ht using hbd t ht.1 ht.2
+    linarith [hk0 0 le_rfl]
+
+/-! ### Non-vacuity -/
+
+/-- A country that does not start at its steady-state gap has a genuinely non-constant
+technology growth rate `gⱼ(·)`: `gⱼ(0) ≠ g`, although `gⱼ(t) → g`. -/
+theorem diffusionTechGrowth_gapPath_ne {σ g lam a0 : ℝ} (hσ : 0 < σ) (hβ : 0 < σ + g - lam)
+    (ha0 : 0 < a0) (hne : a0 ≠ diffusionGapStar σ g lam) :
+    diffusionTechGrowth σ lam (diffusionGapPath σ g lam a0 0) ≠ g := by
+  rw [(diffusionGapPath_solves hβ a0).1]
+  intro h
+  rw [← diffusionTechGrowth_star (g := g) (lam := lam) hσ] at h
+  exact hne ((diffusion_growth_strictAnti hσ).injOn (mem_Ioi.2 ha0)
+    (mem_Ioi.2 (diffusionGapStar_pos hσ hβ)) h)
+
+/-- Non-vacuity of the unconditional Proposition 18.3 with a non-constant `gⱼ(·)`: Cobb–Douglas
+`f(k) = k^α`, CRRA utility and the gap path from any `a(0) > 0`, `a(0) ≠ a*`. The growth rate is
+not constant, and from every `k(0) > 0` there is a path converging to `(k*, c*)`. -/
+theorem proposition_18_3_unconditional_instance {α θ ρ n δ σ g lam a0 : ℝ} (hα0 : 0 < α)
+    (hα1 : α < 1) (hθ : 0 < θ) (hθ1 : θ ≠ 1) (hd : ρ - n > (1 - θ) * g) (hm : 0 < n + g + δ)
+    (hσ : 0 < σ) (hβ : 0 < σ + g - lam) (ha0 : 0 < a0) (hne : a0 ≠ diffusionGapStar σ g lam) :
+    (∃ s t : ℝ, 0 ≤ s ∧ 0 ≤ t ∧
+      diffusionTechGrowth σ lam (diffusionGapPath σ g lam a0 s) ≠
+        diffusionTechGrowth σ lam (diffusionGapPath σ g lam a0 t)) ∧
+    diffusionSaddleStatement (fun k : ℝ => k ^ α) θ ρ n δ
+      (fun t => diffusionTechGrowth σ lam (diffusionGapPath σ g lam a0 t))
+      (cassSteady (proposition_18_3_instance hα0 hα1 hθ hθ1 hd hm))
+      (cassSteadyConsumption (proposition_18_3_instance hα0 hα1 hθ hθ1 hd hm)) := by
+  obtain ⟨h0, hsol⟩ := diffusionGapPath_solves hβ a0
+  refine ⟨?_, diffusionSaddleStatement_gap hσ hβ hθ _ hsol (by rw [h0]; exact ha0)⟩
+  by_contra hcon
+  push Not at hcon
+  refine diffusionTechGrowth_gapPath_ne hσ hβ ha0 hne ?_
+  refine tendsto_nhds_unique (tendsto_const_nhds.congr' ?_) (diffusion_growth_tendsto hσ hβ hsol)
+  filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht using hcon 0 t le_rfl ht
+
+/-- Concrete numbers satisfying every hypothesis of the instance: `α = 1/2`, `θ = 2`, `ρ = 1/20`,
+`n = 0`, `δ = 1/20`, `σ = 1/10`, `g = 1/50`, `λ = 0`, `a(0) = 1/2`. -/
+theorem proposition_18_3_unconditional_numbers :
+    diffusionSaddleStatement (fun k : ℝ => k ^ (1 / 2 : ℝ)) 2 (1 / 20) 0 (1 / 20)
+      (fun t => diffusionTechGrowth (1 / 10) 0 (diffusionGapPath (1 / 10) (1 / 50) 0 (1 / 2) t))
+      (cassSteady (proposition_18_3_instance (α := 1 / 2) (θ := 2) (ρ := 1 / 20) (n := 0)
+        (δ := 1 / 20) (g := 1 / 50) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+        (by norm_num) (by norm_num)))
+      (cassSteadyConsumption (proposition_18_3_instance (α := 1 / 2) (θ := 2) (ρ := 1 / 20)
+        (n := 0) (δ := 1 / 20) (g := 1 / 50) (by norm_num) (by norm_num) (by norm_num)
+        (by norm_num) (by norm_num) (by norm_num))) :=
+  (proposition_18_3_unconditional_instance (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by unfold diffusionGapStar; norm_num)).2
+
+end DiffusionSaddleGlobal
 
 end Acemoglu.TechnologyDiffusion
 
@@ -7671,3 +9794,63 @@ set_option linter.style.longLine false
 #print axioms Acemoglu.TechnologyDiffusion.exercise_18_9_3_local
 #print axioms Acemoglu.TechnologyDiffusion.dsl_cobbDouglas_second_neg
 #print axioms Acemoglu.TechnologyDiffusion.proposition_18_3_local_instance
+#print axioms Acemoglu.TechnologyDiffusion.dslSmallLip_hasStrictFDerivAt
+#print axioms Acemoglu.TechnologyDiffusion.diffusionSaddleStatement_local_unique
+#print axioms Acemoglu.TechnologyDiffusion.gsp_first_zero
+#print axioms Acemoglu.TechnologyDiffusion.gsp_last_zero
+#print axioms Acemoglu.TechnologyDiffusion.gsp_deriv_nonneg_right
+#print axioms Acemoglu.TechnologyDiffusion.gsp_deriv_nonpos_left
+#print axioms Acemoglu.TechnologyDiffusion.gsp_barrier
+#print axioms Acemoglu.TechnologyDiffusion.gsp_growth_on
+#print axioms Acemoglu.TechnologyDiffusion.gsp_growth
+#print axioms Acemoglu.TechnologyDiffusion.gsp_growth_le
+#print axioms Acemoglu.TechnologyDiffusion.gsp_persist
+#print axioms Acemoglu.TechnologyDiffusion.gsp_exists_global
+#print axioms Acemoglu.TechnologyDiffusion.gsp_dep
+#print axioms Acemoglu.TechnologyDiffusion.gsp_dep_continuous
+#print axioms Acemoglu.TechnologyDiffusion.gsp_omega_invariant
+#print axioms Acemoglu.TechnologyDiffusion.gsp_no_interior_max
+#print axioms Acemoglu.TechnologyDiffusion.gsp_average
+#print axioms Acemoglu.TechnologyDiffusion.gspClamp
+#print axioms Acemoglu.TechnologyDiffusion.gspField
+#print axioms Acemoglu.TechnologyDiffusion.gspClamp_ge
+#print axioms Acemoglu.TechnologyDiffusion.gspClamp_le
+#print axioms Acemoglu.TechnologyDiffusion.gspClamp_of_mem
+#print axioms Acemoglu.TechnologyDiffusion.gspClamp_abs_sub_le
+#print axioms Acemoglu.TechnologyDiffusion.gsp_lip_of_deriv
+#print axioms Acemoglu.TechnologyDiffusion.gspField_lipschitz
+#print axioms Acemoglu.TechnologyDiffusion.gspField_continuous
+#print axioms Acemoglu.TechnologyDiffusion.gsp_deriv_anti
+#print axioms Acemoglu.TechnologyDiffusion.gsp_deriv_anti_le
+#print axioms Acemoglu.TechnologyDiffusion.gsp_f_mono
+#print axioms Acemoglu.TechnologyDiffusion.gsp_tangent
+#print axioms Acemoglu.TechnologyDiffusion.gsp_f_pos
+#print axioms Acemoglu.TechnologyDiffusion.gsp_chord
+#print axioms Acemoglu.TechnologyDiffusion.gsp_curve_deriv
+#print axioms Acemoglu.TechnologyDiffusion.gsp_low_curve
+#print axioms Acemoglu.TechnologyDiffusion.gsp_up_curve
+#print axioms Acemoglu.TechnologyDiffusion.gsp_low_persist
+#print axioms Acemoglu.TechnologyDiffusion.gsp_low_cross
+#print axioms Acemoglu.TechnologyDiffusion.gsp_up_persist
+#print axioms Acemoglu.TechnologyDiffusion.gsp_over
+#print axioms Acemoglu.TechnologyDiffusion.gsp_under
+#print axioms Acemoglu.TechnologyDiffusion.gsp_log_curve
+#print axioms Acemoglu.TechnologyDiffusion.gsp_capital_bound
+#print axioms Acemoglu.TechnologyDiffusion.gsp_bounded_path
+#print axioms Acemoglu.TechnologyDiffusion.gsp_second_deriv
+#print axioms Acemoglu.TechnologyDiffusion.gsp_converges
+#print axioms Acemoglu.TechnologyDiffusion.gsp_extend
+#print axioms Acemoglu.TechnologyDiffusion.diffusionSaddleStatement_global
+#print axioms Acemoglu.TechnologyDiffusion.gsp_path_log
+#print axioms Acemoglu.TechnologyDiffusion.gsp_unique_aux
+#print axioms Acemoglu.TechnologyDiffusion.diffusionSaddle_unique
+#print axioms Acemoglu.TechnologyDiffusion.diffusionSaddle_existsUnique_c0
+#print axioms Acemoglu.TechnologyDiffusion.diffusionSaddle_from_date
+#print axioms Acemoglu.TechnologyDiffusion.diffusionSaddleLocalStatement_general
+#print axioms Acemoglu.TechnologyDiffusion.diffusionSaddleStatement_gap
+#print axioms Acemoglu.TechnologyDiffusion.proposition_18_3_unconditional
+#print axioms Acemoglu.TechnologyDiffusion.exercise_18_9_3_unconditional
+#print axioms Acemoglu.TechnologyDiffusion.diffusionSaddleStatement_false_of_gap_nonpos
+#print axioms Acemoglu.TechnologyDiffusion.diffusionTechGrowth_gapPath_ne
+#print axioms Acemoglu.TechnologyDiffusion.proposition_18_3_unconditional_instance
+#print axioms Acemoglu.TechnologyDiffusion.proposition_18_3_unconditional_numbers

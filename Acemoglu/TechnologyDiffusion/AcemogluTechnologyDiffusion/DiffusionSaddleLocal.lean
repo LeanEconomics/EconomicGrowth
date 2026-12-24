@@ -32,9 +32,8 @@ point with a two-dimensional stable manifold, which is a graph over `(q, x)`.
 * `proposition_18_3_local` (= Exercise 18.8 (2), local), `exercise_18_9_3_local`;
   non-vacuity: `dsl_cobbDouglas_second_neg`, `proposition_18_3_local_instance`.
 
-Not proved: the global statement `diffusionSaddleStatement` (from every `k(0) > 0` at date 0),
-which needs a shooting argument with global continuation and continuous dependence for the
-non-autonomous planar system.
+The global statement `diffusionSaddleStatement` (from every `k(0) > 0` at date 0) is proved in
+`DiffusionSaddleGlobal` by a shooting argument.
 -/
 
 namespace Acemoglu.TechnologyDiffusion
@@ -885,7 +884,7 @@ theorem diffusionSaddleStatement_local {f : ℝ → ℝ} {θ ρ n δ σ g lam : 
 path proved locally: the steady state, gap convergence `a → a*`, `gⱼ → g`, uniqueness of the
 limit of a convergent path, and the local saddle path `diffusionSaddleLocalStatement` for the
 country's own `gⱼ(·)` (under `f''(k*) < 0`). The global version from every `k(0) > 0`
-(`diffusionSaddleStatement`) remains a hypothesis of `proposition_18_3`. -/
+is `proposition_18_3_unconditional`. -/
 theorem proposition_18_3_local {f : ℝ → ℝ} {θ ρ n δ σ g lam : ℝ} (hσ : 0 < σ) (hlam : lam < g)
     (hθ : 0 < θ) (P : CassPrimitives f (crraUtility θ) (ρ - n - (1 - θ) * g) (n + g + δ))
     (hf2 : deriv (deriv f) (cassSteady P) < 0) {a : ℝ → ℝ}

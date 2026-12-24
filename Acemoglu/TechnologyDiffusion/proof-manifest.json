@@ -10,7 +10,12 @@
     "AcemogluTechnologyDiffusion/AppropriateTechnology.lean",
     "AcemogluTechnologyDiffusion/AAHContracting.lean",
     "AcemogluTechnologyDiffusion/AsymptoticShapley.lean",
-    "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean"
+    "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean",
+    "AcemogluTechnologyDiffusion/DiffusionSaddleUnique.lean",
+    "AcemogluTechnologyDiffusion/SaddleODETools.lean",
+    "AcemogluTechnologyDiffusion/DiffusionSaddleBarriers.lean",
+    "AcemogluTechnologyDiffusion/DiffusionSaddleBounded.lean",
+    "AcemogluTechnologyDiffusion/DiffusionSaddleGlobal.lean"
   ],
   "theorem_counts": {
     "AcemogluTechnologyDiffusion/BenchmarkDiffusion.lean": 30,
@@ -22,7 +27,12 @@
     "AcemogluTechnologyDiffusion/AppropriateTechnology.lean": 57,
     "AcemogluTechnologyDiffusion/AAHContracting.lean": 71,
     "AcemogluTechnologyDiffusion/AsymptoticShapley.lean": 11,
-    "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean": 41
+    "AcemogluTechnologyDiffusion/DiffusionSaddleLocal.lean": 41,
+    "AcemogluTechnologyDiffusion/DiffusionSaddleUnique.lean": 2,
+    "AcemogluTechnologyDiffusion/SaddleODETools.lean": 15,
+    "AcemogluTechnologyDiffusion/DiffusionSaddleBarriers.lean": 21,
+    "AcemogluTechnologyDiffusion/DiffusionSaddleBounded.lean": 5,
+    "AcemogluTechnologyDiffusion/DiffusionSaddleGlobal.lean": 15
   },
   "scope": "Acemoglu Chapter 18 (MS pp. 699-752): diffusion of technology.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 18"

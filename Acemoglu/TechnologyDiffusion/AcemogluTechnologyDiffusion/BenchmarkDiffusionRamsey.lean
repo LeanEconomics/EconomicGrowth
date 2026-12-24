@@ -25,8 +25,8 @@ Each country has a CRRA household (18.6) with discount rate `ρ − nⱼ`. With 
 * `proposition_18_3_limit`: every equilibrium path that converges (to positive limits) with
   `gⱼ(t) → g` converges to `(k*, c*)` (via `diffusion_deriv_limit_zero`).
 * `diffusionSaddleStatement`: existence of a convergent path from every `k(0) > 0` for a given
-  technology growth path `gⱼ(·)`. For the non-autonomous system this is the stable manifold of an
-  asymptotically autonomous flow, deferred under the programme's decision 6. Proved instances:
+  technology growth path `gⱼ(·)`. Proved for every continuous
+  `gⱼ → g` in `DiffusionSaddleGlobal` (`diffusionSaddleStatement_global`). Instances here:
   `diffusionSaddleStatement_const` (constant `gⱼ = g`, from Chapter 8's `proposition_8_7`) and
   `diffusionSaddleStatement_at_gap_star` (a country starting at `aⱼ(0) = aⱼ*`).
 * `proposition_18_3` (= Exercise 18.8 (2), as far as proved): assembles the above, the gap
@@ -204,8 +204,8 @@ theorem proposition_18_3_limit {f : ℝ → ℝ} {θ ρ n δ g : ℝ} (hθ : 0 <
 
 /-- Global saddle-path stability for a given technology growth path `gⱼ(·)`: from every
 `k(0) > 0` there is an equilibrium path (`diffusionRamseyPath`) converging to `(ks, cs)`. For a
-non-constant `gⱼ` this is the stable manifold of an asymptotically autonomous planar flow, not
-proved here (programme decision 6); it enters Proposition 18.3 as a hypothesis, with the proved
+non-constant `gⱼ` this is the stable manifold of an asymptotically autonomous planar flow, proved
+in `DiffusionSaddleGlobal`; in this module it enters Proposition 18.3 as a hypothesis, with the
 instances `diffusionSaddleStatement_const` and `diffusionSaddleStatement_at_gap_star`. -/
 def diffusionSaddleStatement (f : ℝ → ℝ) (θ ρ n δ : ℝ) (gj : ℝ → ℝ) (ks cs : ℝ) : Prop :=
   ∀ k0 : ℝ, 0 < k0 → ∃ k c : ℝ → ℝ, k 0 = k0 ∧ diffusionRamseyPath f θ ρ n δ gj k c ∧

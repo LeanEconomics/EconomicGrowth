@@ -72,20 +72,14 @@ map](source-map.md).
 
 ## Hypotheses carried, and what is deferred
 
-- `diffusionSaddleStatement` (Prop 18.3, Ex 18.8 (2), Ex 18.9 (3)): existence, from every `k(0) >
-  0`, of a solution of the non-autonomous normalised Ramsey system converging to `(k*, c*)`, for the
-  country's own `gⱼ(t) = σ(1/a(t) − 1) + λ`. **Local part proved** (Phase 2, B3):
-  `diffusionSaddleStatement_local` gives, for every solution `a` of the gap equation, `T₀` and
-  `η > 0` such that from every date `T ≥ T₀` and every `|k(T) − k*| ≤ η` there is a convergent
-  solution on `[T, ∞)`; it needs `f''(k*) < 0` (Acemoglu's Assumption 1; `CassPrimitives` has only
-  strict concavity). Proved via the autonomous system in `(e^{−βt/2}, k, c)` and OptimalControl's
-  `lyapunovPerron_stable`. Still deferred: the global statement from every `k(0) > 0` at date 0
-  (shooting with global continuation and continuous dependence for the non-autonomous system).
-  Proved instances of the global statement unchanged: `diffusionSaddleStatement_const`,
-  `diffusionSaddleStatement_at_gap_star`. Not attempted: uniqueness of the convergent path and
-  household optimality for the non-autonomous problem.
-  The local result's `f''(k*) < 0` is a hypothesis note, not a printed error; non-vacuity
-  `dsl_cobbDouglas_second_neg` (`k^α`, `0 < α < 1`).
+- `diffusionSaddleStatement` (Prop 18.3, Ex 18.8 (2), Ex 18.9 (3)): **proved** (Phase 2),
+  `diffusionSaddleStatement_global`, for every `gⱼ` continuous on `[0, ∞)` with `gⱼ → g`, by
+  shooting between two moving barriers and an invariance argument for the cluster points. The
+  converging path is unique (`diffusionSaddle_unique`, `diffusionSaddle_existsUnique_c0`). For the
+  country's own `gⱼ` the hypothesis `a(0) > 0` is needed (implicit in the book, `Aⱼ > 0`):
+  `diffusionSaddleStatement_false_of_gap_nonpos`. The earlier local result
+  (`diffusionSaddleStatement_local`, by the stable manifold theorem) needs `f''(k*) < 0`; the global
+  one does not. Not done: household optimality of the path for the non-autonomous problem.
 - `proposition_18_1` assumes a solution `k` of the non-autonomous (18.1) (no existence theorem for
   non-autonomous ODEs is used); existence is shown in `proposition_18_1_instance` for `a(0) = a*`
   and `f = k^α`. The convergence itself is proved for every positive solution with no extra
