@@ -46,7 +46,7 @@ remarks** are in [corrections](docs/corrections.md), most with a Lean counterexa
 - Theorem 7.17 is false without convexity.
 
 Every numbered item and exercise is located in the [source map](docs/source-map.md). The library
-contains **424 theorems**.
+contains **453 theorems**.
 
 * **FirstVariation**, **NecessaryConditions** (§7.1): Theorem 7.1.
 * **Sufficiency**, **MaximumPrinciple** (§7.2): Mangasarian and Arrow, Theorems 7.3–7.5.

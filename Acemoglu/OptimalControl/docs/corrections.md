@@ -204,8 +204,12 @@ general proof is deferred.
 * Theorem 7.19 in general: proved in Phase 2 (`theorem_7_19`; modules ExponentialDichotomy,
   LyapunovPerron, StableManifoldFlows) by the Lyapunov–Perron integral equation, not by the time-1
   map. `E` is the stable subspace of `DG(x*)`, `F` the unstable one (in fact `E ⊕ F = ℝⁿ`,
-  `dichotomy_isCompl`), `B` a small open ball. Not shown: smoothness of `h` (it is Lipschitz),
-  tangency of the graph to `E` at `x*`, and that every solution staying near `x*` lies on it.
+  `dichotomy_isCompl`), `B` a small open ball.
+  Tangency of the graph to `E` at `x*` and the converse (every solution staying near `x*` lies on
+  it) are proved in `theorem_7_19_converse` (modules LyapunovPerronConverse,
+  StableManifoldConverse). Convergence alone puts a solution on the local graph only from some date
+  on (`eventually_mem`), since it may leave the neighbourhood and return. Not shown: smoothness of
+  `h` away from `0` (it is Lipschitz, and differentiable at `0`).
 * (7.67) `V'(k) = q`: needs an envelope theorem for the infinite-horizon problem.
 * Exercise 7.23(2) necessity and 7.23(3) transition from `x(0) ≠ x*`: see the source map.
 * Exercise 7.24(6) dynamic path with the irreversibility corner: only the static Hamiltonian

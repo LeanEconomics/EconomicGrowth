@@ -31,7 +31,11 @@
     "AcemogluOptimalControl/HalkinNecessity.lean",
     "AcemogluOptimalControl/MultiNeedle.lean",
     "AcemogluOptimalControl/FixedEndpointMaxPrinciple.lean",
-    "AcemogluOptimalControl/HalkinMaxPrinciple.lean"
+    "AcemogluOptimalControl/HalkinMaxPrinciple.lean",
+    "AcemogluOptimalControl/LyapunovPerronConverse.lean",
+    "AcemogluOptimalControl/StableManifoldConverse.lean",
+    "AcemogluOptimalControl/StableManifoldJump.lean",
+    "AcemogluOptimalControl/StableManifoldForced.lean"
   ],
   "theorem_counts": {
     "AcemogluOptimalControl/FirstVariation.lean": 15,
@@ -64,7 +68,11 @@
     "AcemogluOptimalControl/HalkinNecessity.lean": 5,
     "AcemogluOptimalControl/MultiNeedle.lean": 19,
     "AcemogluOptimalControl/FixedEndpointMaxPrinciple.lean": 12,
-    "AcemogluOptimalControl/HalkinMaxPrinciple.lean": 3
+    "AcemogluOptimalControl/HalkinMaxPrinciple.lean": 3,
+    "AcemogluOptimalControl/LyapunovPerronConverse.lean": 4,
+    "AcemogluOptimalControl/StableManifoldConverse.lean": 11,
+    "AcemogluOptimalControl/StableManifoldJump.lean": 7,
+    "AcemogluOptimalControl/StableManifoldForced.lean": 7
   },
   "scope": "Acemoglu Chapter 7 (MS pp. 259-306): review of the theory of optimal control.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 7"

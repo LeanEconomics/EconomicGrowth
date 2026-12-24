@@ -13998,6 +13998,1355 @@ end HalkinMaxPrinciple
 
 end Acemoglu.OptimalControl
 
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # The converse half of the Lyapunov–Perron theorem (for Theorem 7.19)
+
+Acemoglu, *Introduction to Modern Economic Growth*, Theorem 7.19, MS p. 295, the analytic core of
+the converse: a solution of `u̇ = Lu + N(u)` that stays bounded on `[0, ∞)` lies on the graph
+constructed by `lyapunovPerron_stable`.
+
+Let `L` have an exponential dichotomy (`P_s + P_u = 1`, constants `K, α`). If `ḋ = Ld + Δ(t)` with
+`‖Δ‖ ≤ D` and `d` bounded on `[0, ∞)`, then `‖P_s d(t)‖ ≤ K e^{-αt}‖P_s d(0)‖ + KD/α`, and
+`‖P_u d(t)‖ ≤ KD/α`: the unstable part has no free initial value, since
+`P_u d(t) = e^{-(T-t)L} P_u d(T) - ∫ₜᵀ e^{-(s-t)L} P_u Δ(s) ds` for every `T ≥ t` and the first
+term vanishes as `T → ∞`. Applied to the difference of two bounded solutions this shows that a
+bounded solution is determined by the stable part of its initial value.
+
+* `lpConverse_step`: the estimate above.
+* `lpConverse_diff`: two bounded solutions satisfy `‖u(t) - v(t)‖ ≤ 2K‖P_s(u(0) - v(0))‖` and
+  `‖P_u(u(t) - v(t))‖ ≤ (Kℓ/α)(2K)‖P_s(u(0) - v(0))‖`.
+* `lyapunovPerron_converse`: `lyapunovPerron_stable` with a Lipschitz graph map `h` and the
+  converse: every bounded solution satisfies `u(t) = P_s u(t) + h(P_s u(t))` for all `t ≥ 0` and
+  converges to `0`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Filter Topology Set NormedSpace
+open scoped NNReal
+
+section LyapunovPerronConverse
+
+variable {n : ℕ}
+
+/-- For `ḋ = Ld + Δ`, the function `s ↦ e^{(t-s)L} d(s)` has derivative `e^{(t-s)L} Δ(s)`. -/
+theorem lpConverse_hasDerivAt (L : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) {d : ℝ → Fin n → ℝ}
+    {w : Fin n → ℝ} {s : ℝ} (hd : HasDerivAt d (L (d s) + w) s) (t : ℝ) :
+    HasDerivAt (fun s => exp ((t - s) • L) (d s)) (exp ((t - s) • L) w) s := by
+  have h1 := (hasDerivAt_exp_smul_const (𝕂 := ℝ) L (t - s)).scomp s
+    ((hasDerivAt_id s).const_sub t)
+  refine (h1.clm_apply hd).congr_deriv ?_
+  simp
+
+/-- Bounded solutions of `ḋ = Ld + Δ(t)` on `[0, ∞)` with `‖Δ‖ ≤ D`: the stable part is at most
+`K e^{-αt}‖P_s d(0)‖ + KD/α` and the unstable part at most `KD/α`. -/
+theorem lpConverse_step (L Ps Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) {K α : ℝ}
+    (hK : 0 < K) (hα : 0 < α) (hsum : ∀ v, Ps v + Pu v = v) (hPs2 : ∀ v, Ps (Ps v) = Ps v)
+    (hcomm : ∀ (t : ℝ) v, Pu (exp (t • L) v) = exp (t • L) (Pu v))
+    (hs : ∀ τ, 0 ≤ τ → ∀ v, ‖exp (τ • L) (Ps v)‖ ≤ K * Real.exp (-α * τ) * ‖v‖)
+    (hu : ∀ τ, 0 ≤ τ → ∀ v, ‖exp ((-τ) • L) (Pu v)‖ ≤ K * Real.exp (-α * τ) * ‖v‖)
+    {d Δ : ℝ → Fin n → ℝ} {D M : ℝ} (hd : ∀ t, 0 ≤ t → HasDerivAt d (L (d t) + Δ t) t)
+    (hD : ∀ t, 0 ≤ t → ‖Δ t‖ ≤ D) (hM : ∀ t, 0 ≤ t → ‖d t‖ ≤ M) {t : ℝ} (ht : 0 ≤ t) :
+    ‖Ps (d t)‖ ≤ K * Real.exp (-α * t) * ‖Ps (d 0)‖ + K * D / α ∧
+      ‖Pu (d t)‖ ≤ K * D / α := by
+  have hD0 : 0 ≤ D := (norm_nonneg _).trans (hD 0 le_rfl)
+  have hcommS : ∀ (t : ℝ) v, Ps (exp (t • L) v) = exp (t • L) (Ps v) := by
+    intro t v
+    have h1 := hsum (exp (t • L) v)
+    have h2 : exp (t • L) (Ps v + Pu v) = exp (t • L) v := by rw [hsum]
+    rw [map_add, ← hcomm] at h2
+    exact add_right_cancel (h1.trans h2.symm)
+  have hg : ∀ s, 0 ≤ s → HasDerivAt (fun s => exp ((t - s) • L) (d s))
+      (exp ((t - s) • L) (Δ s)) s := fun s hs0 => lpConverse_hasDerivAt L (hd s hs0) t
+  have hgt : exp ((t - t) • L) (d t) = d t := by
+    rw [sub_self]; exact dichotomy_exp_zero_apply L _
+  constructor
+  · have hf : ∀ s, 0 ≤ s → HasDerivAt (fun s => Ps (exp ((t - s) • L) (d s)))
+        (Ps (exp ((t - s) • L) (Δ s))) s := fun s hs0 =>
+      Ps.hasFDerivAt.comp_hasDerivAt s (hg s hs0)
+    have hB : ∀ s, HasDerivAt (fun s => K * Real.exp (-α * t) * ‖Ps (d 0)‖ +
+        K * D / α * Real.exp (-α * (t - s))) (K * Real.exp (-α * (t - s)) * D) s := by
+      intro s
+      have h1 : HasDerivAt (fun s => -α * (t - s)) α s := by
+        simpa using ((hasDerivAt_id s).const_sub t).const_mul (-α)
+      refine ((h1.exp.const_mul (K * D / α)).const_add _).congr_deriv ?_
+      field_simp
+    have h := image_norm_le_of_norm_deriv_right_le_deriv_boundary (a := 0) (b := t)
+      (HasDerivAt.continuousOn fun s hs0 => hf s hs0.1)
+      (fun s hs0 => (hf s hs0.1).hasDerivWithinAt) (ha := by
+        rw [hcommS, sub_zero]
+        have h1 := hs t ht (Ps (d 0))
+        rw [hPs2] at h1
+        have : 0 ≤ K * D / α * Real.exp (-α * t) := by positivity
+        linarith) hB (fun s hs0 => by
+        rw [hcommS]
+        exact (hs _ (by linarith [hs0.2]) _).trans
+          (mul_le_mul_of_nonneg_left (hD s hs0.1) (by positivity))) ⟨ht, le_rfl⟩
+    simp only [hgt] at h
+    simpa using h
+  · have hT : ∀ T, t ≤ T → ‖Pu (d t)‖ ≤ K * Real.exp (-α * (T - t)) * M + K * D / α := by
+      intro T htT
+      have hf : ∀ s, 0 ≤ s → HasDerivAt
+          (fun s => Pu (exp ((t - s) • L) (d s)) - Pu (d t))
+          (Pu (exp ((t - s) • L) (Δ s))) s := fun s hs0 =>
+        (Pu.hasFDerivAt.comp_hasDerivAt s (hg s hs0)).sub_const _
+      have hB : ∀ s, HasDerivAt (fun s => K * D / α - K * D / α * Real.exp (-α * (s - t)))
+          (K * Real.exp (-α * (s - t)) * D) s := by
+        intro s
+        have h1 : HasDerivAt (fun s => -α * (s - t)) (-α) s := by
+          simpa using ((hasDerivAt_id s).sub_const t).const_mul (-α)
+        refine ((h1.exp.const_mul (K * D / α)).const_sub _).congr_deriv ?_
+        field_simp
+      have h := image_norm_le_of_norm_deriv_right_le_deriv_boundary (a := t) (b := T)
+        (HasDerivAt.continuousOn fun s hs0 => hf s (ht.trans hs0.1))
+        (fun s hs0 => (hf s (ht.trans hs0.1)).hasDerivWithinAt) (ha := by
+          rw [hgt]; simp) hB (fun s hs0 => by
+          rw [hcomm, show t - s = -(s - t) by ring]
+          exact (hu _ (by linarith [hs0.1]) _).trans
+            (mul_le_mul_of_nonneg_left (hD s (ht.trans hs0.1)) (by positivity))) ⟨htT, le_rfl⟩
+      have h2 : ‖Pu (exp ((t - T) • L) (d T))‖ ≤ K * Real.exp (-α * (T - t)) * M := by
+        rw [hcomm, show t - T = -(T - t) by ring]
+        exact (hu _ (by linarith) _).trans
+          (mul_le_mul_of_nonneg_left (hM T (ht.trans htT)) (by positivity))
+      have h3 := norm_sub_norm_le (Pu (d t)) (Pu (exp ((t - T) • L) (d T)))
+      rw [norm_sub_rev] at h3
+      have : 0 ≤ K * D / α * Real.exp (-α * (T - t)) := by positivity
+      linarith
+    have h1 : Tendsto (fun T : ℝ => -α * (T - t)) atTop atBot :=
+      Tendsto.const_mul_atTop_of_neg (neg_lt_zero.2 hα)
+        (tendsto_atTop_add_const_right _ _ tendsto_id)
+    have hlim := (((Real.tendsto_exp_atBot.comp h1).const_mul K).mul_const M).add_const
+      (K * D / α)
+    rw [mul_zero, zero_mul, zero_add] at hlim
+    exact ge_of_tendsto hlim ((eventually_ge_atTop t).mono hT)
+
+/-- Two solutions of `u̇ = Lu + N(u)` that are bounded on `[0, ∞)` (`N` globally `ℓ`-Lipschitz,
+`3Kℓ/α ≤ 1/2`) differ by at most `2K‖P_s(u(0) - v(0))‖`, and their unstable parts by at most
+`(Kℓ/α)(2K)‖P_s(u(0) - v(0))‖`. In particular they are equal if `P_s u(0) = P_s v(0)`. -/
+theorem lpConverse_diff (L Ps Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) {K α : ℝ}
+    (hK : 0 < K) (hα : 0 < α) (hsum : ∀ v, Ps v + Pu v = v) (hPs2 : ∀ v, Ps (Ps v) = Ps v)
+    (hcomm : ∀ (t : ℝ) v, Pu (exp (t • L) v) = exp (t • L) (Pu v))
+    (hs : ∀ τ, 0 ≤ τ → ∀ v, ‖exp (τ • L) (Ps v)‖ ≤ K * Real.exp (-α * τ) * ‖v‖)
+    (hu : ∀ τ, 0 ≤ τ → ∀ v, ‖exp ((-τ) • L) (Pu v)‖ ≤ K * Real.exp (-α * τ) * ‖v‖)
+    {Nt : (Fin n → ℝ) → Fin n → ℝ} {ℓ : ℝ≥0} (hN : LipschitzWith ℓ Nt)
+    (hℓ : 3 * K * ℓ / α ≤ 1 / 2) {u v : ℝ → Fin n → ℝ} {Mu Mv : ℝ}
+    (hud : ∀ t, 0 ≤ t → HasDerivAt u (L (u t) + Nt (u t)) t)
+    (hvd : ∀ t, 0 ≤ t → HasDerivAt v (L (v t) + Nt (v t)) t)
+    (hub : ∀ t, 0 ≤ t → ‖u t‖ ≤ Mu) (hvb : ∀ t, 0 ≤ t → ‖v t‖ ≤ Mv) {t : ℝ} (ht : 0 ≤ t) :
+    ‖u t - v t‖ ≤ 2 * K * ‖Ps (u 0 - v 0)‖ ∧
+      ‖Pu (u t - v t)‖ ≤ K * ℓ / α * (2 * K) * ‖Ps (u 0 - v 0)‖ := by
+  set c := K * ‖Ps (u 0 - v 0)‖
+  have hdd : ∀ t, 0 ≤ t → HasDerivAt (fun t => u t - v t)
+      (L (u t - v t) + (Nt (u t) - Nt (v t))) t := fun t ht => by
+    refine ((hud t ht).sub (hvd t ht)).congr_deriv ?_
+    rw [map_sub]; abel
+  have hstep : ∀ M, (∀ t, 0 ≤ t → ‖u t - v t‖ ≤ M) → ∀ t, 0 ≤ t →
+      ‖u t - v t‖ ≤ c + M / 2 ∧ ‖Pu (u t - v t)‖ ≤ K * (ℓ * M) / α := by
+    intro M hM t ht
+    have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0 le_rfl)
+    obtain ⟨h1, h2⟩ := lpConverse_step L Ps Pu hK hα hsum hPs2 hcomm hs hu hdd
+      (D := ℓ * M) (fun t ht => by
+        have := hN.dist_le_mul (u t) (v t)
+        rw [dist_eq_norm, dist_eq_norm] at this
+        exact this.trans (mul_le_mul_of_nonneg_left (hM t ht) ℓ.2)) hM ht
+    refine ⟨?_, h2⟩
+    have h3 : ‖u t - v t‖ ≤ ‖Ps (u t - v t)‖ + ‖Pu (u t - v t)‖ := by
+      conv_lhs => rw [← hsum (u t - v t)]
+      exact norm_add_le _ _
+    have h4 : K * Real.exp (-α * t) * ‖Ps (u 0 - v 0)‖ ≤ c := by
+      have he : Real.exp (-α * t) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
+      have := norm_nonneg (Ps (u 0 - v 0))
+      calc K * Real.exp (-α * t) * ‖Ps (u 0 - v 0)‖ ≤ K * 1 * ‖Ps (u 0 - v 0)‖ := by gcongr
+        _ = c := by rw [mul_one]
+    have h5 : K * (ℓ * M) / α = (3 * K * ℓ / α) * M / 3 := by ring
+    have h6 : (3 * K * ℓ / α) * M ≤ 1 / 2 * M := mul_le_mul_of_nonneg_right hℓ hM0
+    linarith
+  have hiter : ∀ k : ℕ, ∀ t, 0 ≤ t → ‖u t - v t‖ ≤ 2 * c + (Mu + Mv) * (1 / 2) ^ k := by
+    intro k
+    induction k with
+    | zero =>
+      intro t ht
+      have hc : 0 ≤ c := by positivity
+      have := norm_sub_le (u t) (v t)
+      have := hub t ht
+      have := hvb t ht
+      rw [pow_zero]
+      linarith
+    | succ k ih =>
+      intro t ht
+      refine (hstep _ ih t ht).1.trans (le_of_eq ?_)
+      ring
+  have hfin : ∀ t, 0 ≤ t → ‖u t - v t‖ ≤ 2 * c := by
+    intro t ht
+    have hlim := ((tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ)) (by norm_num)
+      (by norm_num)).const_mul (Mu + Mv)).const_add (2 * c)
+    rw [mul_zero, add_zero] at hlim
+    exact ge_of_tendsto' hlim fun k => hiter k t ht
+  refine ⟨(hfin t ht).trans (le_of_eq (by ring)), ((hstep _ hfin t ht).2).trans (le_of_eq ?_)⟩
+  simp only [c]
+  ring
+
+/-- Acemoglu, Theorem 7.19, MS p. 295, analytic core with its converse. Under the hypotheses of
+`lyapunovPerron_stable` there is a graph map `h` (`h 0 = 0`, values in the range of `P_u`,
+Lipschitz with constant `(Kℓ/α)(2K)‖P_s‖`, depending on `P_s v` only) such that
+* from `e + h(e)`, `e = P_s e`, there is a solution of `u̇ = Lu + N(u)` on `[0, ∞)` with `u → 0`
+  and `‖u(t)‖ ≤ 2K‖e‖`;
+* (converse) every solution that is bounded on `[0, ∞)` satisfies
+  `u(t) = P_s u(t) + h(P_s u(t))` for all `t ≥ 0`, and converges to `0`. -/
+theorem lyapunovPerron_converse (L Ps Pu : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) {K α : ℝ}
+    (hK : 0 < K) (hα : 0 < α) (hsum : ∀ v, Ps v + Pu v = v) (hPs2 : ∀ v, Ps (Ps v) = Ps v)
+    (hPu2 : ∀ v, Pu (Pu v) = Pu v)
+    (hcomm : ∀ (t : ℝ) v, Pu (exp (t • L) v) = exp (t • L) (Pu v))
+    (hs : ∀ τ, 0 ≤ τ → ∀ v, ‖exp (τ • L) (Ps v)‖ ≤ K * Real.exp (-α * τ) * ‖v‖)
+    (hu : ∀ τ, 0 ≤ τ → ∀ v, ‖exp ((-τ) • L) (Pu v)‖ ≤ K * Real.exp (-α * τ) * ‖v‖)
+    {Nt : (Fin n → ℝ) → Fin n → ℝ} {ℓ : ℝ≥0} (hN : LipschitzWith ℓ Nt) (hN0 : Nt 0 = 0)
+    (hℓ : 3 * K * ℓ / α ≤ 1 / 2) :
+    ∃ h : (Fin n → ℝ) → Fin n → ℝ, h 0 = 0 ∧ (∀ v, Pu (h v) = h v) ∧ (∀ v, h (Ps v) = h v) ∧
+      (∀ v w, ‖h v - h w‖ ≤ K * ℓ / α * (2 * K) * ‖Ps‖ * ‖v - w‖) ∧
+      (∀ e, Ps e = e → ∃ u : ℝ → Fin n → ℝ, u 0 = e + h e ∧
+        (∀ t, 0 ≤ t → HasDerivAt u (L (u t) + Nt (u t)) t) ∧ Tendsto u atTop (𝓝 0) ∧
+        ∀ t, 0 ≤ t → ‖u t‖ ≤ 2 * K * ‖e‖) ∧
+      ∀ (u : ℝ → Fin n → ℝ) (M : ℝ), (∀ t, 0 ≤ t → HasDerivAt u (L (u t) + Nt (u t)) t) →
+        (∀ t, 0 ≤ t → ‖u t‖ ≤ M) →
+        Tendsto u atTop (𝓝 0) ∧ ∀ t, 0 ≤ t → u t = Ps (u t) + h (Ps (u t)) := by
+  obtain ⟨h, -, h0, hPuh, hsol⟩ := lyapunovPerron_stable L Ps Pu hK hα hsum hPs2 hPu2 hcomm hs hu
+    hN hN0 hℓ
+  have hPsh : ∀ v, Ps (h v) = 0 := fun v => by
+    have := hsum (h v)
+    rw [hPuh] at this
+    simpa using this
+  have hPuS : ∀ v, Pu (Ps v) = 0 := fun v => by
+    have := hsum (Ps v)
+    rw [hPs2] at this
+    simpa using this
+  -- a bounded solution is the constructed solution with the same stable part
+  have key : ∀ (u : ℝ → Fin n → ℝ) (M : ℝ),
+      (∀ t, 0 ≤ t → HasDerivAt u (L (u t) + Nt (u t)) t) → (∀ t, 0 ≤ t → ‖u t‖ ≤ M) →
+      Tendsto u atTop (𝓝 0) ∧ u 0 = Ps (u 0) + h (Ps (u 0)) := by
+    intro u M hud hub
+    obtain ⟨w, hw0, hwd, hwl, hwb⟩ := hsol (Ps (u 0)) (hPs2 _)
+    have heq : ∀ t, 0 ≤ t → u t = w t := fun t ht => by
+      have h1 := (lpConverse_diff L Ps Pu hK hα hsum hPs2 hcomm hs hu hN hℓ hud hwd hub hwb
+        ht).1
+      have h2 : Ps (u 0 - w 0) = 0 := by
+        rw [map_sub, hw0, map_add, hPs2, hPsh, add_zero, sub_self]
+      rw [h2, norm_zero, mul_zero] at h1
+      exact sub_eq_zero.1 (norm_le_zero_iff.1 h1)
+    exact ⟨hwl.congr' ((eventually_ge_atTop 0).mono fun t ht => (heq t ht).symm),
+      by rw [← hw0]; exact heq 0 le_rfl⟩
+  refine ⟨fun v => h (Ps v), by simp only [map_zero, h0], fun v => hPuh _,
+    fun v => by simp only [hPs2], fun v w => ?_, fun e he => by simpa only [he] using hsol e he,
+    fun u M hud hub => ⟨(key u M hud hub).1, fun t ht => ?_⟩⟩
+  · obtain ⟨x, hx0, hxd, -, hxb⟩ := hsol (Ps v) (hPs2 _)
+    obtain ⟨y, hy0, hyd, -, hyb⟩ := hsol (Ps w) (hPs2 _)
+    have h1 := (lpConverse_diff L Ps Pu hK hα hsum hPs2 hcomm hs hu hN hℓ hxd hyd hxb hyb
+      le_rfl).2
+    have e1 : Pu (x 0 - y 0) = h (Ps v) - h (Ps w) := by
+      rw [hx0, hy0, map_sub, map_add, map_add, hPuS, hPuS, hPuh, hPuh, zero_add, zero_add]
+    have e2 : Ps (x 0 - y 0) = Ps (v - w) := by
+      rw [hx0, hy0, map_sub, map_add, map_add, hPs2, hPs2, hPsh, hPsh, add_zero, add_zero,
+        map_sub]
+    rw [e1, e2] at h1
+    refine h1.trans ?_
+    rw [mul_assoc _ ‖Ps‖]
+    exact mul_le_mul_of_nonneg_left (Ps.le_opNorm _) (by positivity)
+  · have h1 := (key (fun s => u (s + t)) M
+      (fun s hs0 => (hud (s + t) (by linarith)).comp_add_const s t)
+      (fun s hs0 => hub (s + t) (by linarith))).2
+    simp only [zero_add] at h1
+    simpa only [hPs2] using h1
+
+end LyapunovPerronConverse
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # The stable manifold theorem with its converse (Theorem 7.19)
+
+Acemoglu, *Introduction to Modern Economic Growth*, Theorem 7.19, MS p. 295. `theorem_7_19` builds
+a graph `M = {x* + e + h(e) : e ∈ E}` over the stable subspace whose points near `x*` start
+solutions converging to `x*`. This module adds the converse: near `x*` there are no others.
+
+* `stableManifold_confined`: the local theorem in the form used downstream. `G` is only assumed
+  strictly differentiable at `x*` (e.g. `C¹` near `x*`), with hyperbolic derivative. For every
+  confinement radius `r₀` and Lipschitz bound `c₀` there are `0 < δ ≤ r ≤ r₀` and `h` (Lipschitz
+  constant `c₀`, tangent to `0` at `0`) such that points of `M` within `δ` start solutions that
+  converge and stay within `r`; **every solution that stays within `r` lies on `M` for all `t ≥ 0`
+  and converges**; and two solutions that stay within `r` and whose initial values differ by an
+  unstable vector are equal.
+* `IsLocalStableManifold G x* m B C E F h`: the conclusion of `StableManifoldConclusion` for
+  these `B, E, F, h`, together with confinement to an open `C ⊇ B`, tangency of `M` to `E` at
+  `x*`, and the converse for solutions staying in `C`.
+* `theorem_7_19_converse`: it holds for `C¹` hyperbolic `G`, with `C` inside any given
+  neighbourhood of `x*`. `theorem_7_19_converse_unbundled`: the plain statement with one
+  neighbourhood `B`. `theorem_7_19_converse_saddle2`: the planar saddle.
+* `IsLocalStableManifold.stays_iff`, `.stays_iff_converges`, `.stays_iff_forall`,
+  `.mem_iff_exists`: for a solution starting in `B`: staying in `C` iff starting on `M` iff staying
+  in `C` and converging iff staying in `C` and on `M` for ever.
+  `.eventually_mem`: every solution converging to `x*` is eventually on `M`. ("Converges" alone does
+  not put `y(0)` on the local graph: a solution may leave `C` and come back, as on a homoclinic
+  orbit.)
+* `theorem_7_19_converse_saddle2_instance`: non-vacuity, a nonlinear planar saddle. (The jump
+  variable form and an explicit example are in `StableManifoldJump`.)
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Filter Topology Set NormedSpace Matrix Module
+open Acemoglu.DifferentialEquations
+open scoped NNReal
+
+section StableManifoldConfined
+
+variable {n : ℕ}
+
+/-- Acemoglu, Theorem 7.19, MS p. 295 (local stable manifold theorem for flows), with confinement,
+a prescribed Lipschitz constant, tangency and the converse. Let `G(x*) = 0` and let `G` be strictly
+differentiable at `x*` (it need not be `C¹`, or meaningful, away from `x*`) with hyperbolic
+derivative `L`; `E`, `F` are the stable and unstable subspaces of `L`. For `r₀, c₀ > 0` there are
+`0 < δ ≤ r ≤ r₀` and `h` with values in `F`, `h 0 = 0`, Lipschitz constant `c₀` and `Dh(0) = 0`,
+such that
+* from `x* + e + h(e)`, `e ∈ E`, `‖e + h(e)‖ < δ`, there is a solution on `[0, ∞)` converging to
+  `x*` and staying within `r` of `x*`;
+* every solution on `[0, ∞)` that stays within `r` of `x*` converges to `x*` and is on the graph
+  `{x* + e + h(e) : e ∈ E}` at every `t ≥ 0`;
+* two solutions on `[0, ∞)` that stay within `r` of `x*` and have `y(0) - z(0) ∈ F` are equal. -/
+theorem stableManifold_confined (G : (Fin n → ℝ) → Fin n → ℝ)
+    (L : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (xs : Fin n → ℝ) (hG : HasStrictFDerivAt G L xs)
+    (hxs : G xs = 0) (hA : DifferentialEquations.IsHyperbolic
+      (LinearMap.toMatrix' (L : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))))
+    {r₀ c₀ : ℝ} (hr₀ : 0 < r₀) (hc₀ : 0 < c₀) :
+    ∃ (r δ : ℝ) (h : (Fin n → ℝ) → Fin n → ℝ), 0 < r ∧ r ≤ r₀ ∧ 0 < δ ∧ δ ≤ r ∧ h 0 = 0 ∧
+      (∀ v, h v ∈ saddleStableSpace
+        (-LinearMap.toMatrix' (L : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)))) ∧
+      (∀ v w, ‖h v - h w‖ ≤ c₀ * ‖v - w‖) ∧
+      HasFDerivAt h (0 : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) 0 ∧
+      (∀ e ∈ saddleStableSpace (LinearMap.toMatrix' (L : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))),
+        ‖e + h e‖ < δ → ∃ x : ℝ → Fin n → ℝ, x 0 = xs + e + h e ∧
+          (∀ t, 0 ≤ t → HasDerivAt x (G (x t)) t) ∧ Tendsto x atTop (𝓝 xs) ∧
+          ∀ t, 0 ≤ t → ‖x t - xs‖ < r) ∧
+      (∀ y : ℝ → Fin n → ℝ, (∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t) →
+        (∀ t, 0 ≤ t → ‖y t - xs‖ ≤ r) → Tendsto y atTop (𝓝 xs) ∧ ∀ t, 0 ≤ t →
+          ∃ e ∈ saddleStableSpace (LinearMap.toMatrix' (L : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))),
+            y t = xs + e + h e) ∧
+      ∀ y z : ℝ → Fin n → ℝ, (∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t) →
+        (∀ t, 0 ≤ t → HasDerivAt z (G (z t)) t) → (∀ t, 0 ≤ t → ‖y t - xs‖ ≤ r) →
+        (∀ t, 0 ≤ t → ‖z t - xs‖ ≤ r) → y 0 - z 0 ∈ saddleStableSpace
+          (-LinearMap.toMatrix' (L : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))) →
+        ∀ t, 0 ≤ t → y t = z t := by
+  set A := LinearMap.toMatrix' (L : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)) with hAdef
+  have hL : matrixCLM A = L := by
+    ext1 v
+    change A *ᵥ v = L v
+    rw [hAdef, LinearMap.toMatrix'_mulVec]
+    rfl
+  obtain ⟨Ps, Pu, K, α, hK, hα, hsum, hPsE, hPuF, hPsId, hPuId, hcomm, hs, hu⟩ :=
+    exponential_dichotomy A hA
+  rw [hL] at hcomm hs hu
+  have hPs2 : ∀ v, Ps (Ps v) = Ps v := fun v => hPsId _ (hPsE v)
+  have hPu2 : ∀ v, Pu (Pu v) = Pu v := fun v => hPuId _ (hPuF v)
+  have hPsF : ∀ v ∈ saddleStableSpace (-A), Ps v = 0 := fun v hv => by
+    have := hsum v
+    rw [hPuId v hv] at this
+    simpa using this
+  have hPsPu : ∀ v, Ps (Pu v) = 0 := fun v => hPsF _ (hPuF v)
+  have hPuS : ∀ v, Pu (Ps v) = 0 := fun v => by
+    have := hsum (Ps v)
+    rw [hPs2] at this
+    simpa using this
+  -- the small Lipschitz constant
+  set P := ‖Ps‖
+  have hP : 0 ≤ P := norm_nonneg _
+  set ℓr : ℝ := α * c₀ / (6 * K * (1 + c₀) * (1 + K * P))
+  have hKP : 0 ≤ K * P := mul_nonneg hK.le hP
+  have hℓr : 0 < ℓr := by positivity
+  set ℓ : ℝ≥0 := Real.toNNReal ℓr
+  have hℓc : (ℓ : ℝ) = ℓr := Real.coe_toNNReal _ hℓr.le
+  have hℓ : 3 * K * ℓ / α ≤ 1 / 2 := by
+    rw [hℓc]
+    have e1 : 3 * K * ℓr / α = c₀ / (2 * ((1 + c₀) * (1 + K * P))) := by
+      simp only [ℓr]
+      field_simp
+      ring
+    rw [e1, div_le_iff₀ (by positivity)]
+    nlinarith [mul_nonneg hc₀.le hKP]
+  have hℓlip : K * ℓ / α * (2 * K) * ‖Ps‖ ≤ c₀ := by
+    rw [hℓc]
+    have e1 : K * ℓr / α * (2 * K) * P = c₀ * (K * P) / (3 * ((1 + c₀) * (1 + K * P))) := by
+      simp only [ℓr]
+      field_simp
+      ring
+    rw [e1, div_le_iff₀ (by positivity)]
+    nlinarith [mul_nonneg hc₀.le hKP, mul_nonneg (mul_nonneg hc₀.le hc₀.le) hKP]
+  -- the nonlinearity, with an arbitrarily small Lipschitz constant near `0`
+  set N : (Fin n → ℝ) → Fin n → ℝ := fun u => G (xs + u) - L u with hNdef
+  have hN0 : N 0 = 0 := by simp only [N, add_zero, hxs, map_zero, sub_zero]
+  have hNd : HasStrictFDerivAt N (0 : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) 0 := by
+    have h0 : HasStrictFDerivAt G L (xs + (0 : Fin n → ℝ)) := by rwa [add_zero]
+    have h1 := h0.comp (0 : Fin n → ℝ) ((hasStrictFDerivAt_id (0 : Fin n → ℝ)).const_add xs)
+    exact (h1.sub L.hasStrictFDerivAt).congr_fderiv (by simp)
+  have hNsmall : ∀ ε : ℝ, 0 < ε → ∃ ρ > 0, ∀ a ∈ Metric.closedBall (0 : Fin n → ℝ) ρ,
+      ∀ b ∈ Metric.closedBall (0 : Fin n → ℝ) ρ, ‖N a - N b‖ ≤ ε * ‖a - b‖ := by
+    intro ε hε
+    obtain ⟨s, hs0, hsL⟩ := hNd.exists_lipschitzOnWith_of_nnnorm_lt (Real.toNNReal ε)
+      (by simpa using hε)
+    obtain ⟨ρ, hρ, hρs⟩ := Metric.nhds_basis_closedBall.mem_iff.1 hs0
+    refine ⟨ρ, hρ, fun a ha b hb => ?_⟩
+    have := hsL.dist_le_mul a (hρs ha) b (hρs hb)
+    rwa [dist_eq_norm, dist_eq_norm, Real.coe_toNNReal _ hε.le] at this
+  obtain ⟨r1, hr1, hN1⟩ := hNsmall ℓr hℓr
+  set r := min r1 r₀
+  have hr : 0 < r := lt_min hr1 hr₀
+  have hrr1 : Metric.closedBall (0 : Fin n → ℝ) r ⊆ Metric.closedBall 0 r1 :=
+    Metric.closedBall_subset_closedBall (min_le_left _ _)
+  obtain ⟨ρ, hρ, hρmem, hρid⟩ := existUniq_retract_pi (0 : Fin n → ℝ) r hr.le
+  set Nt : (Fin n → ℝ) → Fin n → ℝ := fun u => N (ρ u)
+  have hNt : LipschitzWith ℓ Nt := by
+    refine LipschitzWith.of_dist_le_mul fun a b => ?_
+    rw [dist_eq_norm, hℓc]
+    have h1 := hN1 (ρ a) (hrr1 (hρmem a)) (ρ b) (hrr1 (hρmem b))
+    have h2 := hρ.dist_le_mul a b
+    rw [NNReal.coe_one, one_mul, dist_eq_norm] at h2
+    exact h1.trans (mul_le_mul_of_nonneg_left h2 hℓr.le)
+  have hNtN : ∀ u, ‖u‖ ≤ r → Nt u = N u := fun u hu' => by
+    simp only [Nt]
+    rw [hρid u (mem_closedBall_zero_iff.2 hu')]
+  have hNt0 : Nt 0 = 0 := by rw [hNtN 0 (by rw [norm_zero]; exact hr.le), hN0]
+  have hGN : ∀ u, ‖u‖ ≤ r → L u + Nt u = G (xs + u) := fun u hu' => by
+    rw [hNtN u hu']
+    simp only [N]
+    abel
+  obtain ⟨h, h0, hPuh, hhP, hhlip, hsol, hconv⟩ := lyapunovPerron_converse L Ps Pu hK hα hsum
+    hPs2 hPu2 hcomm hs hu hNt hNt0 hℓ
+  have hPsh : ∀ v, Ps (h v) = 0 := fun v => by rw [← hPuh, hPsPu]
+  -- solutions confined to the ball are bounded solutions of the clamped system
+  have hshift : ∀ y : ℝ → Fin n → ℝ, (∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t) →
+      (∀ t, 0 ≤ t → ‖y t - xs‖ ≤ r) → ∀ t, 0 ≤ t →
+        HasDerivAt (fun t => y t - xs) (L (y t - xs) + Nt (y t - xs)) t := by
+    intro y hy hyb t ht
+    rw [hGN _ (hyb t ht), add_sub_cancel]
+    exact (hy t ht).sub_const xs
+  set δ := min r (r / (4 * K * (‖Ps‖ + 1)))
+  have hδ : 0 < δ := lt_min hr (by positivity)
+  refine ⟨r, δ, h, hr, min_le_right _ _, hδ, min_le_left _ _, h0, fun e => hPuh e ▸ hPuF (h e),
+    fun v w => (hhlip v w).trans (mul_le_mul_of_nonneg_right hℓlip (norm_nonneg _)), ?_,
+    fun e heE hB => ?_, fun y hy hyb => ?_, fun y z hy hz hyb hzb hyz t ht => ?_⟩
+  · -- tangency
+    refine HasFDerivAt.of_isLittleO (Asymptotics.isLittleO_iff.2 fun c hc => ?_)
+    set ε := c * α / (2 * K ^ 2 * (P + 1)) with hεdef
+    have hε : 0 < ε := by positivity
+    obtain ⟨r2, hr2, hN2⟩ := hNsmall ε hε
+    set r3 := min r2 r
+    have hr3 : 0 < r3 := lt_min hr2 hr
+    refine Metric.eventually_nhds_iff.2 ⟨r3 / (2 * K * (P + 1)), by positivity, fun v hv => ?_⟩
+    rw [dist_zero_right, lt_div_iff₀ (by positivity)] at hv
+    have hPv : ‖Ps v‖ ≤ (P + 1) * ‖v‖ :=
+      (Ps.le_opNorm v).trans (by nlinarith [norm_nonneg v])
+    have hPv2 : 2 * K * ‖Ps v‖ ≤ r3 := by
+      calc 2 * K * ‖Ps v‖ ≤ 2 * K * ((P + 1) * ‖v‖) := by gcongr
+        _ = ‖v‖ * (2 * K * (P + 1)) := by ring
+        _ ≤ r3 := hv.le
+    obtain ⟨u, hu0, hud, -, hub⟩ := hsol (Ps v) (hPs2 v)
+    have hD : ∀ t, 0 ≤ t → ‖Nt (u t)‖ ≤ ε * (2 * K * ‖Ps v‖) := fun t ht => by
+      have h1 := (hub t ht).trans hPv2
+      rw [hNtN _ (h1.trans (min_le_right _ _))]
+      have h2 := hN2 (u t) (mem_closedBall_zero_iff.2 (h1.trans (min_le_left _ _))) 0
+        (Metric.mem_closedBall_self hr2.le)
+      rw [hN0, sub_zero, sub_zero] at h2
+      exact h2.trans (mul_le_mul_of_nonneg_left (hub t ht) hε.le)
+    have h1 := (lpConverse_step L Ps Pu hK hα hsum hPs2 hcomm hs hu hud hD hub le_rfl).2
+    rw [hu0, map_add, hPuS, hPuh, zero_add, hhP] at h1
+    simp only [h0, sub_zero, _root_.zero_apply]
+    refine h1.trans ?_
+    calc K * (ε * (2 * K * ‖Ps v‖)) / α ≤ K * (ε * (2 * K * ((P + 1) * ‖v‖))) / α := by gcongr
+      _ = c * ‖v‖ := by
+        rw [hεdef]
+        field_simp
+  · -- the solutions on the graph
+    have he : Ps e = e := hPsId e heE
+    have hsmall : 2 * K * ‖e‖ < r := by
+      have h1 : Ps (e + h e) = e := by rw [map_add, he, hPsh, add_zero]
+      have h3 : ‖e‖ ≤ P * δ := by
+        calc ‖e‖ = ‖Ps (e + h e)‖ := by rw [h1]
+          _ ≤ P * ‖e + h e‖ := Ps.le_opNorm _
+          _ ≤ P * δ := mul_le_mul_of_nonneg_left hB.le hP
+      have h4 : (P + 1) * δ ≤ r / (4 * K) := by
+        calc (P + 1) * δ ≤ (P + 1) * (r / (4 * K * (P + 1))) :=
+              mul_le_mul_of_nonneg_left (min_le_right _ _) (by positivity)
+          _ = r / (4 * K) := by field_simp
+      have h5 : ‖e‖ ≤ r / (4 * K) := by nlinarith
+      calc 2 * K * ‖e‖ ≤ 2 * K * (r / (4 * K)) := by gcongr
+        _ = r / 2 := by field_simp; norm_num
+        _ < r := by linarith
+    obtain ⟨u, hu0, hud, hulim, hub⟩ := hsol e he
+    refine ⟨fun t => xs + u t, by beta_reduce; rw [hu0, add_assoc], fun t ht => ?_, ?_,
+      fun t ht => ?_⟩
+    · rw [← hGN _ ((hub t ht).trans hsmall.le)]
+      exact (hud t ht).const_add xs
+    · simpa using hulim.const_add xs
+    · rw [add_sub_cancel_left]
+      exact (hub t ht).trans_lt hsmall
+  · -- the converse
+    obtain ⟨h1, h2⟩ := hconv _ r (hshift y hy hyb) hyb
+    refine ⟨by simpa using h1.add_const xs, fun t ht => ⟨_, hPsE (y t - xs), ?_⟩⟩
+    have := h2 t ht
+    rw [add_assoc, ← this, add_sub_cancel]
+  · -- uniqueness along the unstable directions
+    have h1 := (lpConverse_diff L Ps Pu hK hα hsum hPs2 hcomm hs hu hNt hℓ (hshift y hy hyb)
+      (hshift z hz hzb) hyb hzb ht).1
+    simp only [sub_sub_sub_cancel_right] at h1
+    rw [hPsF _ hyz, norm_zero, mul_zero] at h1
+    exact sub_eq_zero.1 (norm_le_zero_iff.1 h1)
+
+end StableManifoldConfined
+
+section LocalStableManifold
+
+variable {n : ℕ}
+variable (G : (Fin n → ℝ) → Fin n → ℝ) (xs : Fin n → ℝ) (m : ℕ) (B C : Set (Fin n → ℝ))
+variable (E F : Submodule ℝ (Fin n → ℝ)) (h : (Fin n → ℝ) → Fin n → ℝ)
+
+/-- Acemoglu, Theorem 7.19, MS p. 295, strengthened conclusion for given data. The fields up to
+`forward` are those of `StableManifoldConclusion` for `B, E, F, h`: the points of
+`M = {x* + e + h(e) : e ∈ E}` in the open neighbourhood `B` of `x*` start a solution converging to
+`x*`, the only solution from that point. In addition: `M` is tangent to `E` at `x*`; solutions
+starting on `M ∩ B` stay in the open set `C ⊇ B`; and (`converse`) **every** solution on `[0, ∞)`
+that stays in `C` is on `M` at all times and converges to `x*`. -/
+structure IsLocalStableManifold : Prop where
+  isOpen_left : IsOpen B
+  mem_left : xs ∈ B
+  finrank_eq : finrank ℝ E = m
+  disjoint : Disjoint E F
+  continuous_graph : Continuous h
+  graph_zero : h 0 = 0
+  graph_mem : ∀ e, h e ∈ F
+  forward : ∀ e ∈ E, xs + e + h e ∈ B → ∃ x : ℝ → Fin n → ℝ, x 0 = xs + e + h e ∧
+      (∀ t, 0 ≤ t → HasDerivAt x (G (x t)) t) ∧ Tendsto x atTop (𝓝 xs) ∧
+      ∀ y : ℝ → Fin n → ℝ, y 0 = xs + e + h e → (∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t) →
+        ∀ t, 0 ≤ t → y t = x t
+  isOpen_right : IsOpen C
+  subset : B ⊆ C
+  tangent : HasFDerivAt h (0 : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) 0
+  confined : ∀ e ∈ E, xs + e + h e ∈ B → ∀ y : ℝ → Fin n → ℝ, y 0 = xs + e + h e →
+      (∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t) → ∀ t, 0 ≤ t → y t ∈ C
+  converse : ∀ y : ℝ → Fin n → ℝ, (∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t) →
+      (∀ t, 0 ≤ t → y t ∈ C) →
+      Tendsto y atTop (𝓝 xs) ∧ ∀ t, 0 ≤ t → ∃ e ∈ E, y t = xs + e + h e
+
+variable {G xs m B C E F h}
+
+/-- The strengthened conclusion contains the original one, with the same `B, E, F, h`. -/
+theorem IsLocalStableManifold.conclusion (H : IsLocalStableManifold G xs m B C E F h) :
+    StableManifoldConclusion G xs m :=
+  ⟨B, E, F, h, H.isOpen_left, H.mem_left, H.finrank_eq, H.disjoint, H.continuous_graph,
+    H.graph_zero, H.graph_mem, H.forward⟩
+
+/-- A solution starting in `B` stays in `C` for all `t ≥ 0` iff it starts on the manifold. -/
+theorem IsLocalStableManifold.stays_iff (H : IsLocalStableManifold G xs m B C E F h)
+    {y : ℝ → Fin n → ℝ} (hy : ∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t) (hB : y 0 ∈ B) :
+    (∀ t, 0 ≤ t → y t ∈ C) ↔ ∃ e ∈ E, y 0 = xs + e + h e := by
+  refine ⟨fun hC => (H.converse y hy hC).2 0 le_rfl, ?_⟩
+  rintro ⟨e, he, h0⟩
+  exact H.confined e he (h0 ▸ hB) y h0 hy
+
+/-- A solution stays in `C` for all `t ≥ 0` iff it stays in `C` and converges to `x*`. -/
+theorem IsLocalStableManifold.stays_iff_converges (H : IsLocalStableManifold G xs m B C E F h)
+    {y : ℝ → Fin n → ℝ} (hy : ∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t) :
+    (∀ t, 0 ≤ t → y t ∈ C) ↔ (∀ t, 0 ≤ t → y t ∈ C) ∧ Tendsto y atTop (𝓝 xs) :=
+  ⟨fun hC => ⟨hC, (H.converse y hy hC).1⟩, fun hC => hC.1⟩
+
+/-- A solution stays in `C` for all `t ≥ 0` iff it stays in `C` and on the manifold. -/
+theorem IsLocalStableManifold.stays_iff_forall (H : IsLocalStableManifold G xs m B C E F h)
+    {y : ℝ → Fin n → ℝ} (hy : ∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t) :
+    (∀ t, 0 ≤ t → y t ∈ C) ↔ ∀ t, 0 ≤ t → y t ∈ C ∧ ∃ e ∈ E, y t = xs + e + h e :=
+  ⟨fun hC t ht => ⟨hC t ht, (H.converse y hy hC).2 t ht⟩, fun hC t ht => (hC t ht).1⟩
+
+/-- Characterisation of the local stable manifold by initial values: a point `z ∈ B` is on the
+manifold iff some solution on `[0, ∞)` from `z` stays in `C` and converges to `x*`. -/
+theorem IsLocalStableManifold.mem_iff_exists (H : IsLocalStableManifold G xs m B C E F h)
+    {z : Fin n → ℝ} (hz : z ∈ B) :
+    (∃ e ∈ E, z = xs + e + h e) ↔ ∃ y : ℝ → Fin n → ℝ, y 0 = z ∧
+      (∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t) ∧ (∀ t, 0 ≤ t → y t ∈ C) ∧
+        Tendsto y atTop (𝓝 xs) := by
+  constructor
+  · rintro ⟨e, he, rfl⟩
+    obtain ⟨x, hx0, hx, hxl, -⟩ := H.forward e he hz
+    exact ⟨x, hx0, hx, H.confined e he hz x hx0 hx, hxl⟩
+  · rintro ⟨y, rfl, hy, hC, -⟩
+    exact (H.converse y hy hC).2 0 le_rfl
+
+/-- Every solution on `[0, ∞)` that converges to `x*` is on the manifold from some date on. -/
+theorem IsLocalStableManifold.eventually_mem (H : IsLocalStableManifold G xs m B C E F h)
+    {y : ℝ → Fin n → ℝ} (hy : ∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t)
+    (hlim : Tendsto y atTop (𝓝 xs)) :
+    ∃ T, 0 ≤ T ∧ ∀ t, T ≤ t → ∃ e ∈ E, y t = xs + e + h e := by
+  obtain ⟨T, hT⟩ := eventually_atTop.1
+    (hlim.eventually (H.isOpen_right.mem_nhds (H.subset H.mem_left)))
+  refine ⟨max T 0, le_max_right _ _, fun t ht => ?_⟩
+  have h0 : 0 ≤ max T 0 := le_max_right _ _
+  have h1 := (H.converse (fun s => y (s + max T 0))
+    (fun s hs => (hy (s + max T 0) (by linarith)).comp_add_const s _)
+    (fun s hs => hT _ (by linarith [le_max_left T 0]))).2 (t - max T 0) (by linarith)
+  simpa only [sub_add_cancel] using h1
+
+end LocalStableManifold
+
+section StableManifoldTheoremConverse
+
+variable {n : ℕ}
+
+/-- Acemoglu, Theorem 7.19, MS p. 295, with its converse. For `C¹` `G` on `ℝⁿ` with `G(x*) = 0` and
+hyperbolic `DG(x*)`, and for every neighbourhood `V` of `x*`, there are `B ⊆ C ⊆ V` and `h` such
+that `IsLocalStableManifold` holds with `E` the stable and `F` the unstable subspace of `DG(x*)`:
+the points of the graph in `B` start solutions that converge to `x*`, and every solution that stays
+in `C` is on the graph. -/
+theorem theorem_7_19_converse (G : (Fin n → ℝ) → Fin n → ℝ)
+    (DG : (Fin n → ℝ) → (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (xs : Fin n → ℝ)
+    (hG : ∀ x, HasFDerivAt G (DG x) x) (hDGc : Continuous DG) (hxs : G xs = 0)
+    (hA : DifferentialEquations.IsHyperbolic
+      (LinearMap.toMatrix' (DG xs : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))))
+    {V : Set (Fin n → ℝ)} (hV : V ∈ 𝓝 xs) :
+    ∃ (B C : Set (Fin n → ℝ)) (h : (Fin n → ℝ) → Fin n → ℝ), C ⊆ V ∧
+      IsLocalStableManifold G xs
+        (stableEigenCount (LinearMap.toMatrix' (DG xs : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)))) B C
+        (saddleStableSpace (LinearMap.toMatrix' (DG xs : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))))
+        (saddleStableSpace (-LinearMap.toMatrix' (DG xs : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)))) h := by
+  obtain ⟨r₀, hr₀, hr₀V⟩ := Metric.mem_nhds_iff.1 hV
+  have hstrict : HasStrictFDerivAt G (DG xs) xs :=
+    hasStrictFDerivAt_of_hasFDerivAt_of_continuousAt (Eventually.of_forall hG)
+      hDGc.continuousAt
+  obtain ⟨r, δ, h, hr, hrr₀, hδ, hδr, h0, hF, hlip, htan, hfwd, hconv, -⟩ :=
+    stableManifold_confined G (DG xs) xs hstrict hxs hA hr₀ one_pos
+  have hball : ∀ (v : Fin n → ℝ) (ρ : ℝ), v ∈ Metric.ball xs ρ ↔ ‖v - xs‖ < ρ := fun v ρ => by
+    rw [Metric.mem_ball, dist_eq_norm]
+  have hB : ∀ e, xs + e + h e ∈ Metric.ball xs δ → ‖e + h e‖ < δ := fun e he => by
+    rw [hball, add_assoc, add_sub_cancel_left] at he
+    exact he
+  refine ⟨Metric.ball xs δ, Metric.ball xs r, h, (Metric.ball_subset_ball hrr₀).trans hr₀V,
+    { isOpen_left := Metric.isOpen_ball
+      mem_left := Metric.mem_ball_self hδ
+      finrank_eq := by rw [saddle_finrank_real, saddle_finrank_complex]
+      disjoint := (dichotomy_isCompl _ hA).disjoint
+      continuous_graph := (LipschitzWith.of_dist_le_mul (K := 1) fun v w => by
+        rw [dist_eq_norm, dist_eq_norm]; exact hlip v w).continuous
+      graph_zero := h0
+      graph_mem := hF
+      forward := fun e he hBe => ?_
+      isOpen_right := Metric.isOpen_ball
+      subset := Metric.ball_subset_ball hδr
+      tangent := htan
+      confined := fun e he hBe y hy0 hy t ht => ?_
+      converse := fun y hy hC =>
+        hconv y hy fun t ht => ((hball _ _).1 (hC t ht)).le }⟩
+  · obtain ⟨x, hx0, hx, hxl, -⟩ := hfwd e he (hB e hBe)
+    exact ⟨x, hx0, hx, hxl, fun y hy0 hy t ht =>
+      stableManifold_unique_of_C1 hG hDGc hx hy (hy0.trans hx0.symm) ht⟩
+  · obtain ⟨x, hx0, hx, -, hxb⟩ := hfwd e he (hB e hBe)
+    rw [stableManifold_unique_of_C1 hG hDGc hx hy (hy0.trans hx0.symm) ht, hball]
+    exact hxb t ht
+
+/-- Acemoglu, Theorem 7.19, MS p. 295, with its converse, in the form of
+`StableManifoldConclusion` with one neighbourhood `B`: the same `B, E, F, h` satisfy the original
+conclusion; every solution on `[0, ∞)` that stays in `B` is on the graph for all `t ≥ 0` and
+converges to `x*`; and every solution converging to `x*` is eventually on the graph. -/
+theorem theorem_7_19_converse_unbundled (G : (Fin n → ℝ) → Fin n → ℝ)
+    (DG : (Fin n → ℝ) → (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (xs : Fin n → ℝ)
+    (hG : ∀ x, HasFDerivAt G (DG x) x) (hDGc : Continuous DG) (hxs : G xs = 0)
+    (hA : DifferentialEquations.IsHyperbolic
+      (LinearMap.toMatrix' (DG xs : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)))) :
+    ∃ (B : Set (Fin n → ℝ)) (E F : Submodule ℝ (Fin n → ℝ)) (h : (Fin n → ℝ) → Fin n → ℝ),
+      IsOpen B ∧ xs ∈ B ∧ finrank ℝ E = stableEigenCount
+        (LinearMap.toMatrix' (DG xs : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))) ∧
+      Disjoint E F ∧ Continuous h ∧ h 0 = 0 ∧ (∀ e, h e ∈ F) ∧
+      (∀ e ∈ E, xs + e + h e ∈ B → ∃ x : ℝ → Fin n → ℝ, x 0 = xs + e + h e ∧
+        (∀ t, 0 ≤ t → HasDerivAt x (G (x t)) t) ∧ Tendsto x atTop (𝓝 xs) ∧
+        ∀ y : ℝ → Fin n → ℝ, y 0 = xs + e + h e → (∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t) →
+          ∀ t, 0 ≤ t → y t = x t) ∧
+      (∀ y : ℝ → Fin n → ℝ, (∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t) →
+        (∀ t, 0 ≤ t → y t ∈ B) →
+        Tendsto y atTop (𝓝 xs) ∧ ∀ t, 0 ≤ t → ∃ e ∈ E, y t = xs + e + h e) ∧
+      ∀ y : ℝ → Fin n → ℝ, (∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t) →
+        Tendsto y atTop (𝓝 xs) → ∃ T, 0 ≤ T ∧ ∀ t, T ≤ t → ∃ e ∈ E, y t = xs + e + h e := by
+  obtain ⟨B, C, h, -, H⟩ := theorem_7_19_converse G DG xs hG hDGc hxs hA univ_mem
+  exact ⟨B, _, _, h, H.isOpen_left, H.mem_left, H.finrank_eq, H.disjoint, H.continuous_graph,
+    H.graph_zero, H.graph_mem, H.forward,
+    fun y hy hB => H.converse y hy fun t ht => H.subset (hB t ht),
+    fun y hy hlim => H.eventually_mem hy hlim⟩
+
+/-- Acemoglu, Theorem 7.19, MS p. 295, with its converse, planar saddle case: for `C¹`
+`G : ℝ² → ℝ²` with `G(x*) = 0` and `det DG(x*) < 0` there is a one-dimensional local stable
+manifold (`IsLocalStableManifold` with `m = 1`) inside any neighbourhood of `x*`. -/
+theorem theorem_7_19_converse_saddle2 (G : (Fin 2 → ℝ) → Fin 2 → ℝ)
+    (DG : (Fin 2 → ℝ) → (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ)) (xs : Fin 2 → ℝ)
+    (hG : ∀ x, HasFDerivAt G (DG x) x) (hDGc : Continuous DG) (hxs : G xs = 0)
+    (hdet : (LinearMap.toMatrix' (DG xs : (Fin 2 → ℝ) →ₗ[ℝ] (Fin 2 → ℝ))).det < 0)
+    {V : Set (Fin 2 → ℝ)} (hV : V ∈ 𝓝 xs) :
+    ∃ (B C : Set (Fin 2 → ℝ)) (E F : Submodule ℝ (Fin 2 → ℝ)) (h : (Fin 2 → ℝ) → Fin 2 → ℝ),
+      C ⊆ V ∧ IsLocalStableManifold G xs 1 B C E F h := by
+  obtain ⟨B, C, h, hCV, H⟩ := theorem_7_19_converse G DG xs hG hDGc hxs
+    (saddle2_hyperbolic _ hdet) hV
+  rw [saddle2_stableEigenCount _ hdet] at H
+  exact ⟨B, C, _, _, h, hCV, H⟩
+
+/-- Non-vacuity: the nonlinear planar saddle `stableManifoldExampleG` (`ẋ₀ = -x₀`,
+`ẋ₁ = x₁ + x₀²`) has a local stable manifold in the strengthened sense at `0`. -/
+theorem theorem_7_19_converse_saddle2_instance :
+    ∃ (B C : Set (Fin 2 → ℝ)) (E F : Submodule ℝ (Fin 2 → ℝ)) (h : (Fin 2 → ℝ) → Fin 2 → ℝ),
+      IsLocalStableManifold stableManifoldExampleG 0 1 B C E F h := by
+  obtain ⟨hd, hc, h0, -, -⟩ := theorem_7_19_example_instance
+  obtain ⟨B, C, E, F, h, -, H⟩ := theorem_7_19_converse_saddle2 _ _ 0 hd hc h0 (by
+    have e : stableManifoldExampleDG 0 = matrixCLM !![-1, 0; 0, 1] := by
+      simp [stableManifoldExampleDG]
+    rw [e, saddle_toMatrix'_matrixCLM, Matrix.det_fin_two]
+    norm_num) univ_mem
+  exact ⟨B, C, E, F, h, H⟩
+
+end StableManifoldTheoremConverse
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Uniqueness of the jump variable near a saddle point
+
+Acemoglu, *Introduction to Modern Economic Growth*, §7.8 and Theorem 7.19, MS p. 295. In the
+applications some coordinates are predetermined and the others jump. If the jump directions `J` are
+a complement of the stable subspace `E`, then for predetermined values near those of `x*` there is
+exactly one solution near `x*`. By the converse of the stable manifold theorem
+(`stableManifold_confined`) the uniqueness is among **all** solutions on `[0, ∞)` that stay near
+`x*`, not only among those starting on the constructed manifold. `G` is only assumed strictly
+differentiable at `x*`, so the theorems apply directly to systems that are defined or smooth only
+near `x*`.
+
+* `stableManifold_graph`: the graph of a map `h` with small Lipschitz constant over `E` meets each
+  translate `q + J` exactly once.
+* `stableManifold_jump`: the general statement, `J` a complement of `E`.
+* `stableManifold_jump_coord`: one jump coordinate `i` in `ℝⁿ`, `n - 1` stable eigenvalues,
+  `eᵢ ∉ E`.
+* `stableManifold_jump_planar`: `ℝ²`, `det A < 0`, `A₀₁ ≠ 0`: state `x₀`, jump variable `x₁`;
+  instance `stableManifold_jump_planar_instance`.
+* `theorem_7_19_converse_example`: for `ẋ₀ = -x₀`, `ẋ₁ = x₁ + x₀²` a solution starting near `0`
+  stays near `0` iff it starts on the parabola `x₁ = -x₀²/3`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Filter Topology Set NormedSpace Matrix Module
+open Acemoglu.DifferentialEquations
+open scoped NNReal
+
+section StableManifoldJump
+
+variable {n : ℕ}
+
+/-- Let `ℝⁿ = E ⊕ J`. There is `c ≥ 1` such that for every `h` with `h 0 = 0` and Lipschitz constant
+`1/(2c)` and every `q` there is exactly one `e ∈ E` with `e + h(e) ∈ q + J`, and
+`‖e + h(e)‖ ≤ 4c‖q‖`. (With `P` the projection onto `E` along `J`, `e` is the fixed point of the
+contraction `e ↦ P q - P h(e)`.) -/
+theorem stableManifold_graph {E J : Submodule ℝ (Fin n → ℝ)} (hc : IsCompl E J) :
+    ∃ c : ℝ, 1 ≤ c ∧ ∀ h : (Fin n → ℝ) → Fin n → ℝ, h 0 = 0 →
+      (∀ v w, ‖h v - h w‖ ≤ 1 / (2 * c) * ‖v - w‖) → ∀ q : Fin n → ℝ,
+      ∃ e ∈ E, ‖e + h e‖ ≤ 4 * c * ‖q‖ ∧ e + h e - q ∈ J ∧
+        ∀ e' ∈ E, e' + h e' - q ∈ J → e' = e := by
+  set P : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ) := LinearMap.toContinuousLinearMap (E.projection J hc)
+  have hP : ∀ v, P v = E.projection J hc v := fun _ => rfl
+  set c := ‖P‖ + 1
+  have hc1 : 1 ≤ c := by simp only [c]; linarith [norm_nonneg P]
+  have hc0 : 0 < c := by linarith
+  refine ⟨c, hc1, fun h h0 hlip q => ?_⟩
+  set T : (Fin n → ℝ) → (Fin n → ℝ) := fun e => P q - P (h e)
+  have hPn : ‖P‖ * (1 / (2 * c)) ≤ 1 / 2 := by
+    rw [mul_one_div, div_le_iff₀ (by positivity)]
+    simp only [c]
+    linarith
+  have hT : ContractingWith (1 / 2) T := by
+    refine ⟨by norm_num, LipschitzWith.of_dist_le_mul fun v w => ?_⟩
+    rw [dist_eq_norm, dist_eq_norm]
+    have e1 : T v - T w = P (h w - h v) := by
+      simp only [T, map_sub]
+      abel
+    rw [e1]
+    calc ‖P (h w - h v)‖ ≤ ‖P‖ * ‖h w - h v‖ := P.le_opNorm _
+      _ ≤ ‖P‖ * (1 / (2 * c) * ‖w - v‖) := mul_le_mul_of_nonneg_left (hlip w v) (norm_nonneg _)
+      _ = ‖P‖ * (1 / (2 * c)) * ‖v - w‖ := by rw [norm_sub_rev w v]; ring
+      _ ≤ 1 / 2 * ‖v - w‖ := mul_le_mul_of_nonneg_right hPn (norm_nonneg _)
+      _ = ((1 / 2 : ℝ≥0) : ℝ) * ‖v - w‖ := by norm_num
+  set e := ContractingWith.fixedPoint T hT
+  have hfix : T e = e := hT.fixedPoint_isFixedPt
+  have heE : e ∈ E := by
+    rw [← hfix]
+    simp only [T, ← map_sub, hP]
+    exact Submodule.projection_apply_mem hc _
+  -- on `E`, fixed points are the solutions
+  have hchar : ∀ e' ∈ E, (T e' = e' ↔ e' + h e' - q ∈ J) := by
+    intro e' he'
+    have hPe' : P e' = e' := Submodule.projection_apply_of_mem_left hc he'
+    rw [← Submodule.projection_apply_eq_zero_iff hc, ← hP, map_sub, map_add, hPe']
+    simp only [T]
+    constructor
+    · intro H
+      linear_combination -H
+    · intro H
+      linear_combination -H
+  have hT0 : T 0 = P q := by simp [T, h0]
+  have he_le : ‖e‖ ≤ 2 * ‖P q‖ := by
+    have h1 := hT.2.dist_le_mul e 0
+    rw [hfix, hT0, dist_eq_norm, dist_eq_norm, sub_zero] at h1
+    have h2 : ‖e‖ ≤ ‖e - P q‖ + ‖P q‖ := by
+      calc ‖e‖ = ‖(e - P q) + P q‖ := by rw [sub_add_cancel]
+        _ ≤ _ := norm_add_le _ _
+    push_cast at h1
+    linarith
+  have hhe : ‖h e‖ ≤ ‖e‖ := by
+    have h1 := hlip e 0
+    rw [h0, sub_zero, sub_zero] at h1
+    refine h1.trans ?_
+    have h2 : 1 / (2 * c) ≤ 1 := by
+      rw [div_le_iff₀ (by positivity)]
+      linarith
+    calc 1 / (2 * c) * ‖e‖ ≤ 1 * ‖e‖ := mul_le_mul_of_nonneg_right h2 (norm_nonneg _)
+      _ = ‖e‖ := one_mul _
+  refine ⟨e, heE, ?_, (hchar e heE).1 hfix, fun e' he' H =>
+    hT.fixedPoint_unique' ((hchar e' he').2 H) hfix⟩
+  calc ‖e + h e‖ ≤ ‖e‖ + ‖h e‖ := norm_add_le _ _
+    _ ≤ 2 * (2 * ‖P q‖) := by linarith
+    _ ≤ 2 * (2 * (‖P‖ * ‖q‖)) := by gcongr; exact P.le_opNorm q
+    _ ≤ 4 * c * ‖q‖ := by
+      have := norm_nonneg q
+      simp only [c]
+      nlinarith
+
+/-- Acemoglu, Theorem 7.19, MS p. 295 (saddle path with jump variables). Let `G(x*) = 0`, `G`
+strictly differentiable at `x*` with hyperbolic derivative `L`, and let the subspace `J` of jump
+directions be a complement of the stable subspace of `L`. For every `r₀ > 0` there are `0 < r ≤ r₀`
+and `δ > 0` such that for every `z` within `δ` of `x*` there is a solution `x` of `ẋ = G(x)` on
+`[0, ∞)` with `x(0) ∈ z + J` that converges to `x*` and stays within `r` of it, and **every**
+solution on `[0, ∞)` with initial value in `z + J` that stays within `r` of `x*` equals `x`. -/
+theorem stableManifold_jump (G : (Fin n → ℝ) → Fin n → ℝ)
+    (L : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (xs : Fin n → ℝ) (hG : HasStrictFDerivAt G L xs)
+    (hxs : G xs = 0) (hA : DifferentialEquations.IsHyperbolic
+      (LinearMap.toMatrix' (L : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))))
+    {J : Submodule ℝ (Fin n → ℝ)} (hJ : IsCompl (saddleStableSpace
+      (LinearMap.toMatrix' (L : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)))) J)
+    {r₀ : ℝ} (hr₀ : 0 < r₀) :
+    ∃ r δ : ℝ, 0 < r ∧ r ≤ r₀ ∧ 0 < δ ∧ ∀ z : Fin n → ℝ, ‖z - xs‖ < δ →
+      ∃ x : ℝ → Fin n → ℝ, x 0 - z ∈ J ∧ (∀ t, 0 ≤ t → HasDerivAt x (G (x t)) t) ∧
+        Tendsto x atTop (𝓝 xs) ∧ (∀ t, 0 ≤ t → ‖x t - xs‖ < r) ∧
+        ∀ y : ℝ → Fin n → ℝ, y 0 - z ∈ J → (∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t) →
+          (∀ t, 0 ≤ t → ‖y t - xs‖ ≤ r) → ∀ t, 0 ≤ t → y t = x t := by
+  obtain ⟨c, hc1, hgraph⟩ := stableManifold_graph hJ
+  have hc0 : 0 < c := by linarith
+  obtain ⟨r, δ, h, hr, hrr₀, hδ, -, h0, -, hlip, -, hfwd, hconv, huniq⟩ :=
+    stableManifold_confined G L xs hG hxs hA hr₀ (c₀ := 1 / (2 * c)) (by positivity)
+  refine ⟨r, δ / (4 * c), hr, hrr₀, by positivity, fun z hz => ?_⟩
+  obtain ⟨e, heE, hbd, hmem, he⟩ := hgraph h h0 hlip (z - xs)
+  have hsm : ‖e + h e‖ < δ := by
+    calc ‖e + h e‖ ≤ 4 * c * ‖z - xs‖ := hbd
+      _ < 4 * c * (δ / (4 * c)) := by gcongr
+      _ = δ := by field_simp
+  obtain ⟨x, hx0, hx, hxl, hxb⟩ := hfwd e heE hsm
+  refine ⟨x, ?_, hx, hxl, hxb, fun y hy0 hy hyb t ht => ?_⟩
+  · rw [hx0]
+    convert hmem using 1
+    abel
+  · obtain ⟨e', he'E, hye⟩ := (hconv y hy hyb).2 0 le_rfl
+    have h1 : e' = e := he e' he'E (by
+      rw [hye] at hy0
+      convert hy0 using 1
+      abel)
+    refine huniq y x hy hx hyb (fun t ht => (hxb t ht).le) ?_ t ht
+    rw [hye, h1, hx0, sub_self]
+    exact Submodule.zero_mem _
+
+/-- Acemoglu, Theorem 7.19, MS p. 295, with one jump coordinate `i`: `n - 1` stable eigenvalues and
+the `i`-th unit vector not in the stable subspace. For predetermined coordinates `(zⱼ)_{j ≠ i}` near
+those of `x*` there is a solution with these initial values that converges to `x*` and stays near
+it, and it is the only solution on `[0, ∞)` with these initial values that stays near `x*`,
+whatever its initial `i`-th coordinate. -/
+theorem stableManifold_jump_coord (G : (Fin n → ℝ) → Fin n → ℝ)
+    (L : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (xs : Fin n → ℝ) (hG : HasStrictFDerivAt G L xs)
+    (hxs : G xs = 0) (hA : DifferentialEquations.IsHyperbolic
+      (LinearMap.toMatrix' (L : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)))) (i : Fin n)
+    (hm : stableEigenCount (LinearMap.toMatrix' (L : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))) + 1 = n)
+    (hi : (Pi.single i 1 : Fin n → ℝ) ∉ saddleStableSpace
+      (LinearMap.toMatrix' (L : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))))
+    {r₀ : ℝ} (hr₀ : 0 < r₀) :
+    ∃ r δ : ℝ, 0 < r ∧ r ≤ r₀ ∧ 0 < δ ∧ ∀ z : Fin n → ℝ, (∀ j, j ≠ i → |z j - xs j| < δ) →
+      ∃ x : ℝ → Fin n → ℝ, (∀ j, j ≠ i → x 0 j = z j) ∧
+        (∀ t, 0 ≤ t → HasDerivAt x (G (x t)) t) ∧
+        Tendsto x atTop (𝓝 xs) ∧ (∀ t, 0 ≤ t → ‖x t - xs‖ < r) ∧
+        ∀ y : ℝ → Fin n → ℝ, (∀ j, j ≠ i → y 0 j = z j) →
+          (∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t) →
+          (∀ t, 0 ≤ t → ‖y t - xs‖ ≤ r) → ∀ t, 0 ≤ t → y t = x t := by
+  set ei : Fin n → ℝ := Pi.single i 1
+  have hei : ei ≠ 0 := by
+    intro h
+    have := congrFun h i
+    simp [ei] at this
+  have hJ : IsCompl (saddleStableSpace
+      (LinearMap.toMatrix' (L : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ)))) (ℝ ∙ ei) := by
+    refine (Submodule.isCompl_iff_disjoint _ _ ?_).2
+      (Submodule.disjoint_span_singleton_of_notMem hi)
+    rw [Module.finrank_fin_fun, saddle_finrank_real, saddle_finrank_complex,
+      finrank_span_singleton hei, hm]
+  have hspan : ∀ v : Fin n → ℝ, v ∈ (ℝ ∙ ei) ↔ ∀ j, j ≠ i → v j = 0 := by
+    intro v
+    rw [Submodule.mem_span_singleton]
+    constructor
+    · rintro ⟨a, rfl⟩ j hj
+      simp [ei, hj]
+    · intro H
+      refine ⟨v i, ?_⟩
+      funext j
+      by_cases hj : j = i
+      · subst hj; simp [ei]
+      · simp [ei, hj, H j hj]
+  obtain ⟨r, δ, hr, hrr₀, hδ, H⟩ := stableManifold_jump G L xs hG hxs hA hJ hr₀
+  refine ⟨r, δ, hr, hrr₀, hδ, fun z hz => ?_⟩
+  -- the `i`-th coordinate of `z` plays no role: replace it by that of `x*`
+  set z' : Fin n → ℝ := Function.update z i (xs i)
+  have hz' : ∀ j, j ≠ i → z' j = z j := fun j hj => Function.update_of_ne hj _ _
+  obtain ⟨x, hx0, hx, hxl, hxb, hxu⟩ := H z' ((pi_norm_lt_iff hδ).2 fun j => by
+    by_cases hj : j = i
+    · subst hj; simpa [z'] using hδ
+    · rw [Pi.sub_apply, hz' j hj, Real.norm_eq_abs]; exact hz j hj)
+  have hco : ∀ w : Fin n → ℝ, w - z' ∈ (ℝ ∙ ei) ↔ ∀ j, j ≠ i → w j = z j := fun w => by
+    rw [hspan]
+    refine forall₂_congr fun j hj => ?_
+    rw [Pi.sub_apply, hz' j hj, sub_eq_zero]
+  exact ⟨x, (hco _).1 hx0, hx, hxl, hxb, fun y hy0 => hxu y ((hco _).2 hy0)⟩
+
+/-- For a real `2 × 2` matrix with `det A < 0` and `A₀₁ ≠ 0` the second unit vector is not in the
+stable subspace (which is an eigenline). -/
+theorem stableManifold_planar_not_mem (A : Matrix (Fin 2) (Fin 2) ℝ) (hdet : A.det < 0)
+    (h01 : A 0 1 ≠ 0) : (Pi.single 1 1 : Fin 2 → ℝ) ∉ saddleStableSpace A := by
+  intro hmem
+  have he : (Pi.single 1 1 : Fin 2 → ℝ) ≠ 0 := by
+    intro h
+    have := congrFun h 1
+    simp at this
+  have hfin : finrank ℝ (saddleStableSpace A) = 1 := by
+    rw [saddle_finrank_real, saddle_finrank_complex, saddle2_stableEigenCount A hdet]
+  have hle : (ℝ ∙ (Pi.single 1 1 : Fin 2 → ℝ)) ≤ saddleStableSpace A :=
+    (Submodule.span_singleton_le_iff_mem _ _).2 hmem
+  have heq := Submodule.eq_of_le_of_finrank_eq hle (by rw [finrank_span_singleton he, hfin])
+  have h1 := saddle_mulVec_mem A hmem
+  rw [← heq] at h1
+  obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 h1
+  have h2 := congrFun ha 0
+  simp at h2
+  exact h01 h2.symm
+
+/-- Acemoglu, Theorem 7.19, MS p. 295 and §7.8, planar saddle with state `x₀` and jump variable
+`x₁`: `G(x*) = 0`, `G` strictly differentiable at `x*` with Jacobian `A`, `det A < 0`, `A₀₁ ≠ 0`.
+For every `k₀` near `x*₀` there is a `c₀` and a solution from `(k₀, c₀)` that converges to `x*` and
+stays near it, and every solution on `[0, ∞)` with `y₀(0) = k₀` that stays near `x*` equals it (so
+its initial jump value is `c₀`). -/
+theorem stableManifold_jump_planar (G : (Fin 2 → ℝ) → Fin 2 → ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ)
+    (xs : Fin 2 → ℝ) (hG : HasStrictFDerivAt G (matrixCLM A) xs) (hxs : G xs = 0)
+    (hdet : A.det < 0) (h01 : A 0 1 ≠ 0) {r₀ : ℝ} (hr₀ : 0 < r₀) :
+    ∃ r δ : ℝ, 0 < r ∧ r ≤ r₀ ∧ 0 < δ ∧ ∀ k₀ : ℝ, |k₀ - xs 0| < δ →
+      ∃ (c₀ : ℝ) (x : ℝ → Fin 2 → ℝ), x 0 = ![k₀, c₀] ∧
+        (∀ t, 0 ≤ t → HasDerivAt x (G (x t)) t) ∧
+        Tendsto x atTop (𝓝 xs) ∧ (∀ t, 0 ≤ t → ‖x t - xs‖ < r) ∧
+        ∀ y : ℝ → Fin 2 → ℝ, y 0 0 = k₀ → (∀ t, 0 ≤ t → HasDerivAt y (G (y t)) t) →
+          (∀ t, 0 ≤ t → ‖y t - xs‖ ≤ r) → y 0 1 = c₀ ∧ ∀ t, 0 ≤ t → y t = x t := by
+  have hM := saddle_toMatrix'_matrixCLM A
+  obtain ⟨r, δ, hr, hrr₀, hδ, H⟩ := stableManifold_jump_coord G (matrixCLM A) xs hG hxs
+    (by rw [hM]; exact saddle2_hyperbolic A hdet) 1
+    (by rw [hM, saddle2_stableEigenCount A hdet])
+    (by rw [hM]; exact stableManifold_planar_not_mem A hdet h01) hr₀
+  refine ⟨r, δ, hr, hrr₀, hδ, fun k₀ hk => ?_⟩
+  have hj : ∀ w : Fin 2 → ℝ, (∀ j, j ≠ 1 → w j = ![k₀, 0] j) ↔ w 0 = k₀ := by
+    intro w
+    simp [Fin.forall_fin_two]
+  obtain ⟨x, hx0, hx, hxl, hxb, hxu⟩ := H ![k₀, 0] (by simpa [Fin.forall_fin_two] using hk)
+  refine ⟨x 0 1, x, ?_, hx, hxl, hxb, fun y hy0 hy hyb => ?_⟩
+  · funext j
+    fin_cases j
+    · simpa using (hj _).1 hx0
+    · simp
+  · have h1 := hxu y ((hj _).2 hy0) hy hyb
+    exact ⟨by rw [h1 0 le_rfl], h1⟩
+
+/-- Non-vacuity of `stableManifold_jump_planar`: its hypotheses hold for the linear saddle
+`ẋ₀ = -x₁`, `ẋ₁ = -x₀` at `x* = 0`. -/
+theorem stableManifold_jump_planar_instance :
+    HasStrictFDerivAt (fun x => matrixCLM !![0, -1; -1, 0] x) (matrixCLM !![0, -1; -1, 0])
+        (0 : Fin 2 → ℝ) ∧
+      matrixCLM !![0, -1; -1, 0] (0 : Fin 2 → ℝ) = 0 ∧
+      (!![0, -1; -1, 0] : Matrix (Fin 2) (Fin 2) ℝ).det < 0 ∧
+      (!![0, -1; -1, 0] : Matrix (Fin 2) (Fin 2) ℝ) 0 1 ≠ 0 :=
+  ⟨(matrixCLM _).hasStrictFDerivAt, map_zero _, by rw [Matrix.det_fin_two]; norm_num, by simp⟩
+
+/-- Acemoglu, Theorem 7.19, MS p. 295, converse in an explicit nonlinear example: for `ẋ₀ = -x₀`,
+`ẋ₁ = x₁ + x₀²` (`stableManifoldExampleG`) there is `r > 0` such that a solution on `[0, ∞)` with
+`‖y(0)‖ ≤ r` stays in the closed `r`-ball iff `y(0)` is on the parabola `x₁ = -x₀²/3`; and then
+it is on the parabola for ever. -/
+theorem theorem_7_19_converse_example : ∃ r : ℝ, 0 < r ∧ ∀ y : ℝ → Fin 2 → ℝ,
+    (∀ t, 0 ≤ t → HasDerivAt y (stableManifoldExampleG (y t)) t) → ‖y 0‖ ≤ r →
+      ((∀ t, 0 ≤ t → ‖y t‖ ≤ r) ↔ y 0 1 = -(y 0 0) ^ 2 / 3) ∧
+      ((∀ t, 0 ≤ t → ‖y t‖ ≤ r) → ∀ t, 0 ≤ t → y t 1 = -(y t 0) ^ 2 / 3) := by
+  obtain ⟨hd, hc, h0, -, -⟩ := theorem_7_19_example_instance
+  have hM : LinearMap.toMatrix' (stableManifoldExampleDG 0 : (Fin 2 → ℝ) →ₗ[ℝ] (Fin 2 → ℝ)) =
+      !![-1, 0; 0, 1] := by
+    have e : stableManifoldExampleDG 0 = matrixCLM !![-1, 0; 0, 1] := by
+      simp [stableManifoldExampleDG]
+    rw [e, saddle_toMatrix'_matrixCLM]
+  obtain ⟨r, -, -, hr, hr1, -, -, -, -, -, -, -, -, huniq⟩ := stableManifold_confined
+    stableManifoldExampleG (stableManifoldExampleDG 0) 0
+    (hasStrictFDerivAt_of_hasFDerivAt_of_continuousAt (Eventually.of_forall hd) hc.continuousAt)
+    h0 (by
+      rw [hM]
+      exact saddle2_hyperbolic _ (by rw [Matrix.det_fin_two]; norm_num)) one_pos one_pos
+  rw [hM] at huniq
+  simp only [sub_zero] at huniq
+  -- the explicit solutions on the parabola
+  set x : ℝ → ℝ → Fin 2 → ℝ := fun a t => ![a * Real.exp (-t), -(a ^ 2 / 3) * Real.exp (-t) ^ 2]
+  have hx : ∀ a t, HasDerivAt (x a) (stableManifoldExampleG (x a t)) t := by
+    intro a t
+    have hE : HasDerivAt (fun t => Real.exp (-t)) (-Real.exp (-t)) t := by
+      simpa using (hasDerivAt_neg t).exp
+    refine hasDerivAt_pi.2 fun i => ?_
+    fin_cases i
+    · simpa [x, stableManifoldExampleG] using hE.const_mul a
+    · refine ((hE.pow 2).const_mul (-(a ^ 2 / 3))).congr_deriv ?_
+      simp [x, stableManifoldExampleG]
+      ring
+  have hxb : ∀ a, |a| ≤ r → ∀ t, 0 ≤ t → ‖x a t‖ ≤ r := by
+    intro a ha t ht
+    have he0 := Real.exp_pos (-t)
+    have he1 : Real.exp (-t) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
+    have ha0 := abs_nonneg a
+    refine (pi_norm_le_iff_of_nonneg hr.le).2 fun i => ?_
+    fin_cases i
+    · simp only [x, Fin.zero_eta, Matrix.cons_val_zero, Real.norm_eq_abs, abs_mul, Real.abs_exp]
+      nlinarith
+    · simp only [x, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero, Real.norm_eq_abs,
+        abs_mul, abs_neg, abs_pow, Real.abs_exp]
+      rw [abs_of_nonneg (by positivity : (0 : ℝ) ≤ a ^ 2 / 3)]
+      have h1 : a ^ 2 / 3 ≤ r := by
+        rw [← sq_abs]
+        nlinarith
+      have h2 : Real.exp (-t) ^ 2 ≤ 1 := pow_le_one₀ he0.le he1
+      calc a ^ 2 / 3 * Real.exp (-t) ^ 2 ≤ a ^ 2 / 3 * 1 :=
+            mul_le_mul_of_nonneg_left h2 (by positivity)
+        _ ≤ r := by linarith
+  have hpar : ∀ a t, x a t 1 = -(x a t 0) ^ 2 / 3 := fun a t => by
+    simp only [x, Matrix.cons_val_one, Matrix.cons_val_zero]
+    ring
+  refine ⟨r, hr, fun y hy hy0 => ?_⟩
+  have hya : |y 0 0| ≤ r := (norm_le_pi_norm (y 0) 0).trans hy0
+  have key : (∀ t, 0 ≤ t → ‖y t‖ ≤ r) → ∀ t, 0 ≤ t → y t = x (y 0 0) t := fun hyb =>
+    huniq y (x (y 0 0)) hy (fun t _ => hx _ t) hyb (hxb _ hya) (by
+      have e1 : y 0 - x (y 0 0) 0 = Pi.single 1 (y 0 1 + (y 0 0) ^ 2 / 3) := by
+        funext i
+        fin_cases i <;> simp [x]
+      rw [e1]
+      refine saddle_eigenvector_mem _ (l := -1) (by norm_num) ?_
+      funext i
+      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two])
+  refine ⟨⟨fun hyb => ?_, fun h1 t ht => ?_⟩, fun hyb t ht => ?_⟩
+  · rw [key hyb 0 le_rfl]
+    exact hpar _ _
+  · rw [stableManifold_unique_of_C1 hd hc (fun t _ => hx (y 0 0) t) hy (by
+      funext i
+      fin_cases i
+      · simp [x]
+      · simp only [x, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero, neg_zero,
+          Real.exp_zero, one_pow, mul_one]
+        rw [h1]
+        ring) ht]
+    exact hxb _ hya t ht
+  · rw [key hyb t ht]
+    exact hpar _ _
+
+end StableManifoldJump
+
+end Acemoglu.OptimalControl
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Planar saddles with an exponentially vanishing forcing term
+
+Acemoglu, *Introduction to Modern Economic Growth*, Theorem 7.19, MS p. 295, for asymptotically
+autonomous planar systems such as the normalised Ramsey system with technology diffusion of
+Proposition 18.3, MS pp. 709–710: `ẋ = Ax + F(q(t), x)` in `ℝ²` with `q(t) = q₀e^{-βt}`,
+`det A < 0` and `F` of higher order at `0`. With `q` as a third state the system is autonomous with
+Jacobian `diag(-β) ⊕ A`, which is hyperbolic with two stable eigenvalues, and
+`stableManifold_jump_coord` gives existence and uniqueness of the jump variable among all solutions
+that stay near `0`.
+
+* `saddle_left_eigenvector_zero`: a left eigenvector of a positive eigenvalue annihilates the
+  stable subspace (a criterion for "the jump direction is not stable" in any dimension).
+* `forcedSaddleMatrix` and `forcedSaddle_eigen`, `forcedSaddle_hyperbolic`,
+  `forcedSaddle_stableEigenCount`, `forcedSaddle_jump_not_mem`: the `3 × 3` Jacobian.
+* `stableManifold_jump_planar_forced`: the theorem; instance
+  `stableManifold_jump_planar_forced_instance`.
+-/
+
+namespace Acemoglu.OptimalControl
+
+open Filter Topology Set NormedSpace Matrix Module Polynomial
+open Acemoglu.DifferentialEquations
+
+section StableManifoldForced
+
+/-- If `w` is a left eigenvector of `M` with eigenvalue `l > 0` (`w ⬝ Mv = l (w ⬝ v)` for all `v`),
+then `w ⬝ v = 0` for every `v` in the stable subspace: `w ⬝ e^{tM}v = e^{lt}(w ⬝ v)` tends to
+`0`. -/
+theorem saddle_left_eigenvector_zero {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
+    (w : (Fin n → ℝ) →L[ℝ] ℝ) {l : ℝ} (hl : 0 < l) (hw : ∀ v, w (M *ᵥ v) = l * w v)
+    {v : Fin n → ℝ} (hv : v ∈ saddleStableSpace M) : w v = 0 := by
+  set z : ℝ → ℝ := fun t => w (exp (t • matrixCLM M) v)
+  have hz : ∀ t, HasDerivAt z (l * z t) t := by
+    intro t
+    have h1 := saddle_solution_hasDerivAt M (xs := 0) (b := 0) (by simp) v t
+    simp only [zero_add, add_zero] at h1
+    exact (w.hasFDerivAt.comp_hasDerivAt t h1).congr_deriv (hw _)
+  have hz0 : z 0 = w v := by simp [z]
+  have hform : ∀ t, 0 ≤ t → z t = w v * Real.exp (l * t) := by
+    intro t ht
+    have hd : ∀ s, 0 ≤ s → HasDerivAt (fun s => z s - w v * Real.exp (l * s))
+        (l * (z s - w v * Real.exp (l * s))) s := by
+      intro s _
+      have h1 : HasDerivAt (fun s => Real.exp (l * s)) (l * Real.exp (l * s)) s := by
+        have := ((hasDerivAt_id s).const_mul l).exp
+        exact this.congr_deriv (by simp only [id, mul_one]; ring)
+      exact ((hz s).sub (h1.const_mul (w v))).congr_deriv (by ring)
+    exact sub_eq_zero.1 (stableManifold_scalar_unique hd (by simp [hz0]) ht)
+  have hlim : Tendsto z atTop (𝓝 0) := by
+    have h1 := (w.continuous.tendsto 0).comp (saddle_tendsto M hv)
+    rw [map_zero] at h1
+    exact h1
+  have hle : ∀ t, 0 ≤ t → |w v| ≤ |z t| := by
+    intro t ht
+    rw [hform t ht, abs_mul, Real.abs_exp]
+    exact le_mul_of_one_le_right (abs_nonneg _) (Real.one_le_exp (by positivity))
+  have h0 := ge_of_tendsto hlim.abs ((eventually_ge_atTop 0).mono hle)
+  rw [abs_zero] at h0
+  exact abs_nonpos_iff.1 h0
+
+/-- The Jacobian `diag(-β) ⊕ A` of a planar system with the forcing state `q̇ = -βq` added as the
+first coordinate. -/
+def forcedSaddleMatrix (β : ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![-β, 0, 0; 0, A 0 0, A 0 1; 0, A 1 0, A 1 1]
+
+/-- `forcedSaddleMatrix β A` with `det A < 0` has the eigenvalues `-β` and `l₁ < 0 < l₂`. -/
+theorem forcedSaddle_eigen (β : ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ) (hdet : A.det < 0) :
+    ∃ l1 l2 : ℝ, l1 < 0 ∧ 0 < l2 ∧ l1 + l2 = A 0 0 + A 1 1 ∧
+      l1 * l2 = A 0 0 * A 1 1 - A 0 1 * A 1 0 ∧
+      (forcedSaddleMatrix β A).charpoly = (X - C (-β)) * (X - C l1) * (X - C l2) := by
+  obtain ⟨l1, l2, h1, h2, hsum, hprod, -⟩ := saddle2_eigen A hdet
+  rw [Matrix.trace_fin_two] at hsum
+  rw [Matrix.det_fin_two] at hprod
+  refine ⟨l1, l2, h1, h2, hsum, hprod, ?_⟩
+  have hs : (C l1 + C l2 : ℝ[X]) = C (A 0 0) + C (A 1 1) := by
+    rw [← map_add, hsum, map_add]
+  have hp : (C l1 * C l2 : ℝ[X]) = C (A 0 0) * C (A 1 1) - C (A 0 1) * C (A 1 0) := by
+    rw [← map_mul, hprod, map_sub, map_mul, map_mul]
+  rw [Matrix.charpoly, Matrix.det_fin_three]
+  simp only [forcedSaddleMatrix, Matrix.charmatrix_apply]
+  simp
+  linear_combination (X + C β) * X * hs - (X + C β) * hp
+
+/-- `forcedSaddleMatrix β A` is hyperbolic if `β > 0` and `det A < 0`. -/
+theorem forcedSaddle_hyperbolic {β : ℝ} (hβ : 0 < β) (A : Matrix (Fin 2) (Fin 2) ℝ)
+    (hdet : A.det < 0) : DifferentialEquations.IsHyperbolic (forcedSaddleMatrix β A) := by
+  obtain ⟨l1, l2, h1, h2, hsum, hprod, -⟩ := forcedSaddle_eigen β A hdet
+  intro z hz
+  have hs : (l1 : ℂ) + l2 = A 0 0 + A 1 1 := by exact_mod_cast hsum
+  have hp : (l1 : ℂ) * l2 = A 0 0 * A 1 1 - A 0 1 * A 1 0 := by exact_mod_cast hprod
+  have e : ((forcedSaddleMatrix β A).map (algebraMap ℝ ℂ) - z • 1).det =
+      -((z + β) * (z - l1) * (z - l2)) := by
+    rw [Matrix.det_fin_three]
+    simp [forcedSaddleMatrix]
+    linear_combination (z + β) * hp - (z + β) * z * hs
+  rw [e, neg_eq_zero] at hz
+  rcases mul_eq_zero.1 hz with h | h
+  · rcases mul_eq_zero.1 h with h | h
+    · rw [eq_neg_of_add_eq_zero_left h]; simp; linarith
+    · rw [sub_eq_zero.1 h]; simp; linarith
+  · rw [sub_eq_zero.1 h]; simp; linarith
+
+/-- `forcedSaddleMatrix β A` has two stable eigenvalues if `β > 0` and `det A < 0`. -/
+theorem forcedSaddle_stableEigenCount {β : ℝ} (hβ : 0 < β) (A : Matrix (Fin 2) (Fin 2) ℝ)
+    (hdet : A.det < 0) : stableEigenCount (forcedSaddleMatrix β A) = 2 := by
+  obtain ⟨l1, l2, h1, h2, -, -, hcp⟩ := forcedSaddle_eigen β A hdet
+  rw [stableEigenCount, hcp, Polynomial.map_mul, Polynomial.map_mul, Polynomial.map_sub,
+    Polynomial.map_sub, Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C,
+    Polynomial.map_C, Polynomial.map_C,
+    Polynomial.roots_mul (mul_ne_zero (mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _))
+      (X_sub_C_ne_zero _)),
+    Polynomial.roots_mul (mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _)),
+    roots_X_sub_C, roots_X_sub_C, roots_X_sub_C]
+  simp [hβ, h1, h2.le]
+
+/-- If `det A < 0` and `A₀₁ ≠ 0`, the jump direction `(0, 0, 1)` is not in the stable subspace of
+`forcedSaddleMatrix β A`: `(0, l₂ - A₁₁, A₀₁)` is a left eigenvector of the positive root `l₂`. -/
+theorem forcedSaddle_jump_not_mem (β : ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ) (hdet : A.det < 0)
+    (h01 : A 0 1 ≠ 0) :
+    (Pi.single 2 1 : Fin 3 → ℝ) ∉ saddleStableSpace (forcedSaddleMatrix β A) := by
+  obtain ⟨l1, l2, -, h2, hsum, hprod, -⟩ := forcedSaddle_eigen β A hdet
+  intro hmem
+  set w : (Fin 3 → ℝ) →L[ℝ] ℝ := (l2 - A 1 1) • ContinuousLinearMap.proj 1 +
+    A 0 1 • ContinuousLinearMap.proj 2
+  have hw : ∀ v : Fin 3 → ℝ, w v = (l2 - A 1 1) * v 1 + A 0 1 * v 2 := fun v => by simp [w]
+  have h := saddle_left_eigenvector_zero (forcedSaddleMatrix β A) w h2 (fun v => by
+    rw [hw, hw]
+    simp [forcedSaddleMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    linear_combination (-(l2 * v 1)) * hsum + v 1 * hprod) hmem
+  rw [hw] at h
+  exact h01 (by simpa using h)
+
+/-- Acemoglu, Theorem 7.19, MS p. 295, for a planar saddle with forcing `q(t) = q₀e^{-βt}` (as in
+Proposition 18.3, MS pp. 709–710). Let `det A < 0`, `A₀₁ ≠ 0`, `β > 0`, and let `F(q, x, y)` vanish
+at `0` with strict derivative `0` there. For every `r₀ > 0` there are `0 < r ≤ r₀` and `δ > 0` such
+that for `|q₀| < δ`, `|x₀| < δ` the system `(ẋ, ẏ) = A(x, y) + F(q₀e^{-βt}, x, y)` has a solution
+on `[0, ∞)` with `x(0) = x₀` that converges to `0` and stays within `r` of it, and **every**
+solution on `[0, ∞)` with `x(0) = x₀` that stays within `r` of `0`, whatever its `y(0)`, equals
+it. -/
+theorem stableManifold_jump_planar_forced {β : ℝ} (hβ : 0 < β) (A : Matrix (Fin 2) (Fin 2) ℝ)
+    (hdet : A.det < 0) (h01 : A 0 1 ≠ 0) (F : (Fin 3 → ℝ) → Fin 2 → ℝ) (hF0 : F 0 = 0)
+    (hF : HasStrictFDerivAt F (0 : (Fin 3 → ℝ) →L[ℝ] (Fin 2 → ℝ)) 0) {r₀ : ℝ} (hr₀ : 0 < r₀) :
+    ∃ r δ : ℝ, 0 < r ∧ r ≤ r₀ ∧ 0 < δ ∧ ∀ q₀ x₀ : ℝ, |q₀| < δ → |x₀| < δ →
+      ∃ x y : ℝ → ℝ, x 0 = x₀ ∧
+        (∀ t, 0 ≤ t →
+          HasDerivAt x (A 0 0 * x t + A 0 1 * y t +
+            F ![q₀ * Real.exp (-β * t), x t, y t] 0) t ∧
+          HasDerivAt y (A 1 0 * x t + A 1 1 * y t +
+            F ![q₀ * Real.exp (-β * t), x t, y t] 1) t ∧ |x t| < r ∧ |y t| < r) ∧
+        Tendsto x atTop (𝓝 0) ∧ Tendsto y atTop (𝓝 0) ∧
+        ∀ x' y' : ℝ → ℝ, x' 0 = x₀ →
+          (∀ t, 0 ≤ t →
+            HasDerivAt x' (A 0 0 * x' t + A 0 1 * y' t +
+              F ![q₀ * Real.exp (-β * t), x' t, y' t] 0) t ∧
+            HasDerivAt y' (A 1 0 * x' t + A 1 1 * y' t +
+              F ![q₀ * Real.exp (-β * t), x' t, y' t] 1) t ∧ |x' t| ≤ r ∧ |y' t| ≤ r) →
+          ∀ t, 0 ≤ t → x' t = x t ∧ y' t = y t := by
+  set M := forcedSaddleMatrix β A with hMdef
+  set R : (Fin 3 → ℝ) → Fin 3 → ℝ := fun v => ![0, F v 0, F v 1]
+  set G : (Fin 3 → ℝ) → Fin 3 → ℝ := fun v => matrixCLM M v + R v
+  have hG0 : ∀ v, G v 0 = -β * v 0 := fun v => by
+    simp [G, R, hMdef, forcedSaddleMatrix, matrixCLM_apply, dotProduct, Fin.sum_univ_three]
+  have hG1 : ∀ v, G v 1 = A 0 0 * v 1 + A 0 1 * v 2 + F v 0 := fun v => by
+    simp [G, R, hMdef, forcedSaddleMatrix, matrixCLM_apply, dotProduct, Fin.sum_univ_three]
+  have hG2 : ∀ v, G v 2 = A 1 0 * v 1 + A 1 1 * v 2 + F v 1 := fun v => by
+    simp [G, R, hMdef, forcedSaddleMatrix, matrixCLM_apply, dotProduct, Fin.sum_univ_three]
+  have hR : HasStrictFDerivAt R (0 : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ)) 0 := by
+    have hFi := hasStrictFDerivAt_pi'.1 hF
+    refine hasStrictFDerivAt_pi'.2 fun i => ?_
+    fin_cases i
+    · exact (hasStrictFDerivAt_const (0 : ℝ) (0 : Fin 3 → ℝ)).congr_fderiv (by ext; simp)
+    · exact (hFi 0).congr_fderiv (by ext; simp)
+    · exact (hFi 1).congr_fderiv (by ext; simp)
+  have hG : HasStrictFDerivAt G (matrixCLM M) 0 :=
+    ((matrixCLM M).hasStrictFDerivAt.add hR).congr_fderiv (add_zero _)
+  have hGz : G 0 = 0 := by
+    funext i
+    fin_cases i <;> simp [G, R, hF0]
+  have hMM := saddle_toMatrix'_matrixCLM M
+  obtain ⟨r, δ, hr, hrr₀, hδ, H⟩ := stableManifold_jump_coord G (matrixCLM M) 0 hG hGz
+    (by rw [hMM]; exact forcedSaddle_hyperbolic hβ A hdet) 2
+    (by rw [hMM, forcedSaddle_stableEigenCount hβ A hdet])
+    (by rw [hMM]; exact forcedSaddle_jump_not_mem β A hdet h01) hr₀
+  refine ⟨r, min δ r, hr, hrr₀, lt_min hδ hr, fun q₀ x₀ hq hx => ?_⟩
+  have hexp : ∀ t, HasDerivAt (fun t => q₀ * Real.exp (-β * t))
+      (-β * (q₀ * Real.exp (-β * t))) t := fun t => by
+    have h1 := (((hasDerivAt_id t).const_mul (-β)).exp).const_mul q₀
+    exact h1.congr_deriv (by simp only [id, mul_one]; ring)
+  obtain ⟨u, hu0, hud, hul, hub, huu⟩ := H ![q₀, x₀, 0] (by
+    intro j hj
+    fin_cases j
+    · simpa using hq.trans_le (min_le_left _ _)
+    · simpa using hx.trans_le (min_le_left _ _)
+    · exact absurd rfl hj)
+  have hud' := fun t ht => hasDerivAt_pi.1 (hud t ht)
+  have hu00 : u 0 0 = q₀ := by simpa using hu0 0 (by decide)
+  have hu01 : u 0 1 = x₀ := by simpa using hu0 1 (by decide)
+  have huq : ∀ t, 0 ≤ t → u t 0 = q₀ * Real.exp (-β * t) := fun t ht => by
+    refine sub_eq_zero.1 (stableManifold_scalar_unique (c := -β)
+      (d := fun t => u t 0 - q₀ * Real.exp (-β * t)) (fun s hs => ?_) (by simp [hu00]) ht)
+    have h1 := hud' s hs 0
+    rw [hG0] at h1
+    exact (h1.sub (hexp s)).congr_deriv (by ring)
+  have huv : ∀ t, 0 ≤ t → ![q₀ * Real.exp (-β * t), u t 1, u t 2] = u t := fun t ht => by
+    rw [← huq t ht]
+    funext i
+    fin_cases i <;> rfl
+  have hco : ∀ t, 0 ≤ t → ∀ i, |u t i| < r := fun t ht i => by
+    have h1 := hub t ht
+    rw [sub_zero] at h1
+    exact (norm_le_pi_norm (u t) i).trans_lt h1
+  refine ⟨fun t => u t 1, fun t => u t 2, hu01, fun t ht => ⟨?_, ?_, hco t ht 1, hco t ht 2⟩,
+    by simpa using tendsto_pi_nhds.1 hul 1, by simpa using tendsto_pi_nhds.1 hul 2,
+    fun x' y' hx0 hxy t ht => ?_⟩
+  · have h1 := hud' t ht 1
+    rw [hG1] at h1
+    simpa only [huv t ht] using h1
+  · have h1 := hud' t ht 2
+    rw [hG2] at h1
+    simpa only [huv t ht] using h1
+  · have h1 := huu (fun t => ![q₀ * Real.exp (-β * t), x' t, y' t]) (fun j hj => by
+      fin_cases j
+      · simp
+      · simpa using hx0
+      · exact absurd rfl hj) (fun s hs => by
+      obtain ⟨h1, h2, -, -⟩ := hxy s hs
+      refine hasDerivAt_pi.2 fun i => ?_
+      fin_cases i
+      · exact (hexp s).congr_deriv (by simp [hG0])
+      · exact h1.congr_deriv (by simp [hG1])
+      · exact h2.congr_deriv (by simp [hG2])) (fun s hs => by
+      obtain ⟨-, -, h1, h2⟩ := hxy s hs
+      rw [sub_zero]
+      refine (pi_norm_le_iff_of_nonneg hr.le).2 fun i => ?_
+      fin_cases i
+      · have he : Real.exp (-β * s) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
+        have hq' : |q₀| ≤ r := (hq.trans_le (min_le_right _ _)).le
+        simp only [Fin.zero_eta, Matrix.cons_val_zero, Real.norm_eq_abs, abs_mul, Real.abs_exp]
+        calc |q₀| * Real.exp (-β * s) ≤ |q₀| * 1 := mul_le_mul_of_nonneg_left he (abs_nonneg _)
+          _ ≤ r := by linarith
+      · simpa using h1
+      · simpa using h2) t ht
+    exact ⟨by simpa using congrFun h1 1, by simpa using congrFun h1 2⟩
+
+/-- Non-vacuity of `stableManifold_jump_planar_forced`: `β = 1`, `A = [[0, -1], [-1, 0]]` and the
+forcing `F(q, x, y) = (q², q x)` satisfy its hypotheses. -/
+theorem stableManifold_jump_planar_forced_instance :
+    (!![0, -1; -1, 0] : Matrix (Fin 2) (Fin 2) ℝ).det < 0 ∧
+      (!![0, -1; -1, 0] : Matrix (Fin 2) (Fin 2) ℝ) 0 1 ≠ 0 ∧
+      (fun v : Fin 3 → ℝ => ![v 0 ^ 2, v 0 * v 1]) 0 = 0 ∧
+      HasStrictFDerivAt (fun v : Fin 3 → ℝ => ![v 0 ^ 2, v 0 * v 1])
+        (0 : (Fin 3 → ℝ) →L[ℝ] (Fin 2 → ℝ)) 0 := by
+  refine ⟨by rw [Matrix.det_fin_two]; norm_num, by simp, ?_, ?_⟩
+  · funext i
+    fin_cases i <;> simp
+  · have h0 := hasStrictFDerivAt_apply (𝕜 := ℝ) (0 : Fin 3) (0 : Fin 3 → ℝ)
+    have h1 := hasStrictFDerivAt_apply (𝕜 := ℝ) (1 : Fin 3) (0 : Fin 3 → ℝ)
+    refine hasStrictFDerivAt_pi'.2 fun i => ?_
+    fin_cases i
+    · exact (h0.pow 2).congr_fderiv (by ext; simp)
+    · exact (h0.mul h1).congr_fderiv (by ext; simp)
+
+end StableManifoldForced
+
+end Acemoglu.OptimalControl
+
 set_option linter.style.longLine false
 #print axioms Acemoglu.OptimalControl.variational_C1
 #print axioms Acemoglu.OptimalControl.variational_C1_poly
@@ -14536,3 +15885,48 @@ set_option linter.style.longLine false
 #print axioms Acemoglu.OptimalControl.theorem_7_9
 #print axioms Acemoglu.OptimalControl.infHorizon_shift_admissible
 #print axioms Acemoglu.OptimalControl.theorem_7_9_general
+#print axioms Acemoglu.OptimalControl.lpConverse_hasDerivAt
+#print axioms Acemoglu.OptimalControl.lpConverse_step
+#print axioms Acemoglu.OptimalControl.lpConverse_diff
+#print axioms Acemoglu.OptimalControl.lyapunovPerron_converse
+#print axioms Acemoglu.OptimalControl.stableManifold_confined
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.mk
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.isOpen_left
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.mem_left
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.finrank_eq
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.disjoint
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.continuous_graph
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.graph_zero
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.graph_mem
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.forward
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.isOpen_right
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.subset
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.tangent
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.confined
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.converse
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.conclusion
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.stays_iff
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.stays_iff_converges
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.stays_iff_forall
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.mem_iff_exists
+#print axioms Acemoglu.OptimalControl.IsLocalStableManifold.eventually_mem
+#print axioms Acemoglu.OptimalControl.theorem_7_19_converse
+#print axioms Acemoglu.OptimalControl.theorem_7_19_converse_unbundled
+#print axioms Acemoglu.OptimalControl.theorem_7_19_converse_saddle2
+#print axioms Acemoglu.OptimalControl.theorem_7_19_converse_saddle2_instance
+#print axioms Acemoglu.OptimalControl.stableManifold_graph
+#print axioms Acemoglu.OptimalControl.stableManifold_jump
+#print axioms Acemoglu.OptimalControl.stableManifold_jump_coord
+#print axioms Acemoglu.OptimalControl.stableManifold_planar_not_mem
+#print axioms Acemoglu.OptimalControl.stableManifold_jump_planar
+#print axioms Acemoglu.OptimalControl.stableManifold_jump_planar_instance
+#print axioms Acemoglu.OptimalControl.theorem_7_19_converse_example
+#print axioms Acemoglu.OptimalControl.saddle_left_eigenvector_zero
+#print axioms Acemoglu.OptimalControl.forcedSaddleMatrix
+#print axioms Acemoglu.OptimalControl.forcedSaddle_eigen
+#print axioms Acemoglu.OptimalControl.forcedSaddle_hyperbolic
+#print axioms Acemoglu.OptimalControl.forcedSaddle_stableEigenCount
+#print axioms Acemoglu.OptimalControl.forcedSaddle_jump_not_mem
+#print axioms Acemoglu.OptimalControl.stableManifold_jump_planar_forced
+#print axioms Acemoglu.OptimalControl.stableManifold_jump_planar_forced_instance

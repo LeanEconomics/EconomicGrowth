@@ -33,3 +33,7 @@ import AcemogluOptimalControl.HalkinNecessity
 import AcemogluOptimalControl.MultiNeedle
 import AcemogluOptimalControl.FixedEndpointMaxPrinciple
 import AcemogluOptimalControl.HalkinMaxPrinciple
+import AcemogluOptimalControl.LyapunovPerronConverse
+import AcemogluOptimalControl.StableManifoldConverse
+import AcemogluOptimalControl.StableManifoldJump
+import AcemogluOptimalControl.StableManifoldForced
