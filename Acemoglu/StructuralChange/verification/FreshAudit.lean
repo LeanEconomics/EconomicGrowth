@@ -4,6 +4,7 @@ import MWGGeneralEquilibriumExamples.TwoByTwo
 import AcemogluOptimalControl.StableManifoldFlows
 import AcemogluNeoclassicalGrowth.Household
 import AcemogluExpandingVariety.LabEquipmentEquilibrium
+import AcemogluOptimalControl.StableManifoldJump
 set_option autoImplicit false
 
 /-
@@ -11372,7 +11373,8 @@ from household optimality (`krx_Equilibrium.household`), by the direct variation
   expression has lim inf `0`; it tends to `0` if the discounted per-capita capital
   `exp(−∫_0^t (r − n)) K/L` converges.
 * `krx_maxPrinciple_of_equilibrium`, `krx_maxPrinciple_iff_converges`: an equilibrium satisfies
-  `krx_MaxPrinciple` iff its discounted per-capita capital converges.
+  `krx_MaxPrinciple` iff its discounted per-capita capital converges. (`KRXTransversality`
+  proves the convergence when a steady state exists.)
 * `krx_maxPrinciple_of_cgp`: **every constant growth path satisfies `krx_MaxPrinciple`**, with
   no further hypothesis (along a CGP the transversality expression is `C e^{βt}`, and lim inf `0`
   forces `β < 0`).
@@ -11795,6 +11797,3816 @@ theorem proposition_20_2_unconditional {E : krx_Economy} {P : krx_Path} (hE : kr
   rwa [this] at h2
 
 end KRXNecessity
+
+end Acemoglu.StructuralChange
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-! # Acemoglu–Guerrieri: uniqueness of the jump variable near the CGP (Exercise 20.16(5))
+
+Acemoglu, *Introduction to Modern Economic Growth*, Exercise 20.16(5), MS p. 847. For every
+predetermined `(χ₀, κ₀)` near `(χ*, 1)` there is exactly one solution of (20.80) that stays near
+the rest point, among **all** initial values `ϕ₀` (`exercise_20_16_5_jump_unique`); it converges.
+From the converse of the stable manifold theorem (`stableManifold_jump_coord`, Ch 7).
+-/
+
+namespace Acemoglu.StructuralChange
+
+open Real Filter Topology Set Module
+open AcemogluGuerrieri Acemoglu.OptimalControl Acemoglu.DifferentialEquations
+
+section AcemogluGuerrieriJumpUnique
+
+variable {E : AcemogluGuerrieri}
+
+/-- Acemoglu, Exercise 20.16(5), MS p. 847, with uniqueness among all nearby paths. Under the
+hypotheses of `exercise_20_16_5_nonlinear` there are `r, δ > 0` such that for `|χ₀ - χ*| < δ`,
+`|κ₀ - 1| < δ` there are `ϕ₀` and a solution of (20.80) on `[0, ∞)` from `(ϕ₀, χ₀, κ₀)`, converging
+to the rest point, staying within `r` of it and positive, and every solution of (20.80) on `[0, ∞)`
+with `χ(0) = χ₀`, `κ(0) = κ₀` that stays within `r` of the rest point has `ϕ(0) = ϕ₀` and equals
+it. -/
+theorem exercise_20_16_5_jump_unique (hv : E.Valid) {n ρ θ a₁ a₂ : ℝ}
+    (h64 : equation_20_64 E.ε a₁ a₂ E.α₁ E.α₂) (hθ : 0 < θ) (hP : 0 < ρ + θ * (a₁ / (1 - E.α₁)))
+    (htvc : (1 - θ) * (a₁ / (1 - E.α₁)) < ρ - n) :
+    ∃ r δ : ℝ, 0 < r ∧ 0 < δ ∧ ∀ χ₀ κ₀ : ℝ, |χ₀ - E.chiStar ρ θ a₁| < δ → |κ₀ - 1| < δ →
+      ∃ (ϕ₀ : ℝ) (x : ℝ → Fin 3 → ℝ), x 0 = ![ϕ₀, χ₀, κ₀] ∧
+        (∀ t, 0 ≤ t → HasDerivAt x (E.field n ρ θ a₁ a₂ (x t)) t) ∧
+        Tendsto x atTop (𝓝 (E.restPoint n ρ θ a₁)) ∧
+        (∀ t, 0 ≤ t → ‖x t - E.restPoint n ρ θ a₁‖ < r) ∧ (∀ t, 0 ≤ t → ∀ i, 0 < x t i) ∧
+        ∀ y : ℝ → Fin 3 → ℝ, y 0 1 = χ₀ → y 0 2 = κ₀ →
+          (∀ t, 0 ≤ t → HasDerivAt y (E.field n ρ θ a₁ a₂ (y t)) t) →
+          (∀ t, 0 ≤ t → ‖y t - E.restPoint n ρ θ a₁‖ ≤ r) →
+          y 0 0 = ϕ₀ ∧ ∀ t, 0 ≤ t → y t = x t := by
+  have hε := acemogluGuerrieri_64_ne_one h64
+  obtain ⟨-, -, -, -, hχ, hϕ⟩ := exercise_20_16_4 (n := n) (a₂ := a₂) hv hε hθ hP
+  have hϕs := hϕ htvc
+  have hα21 : 0 < 1 - E.α₂ := by linarith [hv.α₂_lt_one]
+  have hα11 : 0 < 1 - E.α₁ := by linarith [hv.α₁_lt_α₂, hv.α₂_lt_one]
+  set xs := E.restPoint n ρ θ a₁ with hxsdef
+  set m := min (E.phiStar n ρ θ a₁) (min (E.chiStar ρ θ a₁) 1)
+  have hm : 0 < m := lt_min hϕs (lt_min hχ one_pos)
+  have hxm : ∀ i, m ≤ xs i := by
+    intro i
+    fin_cases i
+    · exact min_le_left _ _
+    · exact (min_le_right _ _).trans (min_le_left _ _)
+    · exact (min_le_right _ _).trans (min_le_right _ _)
+  have hF : HasStrictFDerivAt (E.field n ρ θ a₁ a₂) (fderiv ℝ (E.field n ρ θ a₁ a₂) xs) xs :=
+    (acemogluGuerrieri_field_contDiffAt (n := n) (a₂ := a₂) hv hε hP).hasStrictFDerivAt
+      one_ne_zero
+  have hM := acemogluGuerrieri_jacobian hv hε hθ hP hF.hasFDerivAt
+  have h12 : -(E.phiStar n ρ θ a₁ * (1 - E.α₁) * (ρ + θ * (a₁ / (1 - E.α₁))) /
+      (θ * E.chiStar ρ θ a₁)) < 0 := by
+    rw [neg_lt_zero]; positivity
+  have hμ : -((1 - E.ε) * (a₂ - (1 - E.α₂) * (a₁ / (1 - E.α₁)))) < 0 := by
+    have := acemogluGuerrieri_64_pos h64
+    have e : (1 - E.ε) * (a₂ - (1 - E.α₂) * (a₁ / (1 - E.α₁))) =
+        (1 - E.α₂) * ((1 - E.ε) * (a₂ / (1 - E.α₂) - a₁ / (1 - E.α₁))) := by
+      field_simp
+    rw [e, neg_lt_zero]
+    exact mul_pos hα21 this
+  obtain ⟨r, δ, hr, hrm, hδ, H⟩ := stableManifold_jump_coord (E.field n ρ θ a₁ a₂) _ xs hF
+    (acemogluGuerrieri_field_restPoint hv hε hθ hP)
+    (by rw [hM]; exact acemogluGuerrieri_saddle3_hyperbolic h12 hμ) 0
+    (by rw [hM, acemogluGuerrieri_saddle3_stableEigenCount h12 hμ])
+    (by rw [hM]; exact acemogluGuerrieri_saddle3_jump_not_mem h12 hμ) hm
+  refine ⟨r, δ, hr, hδ, fun χ₀ κ₀ h1 h2 => ?_⟩
+  have hj : ∀ w : Fin 3 → ℝ, (∀ j, j ≠ 0 → w j = ![0, χ₀, κ₀] j) ↔ w 1 = χ₀ ∧ w 2 = κ₀ := by
+    intro w
+    simp [Fin.forall_fin_succ]
+  obtain ⟨x, hx0, hx, hxl, hxb, hxu⟩ := H ![0, χ₀, κ₀] (by
+    intro j hj0
+    fin_cases j
+    · exact absurd rfl hj0
+    · exact h1
+    · exact h2)
+  refine ⟨x 0 0, x, ?_, hx, hxl, hxb, fun t ht i => ?_, fun y hy1 hy2 hy hyb => ?_⟩
+  · funext j
+    fin_cases j
+    · simp
+    · exact ((hj _).1 hx0).1
+    · exact ((hj _).1 hx0).2
+  · have h3 := norm_le_pi_norm (x t - xs) i
+    rw [Pi.sub_apply, Real.norm_eq_abs] at h3
+    linarith [hxm i, hxb t ht, neg_abs_le (x t i - xs i)]
+  · have h3 := hxu y ((hj _).2 ⟨hy1, hy2⟩) hy hyb
+    exact ⟨by rw [h3 0 le_rfl], h3⟩
+
+end AcemogluGuerrieriJumpUnique
+
+end Acemoglu.StructuralChange
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Trajectories of the detrended Ramsey system with a decaying forcing term
+
+Acemoglu, *Introduction to Modern Economic Growth*, §20.1 (Exercise 20.6). Analysis of
+`k̇ = F(k) − mk − z − a e^{−gt}`, `ż = z(φ(k) − r)/ε`, `φ = F'`, `g ≥ 0` (`krx_Trajectory`), the
+detrended form of every Kongsamut–Rebelo–Xie equilibrium. No Inada condition is used; the steady
+state `k*` with `φ(k*) = r` enters as a hypothesis where needed.
+
+* `krx_traj_last_exit`, `krx_traj_trap`, `krx_traj_growth_ge`, `krx_traj_growth_le`: elementary
+  crossing and comparison lemmas.
+* `krx_traj_low`: a trajectory is eventually above every level `k₁` with `φ(k₁) > r`.
+* `krx_traj_high`: at a level `k₂` with `m < φ(k₂) < r`, a trajectory is eventually below `k₂` or
+  eventually above it.
+* `krx_traj_z_bounded`: `z` is bounded when `k*` exists.
+* `krx_traj_golden_false`: if `r ≤ m`, the discounted stock is bounded away from `0`.
+* `krx_traj_tendsto`: if `m < r` and the discounted stock has lim inf `0`, then `k → k*`
+  (for `a = 0` or `g > 0`).
+* `krx_traj_tvc`: if `m < r` and the discounted stock has lim inf `0`, it tends to `0`
+  (every `g ≥ 0`).
+* `krx_traj_z_tendsto`: `z → F(k*) − mk*` when `k → k*`.
+* `krx_traj_unique`: two trajectories from the same `k(0)` that satisfy the transversality condition
+  coincide.
+-/
+
+namespace Acemoglu.StructuralChange
+
+open Set Filter Topology
+
+section DetrendedTrajectory
+
+/-- A positive trajectory of `k̇ = F(k) − mk − z − a e^{−gt}`, `ż = z(φ(k) − r)/ε` on `[0, ∞)`,
+with `φ = F' > 0` strictly decreasing, and `F(k) − kφ(k)` positive and increasing. -/
+structure krx_Trajectory (F φ : ℝ → ℝ) (m r ε a g : ℝ) (k z : ℝ → ℝ) : Prop where
+  ε_pos : 0 < ε
+  g_nonneg : 0 ≤ g
+  Fd : ∀ x, 0 < x → HasDerivAt F (φ x) x
+  φ_pos : ∀ x, 0 < x → 0 < φ x
+  φ_anti : StrictAntiOn φ (Ioi 0)
+  φ_cont : ContinuousOn φ (Ioi 0)
+  wage_pos : ∀ x, 0 < x → 0 < F x - x * φ x
+  wage_mono : StrictMonoOn (fun x => F x - x * φ x) (Ioi 0)
+  k_pos : ∀ t, 0 ≤ t → 0 < k t
+  z_pos : ∀ t, 0 ≤ t → 0 < z t
+  kd : ∀ t, 0 ≤ t → HasDerivAt k (F (k t) - m * k t - z t - a * Real.exp (-g * t)) t
+  zd : ∀ t, 0 < t → HasDerivAt z (z t * ((φ (k t) - r) / ε)) t
+
+/-- The last time at which a continuous path that ends below `b` is at `b`. -/
+theorem krx_traj_last_exit {k : ℝ → ℝ} {b s t : ℝ} (hst : s ≤ t) (hc : ContinuousOn k (Icc s t))
+    (hs : b ≤ k s) (ht : k t < b) :
+    ∃ u, s ≤ u ∧ u < t ∧ k u = b ∧ ∀ v, u < v → v ≤ t → k v < b := by
+  set S := Icc s t ∩ k ⁻¹' Ici b with hS
+  have hcl : IsCompact S := by
+    refine isCompact_Icc.of_isClosed_subset ?_ inter_subset_left
+    exact hc.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici
+  have hne : S.Nonempty := ⟨s, ⟨le_rfl, hst⟩, hs⟩
+  obtain ⟨u, ⟨⟨hsu, hut⟩, hub⟩, hmax⟩ := hcl.exists_isGreatest hne
+  have hub' : b ≤ k u := hub
+  have hlt : u < t := lt_of_le_of_ne hut fun h => by rw [h] at hub'; linarith
+  have hafter : ∀ v, u < v → v ≤ t → k v < b := fun v hv hvt => by
+    by_contra hcon
+    have := hmax ⟨⟨hsu.trans hv.le, hvt⟩, not_lt.mp hcon⟩
+    linarith
+  refine ⟨u, hsu, hlt, le_antisymm ?_ hub', hafter⟩
+  by_contra hcon
+  have hcon' : b < k u := not_le.mp hcon
+  obtain ⟨v, hv, hvb⟩ := intermediate_value_Ioo' hlt.le
+    (hc.mono (Icc_subset_Icc hsu le_rfl)) ⟨ht, hcon'⟩
+  exact absurd (hafter v hv.1 hv.2.le) (by rw [hvb]; exact lt_irrefl b)
+
+/-- A right local maximum has nonpositive derivative. -/
+theorem krx_traj_deriv_nonpos {k : ℝ → ℝ} {v u t : ℝ} (hut : u < t) (hd : HasDerivAt k v u)
+    (h : ∀ x, u < x → x ≤ t → k x ≤ k u) : v ≤ 0 := by
+  have h1 : Tendsto (slope k u) (𝓝[>] u) (𝓝 v) :=
+    (hasDerivAt_iff_tendsto_slope.mp hd).mono_left
+      (nhdsWithin_mono u fun x hx => ne_of_gt hx)
+  refine le_of_tendsto h1 ?_
+  filter_upwards [Ioc_mem_nhdsGT hut] with x hx
+  rw [slope_def_field]
+  exact div_nonpos_of_nonpos_of_nonneg (by linarith [h x hx.1 hx.2]) (by linarith [hx.1])
+
+/-- **Trapping.** If `k(s) ≤ b` and `k` has negative derivative whenever it is at `b` after having
+stayed below `b` since `s`, then `k ≤ b` on `[s, ∞)`. -/
+theorem krx_traj_trap {k : ℝ → ℝ} {b s : ℝ} (hc : ContinuousOn k (Ici s)) (hs : k s ≤ b)
+    (h : ∀ t, s ≤ t → (∀ u, s ≤ u → u ≤ t → k u ≤ b) → k t = b →
+      ∃ v < 0, HasDerivAt k v t) : ∀ t, s ≤ t → k t ≤ b := by
+  intro T hT
+  set S := {t | ∀ u, s ≤ u → u ≤ t → k u ≤ b} with hS
+  have hclosed : IsClosed (S ∩ Icc s T) := by
+    refine isClosed_of_closure_subset fun x hx => ?_
+    have hxI : x ∈ Icc s T := by
+      have := closure_mono (inter_subset_right : S ∩ Icc s T ⊆ Icc s T) hx
+      rwa [isClosed_Icc.closure_eq] at this
+    refine ⟨fun u hsu hux => ?_, hxI⟩
+    rcases hux.lt_or_eq with hlt | heq
+    · obtain ⟨y, hy1, hy2⟩ := mem_closure_iff_nhds.mp hx (Ioi u) (Ioi_mem_nhds hlt)
+      exact hy2.1 u hsu (le_of_lt hy1)
+    · subst heq
+      have h1 : Tendsto k (𝓝[S ∩ Icc s T] u) (𝓝 (k u)) :=
+        (hc u hsu).mono_left (nhdsWithin_mono u fun y hy => hy.2.1)
+      have : (𝓝[S ∩ Icc s T] u).NeBot := mem_closure_iff_nhdsWithin_neBot.mp hx
+      refine le_of_tendsto h1 ?_
+      filter_upwards [self_mem_nhdsWithin] with y hy
+      exact hy.1 y hy.2.1 le_rfl
+  have hsub := hclosed.Icc_subset_of_forall_exists_gt (a := s) (b := T)
+    (fun u h1 h2 => by rw [le_antisymm h2 h1]; exact hs) (fun x hx y hy => by
+      obtain ⟨hxS, hxs, hxT⟩ := hx
+      have hxy : x < y := hy
+      have hev : ∀ᶠ t in 𝓝[>] x, k t ≤ b := by
+        rcases (hxS x hxs le_rfl).lt_or_eq with hlt | heq
+        · have h1 : Tendsto k (𝓝[>] x) (𝓝 (k x)) :=
+            (hc x hxs).mono_left (nhdsWithin_mono x fun y hy => hxs.trans (le_of_lt hy))
+          filter_upwards [h1.eventually_lt_const hlt] with t ht using ht.le
+        · obtain ⟨v, hv, hd⟩ := h x hxs hxS heq
+          have h1 : Tendsto (slope k x) (𝓝[>] x) (𝓝 v) :=
+            (hasDerivAt_iff_tendsto_slope.mp hd).mono_left
+              (nhdsWithin_mono x fun y hy => ne_of_gt hy)
+          filter_upwards [h1.eventually_lt_const hv, self_mem_nhdsWithin] with t ht htx
+          have htx' : x < t := htx
+          rw [slope_def_field, div_lt_iff₀ (sub_pos.mpr htx')] at ht
+          linarith
+      obtain ⟨w, hw, hwS⟩ := mem_nhdsGT_iff_exists_Ioc_subset.mp hev
+      have hw' : x < w := hw
+      refine ⟨min w y, fun u hsu huw => ?_, lt_min hw' hxy, min_le_right _ _⟩
+      rcases le_or_gt u x with hux | hux
+      · exact hxS u hsu hux
+      · exact hwS ⟨hux, huw.trans (min_le_left _ _)⟩)
+  exact hsub ⟨hT, le_rfl⟩ T hT le_rfl
+
+/-- Growth at a rate of at least `c`. -/
+theorem krx_traj_growth_ge {z w : ℝ → ℝ} {c s t : ℝ} (hst : s ≤ t)
+    (hz : ∀ u, s ≤ u → u ≤ t → 0 < z u) (hd : ∀ u, s ≤ u → u ≤ t → HasDerivAt z (z u * w u) u)
+    (hw : ∀ u, s ≤ u → u ≤ t → c ≤ w u) : z s * Real.exp (c * (t - s)) ≤ z t := by
+  have hd2 : ∀ u, s ≤ u → u ≤ t → HasDerivAt (fun u => z u * Real.exp (-c * (u - s)))
+      (z u * (w u - c) * Real.exp (-c * (u - s))) u := fun u h1 h2 => by
+    have he : HasDerivAt (fun u => Real.exp (-c * (u - s))) (Real.exp (-c * (u - s)) * (-c)) u := by
+      simpa using (((hasDerivAt_id u).sub_const s).const_mul (-c)).exp
+    exact ((hd u h1 h2).mul he).congr_deriv (by ring)
+  have hmono : MonotoneOn (fun u => z u * Real.exp (-c * (u - s))) (Icc s t) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Icc s t)
+      (fun u hu => (hd2 u hu.1 hu.2).continuousAt.continuousWithinAt) (fun u hu => ?_)
+      fun u hu => ?_
+    · rw [interior_Icc] at hu
+      exact (hd2 u hu.1.le hu.2.le).differentiableAt.differentiableWithinAt
+    · rw [interior_Icc] at hu
+      rw [(hd2 u hu.1.le hu.2.le).deriv]
+      have := hz u hu.1.le hu.2.le
+      have := hw u hu.1.le hu.2.le
+      exact mul_nonneg (mul_nonneg (by linarith) (by linarith)) (Real.exp_pos _).le
+  have h1 := hmono ⟨le_rfl, hst⟩ ⟨hst, le_rfl⟩ hst
+  simp only [sub_self, mul_zero, Real.exp_zero, mul_one] at h1
+  calc z s * Real.exp (c * (t - s))
+      ≤ z t * Real.exp (-c * (t - s)) * Real.exp (c * (t - s)) :=
+        mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
+    _ = z t := by
+        rw [mul_assoc, ← Real.exp_add, show -c * (t - s) + c * (t - s) = 0 by ring,
+          Real.exp_zero, mul_one]
+
+/-- Growth at a rate of at most `c`. -/
+theorem krx_traj_growth_le {z w : ℝ → ℝ} {c s t : ℝ} (hst : s ≤ t)
+    (hz : ∀ u, s ≤ u → u ≤ t → 0 < z u) (hd : ∀ u, s ≤ u → u ≤ t → HasDerivAt z (z u * w u) u)
+    (hw : ∀ u, s ≤ u → u ≤ t → w u ≤ c) : z t ≤ z s * Real.exp (c * (t - s)) := by
+  have h := krx_traj_growth_ge (z := fun u => (z u)⁻¹) (w := fun u => -w u) (c := -c) hst
+    (fun u h1 h2 => inv_pos.mpr (hz u h1 h2))
+    (fun u h1 h2 => by
+      have h0 := (hz u h1 h2).ne'
+      exact ((hd u h1 h2).inv h0).congr_deriv (by field_simp))
+    (fun u h1 h2 => neg_le_neg (hw u h1 h2))
+  have hzt := hz t hst le_rfl
+  have hzs := hz s le_rfl hst
+  have h2 := mul_le_mul_of_nonneg_left h (mul_pos hzs hzt).le
+  have e1 : z s * z t * ((z s)⁻¹ * Real.exp (-c * (t - s))) =
+      z t * Real.exp (-c * (t - s)) := by field_simp
+  have e2 : z s * z t * (z t)⁻¹ = z s := by field_simp
+  rw [e1, e2] at h2
+  calc z t = z t * Real.exp (-c * (t - s)) * Real.exp (c * (t - s)) := by
+        rw [mul_assoc, ← Real.exp_add, show -c * (t - s) + c * (t - s) = 0 by ring,
+          Real.exp_zero, mul_one]
+    _ ≤ z s * Real.exp (c * (t - s)) := mul_le_mul_of_nonneg_right h2 (Real.exp_pos _).le
+
+/-- A path whose derivative is eventually at most `−1` is not eventually positive. -/
+theorem krx_traj_not_falling {k v : ℝ → ℝ} {T : ℝ} (hd : ∀ t, T ≤ t → HasDerivAt k (v t) t)
+    (hv : ∀ t, T ≤ t → v t ≤ -1) (hpos : ∀ t, T ≤ t → 0 < k t) : False := by
+  have hanti : AntitoneOn (fun t => k t + t) (Ici T) := by
+    have hd2 : ∀ t, T ≤ t → HasDerivAt (fun t => k t + t) (v t + 1) t := fun t ht =>
+      (hd t ht).add (hasDerivAt_id' t)
+    refine antitoneOn_of_deriv_nonpos (convex_Ici T)
+      (fun t ht => (hd2 t ht).continuousAt.continuousWithinAt) (fun t ht => ?_) fun t ht => ?_
+    · rw [interior_Ici] at ht
+      exact (hd2 t (le_of_lt ht)).differentiableAt.differentiableWithinAt
+    · rw [interior_Ici] at ht
+      rw [(hd2 t (le_of_lt ht)).deriv]
+      linarith [hv t (le_of_lt ht)]
+  have h0 := hpos T le_rfl
+  have h1 := hanti (mem_Ici.mpr le_rfl) (mem_Ici.mpr (by linarith : T ≤ T + k T))
+    (by linarith)
+  have h2 := hpos (T + k T) (by linarith)
+  simp only at h1
+  linarith
+
+/-- `F` is strictly increasing on `(0, ∞)`. -/
+theorem krx_traj_F_mono {F φ k z : ℝ → ℝ} {m r ε a g : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z) : StrictMonoOn F (Ioi 0) := by
+  refine strictMonoOn_of_deriv_pos (convex_Ioi 0)
+    (fun x hx => (h.Fd x hx).continuousAt.continuousWithinAt) fun x hx => ?_
+  rw [interior_Ioi] at hx
+  rw [(h.Fd x hx).deriv]
+  exact h.φ_pos x hx
+
+/-- On `(0, b]`, `F(k) − mk − a e^{−gt} ≤ F(b) + |m|b + |a|`. -/
+theorem krx_traj_drift_le {F φ k z : ℝ → ℝ} {m r ε a g b : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z) {x t : ℝ} (hx : 0 < x) (hxb : x ≤ b) (ht : 0 ≤ t) :
+    F x - m * x - a * Real.exp (-g * t) ≤ F b + |m| * b + |a| := by
+  have h1 : F x ≤ F b := (krx_traj_F_mono h).monotoneOn hx (hx.trans_le hxb) hxb
+  have h2 : -(m * x) ≤ |m| * b := by
+    have := neg_abs_le m
+    have := abs_nonneg m
+    nlinarith
+  have h3 : Real.exp (-g * t) ≤ 1 := by
+    rw [Real.exp_le_one_iff]
+    nlinarith [mul_nonneg h.g_nonneg ht]
+  have h4 : -(a * Real.exp (-g * t)) ≤ |a| := by
+    have := neg_abs_le a
+    have := abs_nonneg a
+    nlinarith [Real.exp_pos (-g * t)]
+  linarith
+
+/-- The forcing term is eventually small when `g ≠ 0`. -/
+theorem krx_traj_forcing {a g : ℝ} (hg : a = 0 ∨ 0 < g) :
+    Tendsto (fun t => a * Real.exp (-g * t)) atTop (𝓝 0) := by
+  rcases hg with h | h
+  · simp [h]
+  · simpa using (krx_exp_neg_tendsto h).const_mul a
+
+/-- Algebra of an excursion below a level: `z₀ ≥ ζ − a₀`, growth of `z` at rate `≥ c`. -/
+theorem krx_traj_alg_low {ζ a0 g c τ z0 z1 : ℝ} (hc : 0 < c) (hg : 0 ≤ g) (hτ : 0 < τ)
+    (hz0 : 0 < z0) (h0 : ζ - a0 ≤ z0) (h1 : z0 * Real.exp (c * τ) ≤ z1)
+    (hs : ζ ≤ 0 ∨ g = 0 ∨ a0 * (1 + g / c) < ζ) :
+    ζ - a0 * Real.exp (-g * τ) < z1 := by
+  have hP : c * τ + 1 ≤ Real.exp (c * τ) := Real.add_one_le_exp _
+  have hq0 : 0 < Real.exp (-g * τ) := Real.exp_pos _
+  have hq1 : Real.exp (-g * τ) ≤ 1 := by
+    rw [Real.exp_le_one_iff]; nlinarith [mul_nonneg hg hτ.le]
+  have hq : -g * τ + 1 ≤ Real.exp (-g * τ) := Real.add_one_le_exp _
+  set P := Real.exp (c * τ)
+  set q := Real.exp (-g * τ)
+  have hcτ : 0 < c * τ := mul_pos hc hτ
+  have hz01 : z0 < z1 := by nlinarith
+  rcases le_or_gt a0 0 with ha | ha
+  · nlinarith
+  rcases hs with hs | hs | hs
+  · nlinarith [mul_pos ha hq0]
+  · have : q = 1 := by simp only [q, hs, neg_zero, zero_mul, Real.exp_zero]
+    rw [this]; linarith
+  · have h2 : a0 * (g * τ) ≤ a0 * (g / c) * (P - 1) := by
+      have : g * τ = g / c * (c * τ) := by field_simp
+      rw [this, mul_assoc]
+      have h3 : g / c * (c * τ) ≤ g / c * (P - 1) :=
+        mul_le_mul_of_nonneg_left (by linarith) (div_nonneg hg hc.le)
+      exact mul_le_mul_of_nonneg_left h3 ha.le
+    have h3 : a0 * (1 - q) ≤ a0 * (g * τ) := mul_le_mul_of_nonneg_left (by linarith) ha.le
+    have h4 : a0 * (1 + g / c) * (P - 1) < ζ * (P - 1) :=
+      mul_lt_mul_of_pos_right hs (by linarith)
+    have h5 : (ζ - a0) * P ≤ z0 * P := mul_le_mul_of_nonneg_right h0 (by linarith)
+    nlinarith
+
+/-- Algebra of an excursion above a level: `z₀ ≤ ζ − a₀`, decay of `z` at rate `≥ c`. -/
+theorem krx_traj_alg_high {ζ a0 g c τ z0 z1 : ℝ} (hc : 0 < c) (hg : 0 ≤ g) (hτ : 0 < τ)
+    (hz0 : 0 < z0) (h0 : z0 ≤ ζ - a0) (h1 : z1 ≤ z0 * Real.exp (-c * τ))
+    (hs : -a0 * (g / c) < ζ) : z1 < ζ - a0 * Real.exp (-g * τ) := by
+  have hp0 : 0 < Real.exp (-c * τ) := Real.exp_pos _
+  have hP : c * τ + 1 ≤ Real.exp (c * τ) := Real.add_one_le_exp _
+  have hPp : Real.exp (c * τ) * Real.exp (-c * τ) = 1 := by
+    rw [← Real.exp_add, show c * τ + -c * τ = 0 by ring, Real.exp_zero]
+  have hq : Real.exp (-c * τ) * ((c - g) * τ + 1) ≤ Real.exp (-g * τ) := by
+    have h2 : Real.exp (-g * τ) = Real.exp (-c * τ) * Real.exp ((c - g) * τ) := by
+      rw [← Real.exp_add]; congr 1; ring
+    rw [h2]
+    exact mul_le_mul_of_nonneg_left (Real.add_one_le_exp _) hp0.le
+  have hq1 : Real.exp (-g * τ) ≤ 1 := by
+    rw [Real.exp_le_one_iff]; nlinarith [mul_nonneg hg hτ.le]
+  set P := Real.exp (c * τ)
+  set p := Real.exp (-c * τ)
+  set q := Real.exp (-g * τ)
+  have hcτ : 0 < c * τ := mul_pos hc hτ
+  have h1p : p * (c * τ) ≤ 1 - p := by nlinarith
+  have hp1 : p < 1 := by nlinarith [mul_pos hp0 hcτ]
+  rcases le_or_gt 0 a0 with ha | ha
+  · nlinarith
+  · have hb : 0 < -a0 := by linarith
+    have e : -a0 * (g * τ) = -a0 * (g / c) * (c * τ) := by field_simp
+    have h2 : -a0 * (g * τ) < ζ * (c * τ) := by
+      rw [e]; exact mul_lt_mul_of_pos_right hs hcτ
+    have h3 : p * (-a0 * (g * τ)) < p * (ζ * (c * τ)) := mul_lt_mul_of_pos_left h2 hp0
+    have h4 : -a0 * (p - q) ≤ -a0 * (p * (g * τ)) := by
+      refine mul_le_mul_of_nonneg_left ?_ hb.le
+      nlinarith [mul_pos hp0 hcτ]
+    have hζ : 0 < ζ := by
+      have : 0 ≤ -a0 * (g / c) := mul_nonneg hb.le (div_nonneg hg hc.le)
+      linarith
+    have h5 : ζ * (p * (c * τ)) ≤ ζ * (1 - p) := mul_le_mul_of_nonneg_left h1p hζ.le
+    have h6 : z0 * p ≤ (ζ - a0) * p := mul_le_mul_of_nonneg_right h0 hp0.le
+    nlinarith
+
+/-- A trajectory cannot stay below a level `k₁` with `φ(k₁) > r`: consumption would explode. -/
+theorem krx_traj_not_stuck {F φ k z : ℝ → ℝ} {m r ε a g k1 T : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z) (hk1 : 0 < k1) (hr : r < φ k1) (hT : 0 < T)
+    (hle : ∀ t, T ≤ t → k t ≤ k1) : False := by
+  set c := (φ k1 - r) / ε with hc
+  have hcpos : 0 < c := div_pos (by linarith) h.ε_pos
+  have hw : ∀ t, T ≤ t → c ≤ (φ (k t) - r) / ε := fun t ht => by
+    have := h.φ_anti.antitoneOn (h.k_pos t (hT.le.trans ht)) hk1 (hle t ht)
+    exact div_le_div_of_nonneg_right (by linarith) h.ε_pos.le
+  set M := F k1 + |m| * k1 + |a| + 1 with hM
+  have hzT := h.z_pos T hT.le
+  have hlim : Tendsto (fun t => z T * Real.exp (c * (t - T))) atTop atTop := by
+    refine Tendsto.const_mul_atTop hzT (Real.tendsto_exp_atTop.comp ?_)
+    exact Tendsto.const_mul_atTop hcpos (tendsto_atTop_add_const_right _ _ tendsto_id)
+  obtain ⟨T1, hT1⟩ := eventually_atTop.mp (hlim.eventually_ge_atTop M)
+  have hTT : ∀ t, max T T1 ≤ t → T ≤ t := fun t ht => (le_max_left _ _).trans ht
+  refine krx_traj_not_falling (k := k) (T := max T T1)
+    (fun t ht => h.kd t (hT.le.trans (hTT t ht))) (fun t ht => ?_)
+    fun t ht => h.k_pos t (hT.le.trans (hTT t ht))
+  have h1 := krx_traj_growth_ge (z := z) (w := fun t => (φ (k t) - r) / ε) (c := c)
+    (hTT t ht) (fun u h1 _ => h.z_pos u (hT.le.trans h1))
+    (fun u h1 _ => h.zd u (hT.trans_le h1)) fun u h1 _ => hw u h1
+  have h2 := hT1 t ((le_max_right _ _).trans ht)
+  have h0 : 0 ≤ t := hT.le.trans (hTT t ht)
+  have h3 := krx_traj_drift_le h (t := t) (h.k_pos t h0) (hle t (hTT t ht)) h0
+  linarith
+
+/-- **Lower levels.** If `φ(k₁) > r`, every trajectory is eventually above `k₁` (`g ≥ 0`). -/
+theorem krx_traj_low {F φ k z : ℝ → ℝ} {m r ε a g k1 : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z) (hk1 : 0 < k1) (hr : r < φ k1) :
+    ∀ᶠ t in atTop, k1 ≤ k t := by
+  set c := (φ k1 - r) / ε with hc
+  have hcpos : 0 < c := div_pos (by linarith) h.ε_pos
+  set ζ := F k1 - m * k1 with hζ
+  have hsmall : ∀ᶠ t in atTop, ζ ≤ 0 ∨ g = 0 ∨ a * Real.exp (-g * t) * (1 + g / c) < ζ := by
+    rcases le_or_gt ζ 0 with h1 | h1
+    · exact Eventually.of_forall fun t => Or.inl h1
+    rcases h.g_nonneg.eq_or_lt with h2 | h2
+    · exact Eventually.of_forall fun t => Or.inr (Or.inl h2.symm)
+    have h3 := (krx_traj_forcing (a := a) (Or.inr h2)).mul_const (1 + g / c)
+    rw [zero_mul] at h3
+    filter_upwards [h3.eventually_lt_const h1] with t ht using Or.inr (Or.inr ht)
+  obtain ⟨T, hT⟩ := eventually_atTop.mp hsmall
+  by_contra hcon
+  have hfreq : ∃ᶠ t in atTop, k t < k1 := by
+    simpa only [not_eventually, not_le] using hcon
+  obtain ⟨b1, hb1, hkb1⟩ := (frequently_atTop.mp hfreq) (max T 1)
+  have hb1T : T ≤ b1 := (le_max_left _ _).trans hb1
+  have hb10 : 0 < b1 := one_pos.trans_le ((le_max_right _ _).trans hb1)
+  by_cases hall : ∀ t, b1 ≤ t → k t ≤ k1
+  · exact krx_traj_not_stuck h hk1 hr hb10 hall
+  push Not at hall
+  obtain ⟨t3, ht3, hkt3⟩ := hall
+  obtain ⟨b, hb, hkb⟩ := (frequently_atTop.mp hfreq) t3
+  have hkc : ContinuousOn k (Ici 0) := fun t ht => (h.kd t ht).continuousAt.continuousWithinAt
+  obtain ⟨u, hu1, hu2, hu3, hu4⟩ := krx_traj_last_exit hb
+    (hkc.mono fun x hx => (hb10.le.trans ht3).trans hx.1) hkt3.le hkb
+  have hu0 : 0 < u := hb10.trans_le (ht3.trans hu1)
+  have hd0 : F k1 - m * k1 - z u - a * Real.exp (-g * u) ≤ 0 := by
+    have := krx_traj_deriv_nonpos hu2 (h.kd u hu0.le) fun x h1 h2 => by
+      rw [hu3]; exact (hu4 x h1 h2).le
+    rwa [hu3] at this
+  refine krx_traj_not_stuck h hk1 hr (hu0.trans hu2) (krx_traj_trap (s := b) (b := k1)
+    (hkc.mono fun x hx => (hu0.trans hu2).le.trans hx) hkb.le fun t ht hhist hkt => ?_)
+  have hut : u < t := hu2.trans_le ht
+  refine ⟨_, ?_, h.kd t (hu0.trans hut).le⟩
+  rw [hkt]
+  have hbelow : ∀ v, u ≤ v → v ≤ t → k v ≤ k1 := fun v h1 h2 => by
+    rcases h1.eq_or_lt with h3 | h3
+    · rw [← h3, hu3]
+    rcases le_or_gt v b with h4 | h4
+    · exact (hu4 v h3 h4).le
+    · exact hhist v h4.le h2
+  have hgrow := krx_traj_growth_ge (z := z) (w := fun t => (φ (k t) - r) / ε) (c := c)
+    hut.le (fun v h1 _ => h.z_pos v (hu0.le.trans h1))
+    (fun v h1 _ => h.zd v (hu0.trans_le h1)) fun v h1 h2 => by
+      have := h.φ_anti.antitoneOn (h.k_pos v (hu0.le.trans h1)) hk1 (hbelow v h1 h2)
+      exact div_le_div_of_nonneg_right (by linarith) h.ε_pos.le
+  have halg := krx_traj_alg_low (ζ := ζ) (a0 := a * Real.exp (-g * u)) hcpos h.g_nonneg
+    (sub_pos.mpr hut) (h.z_pos u hu0.le) (by linarith) hgrow
+    (hT u (hb1T.trans (ht3.trans hu1)))
+  have e : a * Real.exp (-g * u) * Real.exp (-g * (t - u)) = a * Real.exp (-g * t) := by
+    rw [mul_assoc, ← Real.exp_add]; congr 2; ring
+  rw [e] at halg
+  linarith
+
+/-- **Upper levels.** If `φ(k₂) < r` and `F(k₂) > mk₂`, every trajectory is eventually below
+`k₂` or eventually above it (`g ≥ 0`). -/
+theorem krx_traj_high {F φ k z : ℝ → ℝ} {m r ε a g k2 : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z) (hk2 : 0 < k2) (hr : φ k2 < r)
+    (hζ : 0 < F k2 - m * k2) :
+    (∀ᶠ t in atTop, k t ≤ k2) ∨ ∀ᶠ t in atTop, k2 ≤ k t := by
+  set c := (r - φ k2) / ε with hc
+  have hcpos : 0 < c := div_pos (by linarith) h.ε_pos
+  have hsmall : ∀ᶠ t in atTop, -(a * Real.exp (-g * t)) * (g / c) < F k2 - m * k2 := by
+    rcases h.g_nonneg.eq_or_lt with h2 | h2
+    · refine Eventually.of_forall fun t => ?_
+      rw [← h2]; simpa using hζ
+    have h3 := (krx_traj_forcing (a := a) (Or.inr h2)).neg.mul_const (g / c)
+    rw [neg_zero, zero_mul] at h3
+    exact h3.eventually_lt_const hζ
+  obtain ⟨T, hT⟩ := eventually_atTop.mp hsmall
+  by_contra hcon
+  rw [not_or] at hcon
+  obtain ⟨hf1, hf2⟩ := hcon
+  have hf1' : ∃ᶠ t in atTop, k2 < k t := by simpa only [not_eventually, not_le] using hf1
+  have hf2' : ∃ᶠ t in atTop, k t < k2 := by simpa only [not_eventually, not_le] using hf2
+  obtain ⟨t3, ht3, hkt3⟩ := (frequently_atTop.mp hf2') (max T 1)
+  have ht3T : T ≤ t3 := (le_max_left _ _).trans ht3
+  have ht30 : 0 < t3 := one_pos.trans_le ((le_max_right _ _).trans ht3)
+  obtain ⟨b, hb, hkb⟩ := (frequently_atTop.mp hf1') t3
+  have hkc : ContinuousOn (fun t => -k t) (Ici 0) := fun t ht =>
+    (h.kd t ht).neg.continuousAt.continuousWithinAt
+  obtain ⟨u, hu1, hu2, hu3, hu4⟩ := krx_traj_last_exit (k := fun t => -k t) (b := -k2) hb
+    (hkc.mono fun x hx => ht30.le.trans hx.1) (neg_le_neg hkt3.le) (neg_lt_neg hkb)
+  have hu0 : 0 < u := ht30.trans_le hu1
+  have hu3' : k u = k2 := neg_injective hu3
+  have hd0 : -(F k2 - m * k2 - z u - a * Real.exp (-g * u)) ≤ 0 := by
+    have := krx_traj_deriv_nonpos hu2 (h.kd u hu0.le).neg fun x h1 h2 => by
+      have := hu4 x h1 h2
+      simp only [Pi.neg_apply, hu3']
+      exact this.le
+    rwa [hu3'] at this
+  have hstay := krx_traj_trap (k := fun t => -k t) (s := b) (b := -k2)
+    (hkc.mono fun x hx => (hu0.trans hu2).le.trans hx) (neg_lt_neg hkb).le
+    fun t ht hhist hkt => by
+      have hut : u < t := hu2.trans_le ht
+      refine ⟨_, ?_, (h.kd t (hu0.trans hut).le).neg⟩
+      have hkt' : k t = k2 := neg_injective hkt
+      rw [hkt']
+      have habove : ∀ v, u ≤ v → v ≤ t → k2 ≤ k v := fun v h1 h2 => by
+        rcases h1.eq_or_lt with h3 | h3
+        · rw [← h3, hu3']
+        rcases le_or_gt v b with h4 | h4
+        · exact (neg_lt_neg_iff.mp (hu4 v h3 h4)).le
+        · exact neg_le_neg_iff.mp (hhist v h4.le h2)
+      have hdecay := krx_traj_growth_le (z := z) (w := fun t => (φ (k t) - r) / ε) (c := -c)
+        hut.le (fun v h1 _ => h.z_pos v (hu0.le.trans h1))
+        (fun v h1 _ => h.zd v (hu0.trans_le h1)) fun v h1 h2 => by
+          have := h.φ_anti.antitoneOn hk2 (h.k_pos v (hu0.le.trans h1)) (habove v h1 h2)
+          rw [hc, ← neg_div]
+          exact div_le_div_of_nonneg_right (by linarith) h.ε_pos.le
+      have halg := krx_traj_alg_high (ζ := F k2 - m * k2) (a0 := a * Real.exp (-g * u)) hcpos
+        h.g_nonneg (sub_pos.mpr hut) (h.z_pos u hu0.le) (by linarith) hdecay
+        (hT u (ht3T.trans hu1))
+      have e : a * Real.exp (-g * u) * Real.exp (-g * (t - u)) = a * Real.exp (-g * t) := by
+        rw [mul_assoc, ← Real.exp_add]; congr 2; ring
+      rw [e] at halg
+      linarith
+  obtain ⟨t4, ht4, hkt4⟩ := (frequently_atTop.mp hf2') b
+  have := hstay t4 ht4
+  linarith
+
+/-- With a steady state `φ(k*) = r`, consumption `z` is bounded for late `t`. -/
+theorem krx_traj_z_bounded {F φ k z : ℝ → ℝ} {m r ε a g ks : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z) (hks : 0 < ks) (hr : φ ks = r) :
+    ∃ B, 0 < B ∧ ∀ t, 1 ≤ t → z t ≤ B := by
+  set M := F ks + |m| * ks + |a| with hM
+  refine ⟨max (z 1) (M + 1), (h.z_pos 1 zero_le_one).trans_le (le_max_left _ _), ?_⟩
+  set B := max (z 1) (M + 1) with hB
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨t2, ht2, hzt2⟩ := hcon
+  have hzc : ContinuousOn (fun t => -z t) (Icc 1 t2) := fun t ht =>
+    (h.zd t (one_pos.trans_le ht.1)).neg.continuousAt.continuousWithinAt
+  obtain ⟨s, hs1, hs2, hs3, hs4⟩ := krx_traj_last_exit (k := fun t => -z t) (b := -B) ht2 hzc
+    (neg_le_neg (le_max_left _ _)) (neg_lt_neg hzt2)
+  have hs0 : 0 < s := one_pos.trans_le hs1
+  have hzs : z s = B := neg_injective hs3
+  have hzspos := h.z_pos s hs0.le
+  have hks1 : k s ≤ ks := by
+    have h1 := krx_traj_deriv_nonpos hs2 (h.zd s hs0).neg fun x h1 h2 => by
+      have := hs4 x h1 h2
+      simp only [Pi.neg_apply, hzs]
+      exact this.le
+    have h2 : 0 ≤ (φ (k s) - r) / ε := by
+      by_contra hneg
+      have := mul_neg_of_pos_of_neg hzspos (not_le.mp hneg)
+      linarith
+    have h3 : 0 ≤ φ (k s) - r := by
+      by_contra hneg
+      have := div_neg_of_neg_of_pos (not_le.mp hneg) h.ε_pos
+      linarith
+    by_contra hgt
+    have := h.φ_anti hks (h.k_pos s hs0.le) (not_le.mp hgt)
+    linarith
+  have hkc : ContinuousOn k (Ici s) := fun t ht =>
+    (h.kd t (hs0.le.trans ht)).continuousAt.continuousWithinAt
+  have hzge : ∀ t, s ≤ t → (∀ u, s ≤ u → u ≤ t → k u ≤ ks) → B ≤ z t := fun t ht hh => by
+    have := krx_traj_growth_ge (z := z) (w := fun t => (φ (k t) - r) / ε) (c := 0) ht
+      (fun v h1 _ => h.z_pos v (hs0.le.trans h1)) (fun v h1 _ => h.zd v (hs0.trans_le h1))
+      fun v h1 h2 => by
+        have := h.φ_anti.antitoneOn (h.k_pos v (hs0.le.trans h1)) hks (hh v h1 h2)
+        exact div_nonneg (by linarith) h.ε_pos.le
+    rwa [zero_mul, Real.exp_zero, mul_one, hzs] at this
+  have hdrift : ∀ t, s ≤ t → (∀ u, s ≤ u → u ≤ t → k u ≤ ks) →
+      F (k t) - m * k t - z t - a * Real.exp (-g * t) ≤ -1 := fun t ht hh => by
+    have h1 := hzge t ht hh
+    have h2 := krx_traj_drift_le h (h.k_pos t (hs0.le.trans ht)) (hh t ht le_rfl)
+      (hs0.le.trans ht)
+    have h3 : M + 1 ≤ B := le_max_right _ _
+    linarith
+  have hstay := krx_traj_trap hkc hks1 fun t ht hh _ =>
+    ⟨_, (hdrift t ht hh).trans_lt (by norm_num), h.kd t (hs0.le.trans ht)⟩
+  exact krx_traj_not_falling (fun t ht => h.kd t (hs0.le.trans ht))
+    (fun t ht => hdrift t ht fun u h1 _ => hstay u h1) fun t ht => h.k_pos t (hs0.le.trans ht)
+
+/-- The discounted stock `e·k` has derivative `e(F(k) − kφ(k) − z − a e^{−gt})`. -/
+theorem krx_traj_stock_hasDerivAt {F φ k z e : ℝ → ℝ} {m r ε a g : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z)
+    (hed : ∀ t, 0 < t → HasDerivAt e (e t * (m - φ (k t))) t) {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fun t => e t * k t)
+      (e t * (F (k t) - k t * φ (k t) - z t - a * Real.exp (-g * t))) t :=
+  ((hed t ht).mul (h.kd t ht.le)).congr_deriv (by ring)
+
+/-- If `k` is eventually below a level `k₂` with `φ(k₂) > m`, the discounted stock tends to
+`0`. -/
+theorem krx_traj_tvc_of_below {F φ k z e : ℝ → ℝ} {m r ε a g k2 : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z) (he : ∀ t, 0 ≤ t → 0 < e t)
+    (hed : ∀ t, 0 < t → HasDerivAt e (e t * (m - φ (k t))) t) (hk2 : 0 < k2)
+    (hm : m < φ k2) (hle : ∀ᶠ t in atTop, k t ≤ k2) :
+    Tendsto (fun t => e t * k t) atTop (𝓝 0) := by
+  obtain ⟨T0, hT0⟩ := eventually_atTop.mp hle
+  set T := max T0 1 with hT
+  have hTpos : 0 < T := one_pos.trans_le (le_max_right _ _)
+  set c := φ k2 - m with hc
+  have hcpos : 0 < c := by linarith
+  have hbound : ∀ t, T ≤ t → e t ≤ e T * Real.exp (-c * (t - T)) := fun t ht =>
+    krx_traj_growth_le (w := fun t => m - φ (k t)) ht (fun u h1 _ => he u (hTpos.le.trans h1))
+      (fun u h1 _ => hed u (hTpos.trans_le h1)) fun u h1 _ => by
+        have := h.φ_anti.antitoneOn (h.k_pos u (hTpos.le.trans h1)) hk2
+          (hT0 u ((le_max_left _ _).trans h1))
+        linarith
+  have hlim : Tendsto (fun t => e T * Real.exp (-c * (t - T)) * k2) atTop (𝓝 0) := by
+    have h1 := (krx_exp_neg_tendsto hcpos).const_mul (e T * Real.exp (c * T) * k2)
+    rw [mul_zero] at h1
+    refine h1.congr fun t => ?_
+    rw [show -c * (t - T) = c * T + -c * t by ring, Real.exp_add]; ring
+  refine squeeze_zero' ?_ ?_ hlim
+  · filter_upwards [eventually_ge_atTop 0] with t ht using
+      (mul_pos (he t ht) (h.k_pos t ht)).le
+  · filter_upwards [eventually_ge_atTop T] with t ht
+    have ht0 := hTpos.le.trans ht
+    exact mul_le_mul (hbound t ht) (hT0 t ((le_max_left _ _).trans ht)) (h.k_pos t ht0).le
+      (mul_pos (he T hTpos.le) (Real.exp_pos _)).le
+
+/-- If `k` is eventually above a level `k₂` with `φ(k₂) < r`, then `z → 0`. -/
+theorem krx_traj_z_zero {F φ k z : ℝ → ℝ} {m r ε a g k2 : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z) (hk2 : 0 < k2) (hr : φ k2 < r)
+    (hge : ∀ᶠ t in atTop, k2 ≤ k t) : Tendsto z atTop (𝓝 0) := by
+  obtain ⟨T0, hT0⟩ := eventually_atTop.mp hge
+  set T := max T0 1 with hT
+  have hTpos : 0 < T := one_pos.trans_le (le_max_right _ _)
+  set c := (r - φ k2) / ε with hc
+  have hcpos : 0 < c := div_pos (by linarith) h.ε_pos
+  have hlim : Tendsto (fun t => z T * Real.exp (-c * (t - T))) atTop (𝓝 0) := by
+    have h1 := (krx_exp_neg_tendsto hcpos).const_mul (z T * Real.exp (c * T))
+    rw [mul_zero] at h1
+    refine h1.congr fun t => ?_
+    rw [show -c * (t - T) = c * T + -c * t by ring, Real.exp_add]; ring
+  refine squeeze_zero' ?_ ?_ hlim
+  · filter_upwards [eventually_ge_atTop 0] with t ht using (h.z_pos t ht).le
+  · filter_upwards [eventually_ge_atTop T] with t ht
+    refine krx_traj_growth_le (w := fun t => (φ (k t) - r) / ε) ht
+      (fun u h1 _ => h.z_pos u (hTpos.le.trans h1)) (fun u h1 _ => h.zd u (hTpos.trans_le h1))
+      fun u h1 _ => ?_
+    have h2 := hT0 u ((le_max_left _ _).trans h1)
+    have := h.φ_anti.antitoneOn hk2 (h.k_pos u (hTpos.le.trans h1)) h2
+    rw [hc, ← neg_div]
+    exact div_le_div_of_nonneg_right (by linarith) h.ε_pos.le
+
+/-- If the discounted stock is nondecreasing from some date, its lim inf is positive. -/
+theorem krx_traj_liminf_of_mono {F φ k z e : ℝ → ℝ} {m r ε a g T : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z) (he : ∀ t, 0 ≤ t → 0 < e t)
+    (hed : ∀ t, 0 < t → HasDerivAt e (e t * (m - φ (k t))) t) (hT : 0 < T)
+    (hy : ∀ t, T ≤ t → 0 ≤ F (k t) - k t * φ (k t) - z t - a * Real.exp (-g * t)) :
+    ∃ η > 0, ∀ᶠ t in atTop, η ≤ e t * k t := by
+  refine ⟨e T * k T, mul_pos (he T hT.le) (h.k_pos T hT.le), ?_⟩
+  have hmono : MonotoneOn (fun t => e t * k t) (Ici T) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Ici T) (fun t ht =>
+      (krx_traj_stock_hasDerivAt h hed (hT.trans_le ht)).continuousAt.continuousWithinAt)
+      (fun t ht => ?_) fun t ht => ?_
+    · rw [interior_Ici] at ht
+      exact (krx_traj_stock_hasDerivAt h hed
+        (hT.trans ht)).differentiableAt.differentiableWithinAt
+    · rw [interior_Ici] at ht
+      have ht' : T < t := ht
+      rw [(krx_traj_stock_hasDerivAt h hed (hT.trans ht')).deriv]
+      exact mul_nonneg (he t (hT.trans ht').le).le (hy t ht'.le)
+  filter_upwards [eventually_ge_atTop T] with t ht
+  exact hmono (mem_Ici.mpr le_rfl) ht ht
+
+/-- **Over-accumulation.** If `k` is eventually above a level `k₂` with `φ(k₂) < r` (and the
+forcing term vanishes), the discounted stock is eventually bounded away from `0`. -/
+theorem krx_traj_not_above {F φ k z e : ℝ → ℝ} {m r ε a g k2 : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z) (hag : a = 0 ∨ 0 < g) (he : ∀ t, 0 ≤ t → 0 < e t)
+    (hed : ∀ t, 0 < t → HasDerivAt e (e t * (m - φ (k t))) t) (hk2 : 0 < k2) (hr : φ k2 < r)
+    (hge : ∀ᶠ t in atTop, k2 ≤ k t) : ∃ η > 0, ∀ᶠ t in atTop, η ≤ e t * k t := by
+  have hz := (krx_traj_z_zero h hk2 hr hge).add (krx_traj_forcing hag)
+  rw [add_zero] at hz
+  obtain ⟨T, hT⟩ := eventually_atTop.mp
+    ((hz.eventually_lt_const (h.wage_pos k2 hk2)).and hge)
+  refine krx_traj_liminf_of_mono h he hed (T := max T 1) (one_pos.trans_le (le_max_right _ _))
+    fun t ht => ?_
+  obtain ⟨h1, h2⟩ := hT t ((le_max_left _ _).trans ht)
+  have h3 := h.wage_mono.monotoneOn hk2 (hk2.trans_le h2) h2
+  linarith
+
+/-- **Convergence.** Let `φ(k*) = r > m`, with `a = 0` or `g > 0`. A trajectory whose discounted
+stock has lim inf `0` converges: `k → k*`. -/
+theorem krx_traj_tendsto {F φ k z e : ℝ → ℝ} {m r ε a g ks : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z) (hag : a = 0 ∨ 0 < g) (he : ∀ t, 0 ≤ t → 0 < e t)
+    (hed : ∀ t, 0 < t → HasDerivAt e (e t * (m - φ (k t))) t) (hks : 0 < ks) (hr : φ ks = r)
+    (hmr : m < r) (hlim : ∀ η > 0, ∃ᶠ t in atTop, e t * k t < η) :
+    Tendsto k atTop (𝓝 ks) := by
+  rw [tendsto_order]
+  constructor
+  · intro b hb
+    have h1 : max b (ks / 2) < ks := max_lt hb (half_lt_self hks)
+    obtain ⟨k1, hk1, hk1'⟩ := exists_between h1
+    have hk10 : 0 < k1 := (half_pos hks).trans_le ((le_max_right _ _).trans hk1.le)
+    filter_upwards [krx_traj_low h hk10 (by rw [← hr]; exact h.φ_anti hk10 hks hk1')]
+      with t ht
+    exact ((le_max_left _ _).trans_lt hk1).trans_le ht
+  · intro b hb
+    have hcts : ContinuousAt φ ks := h.φ_cont.continuousAt (Ioi_mem_nhds hks)
+    have h1 : ∀ᶠ x in 𝓝[>] ks, m < φ x :=
+      (hcts.tendsto.mono_left nhdsWithin_le_nhds).eventually_const_lt (by rw [hr]; exact hmr)
+    obtain ⟨k2, hk2m, hk2⟩ := (h1.and (Ioo_mem_nhdsGT hb)).exists
+    have hk20 : 0 < k2 := hks.trans hk2.1
+    have hk2r : φ k2 < r := by rw [← hr]; exact h.φ_anti hks hk20 hk2.1
+    have hζ : 0 < F k2 - m * k2 := by
+      have := h.wage_pos k2 hk20
+      nlinarith
+    rcases krx_traj_high h hk20 hk2r hζ with h2 | h2
+    · filter_upwards [h2] with t ht using ht.trans_lt hk2.2
+    · obtain ⟨η, hη, h3⟩ := krx_traj_not_above h hag he hed hk20 hk2r h2
+      obtain ⟨t, h4, h5⟩ := ((hlim η hη).and_eventually h3).exists
+      linarith
+
+/-- A nonnegative path that is eventually nonincreasing and has lim inf `0` tends to `0`. -/
+theorem krx_traj_antitone_tendsto {q : ℝ → ℝ} {T : ℝ} (hq : ∀ t, T ≤ t → 0 ≤ q t)
+    (hanti : AntitoneOn q (Ici T)) (hlim : ∀ η > 0, ∃ᶠ t in atTop, q t < η) :
+    Tendsto q atTop (𝓝 0) := by
+  rw [tendsto_order]
+  refine ⟨fun b hb => ?_, fun b hb => ?_⟩
+  · filter_upwards [eventually_ge_atTop T] with t ht using hb.trans_le (hq t ht)
+  · obtain ⟨s, hs, hsb⟩ := (frequently_atTop.mp (hlim b hb)) T
+    filter_upwards [eventually_ge_atTop s] with t ht
+    exact (hanti hs (mem_Ici.mpr (hs.trans ht)) ht).trans_lt hsb
+
+/-- **Transversality for a constant forcing term** (`g = 0`): a trajectory eventually above a
+level `k₂` with `φ(k₂) < r`, whose discounted stock has lim inf `0`, satisfies the transversality
+condition. The discounted investment `e·k̇` is increasing there, so `k` is eventually monotone. -/
+theorem krx_traj_tvc_const {F φ k z e : ℝ → ℝ} {m r ε a k2 : ℝ}
+    (h : krx_Trajectory F φ m r ε a 0 k z) (he : ∀ t, 0 ≤ t → 0 < e t)
+    (hed : ∀ t, 0 < t → HasDerivAt e (e t * (m - φ (k t))) t) (hk2 : 0 < k2) (hr : φ k2 < r)
+    (hge : ∀ᶠ t in atTop, k2 ≤ k t) (hlim : ∀ η > 0, ∃ᶠ t in atTop, e t * k t < η) :
+    Tendsto (fun t => e t * k t) atTop (𝓝 0) := by
+  obtain ⟨T0, hT0'⟩ := eventually_atTop.mp hge
+  set T := max T0 1 with hTdef
+  have hT : 0 < T := one_pos.trans_le (le_max_right _ _)
+  have hT0 : ∀ t, T ≤ t → k2 ≤ k t := fun t ht => hT0' t ((le_max_left _ _).trans ht)
+  have hexp : ∀ t : ℝ, a * Real.exp (-0 * t) = a := fun t => by simp
+  have hkd : ∀ t, 0 ≤ t → HasDerivAt k (F (k t) - m * k t - z t - a) t := fun t ht => by
+    have := h.kd t ht; rwa [hexp] at this
+  have hzneg : ∀ t, T ≤ t → z t * ((φ (k t) - r) / ε) < 0 := fun t ht => by
+    have h1 := h.φ_anti.antitoneOn hk2 (h.k_pos t (hT.le.trans ht)) (hT0 t ht)
+    exact mul_neg_of_pos_of_neg (h.z_pos t (hT.le.trans ht))
+      (div_neg_of_neg_of_pos (by linarith) h.ε_pos)
+  -- `W = e k̇` is increasing
+  set W : ℝ → ℝ := fun t => e t * (F (k t) - m * k t - z t - a) with hW
+  have hWd : ∀ t, T ≤ t → HasDerivAt W (-(e t * (z t * ((φ (k t) - r) / ε)))) t := fun t ht => by
+    have ht0 := hT.trans_le ht
+    have h1 := (h.Fd (k t) (h.k_pos t ht0.le)).comp t (hkd t ht0.le)
+    exact ((hed t ht0).mul (((h1.sub ((hkd t ht0.le).const_mul m)).sub (h.zd t ht0)).sub_const
+      a)).congr_deriv (by simp only [Function.comp, Pi.sub_apply]; ring)
+  have hWmono : MonotoneOn W (Ici T) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Ici T)
+      (fun t ht => (hWd t ht).continuousAt.continuousWithinAt) (fun t ht => ?_) fun t ht => ?_
+    · rw [interior_Ici] at ht
+      exact (hWd t (le_of_lt ht)).differentiableAt.differentiableWithinAt
+    · rw [interior_Ici] at ht
+      have ht' : T ≤ t := le_of_lt ht
+      rw [(hWd t ht').deriv]
+      have := mul_neg_of_pos_of_neg (he t (hT.le.trans ht')) (hzneg t ht')
+      linarith
+  have hkc : ∀ S, T ≤ S → ContinuousOn k (Ici S) := fun S hS t ht =>
+    (hkd t (hT.le.trans (hS.trans ht))).continuousAt.continuousWithinAt
+  by_cases hsign : ∃ S, T ≤ S ∧ 0 ≤ W S
+  · -- `k` is nondecreasing from `S`
+    obtain ⟨S, hS, hWS⟩ := hsign
+    have hS0 : 0 < S := hT.trans_le hS
+    have hkmono : MonotoneOn k (Ici S) := by
+      refine monotoneOn_of_deriv_nonneg (convex_Ici S) (hkc S hS) (fun t ht => ?_)
+        fun t ht => ?_
+      · rw [interior_Ici] at ht
+        exact (hkd t (hS0.trans ht).le).differentiableAt.differentiableWithinAt
+      · rw [interior_Ici] at ht
+        have ht' : S < t := ht
+        rw [(hkd t (hS0.trans ht').le).deriv]
+        have h1 : 0 ≤ W t := hWS.trans (hWmono hS (hS.trans ht'.le) ht'.le)
+        exact nonneg_of_mul_nonneg_right h1 (he t (hS0.trans ht').le)
+    have hzanti : AntitoneOn z (Ici S) := by
+      refine antitoneOn_of_deriv_nonpos (convex_Ici S)
+        (fun t ht => (h.zd t (hS0.trans_le ht)).continuousAt.continuousWithinAt)
+        (fun t ht => ?_) fun t ht => ?_
+      · rw [interior_Ici] at ht
+        exact (h.zd t (hS0.trans ht)).differentiableAt.differentiableWithinAt
+      · rw [interior_Ici] at ht
+        have ht' : S < t := ht
+        rw [(h.zd t (hS0.trans ht')).deriv]
+        exact (hzneg t (hS.trans ht'.le)).le
+    have hymono : ∀ s t, S ≤ s → s ≤ t → F (k s) - k s * φ (k s) - z s ≤
+        F (k t) - k t * φ (k t) - z t := fun s t hs hst => by
+      have h1 := h.wage_mono.monotoneOn (h.k_pos s (hS0.le.trans hs))
+        (h.k_pos t (hS0.le.trans (hs.trans hst))) (hkmono hs (hs.trans hst) hst)
+      have h2 := hzanti hs (hs.trans hst : S ≤ t) hst
+      linarith
+    by_cases hy : ∃ s, S ≤ s ∧ 0 ≤ F (k s) - k s * φ (k s) - z s - a
+    · obtain ⟨s, hs, hys⟩ := hy
+      obtain ⟨η, hη, h3⟩ := krx_traj_liminf_of_mono h he hed (hS0.trans_le hs) fun t ht => by
+        rw [hexp]; linarith [hymono s t hs ht]
+      obtain ⟨t, h4, h5⟩ := ((hlim η hη).and_eventually h3).exists
+      linarith
+    · push Not at hy
+      refine krx_traj_antitone_tendsto (T := S)
+        (fun t ht => (mul_pos (he t (hS0.le.trans ht)) (h.k_pos t (hS0.le.trans ht))).le) ?_ hlim
+      refine antitoneOn_of_deriv_nonpos (convex_Ici S) (fun t ht =>
+        (krx_traj_stock_hasDerivAt h hed (hS0.trans_le ht)).continuousAt.continuousWithinAt)
+        (fun t ht => ?_) fun t ht => ?_
+      · rw [interior_Ici] at ht
+        exact (krx_traj_stock_hasDerivAt h hed
+          (hS0.trans ht)).differentiableAt.differentiableWithinAt
+      · rw [interior_Ici] at ht
+        have ht' : S < t := ht
+        rw [(krx_traj_stock_hasDerivAt h hed (hS0.trans ht')).deriv, hexp]
+        exact mul_nonpos_of_nonneg_of_nonpos (he t (hS0.trans ht').le).le (hy t ht'.le).le
+  · -- `k` is decreasing from `T`
+    push Not at hsign
+    have hkanti : AntitoneOn k (Ici T) := by
+      refine antitoneOn_of_deriv_nonpos (convex_Ici T) (hkc T le_rfl) (fun t ht => ?_)
+        fun t ht => ?_
+      · rw [interior_Ici] at ht
+        exact (hkd t (hT.trans ht).le).differentiableAt.differentiableWithinAt
+      · rw [interior_Ici] at ht
+        have ht' : T < t := ht
+        rw [(hkd t (hT.trans ht').le).deriv]
+        exact (neg_of_mul_neg_right (hsign t ht'.le) (he t (hT.trans ht').le).le).le
+    by_cases hφ : ∃ s, T ≤ s ∧ m < φ (k s)
+    · obtain ⟨s, hs, hms⟩ := hφ
+      refine krx_traj_tvc_of_below h he hed (h.k_pos s (hT.le.trans hs)) hms ?_
+      filter_upwards [eventually_ge_atTop s] with t ht using hkanti hs (hs.trans ht : T ≤ t) ht
+    · push Not at hφ
+      exfalso
+      have hkT := h.k_pos T hT.le
+      obtain ⟨t, h4, h5⟩ := ((hlim (e T * k2) (mul_pos (he T hT.le) hk2)).and_eventually
+        (eventually_ge_atTop T)).exists
+      have h6 := krx_traj_growth_ge (z := e) (w := fun t => m - φ (k t)) (c := 0) h5
+        (fun u h1 _ => he u (hT.le.trans h1)) (fun u h1 _ => hed u (hT.trans_le h1))
+        fun u h1 _ => by linarith [hφ u h1]
+      rw [zero_mul, Real.exp_zero, mul_one] at h6
+      have h7 := mul_le_mul h6 (hT0 t h5) hk2.le (he t (hT.le.trans h5)).le
+      linarith
+
+/-- **Transversality.** Let `φ(k*) = r > m` and `g ≥ 0`. If the discounted stock of a trajectory
+has lim inf `0`, it tends to `0`. -/
+theorem krx_traj_tvc {F φ k z e : ℝ → ℝ} {m r ε a g ks : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z) (he : ∀ t, 0 ≤ t → 0 < e t)
+    (hed : ∀ t, 0 < t → HasDerivAt e (e t * (m - φ (k t))) t) (hks : 0 < ks) (hr : φ ks = r)
+    (hmr : m < r) (hlim : ∀ η > 0, ∃ᶠ t in atTop, e t * k t < η) :
+    Tendsto (fun t => e t * k t) atTop (𝓝 0) := by
+  have hcts : ContinuousAt φ ks := h.φ_cont.continuousAt (Ioi_mem_nhds hks)
+  have h1 : ∀ᶠ x in 𝓝[>] ks, m < φ x :=
+    (hcts.tendsto.mono_left nhdsWithin_le_nhds).eventually_const_lt (by rw [hr]; exact hmr)
+  obtain ⟨k2, hk2m, hk2⟩ := (h1.and (self_mem_nhdsWithin (s := Ioi ks))).exists
+  have hk2' : ks < k2 := hk2
+  have hk20 : 0 < k2 := hks.trans hk2'
+  have hk2r : φ k2 < r := by rw [← hr]; exact h.φ_anti hks hk20 hk2'
+  have hζ : 0 < F k2 - m * k2 := by
+    have := h.wage_pos k2 hk20
+    nlinarith
+  rcases krx_traj_high h hk20 hk2r hζ with h2 | h2
+  · exact krx_traj_tvc_of_below h he hed hk20 hk2m h2
+  rcases h.g_nonneg.eq_or_lt with hg | hg
+  · subst hg
+    exact krx_traj_tvc_const h he hed hk20 hk2r h2 hlim
+  · obtain ⟨η, hη, h3⟩ := krx_traj_not_above h (Or.inr hg) he hed hk20 hk2r h2
+    obtain ⟨t, h4, h5⟩ := ((hlim η hη).and_eventually h3).exists
+    linarith
+
+/-- **No discounting.** Let `φ(k*) = r ≤ m` and `g ≥ 0`, and `e = A e^{−(r−m)t} z^{−ε}`, `A > 0`.
+Then the discounted stock is eventually bounded away from `0`. -/
+theorem krx_traj_golden_false {F φ k z e : ℝ → ℝ} {m r ε a g ks A : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z) (hA : 0 < A)
+    (hee : ∀ t, 0 ≤ t → e t = A * Real.exp (-(r - m) * t) * z t ^ (-ε)) (hks : 0 < ks)
+    (hr : φ ks = r) (hmr : r ≤ m) : ∃ η > 0, ∀ᶠ t in atTop, η ≤ e t * k t := by
+  obtain ⟨B, hB, hzB⟩ := krx_traj_z_bounded h hks hr
+  have hk1 : 0 < ks / 2 := half_pos hks
+  have hlow := krx_traj_low h hk1 (by rw [← hr]; exact h.φ_anti hk1 hks (half_lt_self hks))
+  have hBp : 0 < B ^ (-ε) := Real.rpow_pos_of_pos hB _
+  refine ⟨A * B ^ (-ε) * (ks / 2), by positivity, ?_⟩
+  filter_upwards [hlow, eventually_ge_atTop 1] with t h1 h2
+  have ht : 0 ≤ t := zero_le_one.trans h2
+  have hzt := h.z_pos t ht
+  have h3 : B ^ (-ε) ≤ z t ^ (-ε) :=
+    Real.rpow_le_rpow_of_nonpos hzt (hzB t h2) (neg_nonpos.mpr h.ε_pos.le)
+  have h4 : 1 ≤ Real.exp (-(r - m) * t) := Real.one_le_exp (mul_nonneg (by linarith) ht)
+  have h5 : A * B ^ (-ε) ≤ e t := by
+    rw [hee t ht]
+    have : A ≤ A * Real.exp (-(r - m) * t) := le_mul_of_one_le_right hA.le h4
+    exact mul_le_mul this h3 hBp.le (by positivity)
+  exact mul_le_mul h5 h1 hk1.le ((by positivity : (0 : ℝ) ≤ A * B ^ (-ε)).trans h5)
+
+/-- If `k → k*` (`φ(k*) = r`) and the forcing term tends to `a∞`, then
+`z → F(k*) − mk* − a∞`. -/
+theorem krx_traj_z_tendsto {F φ k z : ℝ → ℝ} {m r ε a g ks ainf : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z) (hks : 0 < ks) (hr : φ ks = r)
+    (hainf : Tendsto (fun t => a * Real.exp (-g * t)) atTop (𝓝 ainf))
+    (hk : Tendsto k atTop (𝓝 ks)) : Tendsto z atTop (𝓝 (F ks - m * ks - ainf)) := by
+  obtain ⟨B, hB, hzB⟩ := krx_traj_z_bounded h hks hr
+  set G : ℝ → ℝ := fun t => F (k t) - m * k t - a * Real.exp (-g * t) with hG
+  have hGlim : Tendsto G atTop (𝓝 (F ks - m * ks - ainf)) :=
+    ((((h.Fd ks hks).continuousAt.tendsto.comp hk)).sub (hk.const_mul m)).sub hainf
+  have hmvt : ∀ t, ∃ s, 0 ≤ t → t < s ∧ s < t + 1 ∧ G s - z s = k (t + 1) - k t := fun t => by
+    by_cases ht : 0 ≤ t
+    · obtain ⟨s, hs, he⟩ := exists_hasDerivAt_eq_slope k
+        (fun s => F (k s) - m * k s - z s - a * Real.exp (-g * s)) (lt_add_one t)
+        (fun s hs => (h.kd s (ht.trans hs.1)).continuousAt.continuousWithinAt)
+        fun s hs => h.kd s (ht.trans hs.1.le)
+      refine ⟨s, fun _ => ⟨hs.1, hs.2, ?_⟩⟩
+      rw [add_sub_cancel_left, div_one] at he
+      simp only [hG]
+      linarith
+    · exact ⟨0, fun h => absurd h ht⟩
+  choose σ hσ using hmvt
+  have hσlim : Tendsto σ atTop atTop := by
+    refine tendsto_atTop_mono' _ ?_ tendsto_id
+    filter_upwards [eventually_ge_atTop 0] with t ht using (hσ t ht).1.le
+  have hk1 : Tendsto (fun t => k (t + 1) - k t) atTop (𝓝 0) := by
+    simpa using (hk.comp (tendsto_atTop_add_const_right _ (1 : ℝ) tendsto_id)).sub hk
+  have hzσ : Tendsto (fun t => z (σ t)) atTop (𝓝 (F ks - m * ks - ainf)) := by
+    have h1 := (hGlim.comp hσlim).sub hk1
+    rw [sub_zero] at h1
+    refine h1.congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    have := (hσ t ht).2.2
+    simp only [Function.comp]
+    linarith
+  have hrate : Tendsto (fun t => (φ (k t) - r) / ε) atTop (𝓝 0) := by
+    have hcts : ContinuousAt φ ks := h.φ_cont.continuousAt (Ioi_mem_nhds hks)
+    have h1 := ((hcts.tendsto.comp hk).sub_const r).div_const ε
+    rwa [hr, sub_self, zero_div] at h1
+  have hdiff : Tendsto (fun t => z (σ t) - z t) atTop (𝓝 0) := by
+    rw [Metric.tendsto_atTop]
+    intro η hη
+    have hηB : 0 < η / (2 * B) := by positivity
+    obtain ⟨T, hT⟩ := (Metric.tendsto_atTop.mp hrate) (η / (2 * B)) hηB
+    refine ⟨max T 1, fun t ht => ?_⟩
+    have ht1 : 1 ≤ t := (le_max_right _ _).trans ht
+    have ht0 : 0 ≤ t := zero_le_one.trans ht1
+    obtain ⟨h1, h2, -⟩ := hσ t ht0
+    have h3 := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le (f := z)
+      (f' := fun u => z u * ((φ (k u) - r) / ε)) (C := η / 2) (s := Icc t (σ t))
+      (fun u hu => (h.zd u (by linarith [hu.1])).hasDerivWithinAt) (fun u hu => by
+        have h4 := hT u (((le_max_left _ _).trans ht).trans hu.1)
+        rw [Real.dist_eq, sub_zero] at h4
+        have hzu := h.z_pos u (ht0.trans hu.1)
+        rw [Real.norm_eq_abs, abs_mul, abs_of_pos hzu]
+        calc z u * |(φ (k u) - r) / ε| ≤ B * (η / (2 * B)) :=
+              mul_le_mul (hzB u (ht1.trans hu.1)) h4.le (abs_nonneg _) hB.le
+          _ = η / 2 := by field_simp)
+      (convex_Icc t (σ t)) (left_mem_Icc.mpr h1.le) (right_mem_Icc.mpr h1.le)
+    rw [Real.dist_eq, sub_zero, ← Real.norm_eq_abs]
+    refine h3.trans_lt ?_
+    rw [Real.norm_eq_abs, abs_of_pos (sub_pos.mpr h1)]
+    nlinarith
+  have := hzσ.sub hdiff
+  rw [sub_zero] at this
+  exact this.congr fun t => by ring
+
+/-- Tangent inequality `F(y) ≤ F(x) + φ(x)(y − x)`. -/
+theorem krx_traj_tangent {F φ k z : ℝ → ℝ} {m r ε a g x y : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z) (hx : 0 < x) (hy : 0 < y) :
+    F y ≤ F x + φ x * (y - x) := by
+  rcases lt_trichotomy x y with hxy | hxy | hxy
+  · obtain ⟨c, hc, he⟩ := exists_hasDerivAt_eq_slope F φ hxy
+      (fun s hs => (h.Fd s (hx.trans_le hs.1)).continuousAt.continuousWithinAt)
+      fun s hs => h.Fd s (hx.trans hs.1)
+    rw [eq_div_iff (sub_pos.mpr hxy).ne'] at he
+    have := h.φ_anti hx (hx.trans hc.1) hc.1
+    nlinarith
+  · rw [hxy]; linarith
+  · obtain ⟨c, hc, he⟩ := exists_hasDerivAt_eq_slope F φ hxy
+      (fun s hs => (h.Fd s (hy.trans_le hs.1)).continuousAt.continuousWithinAt)
+      fun s hs => h.Fd s (hy.trans hs.1)
+    rw [eq_div_iff (sub_pos.mpr hxy).ne'] at he
+    have := h.φ_anti (hy.trans hc.1) hx hc.2
+    nlinarith
+
+/-- The marginal value `p = e^{−(r−m)t}z^{−ε}` obeys `ṗ = p(m − φ(k))`. -/
+theorem krx_traj_price_hasDerivAt {F φ k z : ℝ → ℝ} {m r ε a g : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z) {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fun t => Real.exp (-(r - m) * t) * z t ^ (-ε))
+      (Real.exp (-(r - m) * t) * z t ^ (-ε) * (m - φ (k t))) t := by
+  have hz := h.z_pos t ht.le
+  have he : HasDerivAt (fun t => Real.exp (-(r - m) * t))
+      (Real.exp (-(r - m) * t) * (-(r - m))) t := by
+    simpa using ((hasDerivAt_id t).const_mul (-(r - m))).exp
+  refine (he.mul ((h.zd t ht).rpow_const (p := -ε) (Or.inl hz.ne'))).congr_deriv ?_
+  rw [Real.rpow_sub_one hz.ne']
+  have := h.ε_pos
+  field_simp
+  ring
+
+/-- **Uniqueness.** Two trajectories (same data) from the same `k(0)`, with `z` continuous on
+`[0, ∞)`, that both satisfy the transversality condition `e^{−(r−m)t}z^{−ε}k → 0`, coincide. No
+restriction on `r − m`, on `k*` or on the forcing term. -/
+theorem krx_traj_unique {F φ k z k' z' : ℝ → ℝ} {m r ε a g : ℝ}
+    (h : krx_Trajectory F φ m r ε a g k z) (h' : krx_Trajectory F φ m r ε a g k' z')
+    (hzc : ContinuousOn z (Ici 0)) (hzc' : ContinuousOn z' (Ici 0)) (h0 : k 0 = k' 0)
+    (htvc : Tendsto (fun t => Real.exp (-(r - m) * t) * z t ^ (-ε) * k t) atTop (𝓝 0))
+    (htvc' : Tendsto (fun t => Real.exp (-(r - m) * t) * z' t ^ (-ε) * k' t) atTop (𝓝 0)) :
+    ∀ t, 0 ≤ t → k t = k' t ∧ z t = z' t := by
+  set p : ℝ → ℝ := fun t => Real.exp (-(r - m) * t) * z t ^ (-ε) with hp
+  set p' : ℝ → ℝ := fun t => Real.exp (-(r - m) * t) * z' t ^ (-ε) with hp'
+  have hppos : ∀ t, 0 ≤ t → 0 < p t := fun t ht =>
+    mul_pos (Real.exp_pos _) (Real.rpow_pos_of_pos (h.z_pos t ht) _)
+  have hppos' : ∀ t, 0 ≤ t → 0 < p' t := fun t ht =>
+    mul_pos (Real.exp_pos _) (Real.rpow_pos_of_pos (h'.z_pos t ht) _)
+  have hpc : ContinuousOn p (Ici 0) := (Continuous.continuousOn (by fun_prop)).mul
+    (hzc.rpow_const fun t ht => Or.inl (h.z_pos t ht).ne')
+  have hpc' : ContinuousOn p' (Ici 0) := (Continuous.continuousOn (by fun_prop)).mul
+    (hzc'.rpow_const fun t ht => Or.inl (h'.z_pos t ht).ne')
+  have hkc : ContinuousOn k (Ici 0) := fun t ht => (h.kd t ht).continuousAt.continuousWithinAt
+  have hkc' : ContinuousOn k' (Ici 0) := fun t ht =>
+    (h'.kd t ht).continuousAt.continuousWithinAt
+  set S : ℝ → ℝ := fun t => (p t - p' t) * (k' t - k t) with hS
+  set v : ℝ → ℝ := fun t => p t * (F (k' t) - F (k t) - φ (k t) * (k' t - k t)) +
+    p' t * (F (k t) - F (k' t) - φ (k' t) * (k t - k' t)) + (p t - p' t) * (z t - z' t) with hv
+  have hSd : ∀ t, 0 < t → HasDerivAt S (v t) t := fun t ht => by
+    have h1 := ((krx_traj_price_hasDerivAt h ht).sub (krx_traj_price_hasDerivAt h' ht)).mul
+      ((h'.kd t ht.le).sub (h.kd t ht.le))
+    refine h1.congr_deriv ?_
+    simp only [hv, hp, hp', Pi.sub_apply]
+    ring
+  have hthird : ∀ t, 0 ≤ t → (p t - p' t) * (z t - z' t) ≤ 0 ∧
+      ((p t - p' t) * (z t - z' t) = 0 → z t = z' t) := fun t ht => by
+    have hz := h.z_pos t ht
+    have hz' := h'.z_pos t ht
+    have hexp := Real.exp_pos (-(r - m) * t)
+    have e : p t - p' t = Real.exp (-(r - m) * t) * (z t ^ (-ε) - z' t ^ (-ε)) := by
+      simp only [hp, hp']; ring
+    have hneg : -ε < 0 := neg_neg_of_pos h.ε_pos
+    rcases lt_trichotomy (z t) (z' t) with h1 | h1 | h1
+    · have h2 := Real.rpow_lt_rpow_of_neg hz h1 hneg
+      have h3 : 0 < p t - p' t := by rw [e]; exact mul_pos hexp (by linarith)
+      have h4 := mul_neg_of_pos_of_neg h3 (sub_neg.mpr h1)
+      exact ⟨h4.le, fun h5 => absurd h5 h4.ne⟩
+    · exact ⟨by rw [h1, sub_self, mul_zero], fun _ => h1⟩
+    · have h2 := Real.rpow_lt_rpow_of_neg hz' h1 hneg
+      have h3 : p t - p' t < 0 := by
+        rw [e]; exact mul_neg_of_pos_of_neg hexp (by linarith)
+      have h4 := mul_neg_of_neg_of_pos h3 (sub_pos.mpr h1)
+      exact ⟨h4.le, fun h5 => absurd h5 h4.ne⟩
+  have hfirst : ∀ t, 0 ≤ t → p t * (F (k' t) - F (k t) - φ (k t) * (k' t - k t)) +
+      p' t * (F (k t) - F (k' t) - φ (k' t) * (k t - k' t)) ≤ 0 := fun t ht => by
+    have h1 := krx_traj_tangent h (h.k_pos t ht) (h'.k_pos t ht)
+    have h2 := krx_traj_tangent h (h'.k_pos t ht) (h.k_pos t ht)
+    have h3 := mul_nonpos_of_nonneg_of_nonpos (hppos t ht).le
+      (by linarith : F (k' t) - F (k t) - φ (k t) * (k' t - k t) ≤ 0)
+    have h4 := mul_nonpos_of_nonneg_of_nonpos (hppos' t ht).le
+      (by linarith : F (k t) - F (k' t) - φ (k' t) * (k t - k' t) ≤ 0)
+    linarith
+  have hanti : AntitoneOn S (Ici 0) := by
+    refine antitoneOn_of_deriv_nonpos (convex_Ici 0) ((hpc.sub hpc').mul (hkc'.sub hkc))
+      (fun t ht => ?_) fun t ht => ?_
+    · rw [interior_Ici] at ht
+      exact (hSd t ht).differentiableAt.differentiableWithinAt
+    · rw [interior_Ici] at ht
+      have ht' : 0 < t := ht
+      rw [(hSd t ht').deriv]
+      have := (hthird t ht'.le).1
+      have := hfirst t ht'.le
+      simp only [hv]
+      linarith
+  have hS0 : S 0 = 0 := by simp only [hS, h0, sub_self, mul_zero]
+  have hSnonneg : ∀ t, 0 ≤ t → 0 ≤ S t := fun t ht => by
+    have hlim : Tendsto (fun T => -(p T * k T) - p' T * k' T) atTop (𝓝 0) := by
+      have h1 := htvc.neg.sub htvc'
+      rwa [neg_zero, sub_zero] at h1
+    refine le_of_tendsto hlim ?_
+    filter_upwards [eventually_ge_atTop t] with T hT
+    have hT0 := ht.trans hT
+    refine le_trans ?_ (hanti ht hT0 hT)
+    have h1 := mul_pos (hppos T hT0) (h'.k_pos T hT0)
+    have h2 := mul_pos (hppos' T hT0) (h.k_pos T hT0)
+    simp only [hS]
+    nlinarith
+  have hSzero : ∀ t, 0 ≤ t → S t = 0 := fun t ht =>
+    le_antisymm (hS0 ▸ hanti (mem_Ici.mpr le_rfl) ht ht) (hSnonneg t ht)
+  have hzeq : ∀ t, 0 < t → z t = z' t := fun t ht => by
+    have h1 : HasDerivAt S 0 t := by
+      refine (hasDerivAt_const t (0 : ℝ)).congr_of_eventuallyEq ?_
+      filter_upwards [Ioi_mem_nhds ht] with s hs using hSzero s (le_of_lt hs)
+    have h2 := (hSd t ht).unique h1
+    refine (hthird t ht.le).2 (le_antisymm (hthird t ht.le).1 ?_)
+    have := hfirst t ht.le
+    simp only [hv] at h2
+    linarith
+  have hkeq : ∀ t, 0 < t → k t = k' t := fun t ht => by
+    have h1 := h.zd t ht
+    have h2 : HasDerivAt z (z' t * ((φ (k' t) - r) / ε)) t :=
+      (h'.zd t ht).congr_of_eventuallyEq (by
+        filter_upwards [Ioi_mem_nhds ht] with s hs using hzeq s hs)
+    have h3 := h1.unique h2
+    rw [hzeq t ht] at h3
+    have h4 := mul_left_cancel₀ (h'.z_pos t ht.le).ne' h3
+    have h5 : φ (k t) = φ (k' t) := by
+      have := h.ε_pos
+      field_simp at h4
+      linarith
+    exact h.φ_anti.injOn (h.k_pos t ht.le) (h'.k_pos t ht.le) h5
+  have hz0 : z 0 = z' 0 := by
+    have t1 : Tendsto z (𝓝[>] 0) (𝓝 (z 0)) :=
+      (hzc 0 (mem_Ici.mpr le_rfl)).mono_left (nhdsWithin_mono 0 Ioi_subset_Ici_self)
+    have t2 : Tendsto z' (𝓝[>] 0) (𝓝 (z' 0)) :=
+      (hzc' 0 (mem_Ici.mpr le_rfl)).mono_left (nhdsWithin_mono 0 Ioi_subset_Ici_self)
+    refine tendsto_nhds_unique t1 (t2.congr' ?_)
+    filter_upwards [self_mem_nhdsWithin] with s hs using (hzeq s hs).symm
+  intro t ht
+  rcases ht.eq_or_lt with h1 | h1
+  · rw [← h1]; exact ⟨h0, hz0⟩
+  · exact ⟨hkeq t h1, hzeq t h1⟩
+
+end DetrendedTrajectory
+
+end Acemoglu.StructuralChange
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Kongsamut–Rebelo–Xie: transversality, convergence and uniqueness for every equilibrium
+
+Acemoglu, *Introduction to Modern Economic Growth*, §20.1, MS pp. 816–820, Exercise 20.6
+(MS p. 845). `KRXNecessity` derived the Euler equation and a lim-inf transversality condition from
+household optimality. Here general equilibrium closes the gap: `(K/(XL), Z/X)` solves the
+detrended Ramsey system of `DetrendedTrajectory`, with the decaying forcing term `Δ/X(t)` when
+(20.21) fails.
+
+Hypotheses throughout: the standing assumptions on `f`; `g ≥ 0` or (20.21); and a steady state
+`k* > 0`, `B^M f'(k*) = ρ + εg` (`krx_steady_exists`: automatic under Inada conditions when
+`ρ + εg > 0`).
+
+* `krx_detrended_resource`, `krx_trajectory_of_equilibrium`, `krx_discounted_stock`: the reduction.
+* `krx_maxPrinciple_holds`: **every equilibrium satisfies `krx_MaxPrinciple`**.
+* `krx_discounted_capital_tendsto`: discounted per-capita capital tends to `0`.
+* `krx_no_equilibrium`: no equilibrium exists when `ρ + εg ≤ n + g`.
+* `krx_equilibrium_tendsto`: every equilibrium converges to the constant-growth ratios
+  (`g > 0` or (20.21)), also when (20.21) fails and no constant growth path exists.
+* `krx_equilibrium_unique`: any two equilibria coincide (`krx_SamePath`).
+* `exercise_20_6_unconditional`: the saddle path is the detrended path of every equilibrium.
+* `krx_example3_unique`, `krx_example4_unique`: instances.
+
+`KRXNoSteadyState` treats the case without a steady state; `KRXBorderline` shows by example that
+some such hypothesis is needed.
+-/
+
+namespace Acemoglu.StructuralChange
+
+open Set Filter Topology MeasureTheory AKMM.ContinuousTime Acemoglu.NeoclassicalGrowth
+  RamseyCassKoopmans
+
+section KRXTransversality
+
+/-- The detrended resource constraint: in every equilibrium `k = K/(XL)` obeys
+`k̇ = B^M f(k) − (n + g)k − Z/X − Δ/X` at every `t ≥ 0`. -/
+theorem krx_detrended_resource {E : krx_Economy} {P : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (h : krx_Equilibrium E P)
+    {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivAt (fun t => P.K t / (krx_X E t * krx_L E t))
+      (E.BM * E.f (P.K t / (krx_X E t * krx_L E t)) -
+        (E.n + E.g) * (P.K t / (krx_X E t * krx_L E t)) - krx_Z E P t / krx_X E t -
+        krx_Δ E / krx_X E t) t := by
+  obtain ⟨e1, e2, e3, -, -, -, -, -, -, -⟩ := krx_equilibrium_facts hE hconc hdiff hfpos hf0 h t ht
+  have hX := krx_X_pos hE t
+  have hL := krx_L_pos hE t
+  have hm := h.manufacturing t ht
+  rw [e2] at hm
+  have ha := h.agriculture t ht
+  rw [e1] at ha
+  have hs := h.services t ht
+  rw [e3] at hs
+  have hlab := h.labour t ht
+  have hd := hm.div ((krx_X_hasDerivAt E t).mul (krx_L_hasDerivAt E t)) (mul_pos hX hL).ne'
+  refine hd.congr_deriv ?_
+  simp only [Pi.mul_apply]
+  set κ := P.K t / (krx_X E t * krx_L E t) with hκ
+  have hK : P.K t = κ * (krx_X E t * krx_L E t) := by rw [hκ]; field_simp
+  rw [hK]
+  have hBA := hE.BA_pos
+  have hBS := hE.BS_pos
+  have hcA : P.cA t = E.BA * (krx_X E t * P.LA t) * E.f κ / krx_L E t := by
+    rw [← ha]; field_simp
+  have hcS : P.cS t = E.BS * (krx_X E t * P.LS t) * E.f κ / krx_L E t := by
+    rw [← hs]; field_simp
+  have hLM : P.LM t = krx_L E t - P.LA t - P.LS t := by linarith
+  simp only [krx_Z, stoneGeary_supernumerary, krx_Δ, krx_pA, krx_pS]
+  rw [hcA, hcS, hLM]
+  field_simp
+  ring
+
+/-- Every equilibrium is a trajectory of the detrended system, with `F = B^M f`, `m = n + g`,
+`r = ρ + εg`, whenever its forcing term `Δ/X(t)` is written `a e^{−g't}` with `g' ≥ 0`
+(`a = Δ/X(0)`, `g' = g` if `g ≥ 0`; `a = 0` under (20.21)). -/
+theorem krx_trajectory_of_equilibrium {E : krx_Economy} {P : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (h : krx_Equilibrium E P)
+    {a g' : ℝ} (hg' : 0 ≤ g') (hδ : ∀ t, krx_Δ E / krx_X E t = a * Real.exp (-g' * t)) :
+    krx_Trajectory (fun x => E.BM * E.f x) (fun x => E.BM * deriv E.f x) (E.n + E.g)
+      (E.ρ + krx_ε E * E.g) (krx_ε E) a g' (fun t => P.K t / (krx_X E t * krx_L E t))
+      (fun t => krx_Z E P t / krx_X E t) := by
+  have hF := krx_equilibrium_facts hE hconc hdiff hfpos hf0 h
+  have hBM := hE.BM_pos
+  have hX := krx_X_pos hE
+  have hanti : StrictAntiOn (deriv E.f) (Ioi 0) :=
+    (hconc.subset Ioi_subset_Ici_self (convex_Ioi 0)).strictAntiOn_deriv fun k hk => hdiff k hk
+  obtain ⟨hw1, hw2⟩ := krx_wage_strictMono hconc hdiff
+  obtain ⟨μ, hμ, hμd, -, -⟩ := krx_equilibrium_necessity hE hconc hdiff hfpos hf0 h
+  refine ⟨hE.ε_pos, hg', fun x hx => (hdiff x hx).hasDerivAt.const_mul _,
+    fun x hx => mul_pos hBM (hfpos x hx),
+    fun x hx y hy hxy => mul_lt_mul_of_pos_left (hanti hx hy hxy) hBM,
+    continuousOn_const.mul (krx_deriv_continuousOn hconc hdiff), fun x hx => ?_,
+    fun x hx y hy hxy => ?_, fun t ht => (hF t ht).2.2.2.2.2.1,
+    fun t ht => div_pos (hF t ht).2.2.2.2.2.2.1 (hX t), fun t ht => ?_, fun t ht => ?_⟩
+  · have := mul_pos hBM (hf0.trans_lt (hw2 x hx))
+    linarith
+  · have := mul_lt_mul_of_pos_left (hw1 hx hy hxy) hBM
+    simp only at this ⊢
+    linarith
+  · refine (krx_detrended_resource hE hconc hdiff hfpos hf0 h ht).congr_deriv ?_
+    rw [hδ t]
+  · have h1 := (equation_20_18 (ηA := E.ηA) (ηM := E.ηM) (ηS := E.ηS)
+      (stoneGeary_scale_pos (θ := E.θ) hE.ηA_pos hE.ηM_pos hE.ηS_pos (krx_pA_pos hE)
+        (krx_pS_pos hE)) hE.ε_pos.ne' (fun s hs => (hF s hs).2.2.2.2.2.2.1) hμ hμd ht).1
+    have hrk : P.r t = E.BM * deriv E.f (P.K t / (krx_X E t * krx_L E t)) := by
+      rw [h.rM t ht.le, (hF t ht.le).2.1]
+    refine (h1.div (krx_X_hasDerivAt E t) (hX t).ne').congr_deriv ?_
+    rw [hrk]
+    have := hX t
+    have : 0 < stoneGeary_elasticity E.θ E.ηA E.ηM E.ηS := hE.ε_pos
+    simp only [krx_ε]
+    field_simp
+    ring
+
+/-- The discounted stock of an equilibrium: there is `e > 0` with `ė = e(n + g − B^M f'(k))`,
+`e = A e^{−(ρ + εg − n − g)t}(Z/X)^{−ε}` with `A > 0`, and `e·k` is the household's
+transversality expression; its lim inf is `0`. -/
+theorem krx_discounted_stock {E : krx_Economy} {P : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (h : krx_Equilibrium E P) :
+    ∃ A > 0, ∃ e μ : ℝ → ℝ, (∀ t, 0 ≤ t → 0 < e t) ∧
+      (∀ t, 0 < t → HasDerivAt e (e t * (E.n + E.g -
+        E.BM * deriv E.f (P.K t / (krx_X E t * krx_L E t)))) t) ∧
+      (∀ t, 0 ≤ t → e t = A * Real.exp (-(E.ρ + krx_ε E * E.g - (E.n + E.g)) * t) *
+        (krx_Z E P t / krx_X E t) ^ (-krx_ε E)) ∧
+      (∀ t, 0 ≤ t → μ t = krx_scale E * krx_Z E P t ^ (-krx_ε E)) ∧
+      (∀ t, 0 ≤ t → HasDerivAt μ (-(P.r t - E.ρ) * μ t) t) ∧
+      (∀ t, e t * (P.K t / (krx_X E t * krx_L E t)) =
+        Real.exp (-(E.ρ - E.n) * t) * μ t * (P.K t / krx_L E t)) ∧
+      ∀ η > 0, ∃ᶠ t in atTop, e t * (P.K t / (krx_X E t * krx_L E t)) < η := by
+  have hF := krx_equilibrium_facts hE hconc hdiff hfpos hf0 h
+  have hX := krx_X_pos hE
+  have hL := krx_L_pos hE
+  obtain ⟨μ, hμ, hμd, hlim, -⟩ := krx_equilibrium_necessity hE hconc hdiff hfpos hf0 h
+  have hscale : 0 < krx_scale E := stoneGeary_scale_pos hE.ηA_pos hE.ηM_pos hE.ηS_pos
+    (krx_pA_pos hE) (krx_pS_pos hE)
+  have hZ : ∀ t, 0 ≤ t → 0 < krx_Z E P t := fun t ht => (hF t ht).2.2.2.2.2.2.1
+  have hek : ∀ t, Real.exp (-(E.ρ - E.n) * t) * μ t * krx_X E t *
+      (P.K t / (krx_X E t * krx_L E t)) =
+      Real.exp (-(E.ρ - E.n) * t) * μ t * (P.K t / krx_L E t) := fun t => by
+    have := hX t
+    have := hL t
+    field_simp
+  refine ⟨krx_scale E * E.X0 ^ (1 - krx_ε E),
+    mul_pos hscale (Real.rpow_pos_of_pos hE.X0_pos _),
+    fun t => Real.exp (-(E.ρ - E.n) * t) * μ t * krx_X E t, μ, fun t ht => ?_, fun t ht => ?_,
+    fun t ht => ?_, hμ, hμd, hek, fun η hη => ?_⟩
+  · have : 0 < μ t := by
+      rw [hμ t ht]; exact mul_pos hscale (Real.rpow_pos_of_pos (hZ t ht) _)
+    exact mul_pos (mul_pos (Real.exp_pos _) this) (hX t)
+  · have he : HasDerivAt (fun t => Real.exp (-(E.ρ - E.n) * t))
+        (Real.exp (-(E.ρ - E.n) * t) * (-(E.ρ - E.n))) t := by
+      simpa using ((hasDerivAt_id t).const_mul (-(E.ρ - E.n))).exp
+    refine ((he.mul (hμd t ht.le)).mul (krx_X_hasDerivAt E t)).congr_deriv ?_
+    rw [h.rM t ht.le, (hF t ht.le).2.1]
+    simp only [Pi.mul_apply]
+    ring
+  · have hXr : krx_X E t ^ (1 - krx_ε E) =
+        E.X0 ^ (1 - krx_ε E) * Real.exp ((1 - krx_ε E) * E.g * t) := by
+      rw [krx_X, Real.mul_rpow hE.X0_pos.le (Real.exp_pos _).le, ← Real.exp_mul]
+      congr 2; ring
+    have hXs : krx_X E t ^ (1 - krx_ε E) = krx_X E t * krx_X E t ^ (-krx_ε E) := by
+      rw [sub_eq_add_neg, Real.rpow_add (hX t), Real.rpow_one]
+    have hZz : krx_Z E P t ^ (-krx_ε E) =
+        (krx_Z E P t / krx_X E t) ^ (-krx_ε E) * krx_X E t ^ (-krx_ε E) := by
+      rw [← Real.mul_rpow (div_pos (hZ t ht) (hX t)).le (hX t).le,
+        div_mul_cancel₀ _ (hX t).ne']
+    have hexp : Real.exp (-(E.ρ + krx_ε E * E.g - (E.n + E.g)) * t) =
+        Real.exp (-(E.ρ - E.n) * t) * Real.exp ((1 - krx_ε E) * E.g * t) := by
+      rw [← Real.exp_add]; congr 1; ring
+    simp only
+    rw [hμ t ht, hZz, hexp]
+    linear_combination (krx_scale E * Real.exp (-(E.ρ - E.n) * t) *
+      (krx_Z E P t / krx_X E t) ^ (-krx_ε E)) * (hXr - hXs)
+  · refine (hlim η hη).mono fun t ht => ?_
+    rw [hek t]
+    exact ht
+
+/-- The forcing term `Δ/X(t)` in the form used by `krx_Trajectory`. -/
+theorem krx_forcing_form {E : krx_Economy} (hE : krx_Admissible E)
+    (hg : 0 ≤ E.g ∨ krx_Δ E = 0) : ∃ a g', 0 ≤ g' ∧ (0 < E.g ∨ krx_Δ E = 0 → a = 0 ∨ 0 < g') ∧
+      ∀ t, krx_Δ E / krx_X E t = a * Real.exp (-g' * t) := by
+  by_cases hΔ : krx_Δ E = 0
+  · exact ⟨0, 0, le_rfl, fun _ => Or.inl rfl, fun t => by simp [hΔ]⟩
+  · have hg0 : 0 ≤ E.g := hg.resolve_right hΔ
+    refine ⟨krx_Δ E / E.X0, E.g, hg0, fun h => Or.inr (h.resolve_right hΔ), fun t => ?_⟩
+    have := hE.X0_pos
+    rw [krx_X, neg_mul, Real.exp_neg]
+    field_simp
+
+/-- **No equilibrium without effective discounting.** Standing assumptions on `f`, `g ≥ 0` or
+(20.21), and a steady state `B^M f'(k*) = ρ + εg`. If `ρ + εg ≤ n + g` (that is,
+`ρ − n ≤ (1 − ε)g`), the economy has no equilibrium. -/
+theorem krx_no_equilibrium {E : krx_Economy} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (hg : 0 ≤ E.g ∨ krx_Δ E = 0)
+    {kstar : ℝ} (hk : 0 < kstar) (hks : E.BM * deriv E.f kstar = E.ρ + krx_ε E * E.g)
+    (hd : E.ρ + krx_ε E * E.g ≤ E.n + E.g) : ¬ ∃ P, krx_Equilibrium E P := by
+  rintro ⟨P, h⟩
+  obtain ⟨a, g', hg', -, hδ⟩ := krx_forcing_form hE hg
+  have htr := krx_trajectory_of_equilibrium hE hconc hdiff hfpos hf0 h hg' hδ
+  obtain ⟨A, hA, e, μ, he, hed, hee, -, -, -, hlim⟩ :=
+    krx_discounted_stock hE hconc hdiff hfpos hf0 h
+  obtain ⟨η, hη, h3⟩ := krx_traj_golden_false htr hA hee hk hks hd
+  obtain ⟨t, h4, h5⟩ := ((hlim η hη).and_eventually h3).exists
+  linarith
+
+/-- **Every equilibrium satisfies the household's maximum-principle conditions, transversality
+included** (Acemoglu §20.1, MS pp. 818–819). Standing assumptions on `f` (strictly concave on
+`[0, ∞)`, differentiable with `f' > 0` on `(0, ∞)`, `f(0) ≥ 0`), `g ≥ 0` or (20.21), and a steady
+state `k* > 0` with `B^M f'(k*) = ρ + εg` (automatic under the Inada conditions when
+`ρ + εg > 0`). Condition (20.21) is not needed when `g ≥ 0`. -/
+theorem krx_maxPrinciple_holds {E : krx_Economy} {P : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (hg : 0 ≤ E.g ∨ krx_Δ E = 0)
+    {kstar : ℝ} (hk : 0 < kstar) (hks : E.BM * deriv E.f kstar = E.ρ + krx_ε E * E.g)
+    (h : krx_Equilibrium E P) : krx_MaxPrinciple E P := by
+  have hd : E.n + E.g < E.ρ + krx_ε E * E.g := by
+    by_contra hcon
+    exact krx_no_equilibrium hE hconc hdiff hfpos hf0 hg hk hks (not_lt.mp hcon) ⟨P, h⟩
+  obtain ⟨a, g', hg', -, hδ⟩ := krx_forcing_form hE hg
+  have htr := krx_trajectory_of_equilibrium hE hconc hdiff hfpos hf0 h hg' hδ
+  obtain ⟨A, hA, e, μ, he, hed, hee, hμ, hμd, hek, hlim⟩ :=
+    krx_discounted_stock hE hconc hdiff hfpos hf0 h
+  exact ⟨μ, hμ, hμd, (krx_traj_tvc htr he hed hk hks hd hlim).congr hek⟩
+
+/-- The household's discounted wealth `exp(−∫_0^t (r − n)) K/L` tends to `0` in every equilibrium
+(the strict no-Ponzi condition (8.11)): the convergence hypothesis of
+`krx_maxPrinciple_of_equilibrium` always holds. Hypotheses of `krx_maxPrinciple_holds`. -/
+theorem krx_discounted_capital_tendsto {E : krx_Economy} {P : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (hg : 0 ≤ E.g ∨ krx_Δ E = 0)
+    {kstar : ℝ} (hk : 0 < kstar) (hks : E.BM * deriv E.f kstar = E.ρ + krx_ε E * E.g)
+    (h : krx_Equilibrium E P) :
+    Tendsto (fun t => household_discount E.n P.r t * (P.K t / krx_L E t)) atTop (𝓝 0) := by
+  obtain ⟨μ, hμ, hμd, htvc⟩ := krx_maxPrinciple_holds hE hconc hdiff hfpos hf0 hg hk hks h
+  have hF := krx_equilibrium_facts hE hconc hdiff hfpos hf0 h
+  have hRc := krx_nec_rext_continuous (krx_r_continuousOn hE hconc hdiff hfpos hf0 h)
+  have hR : ∀ t, 0 ≤ t → krx_nec_rext P.r t = P.r t := fun t ht => krx_nec_rext_eq ht
+  have hμ0 : 0 < μ 0 := by
+    rw [hμ 0 le_rfl]
+    exact mul_pos (stoneGeary_scale_pos hE.ηA_pos hE.ηM_pos hE.ηS_pos (krx_pA_pos hE)
+      (krx_pS_pos hE)) (Real.rpow_pos_of_pos (hF 0 le_rfl).2.2.2.2.2.2.1 _)
+  have h1 := htvc.const_mul (μ 0)⁻¹
+  rw [mul_zero] at h1
+  refine h1.congr' ?_
+  filter_upwards [eventually_ge_atTop 0] with t ht
+  rw [(household_costate_formula (n := E.n) hRc (fun s hs => by rw [hR s hs]; exact hμd s hs)
+    ht).2, krx_nec_discount_congr hR ht]
+  field_simp
+
+/-- **Global convergence of every equilibrium** (Acemoglu, Exercise 20.6 and the discussion of
+Proposition 20.4, MS pp. 819–820, 845). With the hypotheses of `krx_maxPrinciple_holds` and
+`g > 0` or (20.21): in every equilibrium `K/(XL) → k*`, `Z/X → z* = B^M f(k*) − (n + g)k*`,
+`r → ρ + εg` and `c^M/X → (η^M/Ση) z*`. So when (20.21) fails and `g > 0` there is no
+constant growth path, but every equilibrium still approaches one asymptotically. -/
+theorem krx_equilibrium_tendsto {E : krx_Economy} {P : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (hg : 0 < E.g ∨ krx_Δ E = 0)
+    {kstar : ℝ} (hk : 0 < kstar) (hks : E.BM * deriv E.f kstar = E.ρ + krx_ε E * E.g)
+    (h : krx_Equilibrium E P) :
+    Tendsto (fun t => P.K t / (krx_X E t * krx_L E t)) atTop (𝓝 kstar) ∧
+      Tendsto (fun t => krx_Z E P t / krx_X E t) atTop (𝓝 (krx_zstar E kstar)) ∧
+      Tendsto P.r atTop (𝓝 (E.ρ + krx_ε E * E.g)) ∧
+      Tendsto (fun t => P.cM t / krx_X E t) atTop
+        (𝓝 (E.ηM / (E.ηA + E.ηM + E.ηS) * krx_zstar E kstar)) := by
+  have hg0 : 0 ≤ E.g ∨ krx_Δ E = 0 := hg.imp_left le_of_lt
+  have hd : E.n + E.g < E.ρ + krx_ε E * E.g := by
+    by_contra hcon
+    exact krx_no_equilibrium hE hconc hdiff hfpos hf0 hg0 hk hks (not_lt.mp hcon) ⟨P, h⟩
+  have hF := krx_equilibrium_facts hE hconc hdiff hfpos hf0 h
+  obtain ⟨a, g', hg', hag, hδ⟩ := krx_forcing_form hE hg0
+  have htr := krx_trajectory_of_equilibrium hE hconc hdiff hfpos hf0 h hg' hδ
+  obtain ⟨A, hA, e, μ, he, hed, hee, hμ, hμd, hek, hlim⟩ :=
+    krx_discounted_stock hE hconc hdiff hfpos hf0 h
+  have h1 := krx_traj_tendsto htr (hag hg) he hed hk hks hd hlim
+  have h2 := krx_traj_z_tendsto htr hk hks (krx_traj_forcing (hag hg)) h1
+  rw [sub_zero] at h2
+  refine ⟨h1, h2, ?_, ?_⟩
+  · have hc : ContinuousAt (deriv E.f) kstar :=
+      (krx_deriv_continuousOn hconc hdiff).continuousAt (Ioi_mem_nhds hk)
+    have h3 := (hc.tendsto.comp h1).const_mul E.BM
+    rw [hks] at h3
+    refine h3.congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    rw [h.rM t ht, (hF t ht).2.1]
+    rfl
+  · refine (h2.const_mul (E.ηM / (E.ηA + E.ηM + E.ηS))).congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    rw [(hF t ht).2.2.2.2.2.2.2.2.1, stoneGeary_demandM]
+    ring
+
+/-- Two paths agree at every date `t ≥ 0` in all fourteen components. -/
+def krx_SamePath (P Q : krx_Path) : Prop :=
+  ∀ t, 0 ≤ t → P.K t = Q.K t ∧ P.KA t = Q.KA t ∧ P.KM t = Q.KM t ∧ P.KS t = Q.KS t ∧
+    P.LA t = Q.LA t ∧ P.LM t = Q.LM t ∧ P.LS t = Q.LS t ∧ P.cA t = Q.cA t ∧
+    P.cM t = Q.cM t ∧ P.cS t = Q.cS t ∧ P.pA t = Q.pA t ∧ P.pS t = Q.pS t ∧
+    P.r t = Q.r t ∧ P.w t = Q.w t
+
+/-- An equilibrium is determined by its `k = K/(XL)` and `z = Z/X`. -/
+theorem krx_samePath_of_detrended {E : krx_Economy} {P Q : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (h : krx_Equilibrium E P)
+    (h' : krx_Equilibrium E Q)
+    (hk : ∀ t, 0 ≤ t → P.K t / (krx_X E t * krx_L E t) = Q.K t / (krx_X E t * krx_L E t))
+    (hz : ∀ t, 0 ≤ t → krx_Z E P t / krx_X E t = krx_Z E Q t / krx_X E t) :
+    krx_SamePath P Q := by
+  intro t ht
+  have hX := krx_X_pos hE t
+  have hL := krx_L_pos hE t
+  have hXL := mul_pos hX hL
+  have hK : P.K t = Q.K t := by
+    have := hk t ht; rwa [div_left_inj' hXL.ne'] at this
+  have hZ : krx_Z E P t = krx_Z E Q t := by
+    have := hz t ht; rwa [div_left_inj' hX.ne'] at this
+  obtain ⟨a1, a2, a3, a4, a5, a6, -, a8, a9, a10⟩ :=
+    krx_equilibrium_facts hE hconc hdiff hfpos hf0 h t ht
+  obtain ⟨b1, b2, b3, b4, b5, -, -, b8, b9, b10⟩ :=
+    krx_equilibrium_facts hE hconc hdiff hfpos hf0 h' t ht
+  rw [← hK] at b1 b2 b3
+  rw [← hZ] at b8 b9 b10
+  set κ := P.K t / (krx_X E t * krx_L E t) with hκ
+  have hfκ : 0 < E.f κ := by
+    have h1 := (krx_wage_strictMono hconc hdiff).2 κ a6
+    have h2 := mul_pos a6 (hfpos κ a6)
+    linarith
+  have hcA : P.cA t = Q.cA t := by rw [a8, b8]
+  have hcM : P.cM t = Q.cM t := by rw [a9, b9]
+  have hcS : P.cS t = Q.cS t := by rw [a10, b10]
+  have hBA := hE.BA_pos
+  have hBS := hE.BS_pos
+  have hLA : P.LA t = Q.LA t := by
+    have e1 := h.agriculture t ht
+    have e2 := h'.agriculture t ht
+    rw [a1] at e1
+    rw [b1, ← hcA, e1] at e2
+    have h1 := mul_right_cancel₀ hfκ.ne' e2
+    exact mul_left_cancel₀ hX.ne' (mul_left_cancel₀ hBA.ne' h1)
+  have hLS : P.LS t = Q.LS t := by
+    have e1 := h.services t ht
+    have e2 := h'.services t ht
+    rw [a3] at e1
+    rw [b3, ← hcS, e1] at e2
+    have h1 := mul_right_cancel₀ hfκ.ne' e2
+    exact mul_left_cancel₀ hX.ne' (mul_left_cancel₀ hBS.ne' h1)
+  have hLM : P.LM t = Q.LM t := by
+    have e1 := h.labour t ht
+    have e2 := h'.labour t ht
+    linarith
+  have hKj : ∀ {x y l : ℝ}, 0 < l → x / (krx_X E t * l) = κ → y / (krx_X E t * l) = κ →
+      x = y := fun {x y l} hl hx hy => by
+    have := hx.trans hy.symm
+    rwa [div_left_inj' (mul_pos hX hl).ne'] at this
+  refine ⟨hK, hKj (h.LA_pos t ht) a1 (by rw [hLA]; exact b1),
+    hKj (h.LM_pos t ht) a2 (by rw [hLM]; exact b2),
+    hKj (h.LS_pos t ht) a3 (by rw [hLS]; exact b3), hLA, hLM, hLS, hcA, hcM, hcS,
+    by rw [a4, b4], by rw [a5, b5], ?_, ?_⟩
+  · rw [h.rM t ht, h'.rM t ht, a2, b2]
+  · rw [h.wM t ht, h'.wM t ht, a2, b2]
+
+/-- In an equilibrium satisfying `krx_MaxPrinciple`, `Z/X` is continuous on `[0, ∞)` and the
+detrended transversality condition `e^{−(ρ + εg − n − g)t}(Z/X)^{−ε}k → 0` holds. -/
+theorem krx_detrended_tvc {E : krx_Economy} {P : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (h : krx_Equilibrium E P)
+    (hmp : krx_MaxPrinciple E P) :
+    ContinuousOn (fun t => krx_Z E P t / krx_X E t) (Ici 0) ∧
+      Tendsto (fun t => Real.exp (-(E.ρ + krx_ε E * E.g - (E.n + E.g)) * t) *
+        (krx_Z E P t / krx_X E t) ^ (-krx_ε E) * (P.K t / (krx_X E t * krx_L E t))) atTop
+        (𝓝 0) := by
+  obtain ⟨A, hA, e, μ, he, hed, hee, hμ, hμd, hek, hlim⟩ :=
+    krx_discounted_stock hE hconc hdiff hfpos hf0 h
+  obtain ⟨μ', hμ', -, htvc⟩ := hmp
+  constructor
+  · have hc := h.household.1
+    have hXc : ContinuousOn (krx_X E) (Ici 0) := fun t _ =>
+      (krx_X_hasDerivAt E t).continuousAt.continuousWithinAt
+    refine ContinuousOn.div ?_ hXc fun t _ => (krx_X_pos hE t).ne'
+    change ContinuousOn (fun t => krx_Z E P t) (Ici 0)
+    simp only [krx_Z, stoneGeary_supernumerary]
+    exact ((continuousOn_const.mul (hc.cA_cont.sub continuousOn_const)).add hc.cM_cont).add
+      (continuousOn_const.mul (hc.cS_cont.add continuousOn_const))
+  · have h1 := htvc.const_mul A⁻¹
+    rw [mul_zero] at h1
+    refine h1.congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    rw [hμ' t ht, ← hμ t ht, ← hek t, hee t ht]
+    field_simp
+
+/-- **Uniqueness of equilibrium among paths satisfying the maximum principle**, `g ≥ 0` or
+(20.21), with no steady-state hypothesis. -/
+theorem krx_equilibrium_unique_of_maxPrinciple {E : krx_Economy} {P Q : krx_Path}
+    (hE : krx_Admissible E) (hconc : StrictConcaveOn ℝ (Ici 0) E.f)
+    (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k) (hfpos : ∀ k, 0 < k → 0 < deriv E.f k)
+    (hf0 : 0 ≤ E.f 0) (hg : 0 ≤ E.g ∨ krx_Δ E = 0) (h : krx_Equilibrium E P)
+    (h' : krx_Equilibrium E Q) (hmp : krx_MaxPrinciple E P) (hmp' : krx_MaxPrinciple E Q) :
+    krx_SamePath P Q := by
+  obtain ⟨a, g', hg', -, hδ⟩ := krx_forcing_form hE hg
+  obtain ⟨c1, l1⟩ := krx_detrended_tvc hE hconc hdiff hfpos hf0 h hmp
+  obtain ⟨c2, l2⟩ := krx_detrended_tvc hE hconc hdiff hfpos hf0 h' hmp'
+  have huniq := krx_traj_unique (krx_trajectory_of_equilibrium hE hconc hdiff hfpos hf0 h hg' hδ)
+    (krx_trajectory_of_equilibrium hE hconc hdiff hfpos hf0 h' hg' hδ) c1 c2
+    (by rw [h.init, h'.init]) l1 l2
+  exact krx_samePath_of_detrended hE hconc hdiff hfpos hf0 h h' (fun t ht => (huniq t ht).1)
+    fun t ht => (huniq t ht).2
+
+/-- **Uniqueness of equilibrium** (Acemoglu, Exercise 20.6, MS p. 845: "the" equilibrium path).
+Under the hypotheses of `krx_maxPrinciple_holds`, any two equilibria of the economy coincide at
+every `t ≥ 0`, in all quantities and prices. -/
+theorem krx_equilibrium_unique {E : krx_Economy} {P Q : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (hg : 0 ≤ E.g ∨ krx_Δ E = 0)
+    {kstar : ℝ} (hk : 0 < kstar) (hks : E.BM * deriv E.f kstar = E.ρ + krx_ε E * E.g)
+    (h : krx_Equilibrium E P) (h' : krx_Equilibrium E Q) : krx_SamePath P Q :=
+  krx_equilibrium_unique_of_maxPrinciple hE hconc hdiff hfpos hf0 hg h h'
+    (krx_maxPrinciple_holds hE hconc hdiff hfpos hf0 hg hk hks h)
+    (krx_maxPrinciple_holds hE hconc hdiff hfpos hf0 hg hk hks h')
+
+/-- A steady state exists under Inada-type conditions: if `ρ + εg` lies strictly between the
+limits of `B^M f'` at `∞` and at `0` (here `0` and `∞`), some `k* > 0` has
+`B^M f'(k*) = ρ + εg`. -/
+theorem krx_steady_exists {E : krx_Economy} (hE : krx_Admissible E)
+    (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (h0 : Tendsto (deriv E.f) (𝓝[>] (0 : ℝ)) atTop) (hinf : Tendsto (deriv E.f) atTop (𝓝 0))
+    (hr : 0 < E.ρ + krx_ε E * E.g) :
+    ∃ kstar, 0 < kstar ∧ E.BM * deriv E.f kstar = E.ρ + krx_ε E * E.g := by
+  have hBM := hE.BM_pos
+  set v := (E.ρ + krx_ε E * E.g) / E.BM with hv
+  have hvpos : 0 < v := div_pos hr hBM
+  obtain ⟨x, hx, hx0⟩ := ((h0.eventually_ge_atTop v).and self_mem_nhdsWithin).exists
+  obtain ⟨y, hy, hy0⟩ := ((hinf.eventually_le_const hvpos).and (eventually_gt_atTop 0)).exists
+  have hx0' : (0 : ℝ) < x := hx0
+  obtain ⟨c, hc, hcv⟩ := ((convex_Ioi (0 : ℝ)).ordConnected.image_deriv
+    fun x hx => hdiff x hx).out ⟨y, hy0, rfl⟩ ⟨x, hx0', rfl⟩ ⟨hy, hx⟩
+  exact ⟨c, hc, by rw [hcv, hv]; field_simp⟩
+
+/-- `E.f` inherits the standing assumptions from Cass primitives for `B^M f`. -/
+theorem krx_standing_of_cass {E : krx_Economy} (hE : krx_Admissible E) {U : ℝ → ℝ} {d m : ℝ}
+    (P : CassPrimitives (fun k => E.BM * E.f k) U d m) :
+    StrictConcaveOn ℝ (Ici 0) E.f ∧ (∀ k, 0 < k → DifferentiableAt ℝ E.f k) ∧
+      (∀ k, 0 < k → 0 < deriv E.f k) ∧ 0 ≤ E.f 0 := by
+  have hBM := hE.BM_pos
+  have hfe : E.f = fun x => E.BM⁻¹ * (E.BM * E.f x) := by
+    funext x; field_simp
+  have hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k := fun k hk => by
+    rw [hfe]; exact (P.f_diff k hk).const_mul _
+  refine ⟨⟨convex_Ici 0, fun x hx y hy hxy a b ha hb hab => ?_⟩, hdiff, fun k hk => ?_, ?_⟩
+  · have h1 := P.f_conc.2 hx hy hxy ha hb hab
+    simp only [smul_eq_mul] at h1 ⊢
+    refine lt_of_mul_lt_mul_left ?_ hBM.le
+    linarith
+  · have h1 := P.f_prime_pos k hk
+    rw [deriv_const_mul_field] at h1
+    exact pos_of_mul_pos_right h1 hBM.le
+  · have h1 : E.BM * E.f 0 = 0 := P.f_zero
+    rcases mul_eq_zero.mp h1 with h2 | h2
+    · exact absurd h2 hBM.ne'
+    · exact h2.ge
+
+/-- Acemoglu, Exercise 20.6, MS p. 845, **completed** (hypotheses of `exercise_20_6`: (20.21) and
+Cass primitives for `B^M f`). There is a detrended path `(k, c)` from `k(0) = K(0)/(X(0)L(0))`,
+converging monotonically to `k*`, such that **every** equilibrium of the economy has
+`K/(XL) = k` and `Z/X = c` at all dates and satisfies the maximum principle; and when services
+demand and manufacturing employment are positive along `(k, c)`, the induced path is an
+equilibrium and every equilibrium coincides with it. -/
+theorem exercise_20_6_unconditional {E : krx_Economy} (hE : krx_Admissible E)
+    (hΔ : krx_Δ E = 0)
+    (P : CassPrimitives (fun k => E.BM * E.f k) (crraUtility (krx_ε E))
+      (E.ρ - E.n - (1 - krx_ε E) * E.g) (E.n + E.g + 0))
+    (hk0 : 0 < E.K0 / (E.X0 * E.L0)) :
+    ∃ k c : ℝ → ℝ, k 0 = E.K0 / (E.X0 * E.L0) ∧ (∀ t, 0 ≤ t → 0 < k t ∧ 0 < c t) ∧
+      Tendsto k atTop (𝓝 (cassSteady P)) ∧ Tendsto c atTop (𝓝 (cassSteadyConsumption P)) ∧
+      (E.K0 / (E.X0 * E.L0) < cassSteady P → StrictMonoOn k (Ici 0) ∧ StrictMonoOn c (Ici 0)) ∧
+      (cassSteady P < E.K0 / (E.X0 * E.L0) → StrictAntiOn k (Ici 0) ∧ StrictAntiOn c (Ici 0)) ∧
+      (∀ Q, krx_Equilibrium E Q → krx_MaxPrinciple E Q ∧ ∀ t, 0 ≤ t →
+        Q.K t / (krx_X E t * krx_L E t) = k t ∧ krx_Z E Q t / krx_X E t = c t) ∧
+      ((∀ t, 0 ≤ t →
+          E.γS < E.ηS * (c t * krx_X E t) / ((E.ηA + E.ηM + E.ηS) * krx_pS E) ∧
+          (E.ηA + E.ηS) / (E.ηA + E.ηM + E.ηS) * c t < E.BM * E.f (k t)) →
+        krx_Equilibrium E (krx_detrendedPath E k c) ∧
+          ∀ Q, krx_Equilibrium E Q → krx_SamePath Q (krx_detrendedPath E k c)) := by
+  have hε := hE.ε_pos
+  have hBM := hE.BM_pos
+  have hs : 0 < E.ηA + E.ηM + E.ηS := by
+    have := hE.ηA_pos; have := hE.ηM_pos; have := hE.ηS_pos; linarith
+  have hε1 : krx_ε E ≠ 1 := by
+    have h1 := hE.θ_ne_one
+    simp only [krx_ε, stoneGeary_elasticity]
+    intro h
+    have : (1 - E.θ) * (E.ηA + E.ηM + E.ηS) = 0 := by linarith
+    rcases mul_eq_zero.mp this with h' | h'
+    · exact h1 (by linarith)
+    · linarith
+  obtain ⟨hconc, hdiff, hfpos, hf0⟩ := krx_standing_of_cass hE P
+  obtain ⟨k, c, μ, h0, hsol, hkpos, hcd, htvc, hlimk, hlimc, hmono, hanti, -, -⟩ :=
+    proposition_8_7 (θ := krx_ε E) (δ := 0) hε hε1 P hk0
+  obtain ⟨hcpos, hcc, hkd, hμ, hμd⟩ := hsol
+  have hderiv : deriv (fun k => E.BM * E.f k) = fun x => E.BM * deriv E.f x :=
+    deriv_const_mul_field' _
+  have hkd' : ∀ t, 0 ≤ t → HasDerivAt k (E.BM * E.f (k t) - (E.n + E.g) * k t - c t) t :=
+    fun t ht => (hkd t ht).congr_deriv (by ring)
+  have hks := cassSteady_spec P
+  rw [hderiv] at hks
+  have hks2 : E.BM * deriv E.f (cassSteady P) = E.ρ + krx_ε E * E.g := by
+    have := hks.2
+    simp only at this
+    rw [this]; ring
+  have hganti : StrictAntiOn (deriv E.f) (Ioi 0) :=
+    (hconc.subset Ioi_subset_Ici_self (convex_Ioi 0)).strictAntiOn_deriv fun k hk => hdiff k hk
+  obtain ⟨hw1, hw2⟩ := krx_wage_strictMono hconc hdiff
+  have htr : krx_Trajectory (fun x => E.BM * E.f x) (fun x => E.BM * deriv E.f x) (E.n + E.g)
+      (E.ρ + krx_ε E * E.g) (krx_ε E) 0 0 k c := by
+    refine ⟨hε, le_rfl, fun x hx => (hdiff x hx).hasDerivAt.const_mul _,
+      fun x hx => mul_pos hBM (hfpos x hx),
+      fun x hx y hy hxy => mul_lt_mul_of_pos_left (hganti hx hy hxy) hBM,
+      continuousOn_const.mul (krx_deriv_continuousOn hconc hdiff), fun x hx => ?_,
+      fun x hx y hy hxy => ?_, hkpos, hcpos, fun t ht => (hkd' t ht).congr_deriv (by ring),
+      fun t ht => (hcd t ht).congr_deriv (by rw [hderiv]; ring)⟩
+    · have := mul_pos hBM (hf0.trans_lt (hw2 x hx))
+      linarith
+    · have := mul_lt_mul_of_pos_left (hw1 hx hy hxy) hBM
+      simp only at this ⊢
+      linarith
+  have htvc2 : Tendsto (fun t => Real.exp (-(E.ρ + krx_ε E * E.g - (E.n + E.g)) * t) *
+      c t ^ (-krx_ε E) * k t) atTop (𝓝 0) := by
+    refine htvc.congr' ?_
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with T hT
+    rw [(continuousHamiltonian_crra_derivs hε1 (hcpos T hT)).1.deriv]
+    congr 3
+    ring
+  have hall : ∀ Q, krx_Equilibrium E Q → krx_MaxPrinciple E Q ∧ ∀ t, 0 ≤ t →
+      Q.K t / (krx_X E t * krx_L E t) = k t ∧ krx_Z E Q t / krx_X E t = c t := fun Q hQ => by
+    have hmp := krx_maxPrinciple_holds hE hconc hdiff hfpos hf0 (Or.inr hΔ) hks.1 hks2 hQ
+    refine ⟨hmp, ?_⟩
+    obtain ⟨c1, l1⟩ := krx_detrended_tvc hE hconc hdiff hfpos hf0 hQ hmp
+    refine krx_traj_unique (krx_trajectory_of_equilibrium hE hconc hdiff hfpos hf0 hQ le_rfl
+      fun t => by rw [hΔ]; simp) htr c1 hcc ?_ l1 htvc2
+    rw [h0, hQ.init]
+    simp [krx_X, krx_L]
+  refine ⟨k, c, h0, fun t ht => ⟨hkpos t ht, hcpos t ht⟩, hlimk, hlimc, hmono, hanti, hall,
+    fun hcond => ?_⟩
+  have hfk : ∀ t, 0 ≤ t → 0 < E.f (k t) := fun t ht => by
+    have h1 := hw2 (k t) (hkpos t ht)
+    have h2 := mul_pos (hkpos t ht) (hfpos (k t) (hkpos t ht))
+    linarith
+  obtain ⟨heq, -, hkeq⟩ := krx_equilibrium_of_detrended hE (krx_deriv_continuousOn hconc hdiff)
+    hkpos hfk (fun t ht => (hkd' t ht).congr_deriv (by rw [hΔ, zero_div, sub_zero])) hcpos hcc
+    (fun t ht => by
+      rw [hμ t ht, (continuousHamiltonian_crra_derivs hε1 (hcpos t ht)).1.deriv])
+    (fun t ht => (hμd t ht).congr_deriv (by rw [hderiv]; ring))
+    ((htvc.congr' (by
+      filter_upwards [eventually_ge_atTop (0 : ℝ)] with T hT
+      rw [hμ T hT]))) (by rw [h0]; field_simp [hE.X0_pos.ne', hE.L0_pos.ne'])
+    (fun t ht => (hcond t ht).1) (fun t ht => by rw [hΔ, zero_div, add_zero]; exact (hcond t ht).2)
+  refine ⟨heq, fun Q hQ => krx_samePath_of_detrended hE hconc hdiff hfpos hf0 hQ heq
+    (fun t ht => by rw [hkeq t ht]; exact ((hall Q hQ).2 t ht).1) fun t ht => ?_⟩
+  rw [((hall Q hQ).2 t ht).2, ((hall _ heq).2 t ht).2]
+
+/-- Instance with (20.21) **failing** (economy 3: `g = 0`, `Δ = 1/20 ≠ 0`): the hypotheses of
+`krx_maxPrinciple_holds` and `krx_equilibrium_unique` hold, the economy has an equilibrium, and
+every equilibrium satisfies the maximum principle and is the stationary one. -/
+theorem krx_example3_unique :
+    krx_Δ krx_example3 ≠ 0 ∧
+      krx_Equilibrium krx_example3
+        (krx_detrendedPath krx_example3 (fun _ => 1) (fun _ => 19 / 20)) ∧
+      ∀ Q, krx_Equilibrium krx_example3 Q → krx_MaxPrinciple krx_example3 Q ∧
+        krx_SamePath Q (krx_detrendedPath krx_example3 (fun _ => 1) (fun _ => 19 / 20)) := by
+  obtain ⟨hc, hd, -, hfp, h0, -⟩ := krx_sqrt_facts
+  have hE := krx_example3_admissible
+  have hg : 0 ≤ krx_example3.g ∨ krx_Δ krx_example3 = 0 := Or.inl le_rfl
+  have hks : krx_example3.BM * deriv krx_example3.f 1 =
+      krx_example3.ρ + krx_ε krx_example3 * krx_example3.g := by
+    simp only [krx_example3]
+    rw [krx_sqrt_deriv_one]
+    norm_num
+  refine ⟨by norm_num [krx_Δ, krx_pA, krx_pS, krx_example3], krx_example3_equilibrium.1,
+    fun Q hQ => ⟨krx_maxPrinciple_holds hE hc hd hfp h0 hg one_pos hks hQ,
+      krx_equilibrium_unique hE hc hd hfp h0 hg one_pos hks hQ krx_example3_equilibrium.1⟩⟩
+
+/-- Instance with `g > 0` (economy 4: `g = 1/8`, `γ^A = γ^S = 0`, `k(0) = 1/2 < k* = 1`): there is
+an equilibrium, any two equilibria coincide, and in every equilibrium `K/(XL) → 1`. -/
+theorem krx_example4_unique :
+    (∃ P, krx_Equilibrium krx_example4 P) ∧
+      (∀ P Q, krx_Equilibrium krx_example4 P → krx_Equilibrium krx_example4 Q →
+        krx_SamePath P Q) ∧
+      ∀ P, krx_Equilibrium krx_example4 P → krx_MaxPrinciple krx_example4 P ∧
+        Tendsto (fun t => P.K t / (krx_X krx_example4 t * krx_L krx_example4 t)) atTop (𝓝 1) := by
+  obtain ⟨hc, hd, -, hfp, h0, -⟩ := krx_sqrt_facts
+  have hE : krx_Admissible krx_example4 := by
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+      norm_num [krx_example4, stoneGeary_elasticity]
+  have hf : krx_example4.f = Real.sqrt := by
+    funext x; simp only [krx_example4]; rw [Real.sqrt_eq_rpow]
+  rw [← hf] at hc hd hfp h0
+  have hg : 0 < krx_example4.g := by norm_num [krx_example4]
+  have hks : krx_example4.BM * deriv krx_example4.f 1 =
+      krx_example4.ρ + krx_ε krx_example4 * krx_example4.g := by
+    rw [hf, krx_sqrt_deriv_one]
+    norm_num [krx_example4, krx_ε, stoneGeary_elasticity]
+  obtain ⟨k, c, -, -, heq, -⟩ := exercise_20_6_instance
+  exact ⟨⟨_, heq⟩, fun P Q hP hQ =>
+    krx_equilibrium_unique hE hc hd hfp h0 (Or.inl hg.le) one_pos hks hP hQ,
+    fun P hP => ⟨krx_maxPrinciple_holds hE hc hd hfp h0 (Or.inl hg.le) one_pos hks hP,
+      (krx_equilibrium_tendsto hE hc hd hfp h0 (Or.inl hg) one_pos hks hP).1⟩⟩
+
+end KRXTransversality
+
+end Acemoglu.StructuralChange
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Kongsamut–Rebelo–Xie: transversality without a steady state
+
+`KRXTransversality` proves the household's transversality condition along every equilibrium when a
+steady state `B^M f'(k*) = ρ + εg` exists. Without Inada conditions `k*` may fail to exist
+(`B^M f'` stays above, or below, `ρ + εg`): capital can grow forever, as in an AK economy, or
+shrink to `0`. Under (20.21) the transversality condition still holds in every equilibrium provided
+`ρ + εg ≠ n + g` (`krx_maxPrinciple_holds_of_discount_ne`). The excluded case is not an artefact:
+see `KRXBorderline`.
+
+* `krx_traj_tvc_of_signed`, `krx_traj_tvc_of_price_decay`, `krx_traj_tvc_of_growth`,
+  `krx_traj_tvc_of_decline`: four sufficient conditions for `e·k → 0` given lim inf `0`.
+* `krx_traj_tvc_above`, `krx_traj_tvc_below`: the cases `φ > r` and `φ < r` everywhere.
+* `krx_maxPrinciple_holds_of_discount_ne`: the result for equilibria.
+-/
+
+namespace Acemoglu.StructuralChange
+
+open Set Filter Topology
+
+section KRXNoSteadyState
+
+/-- Antitone from a differential inequality on `[T, ∞)`. -/
+theorem krx_nss_antitone {q v : ℝ → ℝ} {T : ℝ} (hd : ∀ t, T ≤ t → HasDerivAt q (v t) t)
+    (hv : ∀ t, T ≤ t → v t ≤ 0) : AntitoneOn q (Ici T) := by
+  refine antitoneOn_of_deriv_nonpos (convex_Ici T)
+    (fun t ht => (hd t ht).continuousAt.continuousWithinAt) (fun t ht => ?_) fun t ht => ?_
+  · rw [interior_Ici] at ht
+    exact (hd t (le_of_lt ht)).differentiableAt.differentiableWithinAt
+  · rw [interior_Ici] at ht
+    rw [(hd t (le_of_lt ht)).deriv]
+    exact hv t (le_of_lt ht)
+
+/-- Monotone from a differential inequality on `[T, ∞)`. -/
+theorem krx_nss_monotone {q v : ℝ → ℝ} {T : ℝ} (hd : ∀ t, T ≤ t → HasDerivAt q (v t) t)
+    (hv : ∀ t, T ≤ t → 0 ≤ v t) : MonotoneOn q (Ici T) := by
+  have h := krx_nss_antitone (fun t ht => (hd t ht).neg) fun t ht => neg_nonpos.mpr (hv t ht)
+  intro s hs t ht hst
+  exact neg_le_neg_iff.mp (h hs ht hst)
+
+/-- An antitone path on `[1, ∞)` bounded below converges to a lower bound. -/
+theorem krx_nss_limit {q : ℝ → ℝ} {b : ℝ} (h : AntitoneOn q (Ici 1)) (hb : ∀ t, 1 ≤ t → b ≤ q t) :
+    ∃ R, Tendsto q atTop (𝓝 R) ∧ b ≤ R ∧ ∀ t, 1 ≤ t → R ≤ q t := by
+  set G : ℝ → ℝ := fun t => q (max t 1) with hG
+  have hGa : Antitone G := fun s t hst =>
+    h (mem_Ici.mpr (le_max_right _ _)) (mem_Ici.mpr (le_max_right _ _)) (max_le_max_right 1 hst)
+  have hGb : BddBelow (range G) := ⟨b, by rintro _ ⟨t, rfl⟩; exact hb _ (le_max_right _ _)⟩
+  refine ⟨⨅ t, G t, ?_, le_ciInf fun t => hb _ (le_max_right _ _), fun t ht => ?_⟩
+  · refine (tendsto_atTop_ciInf hGa hGb).congr' ?_
+    filter_upwards [eventually_ge_atTop 1] with t ht
+    simp only [hG, max_eq_left ht]
+  · have := ciInf_le hGb t
+    simpa only [hG, max_eq_left ht] using this
+
+/-- If the discounted saving `F(k) − kφ(k) − z` is eventually monotone, lim inf `0` gives the
+transversality condition (`a = 0`). -/
+theorem krx_traj_tvc_of_signed {F φ k z e : ℝ → ℝ} {m r ε : ℝ}
+    (h : krx_Trajectory F φ m r ε 0 0 k z) (he : ∀ t, 0 ≤ t → 0 < e t)
+    (hed : ∀ t, 0 < t → HasDerivAt e (e t * (m - φ (k t))) t)
+    (hlim : ∀ η > 0, ∃ᶠ t in atTop, e t * k t < η) {T : ℝ} (hT : 0 < T)
+    (hy : MonotoneOn (fun t => F (k t) - k t * φ (k t) - z t) (Ici T) ∨
+      AntitoneOn (fun t => F (k t) - k t * φ (k t) - z t) (Ici T)) :
+    Tendsto (fun t => e t * k t) atTop (𝓝 0) := by
+  have hsign : (∃ S, T ≤ S ∧ ∀ t, S ≤ t → 0 ≤ F (k t) - k t * φ (k t) - z t) ∨
+      ∃ S, T ≤ S ∧ ∀ t, S ≤ t → F (k t) - k t * φ (k t) - z t ≤ 0 := by
+    rcases hy with hy | hy
+    · by_cases hs : ∃ S, T ≤ S ∧ 0 ≤ F (k S) - k S * φ (k S) - z S
+      · obtain ⟨S, hS, hS0⟩ := hs
+        exact Or.inl ⟨S, hS, fun t ht => hS0.trans (hy hS (hS.trans ht : T ≤ t) ht)⟩
+      · push Not at hs
+        exact Or.inr ⟨T, le_rfl, fun t ht => (hs t ht).le⟩
+    · by_cases hs : ∃ S, T ≤ S ∧ F (k S) - k S * φ (k S) - z S ≤ 0
+      · obtain ⟨S, hS, hS0⟩ := hs
+        exact Or.inr ⟨S, hS, fun t ht => (hy hS (hS.trans ht : T ≤ t) ht).trans hS0⟩
+      · push Not at hs
+        exact Or.inl ⟨T, le_rfl, fun t ht => (hs t ht).le⟩
+  rcases hsign with ⟨S, hS, hs⟩ | ⟨S, hS, hs⟩
+  · obtain ⟨η, hη, h3⟩ := krx_traj_liminf_of_mono h he hed (hT.trans_le hS) fun t ht => by
+      have := hs t ht
+      simpa using this
+    obtain ⟨t, h4, h5⟩ := ((hlim η hη).and_eventually h3).exists
+    linarith
+  · have hS0 := hT.trans_le hS
+    refine krx_traj_antitone_tendsto (T := S)
+      (fun t ht => (mul_pos (he t (hS0.le.trans ht)) (h.k_pos t (hS0.le.trans ht))).le)
+      (krx_nss_antitone (fun t ht => krx_traj_stock_hasDerivAt h hed (hS0.trans_le ht))
+        fun t ht => ?_) hlim
+    refine mul_nonpos_of_nonneg_of_nonpos (he t (hS0.le.trans ht)).le ?_
+    have := hs t ht
+    simpa using this
+
+/-- If discounted consumption `e·z` decays at a rate bounded away from `0`, lim inf `0` gives the
+transversality condition: `e·k ≤ e·z/c`. -/
+theorem krx_traj_tvc_of_price_decay {F φ k z e : ℝ → ℝ} {m r ε c T : ℝ}
+    (h : krx_Trajectory F φ m r ε 0 0 k z) (he : ∀ t, 0 ≤ t → 0 < e t)
+    (hed : ∀ t, 0 < t → HasDerivAt e (e t * (m - φ (k t))) t)
+    (hlim : ∀ η > 0, ∃ᶠ t in atTop, e t * k t < η) (hT : 0 < T) (hc : 0 < c)
+    (hdec : ∀ t, T ≤ t → c ≤ φ (k t) - m - (φ (k t) - r) / ε) :
+    Tendsto (fun t => e t * k t) atTop (𝓝 0) := by
+  have hpd : ∀ t, T ≤ t → HasDerivAt (fun t => e t * z t)
+      (e t * z t * (-(φ (k t) - m - (φ (k t) - r) / ε))) t := fun t ht =>
+    ((hed t (hT.trans_le ht)).mul (h.zd t (hT.trans_le ht))).congr_deriv (by ring)
+  have hppos : ∀ t, T ≤ t → 0 < e t * z t := fun t ht =>
+    mul_pos (he t (hT.le.trans ht)) (h.z_pos t (hT.le.trans ht))
+  have hbound : ∀ t, T ≤ t → e t * z t ≤ e T * z T * Real.exp (-c * (t - T)) := fun t ht =>
+    krx_traj_growth_le (z := fun t => e t * z t) ht (fun u h1 _ => hppos u h1)
+      (fun u h1 _ => hpd u h1) fun u h1 _ => neg_le_neg (hdec u h1)
+  have hmono : MonotoneOn (fun t => e t * k t - e t * z t / c) (Ici T) := by
+    refine krx_nss_monotone (fun t ht => (krx_traj_stock_hasDerivAt h hed
+      (hT.trans_le ht)).sub ((hpd t ht).div_const c)) fun t ht => ?_
+    have h1 := mul_pos (he t (hT.le.trans ht)) (h.wage_pos _ (h.k_pos t (hT.le.trans ht)))
+    have h2 : e t * z t ≤ e t * z t * (φ (k t) - m - (φ (k t) - r) / ε) / c := by
+      rw [le_div_iff₀ hc]
+      exact mul_le_mul_of_nonneg_left (hdec t ht) (hppos t ht).le
+    have h3 : e t * z t * -(φ (k t) - m - (φ (k t) - r) / ε) / c =
+        -(e t * z t * (φ (k t) - m - (φ (k t) - r) / ε) / c) := by ring
+    rw [h3]
+    have h4 : e t * (F (k t) - k t * φ (k t) - z t - 0 * Real.exp (-0 * t)) =
+        e t * (F (k t) - k t * φ (k t)) - e t * z t := by ring
+    rw [h4]
+    linarith
+  have hle : ∀ t, T ≤ t → e t * k t ≤ e t * z t / c := fun t ht => by
+    by_contra hcon
+    push Not at hcon
+    obtain ⟨s, h1, h2⟩ := ((hlim _ (sub_pos.mpr hcon)).and_eventually
+      (eventually_ge_atTop t)).exists
+    have h3 := hmono ht (ht.trans h2 : T ≤ s) h2
+    have h4 := div_pos (hppos s (ht.trans h2)) hc
+    simp only at h3
+    linarith
+  have hz0 : Tendsto (fun t => e T * z T * Real.exp (-c * (t - T)) / c) atTop (𝓝 0) := by
+    have h1 := (krx_exp_neg_tendsto hc).const_mul (e T * z T * Real.exp (c * T) / c)
+    rw [mul_zero] at h1
+    refine h1.congr fun t => ?_
+    rw [show -c * (t - T) = c * T + -c * t by ring, Real.exp_add]; ring
+  refine squeeze_zero' ?_ ?_ hz0
+  · filter_upwards [eventually_ge_atTop 0] with t ht using (mul_pos (he t ht) (h.k_pos t ht)).le
+  · filter_upwards [eventually_ge_atTop T] with t ht
+    exact (hle t ht).trans (div_le_div_of_nonneg_right (hbound t ht) hc.le)
+
+/-- If `k̇ ≥ ck` eventually, lim inf `0` gives the transversality condition: with `H = F(k)/k`,
+`e·k·e^{H/c}` is nonincreasing. -/
+theorem krx_traj_tvc_of_growth {F φ k z e : ℝ → ℝ} {m r ε c T : ℝ}
+    (h : krx_Trajectory F φ m r ε 0 0 k z) (he : ∀ t, 0 ≤ t → 0 < e t)
+    (hed : ∀ t, 0 < t → HasDerivAt e (e t * (m - φ (k t))) t)
+    (hlim : ∀ η > 0, ∃ᶠ t in atTop, e t * k t < η) (hT : 0 < T) (hc : 0 < c)
+    (hgr : ∀ t, T ≤ t → c * k t ≤ F (k t) - m * k t - z t) :
+    Tendsto (fun t => e t * k t) atTop (𝓝 0) := by
+  have hk : ∀ t, T ≤ t → 0 < k t := fun t ht => h.k_pos t (hT.le.trans ht)
+  have hkd : ∀ t, T ≤ t → HasDerivAt k (F (k t) - m * k t - z t) t := fun t ht =>
+    (h.kd t (hT.le.trans ht)).congr_deriv (by ring)
+  have hHd : ∀ t, T ≤ t → HasDerivAt (fun t => F (k t) / k t)
+      (-((F (k t) - k t * φ (k t)) / k t ^ 2 * (F (k t) - m * k t - z t))) t := fun t ht => by
+    have h1 := ((h.Fd (k t) (hk t ht)).comp t (hkd t ht)).div (hkd t ht) (hk t ht).ne'
+    refine h1.congr_deriv ?_
+    have := (hk t ht).ne'
+    simp only [Function.comp]
+    field_simp
+    ring
+  have hHanti : AntitoneOn (fun t => F (k t) / k t) (Ici T) := by
+    refine krx_nss_antitone hHd fun t ht => neg_nonpos.mpr (mul_nonneg
+      (div_nonneg (h.wage_pos _ (hk t ht)).le (sq_nonneg _)) ?_)
+    exact (mul_pos hc (hk t ht)).le.trans (hgr t ht)
+  have hHpos : ∀ t, T ≤ t → 0 ≤ F (k t) / k t := fun t ht => by
+    have h1 := h.wage_pos _ (hk t ht)
+    have h2 := mul_pos (hk t ht) (h.φ_pos _ (hk t ht))
+    exact div_nonneg (by linarith) (hk t ht).le
+  set Q : ℝ → ℝ := fun t => e t * k t * Real.exp (F (k t) / k t / c) with hQ
+  have hQanti : AntitoneOn Q (Ici T) := by
+    refine krx_nss_antitone (fun t ht => (krx_traj_stock_hasDerivAt h hed
+      (hT.trans_le ht)).mul (((hHd t ht).div_const c).exp)) fun t ht => ?_
+    have hkt := hk t ht
+    have het := he t (hT.le.trans ht)
+    have hzt := h.z_pos t (hT.le.trans ht)
+    have hw := h.wage_pos _ hkt
+    set y := F (k t) - k t * φ (k t) with hy
+    set V := F (k t) - m * k t - z t with hV
+    have h1 : y ≤ y / k t * V / c := by
+      rw [le_div_iff₀ hc, div_mul_eq_mul_div, le_div_iff₀ hkt, mul_assoc]
+      exact mul_le_mul_of_nonneg_left (hgr t ht) hw.le
+    have e1 : e t * (y - z t - 0 * Real.exp (-0 * t)) * Real.exp (F (k t) / k t / c) +
+        e t * k t * (Real.exp (F (k t) / k t / c) * (-(y / k t ^ 2 * V) / c)) =
+        e t * Real.exp (F (k t) / k t / c) * (y - y / k t * V / c - z t) := by
+      field_simp
+      ring
+    rw [e1]
+    exact mul_nonpos_of_nonneg_of_nonpos (mul_pos het (Real.exp_pos _)).le (by linarith)
+  have hqQ : ∀ t, T ≤ t → e t * k t ≤ Q t := fun t ht => by
+    have h1 : 1 ≤ Real.exp (F (k t) / k t / c) :=
+      Real.one_le_exp (div_nonneg (hHpos t ht) hc.le)
+    exact le_mul_of_one_le_right (mul_pos (he t (hT.le.trans ht)) (hk t ht)).le h1
+  have hQlim : Tendsto Q atTop (𝓝 0) := by
+    refine krx_traj_antitone_tendsto (T := T) (fun t ht => ?_) hQanti fun η hη => ?_
+    · exact (mul_pos (mul_pos (he t (hT.le.trans ht)) (hk t ht)) (Real.exp_pos _)).le
+    · have hM := Real.exp_pos (F (k T) / k T / c)
+      refine ((hlim (η / Real.exp (F (k T) / k T / c)) (div_pos hη hM)).and_eventually
+        (eventually_ge_atTop T)).mono fun t ht => ?_
+      have h1 : Real.exp (F (k t) / k t / c) ≤ Real.exp (F (k T) / k T / c) :=
+        Real.exp_le_exp.mpr (div_le_div_of_nonneg_right
+          (hHanti (mem_Ici.mpr le_rfl) ht.2 ht.2) hc.le)
+      have h2 := (lt_div_iff₀ hM).mp ht.1
+      exact (mul_le_mul_of_nonneg_left h1
+        (mul_pos (he t (hT.le.trans ht.2)) (hk t ht.2)).le).trans_lt h2
+  refine squeeze_zero' ?_ ?_ hQlim
+  · filter_upwards [eventually_ge_atTop 0] with t ht using (mul_pos (he t ht) (h.k_pos t ht)).le
+  · filter_upwards [eventually_ge_atTop T] with t ht using hqQ t ht
+
+/-- If `k̇ ≤ −ck` eventually, lim inf `0` gives the transversality condition. Here `F₀ ≤ z` is a
+constant with `xφ(x) ≤ F(x) − F₀ ≤ Mx` along the path (`F₀ = F(0+)`). -/
+theorem krx_traj_tvc_of_decline {F φ k z e : ℝ → ℝ} {m r ε c T F0 M : ℝ}
+    (h : krx_Trajectory F φ m r ε 0 0 k z) (he : ∀ t, 0 ≤ t → 0 < e t)
+    (hed : ∀ t, 0 < t → HasDerivAt e (e t * (m - φ (k t))) t)
+    (hlim : ∀ η > 0, ∃ᶠ t in atTop, e t * k t < η) (hT : 0 < T) (hc : 0 < c)
+    (hgr : ∀ t, T ≤ t → F (k t) - m * k t - z t ≤ -(c * k t))
+    (hF1 : ∀ t, T ≤ t → k t * φ (k t) ≤ F (k t) - F0)
+    (hF2 : ∀ t, T ≤ t → F (k t) - F0 ≤ M * k t) (hz : ∀ t, T ≤ t → F0 ≤ z t) :
+    Tendsto (fun t => e t * k t) atTop (𝓝 0) := by
+  have hk : ∀ t, T ≤ t → 0 < k t := fun t ht => h.k_pos t (hT.le.trans ht)
+  have hkd : ∀ t, T ≤ t → HasDerivAt k (F (k t) - m * k t - z t) t := fun t ht =>
+    (h.kd t (hT.le.trans ht)).congr_deriv (by ring)
+  have hHd : ∀ t, T ≤ t → HasDerivAt (fun t => (F (k t) - F0) / k t)
+      (-((F (k t) - F0 - k t * φ (k t)) / k t ^ 2 * (F (k t) - m * k t - z t))) t :=
+    fun t ht => by
+      have h1 := (((h.Fd (k t) (hk t ht)).comp t (hkd t ht)).sub_const F0).div (hkd t ht)
+        (hk t ht).ne'
+      refine h1.congr_deriv ?_
+      have := (hk t ht).ne'
+      simp only [Function.comp]
+      field_simp
+      ring
+  set Q : ℝ → ℝ := fun t => e t * k t * Real.exp (-((F (k t) - F0) / k t / c)) with hQ
+  have hqQ : ∀ t, T ≤ t → e t * k t ≤ Q t * Real.exp (M / c) := fun t ht => by
+    have h1 : (F (k t) - F0) / k t / c ≤ M / c :=
+      div_le_div_of_nonneg_right ((div_le_iff₀ (hk t ht)).mpr (hF2 t ht)) hc.le
+    have h2 : 1 ≤ Real.exp (-((F (k t) - F0) / k t / c)) * Real.exp (M / c) := by
+      rw [← Real.exp_add]; exact Real.one_le_exp (by linarith)
+    simp only [hQ]
+    rw [mul_assoc]
+    exact le_mul_of_one_le_right (mul_pos (he t (hT.le.trans ht)) (hk t ht)).le h2
+  have hQq : ∀ t, T ≤ t → Q t ≤ e t * k t := fun t ht => by
+    have h0 : 0 ≤ F (k t) - F0 :=
+      (mul_pos (hk t ht) (h.φ_pos _ (hk t ht))).le.trans (hF1 t ht)
+    refine mul_le_of_le_one_right (mul_pos (he t (hT.le.trans ht)) (hk t ht)).le ?_
+    rw [Real.exp_le_one_iff]
+    exact neg_nonpos.mpr (div_nonneg (div_nonneg h0 (hk t ht).le) hc.le)
+  have hQanti : AntitoneOn Q (Ici T) := by
+    refine krx_nss_antitone (fun t ht => (krx_traj_stock_hasDerivAt h hed
+      (hT.trans_le ht)).mul (((hHd t ht).div_const c).neg.exp)) fun t ht => ?_
+    have hkt := hk t ht
+    have het := he t (hT.le.trans ht)
+    have hzt := hz t ht
+    have hw : 0 ≤ F (k t) - F0 - k t * φ (k t) := by linarith [hF1 t ht]
+    set y := F (k t) - F0 - k t * φ (k t) with hy
+    set V := F (k t) - m * k t - z t with hV
+    have h1 : y / k t * V / c ≤ -y := by
+      rw [div_le_iff₀ hc, div_mul_eq_mul_div, div_le_iff₀ hkt]
+      have := mul_le_mul_of_nonneg_left (hgr t ht) hw
+      linarith
+    have e1 : e t * (F (k t) - k t * φ (k t) - z t - 0 * Real.exp (-0 * t)) *
+          Real.exp (-((F (k t) - F0) / k t / c)) +
+        e t * k t * (Real.exp (-((F (k t) - F0) / k t / c)) * -(-(y / k t ^ 2 * V) / c)) =
+        e t * Real.exp (-((F (k t) - F0) / k t / c)) *
+          (y + y / k t * V / c - (z t - F0)) := by
+      rw [hy]
+      field_simp
+      ring
+    refine (le_of_eq e1).trans ?_
+    exact mul_nonpos_of_nonneg_of_nonpos (mul_pos het (Real.exp_pos _)).le (by linarith)
+  have hQlim : Tendsto Q atTop (𝓝 0) := by
+    refine krx_traj_antitone_tendsto (T := T) (fun t ht => ?_) hQanti fun η hη => ?_
+    · exact (mul_pos (mul_pos (he t (hT.le.trans ht)) (hk t ht)) (Real.exp_pos _)).le
+    · refine ((hlim η hη).and_eventually (eventually_ge_atTop T)).mono fun t ht => ?_
+      exact (hQq t ht.2).trans_lt ht.1
+  have h0 := hQlim.mul_const (Real.exp (M / c))
+  rw [zero_mul] at h0
+  refine squeeze_zero' ?_ ?_ h0
+  · filter_upwards [eventually_ge_atTop 0] with t ht using (mul_pos (he t ht) (h.k_pos t ht)).le
+  · filter_upwards [eventually_ge_atTop T] with t ht using hqQ t ht
+
+/-- The discounted investment `e·k̇` has derivative `−e·ż` (`a = 0`). -/
+theorem krx_nss_investment_hasDerivAt {F φ k z e : ℝ → ℝ} {m r ε : ℝ}
+    (h : krx_Trajectory F φ m r ε 0 0 k z)
+    (hed : ∀ t, 0 < t → HasDerivAt e (e t * (m - φ (k t))) t) {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fun t => e t * (F (k t) - m * k t - z t))
+      (-(e t * (z t * ((φ (k t) - r) / ε)))) t := by
+  have hkd : HasDerivAt k (F (k t) - m * k t - z t) t :=
+    (h.kd t ht.le).congr_deriv (by ring)
+  have h1 := (h.Fd (k t) (h.k_pos t ht.le)).comp t hkd
+  exact ((hed t ht).mul ((h1.sub (hkd.const_mul m)).sub (h.zd t ht))).congr_deriv
+    (by simp only [Function.comp, Pi.sub_apply]; ring)
+
+/-- **The case `φ > r` everywhere** (no steady state; capital may grow without bound). If `r ≠ m`
+and the discounted stock has lim inf `0`, it tends to `0`. -/
+theorem krx_traj_tvc_above {F φ k z e : ℝ → ℝ} {m r ε : ℝ}
+    (h : krx_Trajectory F φ m r ε 0 0 k z) (he : ∀ t, 0 ≤ t → 0 < e t)
+    (hed : ∀ t, 0 < t → HasDerivAt e (e t * (m - φ (k t))) t)
+    (hlim : ∀ η > 0, ∃ᶠ t in atTop, e t * k t < η) (hφ : ∀ x, 0 < x → r < φ x)
+    (hrm : r ≠ m) : Tendsto (fun t => e t * k t) atTop (𝓝 0) := by
+  have hε := h.ε_pos
+  have hpos : ∀ t : ℝ, 1 ≤ t → 0 < t := fun t ht => one_pos.trans_le ht
+  have hk : ∀ t, 1 ≤ t → 0 < k t := fun t ht => h.k_pos t (hpos t ht).le
+  have hz : ∀ t, 1 ≤ t → 0 < z t := fun t ht => h.z_pos t (hpos t ht).le
+  have hep : ∀ t, 1 ≤ t → 0 < e t := fun t ht => he t (hpos t ht).le
+  have hkd : ∀ t, 1 ≤ t → HasDerivAt k (F (k t) - m * k t - z t) t := fun t ht =>
+    (h.kd t (hpos t ht).le).congr_deriv (by ring)
+  have hzr : ∀ t, 1 ≤ t → 0 < z t * ((φ (k t) - r) / ε) := fun t ht =>
+    mul_pos (hz t ht) (div_pos (sub_pos.mpr (hφ _ (hk t ht))) hε)
+  have hWanti : AntitoneOn (fun t => e t * (F (k t) - m * k t - z t)) (Ici 1) :=
+    krx_nss_antitone (fun t ht => krx_nss_investment_hasDerivAt h hed (hpos t ht))
+      fun t ht => neg_nonpos.mpr (mul_pos (hep t ht) (hzr t ht)).le
+  by_cases hsign : ∃ S, 1 ≤ S ∧ e S * (F (k S) - m * k S - z S) ≤ 0
+  · obtain ⟨S, hS, hS0⟩ := hsign
+    have hkanti : AntitoneOn k (Ici S) := krx_nss_antitone (fun t ht => hkd t (hS.trans ht))
+      fun t ht => by
+        have h1 := (hWanti hS (hS.trans ht) ht).trans hS0
+        exact nonpos_of_mul_nonpos_right h1 (hep t (hS.trans ht))
+    have hzmono : MonotoneOn z (Ici S) := krx_nss_monotone
+      (fun t ht => h.zd t (hpos t (hS.trans ht))) fun t ht => (hzr t (hS.trans ht)).le
+    refine krx_traj_tvc_of_signed h he hed hlim (hpos S hS) (Or.inr fun s hs t ht hst => ?_)
+    have h1 := h.wage_mono.monotoneOn (hk t (hS.trans ht)) (hk s (hS.trans hs)) (hkanti hs ht hst)
+    have h2 := hzmono hs ht hst
+    simp only at h1 ⊢
+    linarith
+  push Not at hsign
+  have hV : ∀ t, 1 ≤ t → 0 < F (k t) - m * k t - z t := fun t ht =>
+    pos_of_mul_pos_right (hsign t ht) (hep t ht).le
+  have hkmono : MonotoneOn k (Ici 1) := krx_nss_monotone hkd fun t ht => (hV t ht).le
+  by_cases hbdd : ∃ K, ∀ t, 1 ≤ t → k t ≤ K
+  · obtain ⟨K, hK⟩ := hbdd
+    have hK0 : 0 < K := (hk 1 le_rfl).trans_le (hK 1 le_rfl)
+    exact (krx_traj_not_stuck h hK0 (hφ K hK0) one_pos hK).elim
+  push Not at hbdd
+  have hktop : Tendsto k atTop atTop := by
+    refine tendsto_atTop.mpr fun b => ?_
+    obtain ⟨S, hS, hSb⟩ := hbdd b
+    filter_upwards [eventually_ge_atTop S] with t ht
+    exact hSb.le.trans (hkmono hS (hS.trans ht : 1 ≤ t) ht)
+  have hφanti : AntitoneOn (fun t => φ (k t)) (Ici 1) := fun s hs t ht hst =>
+    h.φ_anti.antitoneOn (hk s hs) (hk t ht) (hkmono hs ht hst)
+  obtain ⟨R, hR, hrR, hRle⟩ := krx_nss_limit hφanti fun t ht => (hφ _ (hk t ht)).le
+  by_cases hlow : ∃ S, 1 ≤ S ∧ φ (k S) ≤ m
+  · exfalso
+    obtain ⟨S, hS, hSm⟩ := hlow
+    obtain ⟨t, h4, h5⟩ := ((hlim _ (mul_pos (hep S hS) (hk S hS))).and_eventually
+      (eventually_ge_atTop S)).exists
+    have h6 := krx_traj_growth_ge (z := e) (w := fun t => m - φ (k t)) (c := 0) h5
+      (fun u h1 _ => hep u (hS.trans h1)) (fun u h1 _ => hed u (hpos u (hS.trans h1)))
+      fun u h1 _ => by
+        have := hφanti hS (hS.trans h1 : 1 ≤ u) h1
+        simp only at this
+        linarith
+    rw [zero_mul, Real.exp_zero, mul_one] at h6
+    have h7 := mul_le_mul h6 (hkmono hS (hS.trans h5 : 1 ≤ t) h5) (hk S hS).le
+      (hep t (hS.trans h5)).le
+    linarith
+  push Not at hlow
+  have hmR : m ≤ R := ge_of_tendsto hR (by
+    filter_upwards [eventually_ge_atTop 1] with t ht using (hlow t ht).le)
+  set L := R - m - (R - r) / ε with hL
+  have hêlim : Tendsto (fun t => φ (k t) - m - (φ (k t) - r) / ε) atTop (𝓝 L) :=
+    (hR.sub_const m).sub ((hR.sub_const r).div_const ε)
+  by_cases hLpos : 0 < L
+  · obtain ⟨T, hT⟩ := eventually_atTop.mp (hêlim.eventually_const_le (half_lt_self hLpos))
+    exact krx_traj_tvc_of_price_decay h he hed hlim (T := max T 1)
+      (one_pos.trans_le (le_max_right _ _)) (half_pos hLpos)
+      fun t ht => hT t ((le_max_left _ _).trans ht)
+  -- `z ≤ X k`
+  set X := F (k 1) / k 1 + φ (k 1) + |m| with hX
+  have hk1 := hk 1 le_rfl
+  have hF1 : 0 < F (k 1) := by
+    have := h.wage_pos _ hk1
+    have := mul_pos hk1 (h.φ_pos _ hk1)
+    linarith
+  have hXpos : 0 < X := by
+    have := div_pos hF1 hk1
+    have := h.φ_pos _ hk1
+    have := abs_nonneg m
+    linarith
+  have hzX : ∀ t, 1 ≤ t → z t ≤ X * k t := fun t ht => by
+    have h1 := krx_traj_tangent h hk1 (hk t ht)
+    have h2 := hV t ht
+    have h3 : F (k 1) ≤ F (k 1) / k 1 * k t := by
+      rw [div_mul_eq_mul_div, le_div_iff₀ hk1]
+      exact mul_le_mul_of_nonneg_left (hkmono (mem_Ici.mpr le_rfl) ht ht) hF1.le
+    have h4 := mul_pos hk1 (h.φ_pos _ hk1)
+    have h5 : -(m * k t) ≤ |m| * k t := by
+      rw [← neg_mul]; exact mul_le_mul_of_nonneg_right (neg_le_abs m) (hk t ht).le
+    simp only [hX]
+    nlinarith
+  have hnotle : ∀ S, 1 ≤ S → ¬ ∀ t, S ≤ t → φ (k t) - m - (φ (k t) - r) / ε ≤ 0 := by
+    intro S hS hall
+    obtain ⟨t, h4, h5⟩ := ((hlim (e S * z S / X) (div_pos (mul_pos (hep S hS) (hz S hS))
+      hXpos)).and_eventually (eventually_ge_atTop S)).exists
+    have h6 := krx_traj_growth_ge (z := fun t => e t * z t)
+      (w := fun t => -(φ (k t) - m - (φ (k t) - r) / ε)) (c := 0) h5
+      (fun u h1 _ => mul_pos (hep u (hS.trans h1)) (hz u (hS.trans h1)))
+      (fun u h1 _ => ((hed u (hpos u (hS.trans h1))).mul
+        (h.zd u (hpos u (hS.trans h1)))).congr_deriv (by ring))
+      fun u h1 _ => by linarith [hall u h1]
+    rw [zero_mul, Real.exp_zero, mul_one] at h6
+    rw [lt_div_iff₀ hXpos] at h4
+    have h7 := mul_le_mul_of_nonneg_left (hzX t (hS.trans h5)) (hep t (hS.trans h5)).le
+    linarith
+  have hform : ∀ t, φ (k t) - m - (φ (k t) - r) / ε = (1 - 1 / ε) * (φ (k t) - R) + L :=
+    fun t => by simp only [hL]; ring
+  have hcoef : 0 < 1 - 1 / ε := by
+    by_contra hcon
+    refine hnotle 1 le_rfl fun t ht => ?_
+    rw [hform t]
+    have := mul_nonpos_of_nonpos_of_nonneg (not_lt.mp hcon) (sub_nonneg.mpr (hRle t ht))
+    linarith
+  have hL0 : L = 0 := by
+    refine le_antisymm (not_lt.mp hLpos) ?_
+    by_contra hneg
+    obtain ⟨T, hT⟩ := eventually_atTop.mp (hêlim.eventually_le_const (not_le.mp hneg))
+    exact hnotle (max T 1) (le_max_right _ _) fun t ht => hT t ((le_max_left _ _).trans ht)
+  have hmR' : m < R := by
+    refine lt_of_le_of_ne hmR fun hcon => hrm ?_
+    have h1 : (R - r) / ε = 0 := by rw [hL, ← hcon, sub_self, zero_sub, neg_eq_zero] at hL0
+                                    rwa [← hcon]
+    rcases div_eq_zero_iff.mp h1 with h2 | h2
+    · linarith
+    · exact absurd h2 hε.ne'
+  set s := (R - m) / 2 with hs
+  have hspos : 0 < s := by linarith
+  -- `F(k) ≤ (R + s/4) k` eventually
+  have hFle : ∀ᶠ t in atTop, F (k t) ≤ (R + s / 4) * k t := by
+    obtain ⟨N, hN1, hN⟩ := ((eventually_ge_atTop (1 : ℝ)).and
+      (hR.eventually_le_const (by linarith : R < R + s / 8))).exists
+    filter_upwards [hktop.eventually_ge_atTop (F (k N) / (s / 8)), eventually_ge_atTop N]
+      with t ht htN
+    have h1 := krx_traj_tangent h (hk N hN1) (hk t (hN1.trans htN))
+    rw [div_le_iff₀ (by positivity)] at ht
+    have h2 := mul_pos (hk N hN1) (h.φ_pos _ (hk N hN1))
+    have h3 := mul_le_mul_of_nonneg_right hN (hk t (hN1.trans htN)).le
+    nlinarith
+  have hêle : ∀ᶠ t in atTop, φ (k t) - m - (φ (k t) - r) / ε ≤ s / 4 :=
+    hêlim.eventually_le_const (by rw [hL0]; positivity)
+  obtain ⟨T, hT⟩ := eventually_atTop.mp (hFle.and hêle)
+  by_cases hsmall : ∃ S, ∀ t, S ≤ t → z t ≤ s * k t
+  · obtain ⟨S, hS⟩ := hsmall
+    refine krx_traj_tvc_of_growth h he hed hlim (T := max S 1)
+      (one_pos.trans_le (le_max_right _ _)) hspos fun t ht => ?_
+    have ht1 : 1 ≤ t := (le_max_right _ _).trans ht
+    have h1 := hS t ((le_max_left _ _).trans ht)
+    have h2 := h.wage_pos _ (hk t ht1)
+    have h3 := mul_le_mul_of_nonneg_left (hRle t ht1) (hk t ht1).le
+    have h4 : s * k t = (R - m) * k t - s * k t := by simp only [hs]; ring
+    nlinarith
+  · exfalso
+    push Not at hsmall
+    obtain ⟨t1, ht1, hzt1⟩ := hsmall (max T 1)
+    have ht1T : T ≤ t1 := (le_max_left _ _).trans ht1
+    have ht11 : 1 ≤ t1 := (le_max_right _ _).trans ht1
+    have hrate : ∀ t, t1 ≤ t → (φ (k t) - r) / ε ≥ R - m - s / 4 := fun t ht => by
+      have h1 := (hT t (ht1T.trans ht)).2
+      have h2 := hRle t (ht11.trans ht)
+      linarith
+    have hstay := krx_traj_trap (k := fun t => s * k t - z t) (b := 0) (s := t1)
+      (fun t ht => (((hkd t (ht11.trans ht)).const_mul s).sub
+        (h.zd t (hpos t (ht11.trans ht)))).continuousAt.continuousWithinAt)
+      (by linarith) fun t ht _ hu => by
+        have ht1' := ht11.trans ht
+        refine ⟨_, ?_, ((hkd t ht1').const_mul s).sub (h.zd t (hpos t ht1'))⟩
+        have hzt : z t = s * k t := by linarith
+        rw [hzt]
+        have h1 := (hT t (ht1T.trans ht)).1
+        have h2 := mul_pos hspos (hk t ht1')
+        have h3 := mul_le_mul_of_nonneg_left (hrate t ht).le h2.le
+        have h4 := mul_le_mul_of_nonneg_left h1 hspos.le
+        have h5 := mul_pos hspos h2
+        have h6 : R - m = 2 * s := by simp only [hs]; ring
+        have h7 : R = 2 * s + m := by linarith
+        rw [h7] at h3 h4
+        nlinarith
+    set x1 := z t1 / k t1 with hx1
+    have hx1pos : 0 < x1 := div_pos (hz t1 ht11) (hk t1 ht11)
+    set τ := X / (s / 2 * x1) with hτ
+    have hτpos : 0 < τ := by positivity
+    have hgrow := krx_traj_growth_ge (z := fun t => z t / k t)
+      (w := fun t => (φ (k t) - r) / ε - (F (k t) - m * k t - z t) / k t) (c := s / 2)
+      (s := t1) (t := t1 + τ) (by linarith)
+      (fun u h1 _ => div_pos (hz u (ht11.trans h1)) (hk u (ht11.trans h1)))
+      (fun u h1 _ => ((h.zd u (hpos u (ht11.trans h1))).div (hkd u (ht11.trans h1))
+        (hk u (ht11.trans h1)).ne').congr_deriv (by
+          have := (hk u (ht11.trans h1)).ne'
+          field_simp))
+      fun u h1 _ => by
+        have hku := hk u (ht11.trans h1)
+        have h2 := (hT u (ht1T.trans h1)).1
+        have h3 := hstay u h1
+        have h4 : (F (k u) - m * k u - z u) / k u ≤ R + s / 4 - m - s := by
+          rw [div_le_iff₀ hku]
+          nlinarith
+        have h5 := hrate u h1
+        linarith
+    have h1 := hzX (t1 + τ) (by linarith)
+    rw [← div_le_iff₀ (hk (t1 + τ) (by linarith))] at h1
+    have h2 : s / 2 * (t1 + τ - t1) + 1 ≤ Real.exp (s / 2 * (t1 + τ - t1)) :=
+      Real.add_one_le_exp _
+    have h3 := mul_le_mul_of_nonneg_left h2 hx1pos.le
+    have h4 : x1 * (s / 2 * (t1 + τ - t1) + 1) = X + x1 := by
+      rw [add_sub_cancel_left, hτ]; field_simp
+    linarith
+
+/-- **The case `φ < r` everywhere** (no steady state; capital may shrink to `0`). If `r ≠ m` and
+the discounted stock has lim inf `0`, it tends to `0`. -/
+theorem krx_traj_tvc_below {F φ k z e : ℝ → ℝ} {m r ε : ℝ}
+    (h : krx_Trajectory F φ m r ε 0 0 k z) (he : ∀ t, 0 ≤ t → 0 < e t)
+    (hed : ∀ t, 0 < t → HasDerivAt e (e t * (m - φ (k t))) t)
+    (hlim : ∀ η > 0, ∃ᶠ t in atTop, e t * k t < η) (hφ : ∀ x, 0 < x → φ x < r)
+    (hrm : r ≠ m) : Tendsto (fun t => e t * k t) atTop (𝓝 0) := by
+  have hε := h.ε_pos
+  have hpos : ∀ t : ℝ, 1 ≤ t → 0 < t := fun t ht => one_pos.trans_le ht
+  have hk : ∀ t, 1 ≤ t → 0 < k t := fun t ht => h.k_pos t (hpos t ht).le
+  have hz : ∀ t, 1 ≤ t → 0 < z t := fun t ht => h.z_pos t (hpos t ht).le
+  have hep : ∀ t, 1 ≤ t → 0 < e t := fun t ht => he t (hpos t ht).le
+  have hkd : ∀ t, 1 ≤ t → HasDerivAt k (F (k t) - m * k t - z t) t := fun t ht =>
+    (h.kd t (hpos t ht).le).congr_deriv (by ring)
+  have hzr : ∀ t, 1 ≤ t → z t * ((φ (k t) - r) / ε) < 0 := fun t ht =>
+    mul_neg_of_pos_of_neg (hz t ht) (div_neg_of_neg_of_pos (sub_neg.mpr (hφ _ (hk t ht))) hε)
+  have hzanti : AntitoneOn z (Ici 1) := krx_nss_antitone (fun t ht => h.zd t (hpos t ht))
+    fun t ht => (hzr t ht).le
+  have hWmono : MonotoneOn (fun t => e t * (F (k t) - m * k t - z t)) (Ici 1) :=
+    krx_nss_monotone (fun t ht => krx_nss_investment_hasDerivAt h hed (hpos t ht))
+      fun t ht => neg_nonneg.mpr (mul_neg_of_pos_of_neg (hep t ht) (hzr t ht)).le
+  by_cases hsign : ∃ S, 1 ≤ S ∧ 0 ≤ e S * (F (k S) - m * k S - z S)
+  · obtain ⟨S, hS, hS0⟩ := hsign
+    have hkmono : MonotoneOn k (Ici S) := krx_nss_monotone (fun t ht => hkd t (hS.trans ht))
+      fun t ht => by
+        have h1 := hS0.trans (hWmono hS (hS.trans ht) ht)
+        exact nonneg_of_mul_nonneg_right h1 (hep t (hS.trans ht))
+    refine krx_traj_tvc_of_signed h he hed hlim (hpos S hS) (Or.inl fun s hs t ht hst => ?_)
+    have h1 := h.wage_mono.monotoneOn (hk s (hS.trans hs)) (hk t (hS.trans ht)) (hkmono hs ht hst)
+    have h2 := hzanti (hS.trans hs) (hS.trans ht) hst
+    simp only at h1 ⊢
+    linarith
+  push Not at hsign
+  have hV : ∀ t, 1 ≤ t → F (k t) - m * k t - z t < 0 := fun t ht =>
+    neg_of_mul_neg_right (hsign t ht) (hep t ht).le
+  have hkanti : AntitoneOn k (Ici 1) := krx_nss_antitone hkd fun t ht => (hV t ht).le
+  by_cases hhigh : ∃ S, 1 ≤ S ∧ m < φ (k S)
+  · obtain ⟨S, hS, hSm⟩ := hhigh
+    refine krx_traj_tvc_of_below h he hed (hk S hS) hSm ?_
+    filter_upwards [eventually_ge_atTop S] with t ht using hkanti hS (hS.trans ht : 1 ≤ t) ht
+  push Not at hhigh
+  obtain ⟨κ, hκ, hκ0, hκle⟩ := krx_nss_limit hkanti fun t ht => (hk t ht).le
+  rcases hκ0.lt_or_eq with hκpos | hκz
+  · exfalso
+    obtain ⟨t, h4, h5⟩ := ((hlim _ (mul_pos (hep 1 le_rfl) hκpos)).and_eventually
+      (eventually_ge_atTop 1)).exists
+    have h6 := krx_traj_growth_ge (z := e) (w := fun t => m - φ (k t)) (c := 0) h5
+      (fun u h1 _ => hep u h1) (fun u h1 _ => hed u (hpos u h1))
+      fun u h1 _ => by linarith [hhigh u h1]
+    rw [zero_mul, Real.exp_zero, mul_one] at h6
+    have h7 := mul_le_mul h6 (hκle t h5) hκpos.le (hep t h5).le
+    linarith
+  rw [← hκz] at hκ
+  have hφmono : AntitoneOn (fun t => -φ (k t)) (Ici 1) := fun s hs t ht hst =>
+    neg_le_neg (h.φ_anti.antitoneOn (hk t ht) (hk s hs) (hkanti hs ht hst))
+  obtain ⟨R', hR', -, hRle'⟩ := krx_nss_limit hφmono (b := -m) fun t ht => neg_le_neg (hhigh t ht)
+  have hR : Tendsto (fun t => φ (k t)) atTop (𝓝 (-R')) := by simpa using hR'.neg
+  set R := -R' with hRdef
+  have hRle : ∀ t, 1 ≤ t → φ (k t) ≤ R := fun t ht => by linarith [hRle' t ht]
+  have hRm : R ≤ m := le_of_tendsto hR (by
+    filter_upwards [eventually_ge_atTop 1] with t ht using hhigh t ht)
+  have hRr : R ≤ r := le_of_tendsto hR (by
+    filter_upwards [eventually_ge_atTop 1] with t ht using (hφ _ (hk t ht)).le)
+  rcases hRm.lt_or_eq with hRm' | hRm'
+  · -- `k` declines at a rate of at least `m − R`
+    have hFanti : AntitoneOn (fun t => F (k t)) (Ici 1) := fun s hs t ht hst =>
+      (krx_traj_F_mono h).monotoneOn (hk t ht) (hk s hs) (hkanti hs ht hst)
+    obtain ⟨F0, hF0, -, -⟩ := krx_nss_limit hFanti (b := 0) fun t ht => by
+      have := h.wage_pos _ (hk t ht)
+      have := mul_pos (hk t ht) (h.φ_pos _ (hk t ht))
+      linarith
+    have hzF : ∀ t, 1 ≤ t → F0 ≤ z t := fun t ht => by
+      have h1 : Tendsto (fun s => F (k s) - m * k s) atTop (𝓝 F0) := by
+        simpa using hF0.sub (hκ.const_mul m)
+      refine le_of_tendsto h1 ?_
+      filter_upwards [eventually_ge_atTop t] with s hs
+      have h2 := hV s (ht.trans hs)
+      have h3 := hzanti ht (ht.trans hs : 1 ≤ s) hs
+      linarith
+    have hFu : ∀ t, 1 ≤ t → F (k t) - F0 ≤ R * k t := fun t ht => by
+      have h1 : Tendsto (fun s => F (k s) + R * (k t - k s)) atTop (𝓝 (F0 + R * (k t - 0))) :=
+        hF0.add ((tendsto_const_nhds.sub hκ).const_mul R)
+      have h2 : F (k t) ≤ F0 + R * (k t - 0) := by
+        refine ge_of_tendsto h1 ?_
+        filter_upwards [eventually_ge_atTop t] with s hs
+        have h3 := krx_traj_tangent h (hk s (ht.trans hs)) (hk t ht)
+        have h4 := mul_le_mul_of_nonneg_right (hRle s (ht.trans hs))
+          (sub_nonneg.mpr (hkanti ht (ht.trans hs : 1 ≤ s) hs))
+        linarith
+      linarith
+    have hFl : ∀ t, 1 ≤ t → k t * φ (k t) ≤ F (k t) - F0 := fun t ht => by
+      have h1 : Tendsto (fun s => F (k t) + φ (k t) * (k s - k t)) atTop
+          (𝓝 (F (k t) + φ (k t) * (0 - k t))) :=
+        tendsto_const_nhds.add ((hκ.sub_const (k t)).const_mul _)
+      have h2 := le_of_tendsto_of_tendsto hF0 h1 (by
+        filter_upwards [eventually_ge_atTop 1] with s hs
+        exact krx_traj_tangent h (hk t ht) (hk s hs))
+      linarith
+    refine krx_traj_tvc_of_decline h he hed hlim one_pos (sub_pos.mpr hRm') (fun t ht => ?_)
+      hFl hFu hzF
+    have h1 := hFu t ht
+    have h2 := hzF t ht
+    linarith
+  · -- `R = m < r`: discounted consumption decays
+    have hmr : m < r := lt_of_le_of_ne (hRm' ▸ hRr) (Ne.symm hrm)
+    have hêlim : Tendsto (fun t => φ (k t) - m - (φ (k t) - r) / ε) atTop
+        (𝓝 (R - m - (R - r) / ε)) := (hR.sub_const m).sub ((hR.sub_const r).div_const ε)
+    have hLpos : 0 < R - m - (R - r) / ε := by
+      rw [hRm', sub_self, zero_sub, ← neg_div, neg_sub]
+      exact div_pos (sub_pos.mpr hmr) hε
+    obtain ⟨T, hT⟩ := eventually_atTop.mp (hêlim.eventually_const_le (half_lt_self hLpos))
+    exact krx_traj_tvc_of_price_decay h he hed hlim (T := max T 1)
+      (one_pos.trans_le (le_max_right _ _)) (half_pos hLpos)
+      fun t ht => hT t ((le_max_left _ _).trans ht)
+
+/-- **Transversality without a steady state** (Acemoglu §20.1, MS pp. 818–819). Standing
+assumptions on `f`, condition (20.21), any `g`, no Inada condition and no steady state assumed. If
+`ρ + εg ≠ n + g` (the book's discounting assumption is `>`), every equilibrium satisfies
+the household's maximum-principle conditions, transversality included. -/
+theorem krx_maxPrinciple_holds_of_discount_ne {E : krx_Economy} {P : krx_Path}
+    (hE : krx_Admissible E) (hconc : StrictConcaveOn ℝ (Ici 0) E.f)
+    (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k) (hfpos : ∀ k, 0 < k → 0 < deriv E.f k)
+    (hf0 : 0 ≤ E.f 0) (hΔ : krx_Δ E = 0) (hd : E.ρ + krx_ε E * E.g ≠ E.n + E.g)
+    (h : krx_Equilibrium E P) : krx_MaxPrinciple E P := by
+  by_cases hks : ∃ ks, 0 < ks ∧ E.BM * deriv E.f ks = E.ρ + krx_ε E * E.g
+  · obtain ⟨ks, hk, hk'⟩ := hks
+    exact krx_maxPrinciple_holds hE hconc hdiff hfpos hf0 (Or.inr hΔ) hk hk' h
+  push Not at hks
+  have htr := krx_trajectory_of_equilibrium hE hconc hdiff hfpos hf0 h (a := 0) (g' := 0) le_rfl
+    fun t => by rw [hΔ]; simp
+  obtain ⟨A, hA, e, μ, he, hed, hee, hμ, hμd, hek, hlim⟩ :=
+    krx_discounted_stock hE hconc hdiff hfpos hf0 h
+  refine ⟨μ, hμ, hμd, Tendsto.congr hek ?_⟩
+  have hconn : ∀ x y, 0 < x → 0 < y → E.BM * deriv E.f x < E.ρ + krx_ε E * E.g →
+      E.ρ + krx_ε E * E.g < E.BM * deriv E.f y → False := fun x y hx hy h1 h2 => by
+    obtain ⟨c, hc, hcv⟩ := (isPreconnected_Ioi (a := (0 : ℝ))).intermediate_value hx hy
+      (continuousOn_const.mul (krx_deriv_continuousOn hconc hdiff)) ⟨h1.le, h2.le⟩
+    exact hks c hc hcv
+  rcases lt_or_gt_of_ne (hks 1 one_pos) with h1 | h1
+  · exact krx_traj_tvc_below htr he hed hlim (fun x hx => by
+      rcases lt_or_gt_of_ne (hks x hx) with h2 | h2
+      · exact h2
+      · exact (hconn 1 x one_pos hx h1 h2).elim) hd
+  · exact krx_traj_tvc_above htr he hed hlim (fun x hx => by
+      rcases lt_or_gt_of_ne (hks x hx) with h2 | h2
+      · exact (hconn x 1 hx one_pos h2 h1).elim
+      · exact h2) hd
+
+/-- Uniqueness of equilibrium under (20.21) and `ρ + εg ≠ n + g`, no steady state assumed. -/
+theorem krx_equilibrium_unique_of_discount_ne {E : krx_Economy} {P Q : krx_Path}
+    (hE : krx_Admissible E) (hconc : StrictConcaveOn ℝ (Ici 0) E.f)
+    (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k) (hfpos : ∀ k, 0 < k → 0 < deriv E.f k)
+    (hf0 : 0 ≤ E.f 0) (hΔ : krx_Δ E = 0) (hd : E.ρ + krx_ε E * E.g ≠ E.n + E.g)
+    (h : krx_Equilibrium E P) (h' : krx_Equilibrium E Q) : krx_SamePath P Q :=
+  krx_equilibrium_unique_of_maxPrinciple hE hconc hdiff hfpos hf0 (Or.inr hΔ) h h'
+    (krx_maxPrinciple_holds_of_discount_ne hE hconc hdiff hfpos hf0 hΔ hd h)
+    (krx_maxPrinciple_holds_of_discount_ne hE hconc hdiff hfpos hf0 hΔ hd h')
+
+end KRXNoSteadyState
+
+end Acemoglu.StructuralChange
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# The borderline economy: technology and capital path
+
+Ingredients of the counterexample in `KRXBorderline`. With `h(τ) = (τ/20) sin(log(1 + τ²))`, the
+intensive production function is `f(k) = 2√(k(1 + h(log k)²)) + k`: strictly concave, increasing,
+`f(0) = 0`, but `f' > 1` everywhere with `f'(∞) = 1`, so there is no steady state when
+`ρ + εg = n + g = 1`.
+
+* `krx_bl_h_hasDerivAt`, `krx_bl_h1_hasDerivAt`, `krx_bl_h1_abs`, `krx_bl_h2_abs`: `h` is slowly
+  varying.
+* `krx_bl_f_facts`: the standing assumptions on `f`.
+* `krx_bl_scalar_ode`: solutions of `τ̇ = 1/W(τ)` by inverting an integral.
+* `krx_bl_path`: a path with `k̇ = z = √(k(1 + h(log k)²))` from `k(0) = 1`, `k → ∞`; it solves
+  the resource constraint and the Euler equation, and `k/z² = 1/(1 + h(log k)²)`.
+* `krx_bl_oscillates`: `k/z²` equals `1` at arbitrarily late dates, and is below every `η > 0` at
+  arbitrarily late dates.
+* `krx_bl_sojourn`: `log k` changes by a bounded amount on any late interval on which `k/z²` is
+  bounded away from `0`.
+-/
+
+namespace Acemoglu.StructuralChange
+
+open Set Filter Topology MeasureTheory
+
+section KRXBorderlineTechnology
+
+/-- `h(τ) = (τ/20) sin(log(1 + τ²))`. -/
+noncomputable def krx_bl_h (τ : ℝ) : ℝ := τ / 20 * Real.sin (Real.log (1 + τ ^ 2))
+
+/-- `h'`. -/
+noncomputable def krx_bl_h1 (τ : ℝ) : ℝ :=
+  (Real.sin (Real.log (1 + τ ^ 2)) +
+    2 * τ ^ 2 / (1 + τ ^ 2) * Real.cos (Real.log (1 + τ ^ 2))) / 20
+
+/-- `h''`. -/
+noncomputable def krx_bl_h2 (τ : ℝ) : ℝ :=
+  (Real.cos (Real.log (1 + τ ^ 2)) * (2 * τ / (1 + τ ^ 2)) +
+    (4 * τ / (1 + τ ^ 2) ^ 2 * Real.cos (Real.log (1 + τ ^ 2)) -
+      2 * τ ^ 2 / (1 + τ ^ 2) * (Real.sin (Real.log (1 + τ ^ 2)) * (2 * τ / (1 + τ ^ 2))))) / 20
+
+theorem krx_bl_log_hasDerivAt (τ : ℝ) :
+    HasDerivAt (fun τ : ℝ => Real.log (1 + τ ^ 2)) (2 * τ / (1 + τ ^ 2)) τ := by
+  have h1 : HasDerivAt (fun τ : ℝ => 1 + τ ^ 2) (2 * τ) τ := by
+    simpa using (hasDerivAt_pow 2 τ).const_add 1
+  exact h1.log (by positivity)
+
+theorem krx_bl_h_hasDerivAt (τ : ℝ) : HasDerivAt krx_bl_h (krx_bl_h1 τ) τ := by
+  have h1 := ((hasDerivAt_id' τ).div_const 20).mul (krx_bl_log_hasDerivAt τ).sin
+  refine h1.congr_deriv ?_
+  unfold krx_bl_h1
+  have : (1 + τ ^ 2) ≠ 0 := by positivity
+  field_simp
+
+theorem krx_bl_h1_hasDerivAt (τ : ℝ) : HasDerivAt krx_bl_h1 (krx_bl_h2 τ) τ := by
+  have h0 : (1 + τ ^ 2) ≠ 0 := by positivity
+  have hq : HasDerivAt (fun τ : ℝ => 2 * τ ^ 2 / (1 + τ ^ 2)) (4 * τ / (1 + τ ^ 2) ^ 2) τ := by
+    have h1 : HasDerivAt (fun τ : ℝ => 2 * τ ^ 2) (4 * τ) τ := by
+      refine ((hasDerivAt_pow 2 τ).const_mul 2).congr_deriv ?_
+      norm_num; ring
+    have h2 : HasDerivAt (fun τ : ℝ => 1 + τ ^ 2) (2 * τ) τ := by
+      simpa using (hasDerivAt_pow 2 τ).const_add 1
+    refine (h1.div h2 h0).congr_deriv ?_
+    field_simp
+    ring
+  refine (((krx_bl_log_hasDerivAt τ).sin.add (hq.mul (krx_bl_log_hasDerivAt τ).cos)).div_const
+    20).congr_deriv ?_
+  unfold krx_bl_h2
+  ring
+
+theorem krx_bl_ratio_bounds (τ : ℝ) : |2 * τ / (1 + τ ^ 2)| ≤ 1 ∧
+    0 ≤ 2 * τ ^ 2 / (1 + τ ^ 2) ∧ 2 * τ ^ 2 / (1 + τ ^ 2) ≤ 2 ∧
+    |4 * τ / (1 + τ ^ 2) ^ 2| ≤ 2 := by
+  have h0 : 0 < 1 + τ ^ 2 := by positivity
+  have h1 : |2 * τ / (1 + τ ^ 2)| ≤ 1 := by
+    rw [abs_le, le_div_iff₀ h0, div_le_iff₀ h0]
+    constructor <;> nlinarith [sq_nonneg (τ - 1), sq_nonneg (τ + 1)]
+  refine ⟨h1, by positivity, ?_, ?_⟩
+  · rw [div_le_iff₀ h0]; nlinarith
+  · have e : 4 * τ / (1 + τ ^ 2) ^ 2 = 2 * τ / (1 + τ ^ 2) * (2 / (1 + τ ^ 2)) := by
+      field_simp; ring
+    have h2 : |2 / (1 + τ ^ 2)| ≤ 2 := by
+      rw [abs_of_pos (by positivity), div_le_iff₀ h0]; nlinarith [sq_nonneg τ]
+    rw [e, abs_mul]
+    calc |2 * τ / (1 + τ ^ 2)| * |2 / (1 + τ ^ 2)| ≤ 1 * 2 :=
+          mul_le_mul h1 h2 (abs_nonneg _) zero_le_one
+      _ = 2 := one_mul 2
+
+theorem krx_bl_h1_abs (τ : ℝ) : |krx_bl_h1 τ| ≤ 3 / 20 := by
+  obtain ⟨-, h2, h3, -⟩ := krx_bl_ratio_bounds τ
+  unfold krx_bl_h1
+  rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 20)]
+  refine div_le_div_of_nonneg_right ?_ (by norm_num)
+  refine (abs_add_le _ _).trans ?_
+  have h4 := Real.abs_sin_le_one (Real.log (1 + τ ^ 2))
+  have h5 := Real.abs_cos_le_one (Real.log (1 + τ ^ 2))
+  rw [abs_mul, abs_of_nonneg h2]
+  have := mul_le_mul h3 h5 (abs_nonneg _) (by norm_num)
+  linarith
+
+theorem krx_bl_h2_abs (τ : ℝ) : |krx_bl_h2 τ| ≤ 1 / 4 := by
+  obtain ⟨h1, h2, h3, h4⟩ := krx_bl_ratio_bounds τ
+  unfold krx_bl_h2
+  rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 20)]
+  have hs := Real.abs_sin_le_one (Real.log (1 + τ ^ 2))
+  have hc := Real.abs_cos_le_one (Real.log (1 + τ ^ 2))
+  set S := Real.sin (Real.log (1 + τ ^ 2))
+  set C := Real.cos (Real.log (1 + τ ^ 2))
+  have e1 : |C * (2 * τ / (1 + τ ^ 2))| ≤ 1 := by
+    rw [abs_mul]
+    exact (mul_le_mul hc h1 (abs_nonneg _) zero_le_one).trans (by norm_num)
+  have e2 : |4 * τ / (1 + τ ^ 2) ^ 2 * C| ≤ 2 := by
+    rw [abs_mul]
+    exact (mul_le_mul h4 hc (abs_nonneg _) (by norm_num)).trans (by norm_num)
+  have e3 : |2 * τ ^ 2 / (1 + τ ^ 2) * (S * (2 * τ / (1 + τ ^ 2)))| ≤ 2 := by
+    rw [abs_mul, abs_mul, abs_of_nonneg h2]
+    have := mul_le_mul hs h1 (abs_nonneg _) zero_le_one
+    exact (mul_le_mul h3 this (by positivity) (by norm_num)).trans (by norm_num)
+  have e4 := (abs_add_le (C * (2 * τ / (1 + τ ^ 2))) (4 * τ / (1 + τ ^ 2) ^ 2 * C -
+    2 * τ ^ 2 / (1 + τ ^ 2) * (S * (2 * τ / (1 + τ ^ 2)))))
+  have e5 := abs_sub (4 * τ / (1 + τ ^ 2) ^ 2 * C)
+    (2 * τ ^ 2 / (1 + τ ^ 2) * (S * (2 * τ / (1 + τ ^ 2))))
+  rw [div_le_iff₀ (by norm_num)]
+  linarith
+
+theorem krx_bl_h_abs (τ : ℝ) : |krx_bl_h τ| ≤ |τ| := by
+  unfold krx_bl_h
+  rw [abs_mul, abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 20)]
+  have h1 := Real.abs_sin_le_one (Real.log (1 + τ ^ 2))
+  have h2 := abs_nonneg τ
+  have h3 := abs_nonneg (Real.sin (Real.log (1 + τ ^ 2)))
+  nlinarith
+
+/-- `√(1 + h²)`, positive. -/
+noncomputable def krx_bl_s (τ : ℝ) : ℝ := Real.sqrt (1 + krx_bl_h τ ^ 2)
+
+theorem krx_bl_s_pos (τ : ℝ) : 0 < krx_bl_s τ := Real.sqrt_pos.mpr (by positivity)
+
+theorem krx_bl_s_sq (τ : ℝ) : krx_bl_s τ ^ 2 = 1 + krx_bl_h τ ^ 2 :=
+  Real.sq_sqrt (by positivity)
+
+theorem krx_bl_s_le (τ : ℝ) : krx_bl_s τ ≤ 1 + |τ| := by
+  refine (Real.sqrt_le_left (by positivity)).mpr ?_
+  have h1 := krx_bl_h_abs τ
+  have h2 : krx_bl_h τ ^ 2 ≤ |τ| ^ 2 := by
+    rw [← sq_abs (krx_bl_h τ)]; exact pow_le_pow_left₀ (abs_nonneg _) h1 2
+  nlinarith [abs_nonneg τ]
+
+theorem krx_bl_s_hasDerivAt (τ : ℝ) :
+    HasDerivAt krx_bl_s (krx_bl_h τ * krx_bl_h1 τ / krx_bl_s τ) τ := by
+  have h1 : HasDerivAt (fun τ => 1 + krx_bl_h τ ^ 2) (2 * krx_bl_h τ * krx_bl_h1 τ) τ := by
+    simpa using ((krx_bl_h_hasDerivAt τ).pow 2).const_add 1
+  refine (h1.sqrt (by positivity)).congr_deriv ?_
+  have := (krx_bl_s_pos τ).ne'
+  change 2 * krx_bl_h τ * krx_bl_h1 τ / (2 * krx_bl_s τ) = _
+  field_simp
+
+/-- The net marginal product as a function of `τ = log k`:
+`Γ(τ) = e^{−τ/2}(1 + h² + 2hh')/√(1 + h²)`. -/
+noncomputable def krx_bl_Γ (τ : ℝ) : ℝ :=
+  Real.exp (-(τ / 2)) * ((1 + krx_bl_h τ ^ 2 + 2 * krx_bl_h τ * krx_bl_h1 τ) / krx_bl_s τ)
+
+theorem krx_bl_Γ_pos (τ : ℝ) : 0 < krx_bl_Γ τ := by
+  have h1 := abs_le.mp (krx_bl_h1_abs τ)
+  have h2 : 0 < 1 + krx_bl_h τ ^ 2 + 2 * krx_bl_h τ * krx_bl_h1 τ := by
+    nlinarith [sq_nonneg (krx_bl_h τ + krx_bl_h1 τ)]
+  exact mul_pos (Real.exp_pos _) (div_pos h2 (krx_bl_s_pos τ))
+
+theorem krx_bl_Γ_strictAnti : StrictAnti krx_bl_Γ := by
+  have hd : ∀ τ, HasDerivAt krx_bl_Γ (Real.exp (-(τ / 2)) / krx_bl_s τ *
+      (-(1 + krx_bl_h τ ^ 2) / 2 + (2 * krx_bl_h1 τ ^ 2 + 2 * krx_bl_h τ * krx_bl_h2 τ) -
+        (2 * krx_bl_h τ * krx_bl_h1 τ) ^ 2 / (2 * (1 + krx_bl_h τ ^ 2)))) τ := fun τ => by
+    have hs := (krx_bl_s_pos τ).ne'
+    have he : HasDerivAt (fun τ : ℝ => Real.exp (-(τ / 2))) (Real.exp (-(τ / 2)) * (-(1 / 2))) τ :=
+      ((hasDerivAt_id' τ).div_const 2).neg.exp
+    have hn : HasDerivAt (fun τ => 1 + krx_bl_h τ ^ 2 + 2 * krx_bl_h τ * krx_bl_h1 τ)
+        (2 * krx_bl_h τ * krx_bl_h1 τ + (2 * krx_bl_h1 τ * krx_bl_h1 τ +
+          2 * krx_bl_h τ * krx_bl_h2 τ)) τ := by
+      refine (((krx_bl_h_hasDerivAt τ).pow 2).const_add 1 |>.add
+        (((krx_bl_h_hasDerivAt τ).const_mul 2).mul (krx_bl_h1_hasDerivAt τ))).congr_deriv ?_
+      norm_num
+    refine (he.mul (hn.div (krx_bl_s_hasDerivAt τ) hs)).congr_deriv ?_
+    simp only [Pi.div_apply]
+    rw [← krx_bl_s_sq τ]
+    have h2 : krx_bl_h τ ^ 2 = krx_bl_s τ ^ 2 - 1 := by rw [krx_bl_s_sq]; ring
+    field_simp
+    ring
+  refine strictAnti_of_deriv_neg fun τ => ?_
+  rw [(hd τ).deriv]
+  refine mul_neg_of_pos_of_neg (div_pos (Real.exp_pos _) (krx_bl_s_pos τ)) ?_
+  have h1 := abs_le.mp (krx_bl_h1_abs τ)
+  have h2 := abs_le.mp (krx_bl_h2_abs τ)
+  have h3 : 0 ≤ (2 * krx_bl_h τ * krx_bl_h1 τ) ^ 2 / (2 * (1 + krx_bl_h τ ^ 2)) := by positivity
+  have h4 : krx_bl_h1 τ ^ 2 ≤ 9 / 400 := by nlinarith
+  have h5 : 2 * krx_bl_h τ * krx_bl_h2 τ ≤ 1 / 4 * (1 + krx_bl_h τ ^ 2) := by
+    rcases le_or_gt 0 (krx_bl_h τ) with h | h
+    · nlinarith [sq_nonneg (krx_bl_h τ - 1)]
+    · nlinarith [sq_nonneg (krx_bl_h τ + 1)]
+  nlinarith [sq_nonneg (krx_bl_h τ)]
+
+/-- The production function `f(k) = 2√k √(1 + h(log k)²) + k`. -/
+noncomputable def krx_bl_f (k : ℝ) : ℝ := 2 * (Real.sqrt k * krx_bl_s (Real.log k)) + k
+
+theorem krx_bl_f_hasDerivAt {k : ℝ} (hk : 0 < k) :
+    HasDerivAt krx_bl_f (krx_bl_Γ (Real.log k) + 1) k := by
+  have h1 := ((Real.hasDerivAt_sqrt hk.ne').mul ((krx_bl_s_hasDerivAt (Real.log k)).comp k
+    (Real.hasDerivAt_log hk.ne'))).const_mul 2
+  refine (h1.add (hasDerivAt_id' k)).congr_deriv ?_
+  have hsk := Real.sqrt_pos.mpr hk
+  have hs := krx_bl_s_pos (Real.log k)
+  have he : Real.exp (-(Real.log k / 2)) = (Real.sqrt k)⁻¹ := by
+    rw [Real.exp_neg, Real.sqrt_eq_rpow, Real.rpow_def_of_pos hk]
+    congr 2; ring
+  simp only [krx_bl_Γ, he, Function.comp]
+  rw [← krx_bl_s_sq]
+  have hk2 : k = Real.sqrt k ^ 2 := (Real.sq_sqrt hk.le).symm
+  have hkinv : k⁻¹ = (Real.sqrt k)⁻¹ * (Real.sqrt k)⁻¹ := by
+    rw [← mul_inv, ← sq, Real.sq_sqrt hk.le]
+  rw [hkinv]
+  field_simp
+
+/-- The standing assumptions on `f`: strictly concave on `[0, ∞)`, differentiable with `f' > 0`
+(indeed `f' > 1`) on `(0, ∞)`, `f(0) = 0`. -/
+theorem krx_bl_f_facts : StrictConcaveOn ℝ (Ici 0) krx_bl_f ∧
+    (∀ k, 0 < k → DifferentiableAt ℝ krx_bl_f k) ∧ (∀ k, 0 < k → 1 < deriv krx_bl_f k) ∧
+    krx_bl_f 0 = 0 := by
+  have h0 : krx_bl_f 0 = 0 := by simp [krx_bl_f]
+  refine ⟨?_, fun k hk => (krx_bl_f_hasDerivAt hk).differentiableAt, fun k hk => ?_, h0⟩
+  · refine StrictAntiOn.strictConcaveOn_of_deriv (convex_Ici 0) (fun k hk => ?_) ?_
+    · have hk0 : (0 : ℝ) ≤ k := hk
+      rcases hk0.eq_or_lt with h | h
+      · subst h
+        have hw : ContinuousWithinAt krx_bl_f (Ioi 0) 0 := by
+          change Tendsto krx_bl_f (𝓝[>] 0) (𝓝 (krx_bl_f 0))
+          rw [h0]
+          have h1 : Tendsto (fun x : ℝ => Real.sqrt x) (𝓝[>] 0) (𝓝 0) := by
+            have := (Real.continuous_sqrt.tendsto 0).mono_left
+              (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
+            rwa [Real.sqrt_zero] at this
+          have h2 := (tendsto_log_mul_rpow_nhdsGT_zero (r := 1 / 2) (by norm_num)).abs
+          rw [abs_zero] at h2
+          have h3 : Tendsto (fun x : ℝ => x) (𝓝[>] 0) (𝓝 0) :=
+            tendsto_id.mono_left nhdsWithin_le_nhds
+          have h4 := ((h1.add h2).const_mul 2).add h3
+          simp only [add_zero, mul_zero] at h4
+          refine squeeze_zero' ?_ ?_ h4
+          · filter_upwards [self_mem_nhdsWithin] with x hx
+            have hx0 : 0 < x := hx
+            have := krx_bl_s_pos (Real.log x)
+            unfold krx_bl_f; positivity
+          · filter_upwards [self_mem_nhdsWithin] with x hx
+            have hx0 : 0 < x := hx
+            have hsx := Real.sqrt_pos.mpr hx0
+            have h5 := mul_le_mul_of_nonneg_left (krx_bl_s_le (Real.log x)) hsx.le
+            have h6 : |Real.log x * x ^ (1 / 2 : ℝ)| = |Real.log x| * Real.sqrt x := by
+              rw [abs_mul, ← Real.sqrt_eq_rpow, abs_of_pos hsx]
+            rw [h6]
+            unfold krx_bl_f
+            nlinarith
+        exact (continuousWithinAt_Ioi_iff_Ici).mp hw
+      · exact (krx_bl_f_hasDerivAt h).continuousAt.continuousWithinAt
+    · rw [interior_Ici]
+      intro x hx y hy hxy
+      rw [(krx_bl_f_hasDerivAt hx).deriv, (krx_bl_f_hasDerivAt hy).deriv]
+      have := krx_bl_Γ_strictAnti (Real.log_lt_log hx hxy)
+      linarith
+  · rw [(krx_bl_f_hasDerivAt hk).deriv]
+    linarith [krx_bl_Γ_pos (Real.log k)]
+
+/-- The scalar equation `τ̇ = 1/W(τ)`, `τ(0) = 0`, for `W` continuous and bounded below by `c > 0`:
+a global solution, increasing to `∞`. -/
+theorem krx_bl_scalar_ode {W : ℝ → ℝ} {c : ℝ} (hW : Continuous W) (hc : 0 < c)
+    (hcW : ∀ s, c ≤ W s) : ∃ τ : ℝ → ℝ, τ 0 = 0 ∧ StrictMono τ ∧ Tendsto τ atTop atTop ∧
+      ∀ t, HasDerivAt τ (1 / W (τ t)) t := by
+  set Θ : ℝ → ℝ := fun x => ∫ s in (0 : ℝ)..x, W s with hΘ
+  have hd : ∀ x, HasDerivAt Θ (W x) x := fun x => (hW.integral_hasStrictDerivAt 0 x).hasDerivAt
+  have hmono : StrictMono Θ := strictMono_of_deriv_pos fun x => by
+    rw [(hd x).deriv]; exact hc.trans_le (hcW x)
+  have hcont : Continuous Θ := continuous_iff_continuousAt.mpr fun x => (hd x).continuousAt
+  have hlin : Monotone fun x => Θ x - c * x := by
+    have hd2 : ∀ x, HasDerivAt (fun x => Θ x - c * x) (W x - c * 1) x := fun x =>
+      (hd x).sub ((hasDerivAt_id' x).const_mul c)
+    refine monotone_of_deriv_nonneg (fun x => (hd2 x).differentiableAt) fun x => ?_
+    rw [(hd2 x).deriv]
+    linarith [hcW x]
+  have h0 : Θ 0 = 0 := by simp [hΘ]
+  have htop : Tendsto Θ atTop atTop := by
+    refine tendsto_atTop_mono' _ ?_ (tendsto_id.const_mul_atTop hc)
+    filter_upwards [eventually_ge_atTop 0] with x hx
+    have := hlin hx
+    simp only [h0, mul_zero, sub_zero, id] at this ⊢
+    linarith
+  have hbot : Tendsto Θ atBot atBot := by
+    refine tendsto_atBot_mono' _ ?_ (tendsto_id.const_mul_atBot hc)
+    filter_upwards [eventually_le_atBot 0] with x hx
+    have := hlin hx
+    simp only [h0, mul_zero, sub_zero, id] at this ⊢
+    linarith
+  have hsurj : Function.Surjective Θ := hcont.surjective htop hbot
+  set I := hmono.orderIsoOfSurjective Θ hsurj with hI
+  have hIv : ∀ x, I x = Θ x := fun x => rfl
+  refine ⟨I.symm, ?_, I.symm.strictMono, I.symm.tendsto_atTop, fun t => ?_⟩
+  · rw [OrderIso.symm_apply_eq, hIv, h0]
+  · rw [one_div]
+    refine HasDerivAt.of_local_left_inverse I.symm.continuous.continuousAt (hd _)
+      (hc.trans_le (hcW _)).ne' (Eventually.of_forall fun y => ?_)
+    rw [← hIv]; exact I.apply_symm_apply y
+
+/-- The path `k = e^τ`, `z = e^{τ/2}√(1 + h(τ)²)` with `τ̇ = e^{−τ/2}√(1 + h(τ)²)` for `t ≥ 0`,
+`τ(0) = 0`, `τ → ∞`. It satisfies `k̇ = f(k) − k − z` (`= z`), `ż = zΓ(τ)/2`, and
+`k/z² = 1/(1 + h(τ)²)`. -/
+theorem krx_bl_path : ∃ τ : ℝ → ℝ, τ 0 = 0 ∧ StrictMono τ ∧ Tendsto τ atTop atTop ∧
+    (∀ t, 0 ≤ t → HasDerivAt τ (Real.exp (-(τ t / 2)) * krx_bl_s (τ t)) t) ∧
+    (∀ t, 0 ≤ t → HasDerivAt (fun t => Real.exp (τ t)) (krx_bl_f (Real.exp (τ t)) -
+      Real.exp (τ t) - Real.exp (τ t / 2) * krx_bl_s (τ t)) t) ∧
+    (∀ t, 0 ≤ t → HasDerivAt (fun t => Real.exp (τ t / 2) * krx_bl_s (τ t))
+      (Real.exp (τ t / 2) * krx_bl_s (τ t) * (krx_bl_Γ (τ t) / 2)) t) := by
+  set W : ℝ → ℝ := fun s => Real.exp (max s 0 / 2) / krx_bl_s (max s 0) with hWdef
+  have hsc : Continuous krx_bl_s :=
+    continuous_iff_continuousAt.mpr fun x => (krx_bl_s_hasDerivAt x).continuousAt
+  have hWc : Continuous W := by
+    have hm : Continuous fun s : ℝ => max s 0 := continuous_id.max continuous_const
+    exact (Real.continuous_exp.comp (hm.div_const 2)).div (hsc.comp hm)
+      fun s => (krx_bl_s_pos _).ne'
+  have hWge : ∀ s, 1 / 2 ≤ W s := fun s => by
+    simp only [hWdef]
+    rw [le_div_iff₀ (krx_bl_s_pos _)]
+    have h1 := krx_bl_s_le (max s 0)
+    rw [abs_of_nonneg (le_max_right s 0)] at h1
+    have h2 := Real.add_one_le_exp (max s 0 / 2)
+    linarith
+  obtain ⟨τ, h0, hmono, htop, hd⟩ := krx_bl_scalar_ode hWc (by norm_num) hWge
+  have hτd : ∀ t, 0 ≤ t → HasDerivAt τ (Real.exp (-(τ t / 2)) * krx_bl_s (τ t)) t :=
+    fun t ht => by
+      have hτ0 : 0 ≤ τ t := h0 ▸ hmono.monotone ht
+      refine (hd t).congr_deriv ?_
+      simp only [hWdef, max_eq_left hτ0]
+      rw [Real.exp_neg, one_div_div, div_eq_mul_inv, mul_comm]
+  have hee : ∀ x : ℝ, Real.exp x = Real.exp (x / 2) * Real.exp (x / 2) := fun x => by
+    rw [← Real.exp_add]; congr 1; ring
+  have hei : ∀ x : ℝ, Real.exp (-(x / 2)) = (Real.exp (x / 2))⁻¹ := fun x => Real.exp_neg _
+  refine ⟨τ, h0, hmono, htop, hτd, fun t ht => ?_, fun t ht => ?_⟩
+  · refine (hτd t ht).exp.congr_deriv ?_
+    have hsq : Real.sqrt (Real.exp (τ t)) = Real.exp (τ t / 2) := by
+      rw [hee (τ t)]; exact Real.sqrt_mul_self (Real.exp_pos _).le
+    unfold krx_bl_f
+    rw [Real.log_exp, hsq, hei, hee (τ t)]
+    have := (Real.exp_pos (τ t / 2)).ne'
+    field_simp
+    ring
+  · have h1 := ((hτd t ht).div_const 2).exp.mul
+      ((krx_bl_s_hasDerivAt (τ t)).comp t (hτd t ht))
+    refine h1.congr_deriv ?_
+    have h2 := (Real.exp_pos (τ t / 2)).ne'
+    have h3 := (krx_bl_s_pos (τ t)).ne'
+    unfold krx_bl_Γ
+    rw [hei, ← krx_bl_s_sq]
+    simp only [Function.comp]
+    field_simp
+
+/-- `1/(1 + h²)` returns to `1`, and falls below every `η > 0`, at arbitrarily large `τ`. -/
+theorem krx_bl_oscillates : (∃ᶠ τ in atTop, krx_bl_h τ = 0) ∧
+    ∀ M : ℝ, ∃ᶠ τ in atTop, M < krx_bl_h τ ^ 2 := by
+  have hinv : ∀ v : ℝ, 0 ≤ v → 1 + Real.sqrt (Real.exp v - 1) ^ 2 = Real.exp v := fun v hv => by
+    rw [Real.sq_sqrt (by linarith [Real.one_le_exp hv])]; ring
+  have hbig : ∀ T v : ℝ, 0 ≤ v → T ^ 2 ≤ v → T ≤ Real.sqrt (Real.exp v - 1) := fun T v hv hT => by
+    refine Real.le_sqrt_of_sq_le ?_
+    linarith [Real.add_one_le_exp v]
+  constructor
+  · refine frequently_atTop.mpr fun T => ?_
+    obtain ⟨n, hn⟩ := exists_nat_ge (T ^ 2)
+    have hv : (0 : ℝ) ≤ n * Real.pi := by positivity
+    have hvT : T ^ 2 ≤ n * Real.pi := by
+      have := Real.pi_gt_three
+      have h1 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+      nlinarith
+    refine ⟨Real.sqrt (Real.exp (n * Real.pi) - 1), hbig T _ hv hvT, ?_⟩
+    unfold krx_bl_h
+    rw [hinv _ hv, Real.log_exp, Real.sin_nat_mul_pi, mul_zero]
+  · intro M
+    refine frequently_atTop.mpr fun T => ?_
+    set T' := max T (20 * (|M| + 1)) with hT'
+    obtain ⟨n, hn⟩ := exists_nat_ge (T' ^ 2)
+    have hv : (0 : ℝ) ≤ Real.pi / 2 + n * (2 * Real.pi) := by positivity
+    have hvT : T' ^ 2 ≤ Real.pi / 2 + n * (2 * Real.pi) := by
+      have := Real.pi_gt_three
+      have h1 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+      nlinarith
+    have h1 := hbig T' _ hv hvT
+    refine ⟨_, (le_max_left _ _).trans h1, ?_⟩
+    unfold krx_bl_h
+    rw [hinv _ hv, Real.log_exp, Real.sin_add_nat_mul_two_pi, Real.sin_pi_div_two, mul_one]
+    have h2 : |M| + 1 ≤ Real.sqrt (Real.exp (Real.pi / 2 + n * (2 * Real.pi)) - 1) / 20 := by
+      rw [le_div_iff₀ (by norm_num)]
+      linarith [(le_max_right T (20 * (|M| + 1))).trans h1]
+    have h3 := le_abs_self M
+    have h4 := abs_nonneg M
+    nlinarith
+
+/-- Far out, an interval on which `|h| ≤ M` has length at most `40M`: there `|h'| ≥ 1/20`. -/
+theorem krx_bl_sojourn {M : ℝ} (hM : 0 < M) : ∃ T, 0 < T ∧ ∀ a b, T ≤ a → a ≤ b →
+    (∀ τ, a ≤ τ → τ ≤ b → |krx_bl_h τ| ≤ M) → b - a ≤ 40 * M := by
+  refine ⟨200 * M + 10, by positivity, fun a b ha hab hh => ?_⟩
+  by_contra hcon
+  push Not at hcon
+  have hab' : a < b := by linarith
+  obtain ⟨c, hc, hce⟩ := exists_hasDerivAt_eq_slope krx_bl_h krx_bl_h1 hab'
+    (fun x _ => (krx_bl_h_hasDerivAt x).continuousAt.continuousWithinAt)
+    fun x _ => krx_bl_h_hasDerivAt x
+  have hcT : 200 * M + 10 ≤ c := ha.trans hc.1.le
+  have hc0 : 0 < c := by linarith
+  -- upper bound on `|h'(c)|`
+  have hup : |krx_bl_h1 c| < 1 / 20 := by
+    rw [hce, abs_div, abs_of_pos (sub_pos.mpr hab'), div_lt_iff₀ (sub_pos.mpr hab')]
+    have h1 := hh a le_rfl hab
+    have h2 := hh b hab le_rfl
+    have h3 := abs_sub (krx_bl_h b) (krx_bl_h a)
+    linarith
+  -- lower bound on `|h'(c)|`
+  have hsin : |Real.sin (Real.log (1 + c ^ 2))| ≤ 1 / 10 := by
+    have h1 := hh c hc.1.le hc.2.le
+    unfold krx_bl_h at h1
+    rw [abs_mul, abs_of_pos (by positivity : 0 < c / 20)] at h1
+    by_contra h2
+    push Not at h2
+    have h3 := mul_lt_mul_of_pos_left h2 (by positivity : 0 < c / 20)
+    linarith
+  have hratio : 19 / 10 ≤ 2 * c ^ 2 / (1 + c ^ 2) := by
+    rw [le_div_iff₀ (by positivity)]
+    nlinarith
+  have hcos : 9 / 10 ≤ |Real.cos (Real.log (1 + c ^ 2))| := by
+    refine abs_le_of_sq_le_sq' ?_ (abs_nonneg _) |>.2
+    rw [sq_abs]
+    have h1 := Real.sin_sq_add_cos_sq (Real.log (1 + c ^ 2))
+    have h2 := abs_le.mp hsin
+    nlinarith
+  unfold krx_bl_h1 at hup
+  rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 20)] at hup
+  have h1 := abs_sub_abs_le_abs_add (2 * c ^ 2 / (1 + c ^ 2) * Real.cos (Real.log (1 + c ^ 2)))
+    (Real.sin (Real.log (1 + c ^ 2)))
+  rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * c ^ 2 / (1 + c ^ 2)),
+    add_comm _ (Real.sin (Real.log (1 + c ^ 2)))] at h1
+  have h2 := mul_le_mul hratio hcos (by norm_num) (by positivity)
+  linarith
+
+end KRXBorderlineTechnology
+
+end Acemoglu.StructuralChange
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# An equilibrium that violates the transversality condition
+
+Acemoglu, *Introduction to Modern Economic Growth*, §20.1, MS pp. 818–819. Household optimality
+is catching-up optimality with a lim-inf no-Ponzi condition. When `ρ + εg = n + g` (no effective
+discounting) and there is no steady state, it does not imply the transversality condition, even in
+general equilibrium with (20.21).
+
+* `krx_householdOptimal_of_reduced`: optimality in the one-good problem gives optimality in the
+  three-good problem.
+* `krx_equilibrium_of_detrended_household`: detrended solutions with an optimal household are
+  equilibria (no transversality condition assumed).
+* `krx_bl_household_optimal`: a plan whose discounted wealth oscillates between `0` and a positive
+  level can be optimal.
+* `krx_example5`, `krx_example5_equilibrium`: the economy and its equilibrium.
+* `krx_maxPrinciple_general_false`: equilibrium does not imply `krx_MaxPrinciple` in general.
+-/
+
+namespace Acemoglu.StructuralChange
+
+open Set Filter Topology MeasureTheory AKMM.ContinuousTime Acemoglu.NeoclassicalGrowth
+
+section KRXBorderline
+
+/-- **Converse of `krx_householdOptimal_reduce`.** With constant prices, if `(a, Z)` is optimal in
+the one-good problem with reduced utility, the Stone–Geary bundle at `Z` is optimal in the
+three-good problem. -/
+theorem krx_householdOptimal_of_reduced {θ ρ n ηA ηM ηS γA γS pA pS a0 : ℝ} {r w a Z : ℝ → ℝ}
+    (hθ : θ ≠ 1) (hA : 0 < ηA) (hM : 0 < ηM) (hS : 0 < ηS) (hpA : 0 < pA) (hpS : 0 < pS)
+    (hopt : HouseholdOptimal ρ n (stoneGeary_reducedUtility θ ηA ηM ηS γA γS pA pS) r
+      (fun t => w t - (pA * γA - pS * γS)) a0 a Z) :
+    krx_HouseholdOptimal θ ρ n ηA ηM ηS γA γS r w (fun _ => pA) (fun _ => pS) a0 a
+      (fun t => stoneGeary_demandA ηA ηM ηS γA pA (Z t))
+      (fun t => stoneGeary_demandM ηA ηM ηS (Z t))
+      (fun t => stoneGeary_demandS ηA ηM ηS γS pS (Z t)) := by
+  have hs : 0 < ηA + ηM + ηS := by linarith
+  set Δ := pA * γA - pS * γS with hΔ
+  have h0 := hopt.1.init
+  have hZ := hopt.1.cpos
+  have hZc := hopt.1.ccont
+  have ha := hopt.1.budget
+  obtain ⟨hdA, hdM, hdS⟩ := stoneGeary_demand_continuousOn (ηA := ηA) (ηM := ηM) (ηS := ηS)
+    (γA := γA) (γS := γS) (pA := fun _ => pA) (pS := fun _ => pS) continuousOn_const
+    continuousOn_const hZc (fun _ _ => hpA.ne') (fun _ _ => hpS.ne') hs.ne'
+  refine ⟨⟨h0, fun t ht => (stoneGeary_demand_pos (γA := γA) (γS := γS) hA hM hS hpA hpS
+      (hZ t ht)).1,
+    fun t ht => (stoneGeary_demand_pos (γA := γA) (γS := γS) hA hM hS hpA hpS (hZ t ht)).2.1,
+    fun t ht => (stoneGeary_demand_pos (γA := γA) (γS := γS) hA hM hS hpA hpS (hZ t ht)).2.2,
+    hdA, hdM, hdS, fun t ht => ?_, hopt.1.npg⟩, ?_⟩
+  · convert ha t ht using 1
+    rw [stoneGeary_demand_expenditure hA hM hS hpA hpS]
+    ring
+  intro a' cA' cM' cS' hf ε hεpos
+  set Z' : ℝ → ℝ := fun t => stoneGeary_supernumerary γA γS pA pS (cA' t) (cM' t) (cS' t)
+    with hZ'
+  have hZ'pos : ∀ t, 0 ≤ t → 0 < Z' t := fun t ht => by
+    simp only [hZ', stoneGeary_supernumerary]
+    have := mul_pos hpA (sub_pos.mpr (hf.cA_pos t ht))
+    have := mul_pos hpS (hf.cS_pos t ht)
+    have := hf.cM_pos t ht
+    linarith
+  have hZ'c : ContinuousOn Z' (Ici 0) := by
+    simp only [hZ', stoneGeary_supernumerary]
+    exact ((continuousOn_const.mul (hf.cA_cont.sub continuousOn_const)).add hf.cM_cont).add
+      (continuousOn_const.mul (hf.cS_cont.add continuousOn_const))
+  have hfeas : HouseholdFeasible n r (fun t => w t - Δ) a0 a' Z' :=
+    ⟨hf.init, hZ'pos, hZ'c, fun t ht => by
+      convert hf.budget t ht using 1
+      simp only [hZ', stoneGeary_supernumerary, hΔ]
+      ring, hf.npg⟩
+  filter_upwards [hopt.2 a' Z' hfeas ε hεpos, eventually_ge_atTop (0 : ℝ)] with T hT hT0
+  refine le_trans ?_ hT
+  -- pointwise comparison `u(c'(t)) ≤ v(Z'(t))`
+  obtain ⟨hdA', hdM', hdS'⟩ := stoneGeary_demand_continuousOn (ηA := ηA) (ηM := ηM) (ηS := ηS)
+    (γA := γA) (γS := γS) (pA := fun _ => pA) (pS := fun _ => pS) continuousOn_const
+    continuousOn_const hZ'c (fun _ _ => hpA.ne') (fun _ _ => hpS.ne') hs.ne'
+  have hsub : Icc 0 T ⊆ Ici 0 := Icc_subset_Ici_self
+  have hI1 := (krx_integrand_continuousOn (ρ := ρ) (n := n) (ηA := ηA) (ηM := ηM) (ηS := ηS) hθ
+    (hf.cA_cont.mono hsub) (hf.cM_cont.mono hsub) (hf.cS_cont.mono hsub)
+    (fun t ht => hf.cA_pos t ht.1) (fun t ht => hf.cM_pos t ht.1)
+    (fun t ht => hf.cS_pos t ht.1)).intervalIntegrable_of_Icc (μ := volume) hT0
+  have hI2 := (krx_integrand_continuousOn (ρ := ρ) (n := n) (ηA := ηA) (ηM := ηM) (ηS := ηS) hθ
+    (hdA'.mono hsub) (hdM'.mono hsub) (hdS'.mono hsub)
+    (fun t ht => (stoneGeary_demand_pos (γA := γA) (γS := γS) hA hM hS hpA hpS
+      (hZ'pos t ht.1)).1)
+    (fun t ht => (stoneGeary_demand_pos (γA := γA) (γS := γS) hA hM hS hpA hpS
+      (hZ'pos t ht.1)).2.1)
+    (fun t ht => (stoneGeary_demand_pos (γA := γA) hA hM hS hpA hpS
+      (hZ'pos t ht.1)).2.2)).intervalIntegrable_of_Icc (μ := volume) hT0
+  refine intervalIntegral.integral_mono_on hT0 hI1 hI2 fun t ht => ?_
+  refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
+  have hc := stoneGeary_aggregator_le (ηA := ηA) (ηM := ηM) (ηS := ηS) hA hM hS hpA hpS
+    (hf.cA_pos t ht.1) (hf.cM_pos t ht.1) (hf.cS_pos t ht.1) (le_refl (Z' t))
+  obtain ⟨q1, q2, q3⟩ := stoneGeary_demand_pos (γA := γA) (γS := γS) (ηA := ηA) (ηM := ηM)
+    (ηS := ηS) hA hM hS hpA hpS (hZ'pos t ht.1)
+  exact (krx_crra_strictMono hθ).monotoneOn
+    (stoneGeary_aggregator_pos (hf.cA_pos t ht.1) (hf.cM_pos t ht.1) (hf.cS_pos t ht.1))
+    (stoneGeary_aggregator_pos q1 q2 q3) hc
+
+/-- **Detrended solutions with an optimal household are equilibria**: `krx_equilibrium_of_detrended`
+with household optimality of the Stone–Geary plan at `Z = zX` (assets `kX`) assumed in place of the
+costate and transversality conditions. -/
+theorem krx_equilibrium_of_detrended_household {E : krx_Economy} (hE : krx_Admissible E)
+    {k c : ℝ → ℝ} (hk : ∀ t, 0 ≤ t → 0 < k t) (hfk : ∀ t, 0 ≤ t → 0 < E.f (k t))
+    (hkd : ∀ t, 0 ≤ t → HasDerivAt k
+      (E.BM * E.f (k t) - (E.n + E.g) * k t - c t - krx_Δ E / krx_X E t) t)
+    (hc : ∀ t, 0 ≤ t → 0 < c t) (hK0 : E.K0 = k 0 * E.X0 * E.L0)
+    (hserv : ∀ t, 0 ≤ t →
+      E.γS < E.ηS * (c t * krx_X E t) / ((E.ηA + E.ηM + E.ηS) * krx_pS E))
+    (hman : ∀ t, 0 ≤ t → (E.ηA + E.ηS) / (E.ηA + E.ηM + E.ηS) * c t + krx_Δ E / krx_X E t <
+      E.BM * E.f (k t))
+    (hhh : krx_HouseholdOptimal E.θ E.ρ E.n E.ηA E.ηM E.ηS E.γA E.γS
+      (krx_detrendedPath E k c).r (krx_detrendedPath E k c).w (fun _ => krx_pA E)
+      (fun _ => krx_pS E) (E.K0 / E.L0) (fun t => k t * krx_X E t)
+      (krx_detrendedPath E k c).cA (krx_detrendedPath E k c).cM (krx_detrendedPath E k c).cS) :
+    krx_Equilibrium E (krx_detrendedPath E k c) ∧
+      (∀ t, krx_Z E (krx_detrendedPath E k c) t = c t * krx_X E t) ∧
+      ∀ t, 0 ≤ t → (krx_detrendedPath E k c).K t / (krx_X E t * krx_L E t) = k t := by
+  have hA := hE.ηA_pos
+  have hM := hE.ηM_pos
+  have hS := hE.ηS_pos
+  have hs : 0 < E.ηA + E.ηM + E.ηS := by linarith
+  have hpA := krx_pA_pos hE
+  have hpS := krx_pS_pos hE
+  have hBA := hE.BA_pos
+  have hBM := hE.BM_pos
+  have hBS := hE.BS_pos
+  have hX := krx_X_pos hE
+  have hL := krx_L_pos hE
+  set P := krx_detrendedPath E k c with hP
+  set Z : ℝ → ℝ := fun t => c t * krx_X E t with hZ
+  have hZpos : ∀ t, 0 ≤ t → 0 < Z t := fun t ht => mul_pos (hc t ht) (hX t)
+  -- consumption facts
+  have hcA : ∀ t, 0 ≤ t → E.γA < P.cA t := fun t ht =>
+    (stoneGeary_demand_pos (γS := E.γS) hA hM hS hpA hpS (hZpos t ht)).1
+  have hcApos : ∀ t, 0 ≤ t → 0 < P.cA t := fun t ht => lt_of_le_of_lt hE.γA_nonneg (hcA t ht)
+  have hcSpos : ∀ t, 0 ≤ t → 0 < P.cS t := fun t ht => by
+    simp only [hP, krx_detrendedPath, stoneGeary_demandS]
+    have := hserv t ht
+    linarith
+  have hexp : ∀ t, krx_pA E * P.cA t + P.cM t + krx_pS E * P.cS t = Z t + krx_Δ E := fun t =>
+    stoneGeary_demand_expenditure hA hM hS hpA hpS
+  have hcM : ∀ t, P.cM t = E.ηM / (E.ηA + E.ηM + E.ηS) * Z t := fun t => by
+    simp only [hP, krx_detrendedPath, stoneGeary_demandM, hZ]
+    field_simp
+  -- employment
+  have hLA : ∀ t, 0 ≤ t → 0 < P.LA t := fun t ht => by
+    simp only [hP, krx_detrendedPath]
+    have := hcApos t ht
+    have := hfk t ht
+    have := hX t
+    have := hL t
+    positivity
+  have hLS : ∀ t, 0 ≤ t → 0 < P.LS t := fun t ht => by
+    simp only [hP, krx_detrendedPath]
+    have := hcSpos t ht
+    have := hfk t ht
+    have := hX t
+    have := hL t
+    positivity
+  have hLsum : ∀ t, 0 ≤ t → P.LA t + P.LM t + P.LS t = krx_L E t := fun t _ => by
+    simp only [hP, krx_detrendedPath]
+    ring
+  -- `B^M X L^M f(k) = B^M X L f(k) − L (p^A c^A + p^S c^S)`
+  have hYM : ∀ t, 0 ≤ t → E.BM * (krx_X E t * P.LM t) * E.f (k t) =
+      E.BM * krx_X E t * krx_L E t * E.f (k t) -
+        krx_L E t * (krx_pA E * P.cA t + krx_pS E * P.cS t) := fun t ht => by
+    have := hfk t ht
+    have := hX t
+    simp only [hP, krx_detrendedPath, krx_pA, krx_pS]
+    field_simp
+    ring
+  have hLM : ∀ t, 0 ≤ t → 0 < P.LM t := fun t ht => by
+    have h1 := hYM t ht
+    have h2 : krx_pA E * P.cA t + krx_pS E * P.cS t =
+        (E.ηA + E.ηS) / (E.ηA + E.ηM + E.ηS) * Z t + krx_Δ E := by
+      have := hexp t
+      rw [hcM t] at this
+      field_simp at this ⊢
+      linarith
+    have h3 : 0 < E.BM * (krx_X E t * P.LM t) * E.f (k t) := by
+      rw [h1, h2]
+      have := hman t ht
+      have hXt := hX t
+      have hLt := hL t
+      have : (E.ηA + E.ηS) / (E.ηA + E.ηM + E.ηS) * Z t + krx_Δ E <
+          E.BM * krx_X E t * E.f (k t) := by
+        have e : (E.ηA + E.ηS) / (E.ηA + E.ηM + E.ηS) * Z t + krx_Δ E =
+            ((E.ηA + E.ηS) / (E.ηA + E.ηM + E.ηS) * c t + krx_Δ E / krx_X E t) * krx_X E t := by
+          simp only [hZ]; field_simp
+        rw [e]
+        have := mul_lt_mul_of_pos_right (hman t ht) hXt
+        linarith
+      nlinarith
+    have hfkt := hfk t ht
+    have hXt := hX t
+    by_contra hneg
+    have hneg' := not_lt.mp hneg
+    have : E.BM * (krx_X E t * P.LM t) * E.f (k t) ≤ 0 := by
+      have : krx_X E t * P.LM t ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hXt.le hneg'
+      have := mul_nonpos_of_nonneg_of_nonpos hBM.le this
+      exact mul_nonpos_of_nonpos_of_nonneg this hfkt.le
+    linarith
+  -- sectoral capital–labour ratios all equal `k`
+  have hKAe : ∀ t, P.KA t = k t * (krx_X E t * P.LA t) := fun t => by
+    simp only [hP, krx_detrendedPath]; ring
+  have hKMe : ∀ t, P.KM t = k t * (krx_X E t * P.LM t) := fun t => by
+    simp only [hP, krx_detrendedPath]; ring
+  have hKSe : ∀ t, P.KS t = k t * (krx_X E t * P.LS t) := fun t => by
+    simp only [hP, krx_detrendedPath]; ring
+  have hkA : ∀ t, 0 ≤ t → P.KA t / (krx_X E t * P.LA t) = k t := fun t ht => by
+    rw [hKAe t, mul_div_cancel_right₀ _ (mul_pos (hX t) (hLA t ht)).ne']
+  have hkM : ∀ t, 0 ≤ t → P.KM t / (krx_X E t * P.LM t) = k t := fun t ht => by
+    rw [hKMe t, mul_div_cancel_right₀ _ (mul_pos (hX t) (hLM t ht)).ne']
+  have hkS : ∀ t, 0 ≤ t → P.KS t / (krx_X E t * P.LS t) = k t := fun t ht => by
+    rw [hKSe t, mul_div_cancel_right₀ _ (mul_pos (hX t) (hLS t ht)).ne']
+  have hmax : ∀ t, 0 ≤ t → k (max t 0) = k t := fun t ht => by rw [max_eq_left ht]
+  -- the household
+  have haeq : (fun t => P.K t / krx_L E t) = fun t => k t * krx_X E t := by
+    funext t
+    have := hL t
+    simp only [hP, krx_detrendedPath]
+    field_simp
+  have hZeq : ∀ t, krx_Z E P t = Z t := fun t =>
+    stoneGeary_demand_supernumerary hA hM hS hpA hpS
+  refine ⟨⟨fun t _ => ?_, hLsum, fun t ht => ?_, fun t ht => ?_, fun t ht => ?_, hLA, hLM, hLS,
+    fun t ht => ?_, fun t ht => ?_, fun t ht => ?_, fun t ht => ?_, fun t ht => ?_,
+    fun t ht => ?_, ?_, fun t ht => ?_, fun t ht => ?_, fun t ht => ?_, ?_⟩, hZeq,
+    fun t ht => ?_⟩
+  · simp only [hP, krx_detrendedPath]; ring
+  · rw [hKAe t]; exact mul_pos (hk t ht) (mul_pos (hX t) (hLA t ht))
+  · rw [hKMe t]; exact mul_pos (hk t ht) (mul_pos (hX t) (hLM t ht))
+  · rw [hKSe t]; exact mul_pos (hk t ht) (mul_pos (hX t) (hLS t ht))
+  · rw [hkA t ht]; simp only [hP, krx_detrendedPath, hmax t ht, krx_pA]; field_simp
+  · rw [hkM t ht]; simp only [hP, krx_detrendedPath, hmax t ht]
+  · rw [hkS t ht]; simp only [hP, krx_detrendedPath, hmax t ht, krx_pS]; field_simp
+  · rw [hkA t ht]; simp only [hP, krx_detrendedPath, krx_pA]; field_simp
+  · rw [hkM t ht]; simp only [hP, krx_detrendedPath]
+  · rw [hkS t ht]; simp only [hP, krx_detrendedPath, krx_pS]; field_simp
+  · simp only [hP, krx_detrendedPath, hK0, krx_X, krx_L, mul_zero, Real.exp_zero, mul_one]
+  · rw [hkM t ht, hYM t ht]
+    have h1 := ((hkd t ht).mul (krx_X_hasDerivAt E t)).mul (krx_L_hasDerivAt E t)
+    refine h1.congr_deriv ?_
+    have e := hexp t
+    have hΔX : krx_Δ E / krx_X E t * krx_X E t = krx_Δ E := div_mul_cancel₀ _ (hX t).ne'
+    simp only [hZ] at e
+    simp only [Pi.mul_apply]
+    linear_combination (krx_L E t) * e - (krx_L E t) * hΔX
+  · rw [hkA t ht]
+    have := hfk t ht
+    have := hX t
+    simp only [hP, krx_detrendedPath]
+    field_simp
+  · rw [hkS t ht]
+    have := hfk t ht
+    have := hX t
+    simp only [hP, krx_detrendedPath]
+    field_simp
+  · rw [haeq]
+    exact hhh
+  · have := hX t
+    have := hL t
+    simp only [hP, krx_detrendedPath]
+    field_simp
+
+/-- Pointwise bound behind the borderline optimality proof: for `Z, Z' > 0` and `κ > 0`, the
+first-order gain `(Z' − Z)/Z²` is at most `κ/Z` plus `(1 + κ)/κ` times the concavity loss
+`(Z' − Z)²/(Z²Z')`. -/
+theorem krx_bl_pointwise {Z Z' κ : ℝ} (hZ : 0 < Z) (hZ' : 0 < Z') (hκ : 0 < κ) :
+    (Z' - Z) / Z ^ 2 ≤ κ * (1 / Z) + (1 + κ) / κ * ((Z' - Z) ^ 2 / (Z ^ 2 * Z')) := by
+  have h : κ * (1 / Z) + (1 + κ) / κ * ((Z' - Z) ^ 2 / (Z ^ 2 * Z')) - (Z' - Z) / Z ^ 2 =
+      (κ * κ * Z * Z' + (1 + κ) * (Z' - Z) ^ 2 - κ * (Z' - Z) * Z') / (κ * Z ^ 2 * Z') := by
+    field_simp
+  have h2 : 0 ≤ κ * κ * Z * Z' + (1 + κ) * (Z' - Z) ^ 2 - κ * (Z' - Z) * Z' := by
+    have e : κ * κ * Z * Z' + (1 + κ) * (Z' - Z) ^ 2 - κ * (Z' - Z) * Z' =
+        (Z' - Z) * (Z' - Z - κ * Z) + κ * κ * Z * Z' := by ring
+    rcases le_or_gt (Z' - Z) (κ * Z) with h3 | h3
+    · have h4 : κ * (Z' - Z) * Z' ≤ κ * (κ * Z) * Z' :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h3 hκ.le) hZ'.le
+      nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ 1 + κ) (sq_nonneg (Z' - Z))]
+    · have h4 : 0 < Z' - Z := (mul_pos hκ hZ).trans h3
+      have h5 : κ * Z * (Z' - Z) ≤ (Z' - Z) * (Z' - Z) := mul_le_mul_of_nonneg_right h3.le h4.le
+      have h6 : 0 ≤ κ * κ * Z * Z' := by positivity
+      nlinarith
+  have h3 : 0 ≤ κ * (1 / Z) + (1 + κ) / κ * ((Z' - Z) ^ 2 / (Z ^ 2 * Z')) - (Z' - Z) / Z ^ 2 := by
+    rw [h]; exact div_nonneg h2 (by positivity)
+  linarith
+
+/-- **Optimality without the transversality condition.** One-good household with `ρ = n` and
+utility `A(1 − 1/y) + B` (CRRA `2`), continuous interest rate, and a feasible plan `(a, Z)`
+satisfying the Euler equation in the form `D(t) = Z(0)²/Z(t)²` (`D` the discount factor). Let
+`q = a/Z²`, which is proportional to discounted wealth. Suppose `q ≤ C`; `q` is below every
+`η > 0` at arbitrarily late dates; and on late intervals on which `q ≥ η`, a function `J` with
+`J̇ ≥ 1/Z` increases by at most `P(η)`. Then the plan is catching-up optimal, whether or not
+`q → 0`. (To gain at a date when discounted wealth is high, a rival plan must borrow against it
+and repay before wealth is next low; each such round costs a fixed amount of utility by concavity,
+so the total loss diverges.) -/
+theorem krx_bl_household_optimal {ρ a0 A B C : ℝ} {v r w a Z J J' : ℝ → ℝ} (hA : 0 < A)
+    (hv : ∀ y, 0 < y → v y = A * (1 - 1 / y) + B) (hr : Continuous r)
+    (hf : HouseholdFeasible ρ r w a0 a Z)
+    (hD : ∀ t, 0 ≤ t → household_discount ρ r t = Z 0 ^ 2 / Z t ^ 2)
+    (hqC : ∀ t, 0 ≤ t → a t / Z t ^ 2 ≤ C)
+    (hlow : ∀ η > 0, ∃ᶠ t in atTop, a t / Z t ^ 2 < η)
+    (hJd : ∀ t, 0 ≤ t → HasDerivAt J (J' t) t) (hJ' : ∀ t, 0 ≤ t → 1 / Z t ≤ J' t)
+    (hsoj : ∀ η > 0, ∃ T P, 0 < P ∧ ∀ s t, T ≤ s → s ≤ t →
+      (∀ u, s ≤ u → u ≤ t → η ≤ a u / Z u ^ 2) → J t - J s ≤ P) :
+    HouseholdOptimal ρ ρ v r w a0 a Z := by
+  refine ⟨hf, fun a' Z' hf' ε hε => ?_⟩
+  have hZ := hf.cpos
+  have hZ' := hf'.cpos
+  have hZ0 := hZ 0 le_rfl
+  set D := household_discount ρ r with hDdef
+  have hDd : ∀ t, HasDerivAt D (-(r t - ρ) * D t) t := fun t => by
+    have h1 := (household_hasDerivAt_integral (hr.sub continuous_const) t (b := fun s => r s - ρ))
+    refine h1.neg.exp.congr_deriv ?_
+    change Real.exp (-∫ s in (0 : ℝ)..t, (r s - ρ)) * -(r t - ρ) =
+      -(r t - ρ) * Real.exp (-∫ s in (0 : ℝ)..t, (r s - ρ))
+    ring
+  -- discounted extra spending
+  set S : ℝ → ℝ := fun t => D t * (a t - a' t) / Z 0 ^ 2 with hS
+  have hSd : ∀ t, 0 ≤ t → HasDerivAt S ((Z' t - Z t) / Z t ^ 2) t := fun t ht => by
+    refine (((hDd t).mul ((hf.budget t ht).sub (hf'.budget t ht))).div_const
+      (Z 0 ^ 2)).congr_deriv ?_
+    have h1 := (hZ t ht).ne'
+    simp only [Pi.sub_apply]
+    rw [hD t ht]
+    field_simp
+    ring
+  -- objective differences
+  have hcv : ∀ {X : ℝ → ℝ}, (∀ t, 0 ≤ t → 0 < X t) → ContinuousOn X (Ici 0) →
+      ContinuousOn (fun t => A * (1 - 1 / X t) + B) (Ici 0) := fun hX hXc =>
+    (continuousOn_const.mul (continuousOn_const.sub
+      (continuousOn_const.div hXc fun t ht => (hX t ht).ne'))).add continuousOn_const
+  have hobj : ∀ {X : ℝ → ℝ}, (∀ t, 0 ≤ t → 0 < X t) → ∀ T, 0 ≤ T →
+      household_objective ρ ρ v X T = ∫ t in (0 : ℝ)..T, (A * (1 - 1 / X t) + B) :=
+    fun hX T hT => by
+      unfold household_objective
+      refine intervalIntegral.integral_congr fun t ht => ?_
+      rw [uIcc_of_le hT] at ht
+      simp only [sub_self, neg_zero, zero_mul, Real.exp_zero, one_mul]
+      exact hv _ (hX t ht.1)
+  set ℓ : ℝ → ℝ := fun t => (Z' t - Z t) ^ 2 / (Z t ^ 2 * Z' t) with hℓ
+  set Λ : ℝ → ℝ := fun T => S T - (∫ t in (0 : ℝ)..T, (1 / Z t - 1 / Z' t)) with hΛ
+  have hGc : ContinuousOn (fun t => 1 / Z t - 1 / Z' t) (Ici 0) :=
+    (continuousOn_const.div hf.ccont fun t ht => (hZ t ht).ne').sub
+      (continuousOn_const.div hf'.ccont fun t ht => (hZ' t ht).ne')
+  have hScont : ContinuousOn S (Ici 0) := fun t ht =>
+    (hSd t ht).continuousAt.continuousWithinAt
+  have hΛd : ∀ t, 0 < t → HasDerivAt Λ (ℓ t) t := fun t ht => by
+    have h1 : HasDerivAt (fun T => ∫ t in (0 : ℝ)..T, (1 / Z t - 1 / Z' t))
+        (1 / Z t - 1 / Z' t) t := by
+      refine intervalIntegral.integral_hasDerivAt_right
+        ((hGc.mono (by rw [uIcc_of_le ht.le]; exact Icc_subset_Ici_self)).intervalIntegrable) ?_
+        (hGc.continuousAt (Ici_mem_nhds ht))
+      exact ContinuousOn.stronglyMeasurableAtFilter isOpen_Ioi
+        (hGc.mono Ioi_subset_Ici_self) t ht
+    refine ((hSd t ht.le).sub h1).congr_deriv ?_
+    have h2 := (hZ t ht.le).ne'
+    have h3 := (hZ' t ht.le).ne'
+    simp only [hℓ]
+    field_simp
+  have hℓ0 : ∀ t, 0 ≤ t → 0 ≤ ℓ t := fun t ht =>
+    div_nonneg (sq_nonneg _) (mul_pos (pow_pos (hZ t ht) 2) (hZ' t ht)).le
+  have hΛcont : ContinuousOn Λ (Ici 0) := by
+    refine hScont.sub fun T hT => ?_
+    have hT0 : (0 : ℝ) ≤ T := hT
+    have h1 := intervalIntegral.continuousOn_primitive_interval' (μ := volume)
+      (f := fun t => 1 / Z t - 1 / Z' t) (a := 0) (b₁ := 0) (b₂ := T + 1)
+      ((hGc.mono (by rw [uIcc_of_le (by linarith)]; exact Icc_subset_Ici_self)).intervalIntegrable)
+      left_mem_uIcc
+    rw [uIcc_of_le (by linarith : (0 : ℝ) ≤ T + 1)] at h1
+    refine (h1 T ⟨hT0, by linarith⟩).mono_of_mem_nhdsWithin ?_
+    rw [mem_nhdsWithin]
+    exact ⟨Iio (T + 1), isOpen_Iio, by simp, fun x hx => ⟨hx.2, le_of_lt hx.1⟩⟩
+  have hΛmono : MonotoneOn Λ (Ici 0) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Ici 0) hΛcont (fun t ht => ?_) fun t ht => ?_
+    · rw [interior_Ici] at ht
+      exact (hΛd t ht).differentiableAt.differentiableWithinAt
+    · rw [interior_Ici] at ht
+      rw [(hΛd t ht).deriv]
+      exact hℓ0 t (le_of_lt ht)
+  have hΛ0 : Λ 0 = 0 := by simp [hΛ, hS, hf.init, hf'.init]
+  have hΛnonneg : ∀ t, 0 ≤ t → 0 ≤ Λ t := fun t ht =>
+    hΛ0 ▸ hΛmono (mem_Ici.mpr le_rfl) ht ht
+  have hdiff : ∀ T, 0 ≤ T → household_objective ρ ρ v Z' T - household_objective ρ ρ v Z T =
+      A * (S T - Λ T) := fun T hT => by
+    have hsub : uIcc 0 T ⊆ Ici 0 := by rw [uIcc_of_le hT]; exact Icc_subset_Ici_self
+    rw [hobj hZ' T hT, hobj hZ T hT, ← intervalIntegral.integral_sub
+      ((hcv hZ' hf'.ccont).mono hsub).intervalIntegrable
+      ((hcv hZ hf.ccont).mono hsub).intervalIntegrable]
+    simp only [hΛ, sub_sub_cancel]
+    rw [← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr fun t _ => ?_
+    ring
+  -- no-Ponzi bound on extra spending
+  have hSq : ∀ η > 0, ∀ᶠ t in atTop, S t ≤ a t / Z t ^ 2 + η := fun η hη => by
+    filter_upwards [hf'.npg (η * Z 0 ^ 2) (by positivity), eventually_ge_atTop 0] with t h1 h2
+    have h3 : S t = a t / Z t ^ 2 - D t * a' t / Z 0 ^ 2 := by
+      have := (hZ t h2).ne'
+      simp only [hS]
+      rw [mul_sub, sub_div, hD t h2]
+      field_simp
+    have h4 : -η ≤ D t * a' t / Z 0 ^ 2 := by
+      rw [le_div_iff₀ (by positivity)]; linarith
+    linarith
+  by_contra hcon
+  set ε1 := ε / A with hε1
+  have hε1pos : 0 < ε1 := div_pos hε hA
+  have hfreq : ∃ᶠ T in atTop, ε1 < S T - Λ T := by
+    rw [not_eventually] at hcon
+    refine (hcon.and_eventually (eventually_ge_atTop 0)).mono fun T hT => ?_
+    have h1 := hdiff T hT.2
+    have h2 := not_le.mp hT.1
+    rw [hε1, div_lt_iff₀ hA]
+    linarith
+  -- the loss is bounded, hence Cauchy
+  have hΛb : ∀ t, 0 ≤ t → Λ t ≤ C + 1 := fun t ht => by
+    obtain ⟨T, h1, h2, h3⟩ := (hfreq.and_eventually
+      ((hSq 1 one_pos).and (eventually_ge_atTop t))).exists
+    have h4 := hΛmono ht (ht.trans h3 : 0 ≤ T) h3
+    have h5 := hqC T (ht.trans h3)
+    linarith
+  have hcauchy : ∀ δ > 0, ∃ T1, 0 ≤ T1 ∧ ∀ s t, T1 ≤ s → s ≤ t → Λ t - Λ s ≤ δ :=
+    fun δ hδ => by
+      have hbdd : BddAbove (Λ '' Ici 0) := ⟨C + 1, by rintro _ ⟨t, ht, rfl⟩; exact hΛb t ht⟩
+      have hne : (Λ '' Ici 0).Nonempty := ⟨_, 0, mem_Ici.mpr le_rfl, rfl⟩
+      obtain ⟨_, ⟨T1, hT1, rfl⟩, h1⟩ := exists_lt_of_lt_csSup hne
+        (sub_lt_self (sSup (Λ '' Ici 0)) hδ)
+      refine ⟨T1, hT1, fun s t hs hst => ?_⟩
+      have hs0 : (0 : ℝ) ≤ s := le_trans hT1 hs
+      have h2 := le_csSup hbdd ⟨t, hs0.trans hst, rfl⟩
+      have h3 := hΛmono hT1 hs0 hs
+      linarith
+  obtain ⟨T2, P, hP, hsojP⟩ := hsoj (ε1 / 4) (by positivity)
+  set κ := ε1 / (8 * (P + 1)) with hκ
+  have hκpos : 0 < κ := by positivity
+  set M := (1 + κ) / κ with hM
+  have hMpos : 0 < M := by positivity
+  obtain ⟨T1, hT10, hT1⟩ := hcauchy (ε1 / (8 * M)) (by positivity)
+  obtain ⟨T3, hT3⟩ := eventually_atTop.mp (hSq (ε1 / 4) (by positivity))
+  set T0 := max (max T1 T2) T3 with hT0
+  obtain ⟨s0, hs01, hs02⟩ := (frequently_atTop.mp (hlow (ε1 / 4) (by positivity))) T0
+  have hs0T1 : T1 ≤ s0 := ((le_max_left _ _).trans (le_max_left _ _)).trans hs01
+  have hs0T2 : T2 ≤ s0 := ((le_max_right _ _).trans (le_max_left _ _)).trans hs01
+  have hs0T3 : T3 ≤ s0 := (le_max_right _ _).trans hs01
+  have hs00 : 0 ≤ s0 := hT10.trans hs0T1
+  obtain ⟨T, hTs, hTS⟩ := (frequently_atTop.mp hfreq) s0
+  have hT0' := hs00.trans hTs
+  have hST : ε1 < S T := by linarith [hΛnonneg T hT0']
+  have hSs0 : S s0 < ε1 / 2 := by linarith [hT3 s0 hs0T3]
+  obtain ⟨s, hs1, hs2, hs3, hs4⟩ := krx_traj_last_exit (k := fun t => -S t) (b := -(ε1 / 2)) hTs
+    (hScont.neg.mono fun x hx => hs00.trans hx.1) (neg_le_neg hSs0.le)
+    (neg_lt_neg (by linarith))
+  have hs3' : S s = ε1 / 2 := neg_injective hs3
+  have hs0' : 0 ≤ s := hs00.trans hs1
+  have hSge : ∀ u, s ≤ u → u ≤ T → ε1 / 2 ≤ S u := fun u h1 h2 => by
+    rcases h1.eq_or_lt with h3 | h3
+    · rw [← h3, hs3']
+    · exact (neg_lt_neg_iff.mp (hs4 u h3 h2)).le
+  have hJb := hsojP s T (hs0T2.trans hs1) hs2.le fun u h1 h2 => by
+    linarith [hSge u h1 h2, hT3 u (hs0T3.trans (hs1.trans h1))]
+  have hΛb2 := hT1 s T (hs0T1.trans hs1) hs2.le
+  -- integrate the pointwise bound
+  have hcomp : S T - S s ≤ κ * (J T - J s) + M * (Λ T - Λ s) := by
+    have hJcont : ContinuousOn J (Icc s T) := fun u hu =>
+      (hJd u (hs0'.trans hu.1)).continuousAt.continuousWithinAt
+    have hsubI : Icc s T ⊆ Ici 0 := fun u hu => hs0'.trans hu.1
+    have hmono : MonotoneOn (fun t => κ * J t + M * Λ t - S t) (Icc s T) := by
+      have hdd : ∀ u ∈ Ioo s T, HasDerivAt (fun t => κ * J t + M * Λ t - S t)
+          (κ * J' u + M * ℓ u - (Z' u - Z u) / Z u ^ 2) u := fun u hu =>
+        have hu0 : 0 < u := hs0'.trans_lt hu.1
+        (((hJd u hu0.le).const_mul κ).add ((hΛd u hu0).const_mul M)).sub (hSd u hu0.le)
+      refine monotoneOn_of_deriv_nonneg (convex_Icc s T)
+        (((continuousOn_const.mul hJcont).add (continuousOn_const.mul (hΛcont.mono hsubI))).sub
+          (hScont.mono hsubI)) (fun u hu => ?_) fun u hu => ?_
+      · rw [interior_Icc] at hu
+        exact (hdd u hu).differentiableAt.differentiableWithinAt
+      · rw [interior_Icc] at hu
+        have hu0 : 0 ≤ u := hs0'.trans hu.1.le
+        rw [(hdd u hu).deriv]
+        have h1 := krx_bl_pointwise (hZ u hu0) (hZ' u hu0) hκpos
+        have h2 := mul_le_mul_of_nonneg_left (hJ' u hu0) hκpos.le
+        simp only [hM, hℓ]
+        linarith
+    have := hmono ⟨le_rfl, hs2.le⟩ ⟨hs2.le, le_rfl⟩ hs2.le
+    simp only at this
+    linarith
+  have h1 : κ * (J T - J s) ≤ ε1 / 8 := by
+    calc κ * (J T - J s) ≤ κ * (P + 1) := mul_le_mul_of_nonneg_left (by linarith) hκpos.le
+      _ = ε1 / 8 := by rw [hκ]; field_simp
+  have h2 : M * (Λ T - Λ s) ≤ ε1 / 8 := by
+    calc M * (Λ T - Λ s) ≤ M * (ε1 / (8 * M)) := mul_le_mul_of_nonneg_left hΛb2 hMpos.le
+      _ = ε1 / 8 := by field_simp
+  linarith
+
+/-- Example economy 5: `θ = 2`, `ρ = n = 1`, `g = 0`, `η^j = 1/3`, `γ^A = γ^S = 0`, `B^j = 1`,
+`L(0) = X(0) = K(0) = 1`, `f = krx_bl_f`. Here `ρ + εg = n + g = 1 < f'(k)` for every `k`. -/
+noncomputable def krx_example5 : krx_Economy where
+  θ := 2
+  ρ := 1
+  n := 1
+  g := 0
+  ηA := 1 / 3
+  ηM := 1 / 3
+  ηS := 1 / 3
+  γA := 0
+  γS := 0
+  BA := 1
+  BM := 1
+  BS := 1
+  L0 := 1
+  X0 := 1
+  K0 := 1
+  f := krx_bl_f
+
+theorem krx_example5_admissible : krx_Admissible krx_example5 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    norm_num [krx_example5, stoneGeary_elasticity]
+
+/-- **An equilibrium that violates the transversality condition.** Economy 5 satisfies all the
+standing assumptions and (20.21), with `ρ + εg = n + g`. It has a competitive equilibrium in which
+the household's transversality expression equals a positive constant at arbitrarily late dates (and
+has lim inf `0`), so `krx_MaxPrinciple` fails. -/
+theorem krx_example5_equilibrium :
+    ∃ P, krx_Equilibrium krx_example5 P ∧ ¬ krx_MaxPrinciple krx_example5 P := by
+  have hE := krx_example5_admissible
+  obtain ⟨hconc, hdiff, hfp, hf0⟩ := krx_bl_f_facts
+  obtain ⟨τ, h0, hmono, htop, hτd, hkd, hzd⟩ := krx_bl_path
+  set k : ℝ → ℝ := fun t => Real.exp (τ t) with hk
+  set z : ℝ → ℝ := fun t => Real.exp (τ t / 2) * krx_bl_s (τ t) with hz
+  have hkpos : ∀ t, 0 < k t := fun t => Real.exp_pos _
+  have hzpos : ∀ t, 0 < z t := fun t => mul_pos (Real.exp_pos _) (krx_bl_s_pos _)
+  have hX : ∀ t, krx_X krx_example5 t = 1 := fun t => by simp [krx_X, krx_example5]
+  have hΔ : krx_Δ krx_example5 = 0 := by simp [krx_Δ, krx_example5]
+  have hε : krx_ε krx_example5 = 2 := by norm_num [krx_ε, krx_example5, stoneGeary_elasticity]
+  have hz0 : z 0 = 1 := by simp [hz, h0, krx_bl_s, krx_bl_h]
+  have hk0 : k 0 = 1 := by simp [hk, h0]
+  have hzc : ContinuousOn z (Ici 0) := fun t ht =>
+    (hzd t ht).continuousAt.continuousWithinAt
+  have hkz : ∀ t, k t / z t ^ 2 = 1 / (1 + krx_bl_h (τ t) ^ 2) := fun t => by
+    have h1 : z t ^ 2 = k t * (1 + krx_bl_h (τ t) ^ 2) := by
+      simp only [hz, hk]
+      rw [mul_pow, krx_bl_s_sq, ← Real.exp_nat_mul]
+      congr 2; push_cast; ring
+    rw [h1]
+    have := (hkpos t).ne'
+    field_simp
+  have hfk : ∀ t, 2 * z t + k t = krx_bl_f (k t) := fun t => by
+    simp only [hz, hk]
+    unfold krx_bl_f
+    rw [Real.log_exp, Real.sqrt_eq_rpow, ← Real.exp_mul]
+    congr 4; ring
+  have hτc : ContinuousOn τ (Ici 0) := fun t ht => (hτd t ht).continuousAt.continuousWithinAt
+  have hsurj : ∀ T, 0 ≤ T → ∀ x, τ T ≤ x → ∃ t, T ≤ t ∧ τ t = x := fun T hT x hx => by
+    obtain ⟨T', h1, h2⟩ := ((htop.eventually_ge_atTop x).and (eventually_ge_atTop T)).exists
+    obtain ⟨t, ht, hte⟩ := intermediate_value_Icc h2 (hτc.mono fun u hu => hT.trans hu.1)
+      ⟨hx, h1⟩
+    exact ⟨t, ht.1, hte⟩
+  have hderiv : ∀ t, deriv krx_bl_f (k t) = krx_bl_Γ (τ t) + 1 := fun t => by
+    rw [(krx_bl_f_hasDerivAt (hkpos t)).deriv]
+    simp only [hk, Real.log_exp]
+  set P := krx_detrendedPath krx_example5 k z with hP
+  have hrt : ∀ t, 0 ≤ t → P.r t = krx_bl_Γ (τ t) + 1 := fun t ht => by
+    simp only [hP, krx_detrendedPath, max_eq_left ht]
+    change (1 : ℝ) * deriv krx_bl_f (k t) = _
+    rw [one_mul, hderiv]
+  have hrc : Continuous P.r := by
+    have hkc : ContinuousOn k (Ici 0) := fun t ht => (hkd t ht).continuousAt.continuousWithinAt
+    have h1 : Continuous fun t : ℝ => k (max t 0) :=
+      hkc.comp_continuous (continuous_id.max continuous_const) fun t => le_max_right t 0
+    have h2 : Continuous fun t : ℝ => deriv krx_bl_f (k (max t 0)) :=
+      (krx_deriv_continuousOn hconc hdiff).comp_continuous h1 fun t => hkpos _
+    exact continuous_const.mul h2
+  -- Euler: the discount factor is `1/z²`
+  have hinv : ∀ t, 0 ≤ t → HasDerivAt (fun t => 1 / z t ^ 2)
+      (-(P.r t - 1) * (1 / z t ^ 2)) t := fun t ht => by
+    have h1 := ((hzd t ht).pow 2).inv (pow_pos (hzpos t) 2).ne'
+    rw [hrt t ht]
+    refine (h1.congr_of_eventuallyEq (Eventually.of_forall fun s => one_div _)).congr_deriv ?_
+    have := (hzpos t).ne'
+    change -(((2 : ℕ) : ℝ) * z t ^ (2 - 1) * (z t * (krx_bl_Γ (τ t) / 2))) / (z t ^ 2) ^ 2 = _
+    norm_num
+    field_simp
+  have hDz : ∀ t, 0 ≤ t → household_discount 1 P.r t = z 0 ^ 2 / z t ^ 2 := fun t ht => by
+    have h1 := (household_costate_formula (n := 1) hrc hinv ht).2
+    simp only [sub_self, neg_zero, zero_mul, Real.exp_zero, one_mul, hz0] at h1
+    rw [hz0]
+    linarith
+  -- the one-good household
+  have hopt : HouseholdOptimal krx_example5.ρ krx_example5.n
+      (stoneGeary_reducedUtility krx_example5.θ krx_example5.ηA krx_example5.ηM krx_example5.ηS
+        krx_example5.γA krx_example5.γS (krx_pA krx_example5) (krx_pS krx_example5)) P.r
+      (fun t => P.w t - (krx_pA krx_example5 * krx_example5.γA -
+        krx_pS krx_example5 * krx_example5.γS)) 1 k z := by
+    refine krx_bl_household_optimal (A := krx_scale krx_example5) (C := 1) (J := τ)
+      (B := (stoneGeary_kappa krx_example5.ηA krx_example5.ηM krx_example5.ηS
+        (krx_pA krx_example5) (krx_pS krx_example5) ^ (1 - krx_example5.θ) - 1) /
+          (1 - krx_example5.θ))
+      (stoneGeary_scale_pos hE.ηA_pos hE.ηM_pos hE.ηS_pos (krx_pA_pos hE) (krx_pS_pos hE))
+      (fun y hy => ?_) hrc ⟨hk0, fun t _ => hzpos t, hzc, fun t ht => ?_, fun η hη => ?_⟩ hDz
+      (fun t _ => ?_) (fun η hη => ?_) hτd (fun t _ => ?_) fun η hη => ?_
+    · rw [stoneGeary_reducedUtility_eq hE.θ_ne_one hE.ηA_pos hE.ηM_pos hE.ηS_pos (krx_pA_pos hE)
+        (krx_pS_pos hE) hy]
+      have h1 : stoneGeary_elasticity krx_example5.θ krx_example5.ηA krx_example5.ηM
+          krx_example5.ηS = 2 := hε
+      rw [h1]
+      congr 2
+      unfold crraUtility
+      rw [show (1 : ℝ) - 2 = -1 by norm_num, Real.rpow_neg_one]
+      ring
+    · refine (hkd t ht).congr_deriv ?_
+      rw [hrt t ht]
+      simp only [hP, krx_detrendedPath]
+      change _ = (krx_bl_Γ (τ t) + 1 - 1) * k t + (1 * krx_X krx_example5 t *
+        (krx_bl_f (k t) - k t * deriv krx_bl_f (k t)) - (krx_pA krx_example5 * 0 -
+          krx_pS krx_example5 * 0)) - z t
+      rw [hderiv, hX]
+      simp only [hk, hz]
+      ring
+    · exact Eventually.of_forall fun T =>
+        (neg_nonpos.mpr hη.le).trans (mul_pos (Real.exp_pos _) (hkpos T)).le
+    · rw [hkz, div_le_one (by positivity)]
+      nlinarith [sq_nonneg (krx_bl_h (τ t))]
+    · refine frequently_atTop.mpr fun T => ?_
+      obtain ⟨x, hx1, hx2⟩ := (frequently_atTop.mp (krx_bl_oscillates.2 (1 / η)))
+        (τ (max T 0))
+      obtain ⟨t, ht1, ht2⟩ := hsurj (max T 0) (le_max_right _ _) x hx1
+      refine ⟨t, (le_max_left _ _).trans ht1, ?_⟩
+      rw [hkz, ht2, div_lt_iff₀ (by positivity)]
+      rw [div_lt_iff₀ hη] at hx2
+      linarith
+    · have h1 : 1 ≤ krx_bl_s (τ t) ^ 2 := by
+        rw [krx_bl_s_sq]; nlinarith [sq_nonneg (krx_bl_h (τ t))]
+      have h2 := krx_bl_s_pos (τ t)
+      have h3 := Real.exp_pos (τ t / 2)
+      simp only [hz]
+      rw [Real.exp_neg, div_le_iff₀ (mul_pos h3 h2)]
+      have e : (Real.exp (τ t / 2))⁻¹ * krx_bl_s (τ t) * (Real.exp (τ t / 2) * krx_bl_s (τ t)) =
+          krx_bl_s (τ t) ^ 2 := by field_simp
+      rw [e]
+      exact h1
+    · have hMpos : 0 < 1 / η + 1 := by positivity
+      obtain ⟨T, hT0, hT⟩ := krx_bl_sojourn hMpos
+      obtain ⟨T', hT'⟩ := eventually_atTop.mp (htop.eventually_ge_atTop T)
+      refine ⟨max T' 0, 40 * (1 / η + 1), by positivity, fun s t hs hst hq => ?_⟩
+      have hs0 : 0 ≤ s := (le_max_right _ _).trans hs
+      refine hT (τ s) (τ t) (hT' s ((le_max_left _ _).trans hs)) (hmono.monotone hst)
+        fun x hx1 hx2 => ?_
+      obtain ⟨u, hu, rfl⟩ := intermediate_value_Icc hst
+        (hτc.mono fun u hu => hs0.trans hu.1) ⟨hx1, hx2⟩
+      have h1 := hq u hu.1 hu.2
+      rw [hkz, le_div_iff₀ (by positivity)] at h1
+      have h2 : krx_bl_h (τ u) ^ 2 ≤ 1 / η := by
+        rw [le_div_iff₀ hη]; nlinarith
+      refine abs_le_of_sq_le_sq ?_ hMpos.le
+      have h3 : 0 < 1 / η := by positivity
+      nlinarith
+  -- the equilibrium
+  have ek : (fun t => k t * krx_X krx_example5 t) = k := by funext t; rw [hX, mul_one]
+  have ez : ∀ t, z t * krx_X krx_example5 t = z t := fun t => by rw [hX, mul_one]
+  have hhh := krx_householdOptimal_of_reduced hE.θ_ne_one hE.ηA_pos hE.ηM_pos hE.ηS_pos
+    (krx_pA_pos hE) (krx_pS_pos hE) hopt
+  obtain ⟨heq, hZ, hkeq⟩ := krx_equilibrium_of_detrended_household hE (k := k) (c := z)
+    (fun t _ => hkpos t) (fun t _ => by
+      change 0 < krx_bl_f (k t)
+      rw [← hfk]; linarith [hzpos t, hkpos t])
+    (fun t ht => (hkd t ht).congr_deriv (by
+      rw [hΔ, zero_div, sub_zero]
+      change krx_bl_f (k t) - k t - z t = 1 * krx_bl_f (k t) - (1 + 0) * k t - z t
+      ring))
+    (fun t _ => hzpos t) (by rw [hk0]; norm_num [krx_example5])
+    (fun t _ => by
+      rw [ez]
+      have := hzpos t
+      simp only [krx_example5, krx_pS]
+      positivity)
+    (fun t _ => by
+      rw [hΔ, zero_div, add_zero]
+      change (1 / 3 + 1 / 3) / (1 / 3 + 1 / 3 + 1 / 3) * z t < 1 * krx_bl_f (k t)
+      rw [← hfk]
+      linarith [hzpos t, hkpos t])
+    (by
+      rw [ek]
+      have e1 : krx_example5.K0 / krx_example5.L0 = 1 := by norm_num [krx_example5]
+      rw [e1]
+      simp only [krx_detrendedPath, ez]
+      exact hhh)
+  refine ⟨P, heq, ?_⟩
+  rintro ⟨μ, hμ, -, htvc⟩
+  have hscale : 0 < krx_scale krx_example5 :=
+    stoneGeary_scale_pos hE.ηA_pos hE.ηM_pos hE.ηS_pos (krx_pA_pos hE) (krx_pS_pos hE)
+  obtain ⟨T, hT⟩ := eventually_atTop.mp (htvc.eventually_lt_const hscale)
+  obtain ⟨x, hx1, hx2⟩ := (frequently_atTop.mp krx_bl_oscillates.1) (τ (max T 0))
+  obtain ⟨t, ht1, ht2⟩ := hsurj (max T 0) (le_max_right _ _) x hx1
+  have ht0 : 0 ≤ t := (le_max_right _ _).trans ht1
+  have h1 := hT t ((le_max_left _ _).trans ht1)
+  have hKL : P.K t / krx_L krx_example5 t = k t := by
+    simp only [hP, krx_detrendedPath, hX, mul_one]
+    exact mul_div_cancel_right₀ _ (krx_L_pos hE t).ne'
+  have hq : k t / z t ^ 2 = 1 := by rw [hkz, ht2, hx2]; norm_num
+  have hzz : z t ^ (-krx_ε krx_example5) = 1 / z t ^ 2 := by
+    rw [hε, Real.rpow_neg (hzpos t).le, one_div]
+    norm_num
+  have hρn : Real.exp (-(krx_example5.ρ - krx_example5.n) * t) = 1 := by
+    simp [krx_example5]
+  rw [hμ t ht0, hZ t, ez, hKL, hzz, hρn] at h1
+  have h2 : 1 * (krx_scale krx_example5 * (1 / z t ^ 2)) * k t =
+      krx_scale krx_example5 * (k t / z t ^ 2) := by ring
+  rw [h2, hq, mul_one] at h1
+  exact lt_irrefl _ h1
+
+/-- **`krx_MaxPrinciple` is not implied by equilibrium in general.** The standing assumptions, with
+(20.21) and `g ≥ 0` but without a steady state and with `ρ + εg = n + g`, do not give the
+transversality condition: the hypotheses `∃ k*` in `krx_maxPrinciple_holds` and
+`ρ + εg ≠ n + g` in `krx_maxPrinciple_holds_of_discount_ne` cannot both be dropped. -/
+theorem krx_maxPrinciple_general_false :
+    ¬ ∀ (E : krx_Economy) (P : krx_Path), krx_Admissible E → StrictConcaveOn ℝ (Ici 0) E.f →
+      (∀ k, 0 < k → DifferentiableAt ℝ E.f k) → (∀ k, 0 < k → 0 < deriv E.f k) → 0 ≤ E.f 0 →
+      krx_Δ E = 0 → 0 ≤ E.g → krx_Equilibrium E P → krx_MaxPrinciple E P := by
+  intro H
+  obtain ⟨hconc, hdiff, hfp, hf0⟩ := krx_bl_f_facts
+  obtain ⟨P, hP, hnot⟩ := krx_example5_equilibrium
+  exact hnot (H krx_example5 P krx_example5_admissible hconc hdiff
+    (fun k hk => one_pos.trans (hfp k hk)) hf0.ge (by simp [krx_Δ, krx_example5]) le_rfl hP)
+
+end KRXBorderline
+
+end Acemoglu.StructuralChange
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Kongsamut–Rebelo–Xie: the asymptotic growth path without (20.21) (Exercise 20.9)
+
+Acemoglu, *Introduction to Modern Economic Growth*, Exercise 20.9, MS p. 845. With `g > 0`, every
+equilibrium approaches the constant-growth ratios whether or not (20.21) holds: the subsistence
+terms `γ^A, γ^S` vanish relative to technology `X(t)`.
+
+* `krx_asymptotic_sectors`: limits of sectoral consumption per effective worker and of the
+  sectoral employment shares, for any `f` with a steady state.
+* `exercise_20_9`: the Cobb–Douglas case, with `k* = (αB^M/(ρ + εg))^{1/(1−α)}`.
+
+These are statements about every equilibrium; existence of an equilibrium with `g > 0` when (20.21)
+fails is not proved here.
+-/
+
+namespace Acemoglu.StructuralChange
+
+open Set Filter Topology
+
+section KRXAsymptotics
+
+/-- Sectoral limits (`g > 0`, (20.21) not assumed; hypotheses of `krx_equilibrium_tendsto`). In
+every equilibrium, with `z* = B^M f(k*) − (n + g)k*` and `s* = z*/(B^M f(k*))`:
+`c^A/X → η^A z*/(Ση p^A)`, `c^S/X → η^S z*/(Ση p^S)`, and the employment shares
+`L^A/L → (η^A/Ση)s*`, `L^S/L → (η^S/Ση)s*`, `L^M/L → 1 − ((η^A + η^S)/Ση)s*`. -/
+theorem krx_asymptotic_sectors {E : krx_Economy} {P : krx_Path} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0) (hg : 0 < E.g)
+    {kstar : ℝ} (hk : 0 < kstar) (hks : E.BM * deriv E.f kstar = E.ρ + krx_ε E * E.g)
+    (h : krx_Equilibrium E P) :
+    Tendsto (fun t => P.cA t / krx_X E t) atTop
+        (𝓝 (E.ηA * krx_zstar E kstar / ((E.ηA + E.ηM + E.ηS) * krx_pA E))) ∧
+      Tendsto (fun t => P.cS t / krx_X E t) atTop
+        (𝓝 (E.ηS * krx_zstar E kstar / ((E.ηA + E.ηM + E.ηS) * krx_pS E))) ∧
+      Tendsto (fun t => P.LA t / krx_L E t) atTop
+        (𝓝 (E.ηA / (E.ηA + E.ηM + E.ηS) * (krx_zstar E kstar / (E.BM * E.f kstar)))) ∧
+      Tendsto (fun t => P.LS t / krx_L E t) atTop
+        (𝓝 (E.ηS / (E.ηA + E.ηM + E.ηS) * (krx_zstar E kstar / (E.BM * E.f kstar)))) ∧
+      Tendsto (fun t => P.LM t / krx_L E t) atTop
+        (𝓝 (1 - (E.ηA + E.ηS) / (E.ηA + E.ηM + E.ηS) *
+          (krx_zstar E kstar / (E.BM * E.f kstar)))) := by
+  obtain ⟨hkl, hzl, -, -⟩ :=
+    krx_equilibrium_tendsto hE hconc hdiff hfpos hf0 (Or.inl hg) hk hks h
+  have hF := krx_equilibrium_facts hE hconc hdiff hfpos hf0 h
+  have hs : 0 < E.ηA + E.ηM + E.ηS := by
+    have := hE.ηA_pos; have := hE.ηM_pos; have := hE.ηS_pos; linarith
+  have hpA := krx_pA_pos hE
+  have hpS := krx_pS_pos hE
+  have hBA := hE.BA_pos
+  have hBM := hE.BM_pos
+  have hBS := hE.BS_pos
+  have hfp : ∀ x, 0 < x → 0 < E.f x := fun x hx => by
+    have h1 := (krx_wage_strictMono hconc hdiff).2 x hx
+    have h2 := mul_pos hx (hfpos x hx)
+    linarith
+  have hfs := hfp kstar hk
+  have hinv : ∀ γ : ℝ, Tendsto (fun t => γ / krx_X E t) atTop (𝓝 0) := fun γ => by
+    refine (krx_traj_forcing (a := γ / E.X0) (Or.inr hg)).congr fun t => ?_
+    have := hE.X0_pos
+    rw [krx_X, neg_mul, Real.exp_neg]
+    field_simp
+  have hfl : Tendsto (fun t => E.f (P.K t / (krx_X E t * krx_L E t))) atTop (𝓝 (E.f kstar)) :=
+    (hdiff kstar hk).continuousAt.tendsto.comp hkl
+  have hcA : Tendsto (fun t => P.cA t / krx_X E t) atTop
+      (𝓝 (E.ηA * krx_zstar E kstar / ((E.ηA + E.ηM + E.ηS) * krx_pA E))) := by
+    have h1 := (hinv E.γA).add (hzl.const_mul (E.ηA / ((E.ηA + E.ηM + E.ηS) * krx_pA E)))
+    rw [zero_add, div_mul_eq_mul_div] at h1
+    refine h1.congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    rw [(hF t ht).2.2.2.2.2.2.2.1, stoneGeary_demandA]
+    ring
+  have hcS : Tendsto (fun t => P.cS t / krx_X E t) atTop
+      (𝓝 (E.ηS * krx_zstar E kstar / ((E.ηA + E.ηM + E.ηS) * krx_pS E))) := by
+    have h1 := (hzl.const_mul (E.ηS / ((E.ηA + E.ηM + E.ηS) * krx_pS E))).sub (hinv E.γS)
+    rw [sub_zero, div_mul_eq_mul_div] at h1
+    refine h1.congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    rw [(hF t ht).2.2.2.2.2.2.2.2.2, stoneGeary_demandS]
+    ring
+  have hLA : Tendsto (fun t => P.LA t / krx_L E t) atTop
+      (𝓝 (E.ηA / (E.ηA + E.ηM + E.ηS) * (krx_zstar E kstar / (E.BM * E.f kstar)))) := by
+    have h1 := hcA.div (hfl.const_mul E.BA) (mul_pos hBA hfs).ne'
+    have e : E.ηA * krx_zstar E kstar / ((E.ηA + E.ηM + E.ηS) * krx_pA E) / (E.BA * E.f kstar) =
+        E.ηA / (E.ηA + E.ηM + E.ηS) * (krx_zstar E kstar / (E.BM * E.f kstar)) := by
+      rw [krx_pA]; field_simp
+    rw [e] at h1
+    refine h1.congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    have h2 := h.agriculture t ht
+    rw [(hF t ht).1] at h2
+    have h3 := hfp _ (hF t ht).2.2.2.2.2.1
+    have h4 := krx_X_pos hE t
+    have h5 := krx_L_pos hE t
+    simp only [Pi.div_apply]
+    rw [div_div, div_eq_div_iff (by positivity) h5.ne', h2]
+    ring
+  have hLS : Tendsto (fun t => P.LS t / krx_L E t) atTop
+      (𝓝 (E.ηS / (E.ηA + E.ηM + E.ηS) * (krx_zstar E kstar / (E.BM * E.f kstar)))) := by
+    have h1 := hcS.div (hfl.const_mul E.BS) (mul_pos hBS hfs).ne'
+    have e : E.ηS * krx_zstar E kstar / ((E.ηA + E.ηM + E.ηS) * krx_pS E) / (E.BS * E.f kstar) =
+        E.ηS / (E.ηA + E.ηM + E.ηS) * (krx_zstar E kstar / (E.BM * E.f kstar)) := by
+      rw [krx_pS]; field_simp
+    rw [e] at h1
+    refine h1.congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    have h2 := h.services t ht
+    rw [(hF t ht).2.2.1] at h2
+    have h3 := hfp _ (hF t ht).2.2.2.2.2.1
+    have h4 := krx_X_pos hE t
+    have h5 := krx_L_pos hE t
+    simp only [Pi.div_apply]
+    rw [div_div, div_eq_div_iff (by positivity) h5.ne', h2]
+    ring
+  refine ⟨hcA, hcS, hLA, hLS, ?_⟩
+  have h1 := (tendsto_const_nhds (x := (1 : ℝ)) (f := atTop (α := ℝ))).sub (hLA.add hLS)
+  have e : (1 : ℝ) - (E.ηA / (E.ηA + E.ηM + E.ηS) * (krx_zstar E kstar / (E.BM * E.f kstar)) +
+      E.ηS / (E.ηA + E.ηM + E.ηS) * (krx_zstar E kstar / (E.BM * E.f kstar))) =
+      1 - (E.ηA + E.ηS) / (E.ηA + E.ηM + E.ηS) * (krx_zstar E kstar / (E.BM * E.f kstar)) := by
+    ring
+  rw [e] at h1
+  refine h1.congr' ?_
+  filter_upwards [eventually_ge_atTop 0] with t ht
+  have h2 := h.labour t ht
+  have h3 := (krx_L_pos hE t).ne'
+  rw [← add_div, eq_div_iff h3, sub_mul, div_mul_cancel₀ _ h3]
+  linarith
+
+/-- Acemoglu, Exercise 20.9, MS p. 845. Cobb–Douglas `f(k) = k^α`, `g > 0`, `ρ + εg > 0`; (20.21) is
+**not** assumed. With `k* = (αB^M/(ρ + εg))^{1/(1−α)}` and `z* = B^M k*^α − (n + g)k*`, every
+equilibrium satisfies the maximum principle, any two equilibria coincide, and as `t → ∞`:
+`K/(XL) → k*`, `r → ρ + εg`, `c^M/X → (η^M/Ση)z*`, and sectoral consumption and employment shares
+have the limits of `krx_asymptotic_sectors`. So the economy converges to the constant growth
+ratios although (Prop 20.4) no constant growth path exists when (20.21) fails. -/
+theorem exercise_20_9 {E : krx_Economy} (hE : krx_Admissible E) {α : ℝ} (hα0 : 0 < α)
+    (hα1 : α < 1) (hf : E.f = fun k => k ^ α) (hg : 0 < E.g)
+    (hr : 0 < E.ρ + krx_ε E * E.g) :
+    ∃ kstar, kstar = (α * E.BM / (E.ρ + krx_ε E * E.g)) ^ (1 / (1 - α)) ∧ 0 < kstar ∧
+      (∀ P Q, krx_Equilibrium E P → krx_Equilibrium E Q → krx_SamePath P Q) ∧
+      ∀ P, krx_Equilibrium E P → krx_MaxPrinciple E P ∧
+        Tendsto (fun t => P.K t / (krx_X E t * krx_L E t)) atTop (𝓝 kstar) ∧
+        Tendsto P.r atTop (𝓝 (E.ρ + krx_ε E * E.g)) ∧
+        Tendsto (fun t => P.cM t / krx_X E t) atTop
+          (𝓝 (E.ηM / (E.ηA + E.ηM + E.ηS) * krx_zstar E kstar)) ∧
+        Tendsto (fun t => P.cA t / krx_X E t) atTop
+          (𝓝 (E.ηA * krx_zstar E kstar / ((E.ηA + E.ηM + E.ηS) * krx_pA E))) ∧
+        Tendsto (fun t => P.cS t / krx_X E t) atTop
+          (𝓝 (E.ηS * krx_zstar E kstar / ((E.ηA + E.ηM + E.ηS) * krx_pS E))) ∧
+        Tendsto (fun t => P.LA t / krx_L E t) atTop
+          (𝓝 (E.ηA / (E.ηA + E.ηM + E.ηS) * (krx_zstar E kstar / (E.BM * E.f kstar)))) ∧
+        Tendsto (fun t => P.LS t / krx_L E t) atTop
+          (𝓝 (E.ηS / (E.ηA + E.ηM + E.ηS) * (krx_zstar E kstar / (E.BM * E.f kstar)))) ∧
+        Tendsto (fun t => P.LM t / krx_L E t) atTop
+          (𝓝 (1 - (E.ηA + E.ηS) / (E.ηA + E.ηM + E.ηS) *
+            (krx_zstar E kstar / (E.BM * E.f kstar)))) := by
+  have hBM := hE.BM_pos
+  have hd : ∀ k, 0 < k → HasDerivAt E.f (α * k ^ (α - 1)) k := fun k hk => by
+    rw [hf]; exact Real.hasDerivAt_rpow_const (Or.inl hk.ne')
+  have hconc : StrictConcaveOn ℝ (Ici 0) E.f := by
+    rw [hf]; exact Real.strictConcaveOn_rpow hα0 hα1
+  have hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k := fun k hk => (hd k hk).differentiableAt
+  have hfpos : ∀ k, 0 < k → 0 < deriv E.f k := fun k hk => by
+    rw [(hd k hk).deriv]; exact mul_pos hα0 (Real.rpow_pos_of_pos hk _)
+  have hf0 : 0 ≤ E.f 0 := by rw [hf]; simp [Real.zero_rpow hα0.ne']
+  set R := E.ρ + krx_ε E * E.g with hR
+  have hq : 0 < α * E.BM / R := by positivity
+  have hk : 0 < (α * E.BM / R) ^ (1 / (1 - α)) := Real.rpow_pos_of_pos hq _
+  have hks : E.BM * deriv E.f ((α * E.BM / R) ^ (1 / (1 - α))) = R := by
+    rw [(hd _ hk).deriv, ← Real.rpow_mul hq.le]
+    have h1 : 1 / (1 - α) * (α - 1) = -1 := by
+      have : 1 - α ≠ 0 := by linarith
+      field_simp
+      ring
+    rw [h1, Real.rpow_neg_one]
+    field_simp
+  refine ⟨_, rfl, hk, fun P Q hP hQ =>
+    krx_equilibrium_unique hE hconc hdiff hfpos hf0 (Or.inl hg.le) hk hks hP hQ, fun P hP => ?_⟩
+  obtain ⟨h1, -, h2, h3⟩ :=
+    krx_equilibrium_tendsto hE hconc hdiff hfpos hf0 (Or.inl hg) hk hks hP
+  exact ⟨krx_maxPrinciple_holds hE hconc hdiff hfpos hf0 (Or.inl hg.le) hk hks hP, h1, h2, h3,
+    krx_asymptotic_sectors hE hconc hdiff hfpos hf0 hg hk hks hP⟩
+
+end KRXAsymptotics
 
 end Acemoglu.StructuralChange
 
@@ -12448,3 +16260,112 @@ set_option linter.style.longLine false
 #print axioms Acemoglu.StructuralChange.proposition_20_3_unconditional
 #print axioms Acemoglu.StructuralChange.exercise_20_4_1_unconditional
 #print axioms Acemoglu.StructuralChange.proposition_20_2_unconditional
+#print axioms Acemoglu.StructuralChange.exercise_20_16_5_jump_unique
+#print axioms Acemoglu.StructuralChange.krx_Trajectory
+#print axioms Acemoglu.StructuralChange.krx_Trajectory.mk
+#print axioms Acemoglu.StructuralChange.krx_Trajectory.ε_pos
+#print axioms Acemoglu.StructuralChange.krx_Trajectory.g_nonneg
+#print axioms Acemoglu.StructuralChange.krx_Trajectory.Fd
+#print axioms Acemoglu.StructuralChange.krx_Trajectory.φ_pos
+#print axioms Acemoglu.StructuralChange.krx_Trajectory.φ_anti
+#print axioms Acemoglu.StructuralChange.krx_Trajectory.φ_cont
+#print axioms Acemoglu.StructuralChange.krx_Trajectory.wage_pos
+#print axioms Acemoglu.StructuralChange.krx_Trajectory.wage_mono
+#print axioms Acemoglu.StructuralChange.krx_Trajectory.k_pos
+#print axioms Acemoglu.StructuralChange.krx_Trajectory.z_pos
+#print axioms Acemoglu.StructuralChange.krx_Trajectory.kd
+#print axioms Acemoglu.StructuralChange.krx_Trajectory.zd
+#print axioms Acemoglu.StructuralChange.krx_traj_last_exit
+#print axioms Acemoglu.StructuralChange.krx_traj_deriv_nonpos
+#print axioms Acemoglu.StructuralChange.krx_traj_trap
+#print axioms Acemoglu.StructuralChange.krx_traj_growth_ge
+#print axioms Acemoglu.StructuralChange.krx_traj_growth_le
+#print axioms Acemoglu.StructuralChange.krx_traj_not_falling
+#print axioms Acemoglu.StructuralChange.krx_traj_F_mono
+#print axioms Acemoglu.StructuralChange.krx_traj_drift_le
+#print axioms Acemoglu.StructuralChange.krx_traj_forcing
+#print axioms Acemoglu.StructuralChange.krx_traj_alg_low
+#print axioms Acemoglu.StructuralChange.krx_traj_alg_high
+#print axioms Acemoglu.StructuralChange.krx_traj_not_stuck
+#print axioms Acemoglu.StructuralChange.krx_traj_low
+#print axioms Acemoglu.StructuralChange.krx_traj_high
+#print axioms Acemoglu.StructuralChange.krx_traj_z_bounded
+#print axioms Acemoglu.StructuralChange.krx_traj_stock_hasDerivAt
+#print axioms Acemoglu.StructuralChange.krx_traj_tvc_of_below
+#print axioms Acemoglu.StructuralChange.krx_traj_z_zero
+#print axioms Acemoglu.StructuralChange.krx_traj_liminf_of_mono
+#print axioms Acemoglu.StructuralChange.krx_traj_not_above
+#print axioms Acemoglu.StructuralChange.krx_traj_tendsto
+#print axioms Acemoglu.StructuralChange.krx_traj_antitone_tendsto
+#print axioms Acemoglu.StructuralChange.krx_traj_tvc_const
+#print axioms Acemoglu.StructuralChange.krx_traj_tvc
+#print axioms Acemoglu.StructuralChange.krx_traj_golden_false
+#print axioms Acemoglu.StructuralChange.krx_traj_z_tendsto
+#print axioms Acemoglu.StructuralChange.krx_traj_tangent
+#print axioms Acemoglu.StructuralChange.krx_traj_price_hasDerivAt
+#print axioms Acemoglu.StructuralChange.krx_traj_unique
+#print axioms Acemoglu.StructuralChange.krx_detrended_resource
+#print axioms Acemoglu.StructuralChange.krx_trajectory_of_equilibrium
+#print axioms Acemoglu.StructuralChange.krx_discounted_stock
+#print axioms Acemoglu.StructuralChange.krx_forcing_form
+#print axioms Acemoglu.StructuralChange.krx_no_equilibrium
+#print axioms Acemoglu.StructuralChange.krx_maxPrinciple_holds
+#print axioms Acemoglu.StructuralChange.krx_discounted_capital_tendsto
+#print axioms Acemoglu.StructuralChange.krx_equilibrium_tendsto
+#print axioms Acemoglu.StructuralChange.krx_SamePath
+#print axioms Acemoglu.StructuralChange.krx_samePath_of_detrended
+#print axioms Acemoglu.StructuralChange.krx_detrended_tvc
+#print axioms Acemoglu.StructuralChange.krx_equilibrium_unique_of_maxPrinciple
+#print axioms Acemoglu.StructuralChange.krx_equilibrium_unique
+#print axioms Acemoglu.StructuralChange.krx_steady_exists
+#print axioms Acemoglu.StructuralChange.krx_standing_of_cass
+#print axioms Acemoglu.StructuralChange.exercise_20_6_unconditional
+#print axioms Acemoglu.StructuralChange.krx_example3_unique
+#print axioms Acemoglu.StructuralChange.krx_example4_unique
+#print axioms Acemoglu.StructuralChange.krx_nss_antitone
+#print axioms Acemoglu.StructuralChange.krx_nss_monotone
+#print axioms Acemoglu.StructuralChange.krx_nss_limit
+#print axioms Acemoglu.StructuralChange.krx_traj_tvc_of_signed
+#print axioms Acemoglu.StructuralChange.krx_traj_tvc_of_price_decay
+#print axioms Acemoglu.StructuralChange.krx_traj_tvc_of_growth
+#print axioms Acemoglu.StructuralChange.krx_traj_tvc_of_decline
+#print axioms Acemoglu.StructuralChange.krx_nss_investment_hasDerivAt
+#print axioms Acemoglu.StructuralChange.krx_traj_tvc_above
+#print axioms Acemoglu.StructuralChange.krx_traj_tvc_below
+#print axioms Acemoglu.StructuralChange.krx_maxPrinciple_holds_of_discount_ne
+#print axioms Acemoglu.StructuralChange.krx_equilibrium_unique_of_discount_ne
+#print axioms Acemoglu.StructuralChange.krx_bl_h
+#print axioms Acemoglu.StructuralChange.krx_bl_h1
+#print axioms Acemoglu.StructuralChange.krx_bl_h2
+#print axioms Acemoglu.StructuralChange.krx_bl_log_hasDerivAt
+#print axioms Acemoglu.StructuralChange.krx_bl_h_hasDerivAt
+#print axioms Acemoglu.StructuralChange.krx_bl_h1_hasDerivAt
+#print axioms Acemoglu.StructuralChange.krx_bl_ratio_bounds
+#print axioms Acemoglu.StructuralChange.krx_bl_h1_abs
+#print axioms Acemoglu.StructuralChange.krx_bl_h2_abs
+#print axioms Acemoglu.StructuralChange.krx_bl_h_abs
+#print axioms Acemoglu.StructuralChange.krx_bl_s
+#print axioms Acemoglu.StructuralChange.krx_bl_s_pos
+#print axioms Acemoglu.StructuralChange.krx_bl_s_sq
+#print axioms Acemoglu.StructuralChange.krx_bl_s_le
+#print axioms Acemoglu.StructuralChange.krx_bl_s_hasDerivAt
+#print axioms Acemoglu.StructuralChange.krx_bl_Γ
+#print axioms Acemoglu.StructuralChange.krx_bl_Γ_pos
+#print axioms Acemoglu.StructuralChange.krx_bl_Γ_strictAnti
+#print axioms Acemoglu.StructuralChange.krx_bl_f
+#print axioms Acemoglu.StructuralChange.krx_bl_f_hasDerivAt
+#print axioms Acemoglu.StructuralChange.krx_bl_f_facts
+#print axioms Acemoglu.StructuralChange.krx_bl_scalar_ode
+#print axioms Acemoglu.StructuralChange.krx_bl_path
+#print axioms Acemoglu.StructuralChange.krx_bl_oscillates
+#print axioms Acemoglu.StructuralChange.krx_bl_sojourn
+#print axioms Acemoglu.StructuralChange.krx_householdOptimal_of_reduced
+#print axioms Acemoglu.StructuralChange.krx_equilibrium_of_detrended_household
+#print axioms Acemoglu.StructuralChange.krx_bl_pointwise
+#print axioms Acemoglu.StructuralChange.krx_bl_household_optimal
+#print axioms Acemoglu.StructuralChange.krx_example5
+#print axioms Acemoglu.StructuralChange.krx_example5_admissible
+#print axioms Acemoglu.StructuralChange.krx_example5_equilibrium
+#print axioms Acemoglu.StructuralChange.krx_maxPrinciple_general_false
+#print axioms Acemoglu.StructuralChange.krx_asymptotic_sectors
+#print axioms Acemoglu.StructuralChange.exercise_20_9

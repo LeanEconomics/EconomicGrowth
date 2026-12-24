@@ -27,9 +27,12 @@ from Chapter 7's stable manifold theorem, nonlinear local saddle-path stability 
 Acemoglu–Guerrieri system (Exercise 20.16(5)) and local existence of paths converging to its
 constant growth path. Phase 2 also proved
 necessity of the Euler equation for Kongsamut–Rebelo–Xie equilibria, and of the full maximum
-principle along every constant growth path. Deferred, with proved instances where available: the
-transversality condition for a general Kongsamut–Rebelo–Xie equilibrium, the link from those paths to Proposition 20.11's full equilibrium
-notion, and a world path with learning (`δ > 0`) for Exercise 20.20(3).
+principle along every constant growth path; for a general equilibrium the transversality condition
+and uniqueness of the path hold when a steady state exists and `g ≥ 0` or (20.21) holds
+(`krx_maxPrinciple_holds`, `krx_equilibrium_unique`), and can fail without one
+(`krx_maxPrinciple_general_false`). Deferred: the link from the Acemoglu–Guerrieri paths to
+Proposition 20.11's full equilibrium notion, and a world path with learning (`δ > 0`) for Exercise
+20.20(3).
 
 **21 corrections and notes** are in [corrections](docs/corrections.md), most with a Lean
 counterexample. Among them:
@@ -44,10 +47,11 @@ counterexample. Among them:
   prices.
 
 Every numbered item and exercise is located in the [source map](docs/source-map.md). The library
-contains **390 theorems**.
+contains **477 theorems**.
 
 * **KRXStatic**, **KRXHousehold**, **KRXEquilibrium**, **KRXGrowth**, **KRXCounterexamples**,
-  **KRXDynamics**, **KRXExercises** (§20.1, Exercises 20.1–20.10).
+  **KRXDynamics**, **KRXExercises**, **KRXNecessity**, **KRXTransversality**, **KRXNoSteadyState**,
+  **KRXBorderline**, **KRXAsymptotics** (§20.1, Exercises 20.1–20.10).
 * **SupplySide**, **AcemogluGuerrieriStatic**, **AcemogluGuerrieriGrowth**,
   **AcemogluGuerrieriCGP**, **AcemogluGuerrieriStability** (§20.2, Exercises 20.11–20.16).
 * **MatsuyamaClosed**, **MatsuyamaOpen**, **MatsuyamaVariety**, **ServicesManufacturing** (§20.3,

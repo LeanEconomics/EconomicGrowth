@@ -1,6 +1,6 @@
 {
-  "checked_at_utc": "2026-12-23T21:47:51.339461+00:00",
-  "theorems": 390,
+  "checked_at_utc": "2026-12-24T05:35:33.518301+00:00",
+  "theorems": 477,
   "module_theorems": {
     "AcemogluStructuralChange/KRXStatic.lean": 23,
     "AcemogluStructuralChange/KRXHousehold.lean": 12,
@@ -22,9 +22,16 @@
     "AcemogluStructuralChange/MatsuyamaVariety.lean": 11,
     "AcemogluStructuralChange/ServicesManufacturing.lean": 18,
     "AcemogluStructuralChange/HouseholdNecessity.lean": 20,
-    "AcemogluStructuralChange/KRXNecessity.lean": 15
+    "AcemogluStructuralChange/KRXNecessity.lean": 15,
+    "AcemogluStructuralChange/AcemogluGuerrieriJumpUnique.lean": 1,
+    "AcemogluStructuralChange/DetrendedTrajectory.lean": 29,
+    "AcemogluStructuralChange/KRXTransversality.lean": 17,
+    "AcemogluStructuralChange/KRXNoSteadyState.lean": 12,
+    "AcemogluStructuralChange/KRXBorderlineTechnology.lean": 19,
+    "AcemogluStructuralChange/KRXBorderline.lean": 7,
+    "AcemogluStructuralChange/KRXAsymptotics.lean": 2
   },
-  "audited_declarations": 649,
+  "audited_declarations": 758,
   "declarations": [
     {
       "name": "Acemoglu.StructuralChange.stoneGeary_aggregator",
@@ -3270,6 +3277,551 @@
       "name": "Acemoglu.StructuralChange.proposition_20_2_unconditional",
       "kind": "theorem",
       "module": "AcemogluStructuralChange/KRXNecessity.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.exercise_20_16_5_jump_unique",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/AcemogluGuerrieriJumpUnique.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_Trajectory",
+      "kind": "structure",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_Trajectory.mk",
+      "kind": "constructor",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_Trajectory.\u03b5_pos",
+      "kind": "projection",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_Trajectory.g_nonneg",
+      "kind": "projection",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_Trajectory.Fd",
+      "kind": "projection",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_Trajectory.\u03c6_pos",
+      "kind": "projection",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_Trajectory.\u03c6_anti",
+      "kind": "projection",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_Trajectory.\u03c6_cont",
+      "kind": "projection",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_Trajectory.wage_pos",
+      "kind": "projection",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_Trajectory.wage_mono",
+      "kind": "projection",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_Trajectory.k_pos",
+      "kind": "projection",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_Trajectory.z_pos",
+      "kind": "projection",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_Trajectory.kd",
+      "kind": "projection",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_Trajectory.zd",
+      "kind": "projection",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_last_exit",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_deriv_nonpos",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_trap",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_growth_ge",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_growth_le",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_not_falling",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_F_mono",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_drift_le",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_forcing",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_alg_low",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_alg_high",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_not_stuck",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_low",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_high",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_z_bounded",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_stock_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_tvc_of_below",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_z_zero",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_liminf_of_mono",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_not_above",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_antitone_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_tvc_const",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_tvc",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_golden_false",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_z_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_tangent",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_price_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_unique",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/DetrendedTrajectory.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_detrended_resource",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_trajectory_of_equilibrium",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_discounted_stock",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_forcing_form",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_no_equilibrium",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_maxPrinciple_holds",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_discounted_capital_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_equilibrium_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_SamePath",
+      "kind": "def",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_samePath_of_detrended",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_detrended_tvc",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_equilibrium_unique_of_maxPrinciple",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_equilibrium_unique",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_steady_exists",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_standing_of_cass",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.exercise_20_6_unconditional",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_example3_unique",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_example4_unique",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXTransversality.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nss_antitone",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNoSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nss_monotone",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNoSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nss_limit",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNoSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_tvc_of_signed",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNoSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_tvc_of_price_decay",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNoSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_tvc_of_growth",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNoSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_tvc_of_decline",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNoSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_nss_investment_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNoSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_tvc_above",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNoSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_traj_tvc_below",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNoSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_maxPrinciple_holds_of_discount_ne",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNoSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_equilibrium_unique_of_discount_ne",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXNoSteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_h",
+      "kind": "def",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_h1",
+      "kind": "def",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_h2",
+      "kind": "def",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_log_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_h_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_h1_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_ratio_bounds",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_h1_abs",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_h2_abs",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_h_abs",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_s",
+      "kind": "def",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_s_pos",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_s_sq",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_s_le",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_s_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_\u0393",
+      "kind": "def",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_\u0393_pos",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_\u0393_strictAnti",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_f",
+      "kind": "def",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_f_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_f_facts",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_scalar_ode",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_path",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_oscillates",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_sojourn",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderlineTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_householdOptimal_of_reduced",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderline.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_equilibrium_of_detrended_household",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderline.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_pointwise",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderline.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_bl_household_optimal",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderline.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_example5",
+      "kind": "def",
+      "module": "AcemogluStructuralChange/KRXBorderline.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_example5_admissible",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderline.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_example5_equilibrium",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderline.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_maxPrinciple_general_false",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXBorderline.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.krx_asymptotic_sectors",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXAsymptotics.lean"
+    },
+    {
+      "name": "Acemoglu.StructuralChange.exercise_20_9",
+      "kind": "theorem",
+      "module": "AcemogluStructuralChange/KRXAsymptotics.lean"
     }
   ],
   "full_build": "passed",
@@ -6523,6 +7075,551 @@
       "propext",
       "Classical.choice",
       "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.exercise_20_16_5_jump_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_Trajectory": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_Trajectory.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_Trajectory.\u03b5_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_Trajectory.g_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_Trajectory.Fd": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_Trajectory.\u03c6_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_Trajectory.\u03c6_anti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_Trajectory.\u03c6_cont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_Trajectory.wage_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_Trajectory.wage_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_Trajectory.k_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_Trajectory.z_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_Trajectory.kd": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_Trajectory.zd": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_last_exit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_deriv_nonpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_trap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_growth_ge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_growth_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_not_falling": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_F_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_drift_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_forcing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_alg_low": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_alg_high": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_not_stuck": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_low": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_high": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_z_bounded": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_stock_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_tvc_of_below": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_z_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_liminf_of_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_not_above": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_antitone_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_tvc_const": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_tvc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_golden_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_z_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_tangent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_price_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_detrended_resource": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_trajectory_of_equilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_discounted_stock": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_forcing_form": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_no_equilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_maxPrinciple_holds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_discounted_capital_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_equilibrium_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_SamePath": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_samePath_of_detrended": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_detrended_tvc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_equilibrium_unique_of_maxPrinciple": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_equilibrium_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_steady_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_standing_of_cass": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.exercise_20_6_unconditional": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_example3_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_example4_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nss_antitone": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nss_monotone": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nss_limit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_tvc_of_signed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_tvc_of_price_decay": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_tvc_of_growth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_tvc_of_decline": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_nss_investment_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_tvc_above": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_traj_tvc_below": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_maxPrinciple_holds_of_discount_ne": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_equilibrium_unique_of_discount_ne": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_h": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_h1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_h2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_log_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_h_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_h1_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_ratio_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_h1_abs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_h2_abs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_h_abs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_s": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_s_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_s_sq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_s_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_s_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_\u0393": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_\u0393_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_\u0393_strictAnti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_f": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_f_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_f_facts": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_scalar_ode": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_oscillates": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_sojourn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_householdOptimal_of_reduced": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_equilibrium_of_detrended_household": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_pointwise": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_bl_household_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_example5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_example5_admissible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_example5_equilibrium": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_maxPrinciple_general_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.krx_asymptotic_sectors": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StructuralChange.exercise_20_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ]
   },
   "source_sha256": {
@@ -6546,16 +7643,23 @@
     "AcemogluStructuralChange/MatsuyamaVariety.lean": "ecae0ab5fabfe118fa20b4e961e838ceda7dcd4c0ee2d5c2d67e5b2c415eb616",
     "AcemogluStructuralChange/ServicesManufacturing.lean": "fd3809fb39e40ddcc29114c3819ed1c02576a1bce002d8ea4bd036af50bc9141",
     "AcemogluStructuralChange/HouseholdNecessity.lean": "77662e39bb38d71306fe9c60a1165ff12dc19c9eb40663fe6cb41f09973b79c3",
-    "AcemogluStructuralChange/KRXNecessity.lean": "5ef5dcedff03871ff608b71c70d2ae2f3506146eccd62a670b471371642e6109",
-    "AcemogluStructuralChange.lean": "b567ab4da21347cfce7baedc47ffd561c80b2e33632a29fffacb1ca371a7ed69",
+    "AcemogluStructuralChange/KRXNecessity.lean": "b0bc586730fc42e4013b9e4f45beec5a3d7d300c54b5730fa1a692138972c924",
+    "AcemogluStructuralChange/AcemogluGuerrieriJumpUnique.lean": "885967ab58b1d5dd81eb915a0aaf628cb03cd0e3b3f07d82f4144cb3d8d5e81f",
+    "AcemogluStructuralChange/DetrendedTrajectory.lean": "15fdb6201b5d725b7b7c0af21a5d2ff2a829c2505fe76a08feba0f4242e3abc0",
+    "AcemogluStructuralChange/KRXTransversality.lean": "126cc8e0f18d5496ddb2e3765fcaeb7ac21393fdfb86e3bc413cd6304f5d3171",
+    "AcemogluStructuralChange/KRXNoSteadyState.lean": "0b3b7cdd1bcf4b57b9b06fcdb6d1a626974bb66688496e3346f3f1779939e3ef",
+    "AcemogluStructuralChange/KRXBorderlineTechnology.lean": "560eee9f096af11ab6128a1a5d9fe4d6460c83e78f0c8fd8973979563d6e8614",
+    "AcemogluStructuralChange/KRXBorderline.lean": "b83fe3eaf1c81aa5603b71c57eece9f277ff1f8ef556479d0e23ecbc5f336ae5",
+    "AcemogluStructuralChange/KRXAsymptotics.lean": "1549922cb3ed3d0b47e9702e09328f941fbe91ff2f69bff2d516b8128cdcaba9",
+    "AcemogluStructuralChange.lean": "29c4b8a9c73b157462834b97ab0e2a45b6ddf50127cc1ba6dbdc87d6e6e45872",
     "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
     "lakefile.toml": "d4a92ab81a39e1e8b20b0c1d5e5041b55232f898db8be2e6cdaceba5386b314f",
     "lake-manifest.json": "f0f67e8c2202943b44d16e566c843788718f90322005bfa7fb2f38e7d4cf81e0",
-    "proof-manifest.json": "2303a1a2460049971d079f9559d293b01e0260e6d011a1bec6f22ef4a36d249d",
+    "proof-manifest.json": "472fa850139154b27608d02334cb2731fa3603c4aa3df9f731226546cdcf9228",
     "scripts/verify.py": "1ea0a1ad8a6eeadc58e13b9b60f4c0b12cfb69b14c8856dc8098ced3bd32ad33",
     "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
   },
-  "fresh_audit_sha256": "cdb5faab5c08d4cd64dbedc3a39d3ab72e1796903cb76b8cf41f40d9b80aac8a",
+  "fresh_audit_sha256": "d5152d727e1b3176c56f78c72a40609e5b3f72643399839cc31502bb305207aa",
   "lean_toolchain": "leanprover/lean4:v4.34.0",
   "scope": "Acemoglu Chapter 20 (MS pp. 813-848): structural change and economic growth.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 20"

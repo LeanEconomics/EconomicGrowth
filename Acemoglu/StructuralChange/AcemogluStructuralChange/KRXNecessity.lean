@@ -22,7 +22,8 @@ from household optimality (`krx_Equilibrium.household`), by the direct variation
   expression has lim inf `0`; it tends to `0` if the discounted per-capita capital
   `exp(−∫_0^t (r − n)) K/L` converges.
 * `krx_maxPrinciple_of_equilibrium`, `krx_maxPrinciple_iff_converges`: an equilibrium satisfies
-  `krx_MaxPrinciple` iff its discounted per-capita capital converges.
+  `krx_MaxPrinciple` iff its discounted per-capita capital converges. (`KRXTransversality`
+  proves the convergence when a steady state exists.)
 * `krx_maxPrinciple_of_cgp`: **every constant growth path satisfies `krx_MaxPrinciple`**, with
   no further hypothesis (along a CGP the transversality expression is `C e^{βt}`, and lim inf `0`
   forces `β < 0`).

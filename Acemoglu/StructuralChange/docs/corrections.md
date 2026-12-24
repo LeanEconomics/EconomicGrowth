@@ -131,10 +131,20 @@ CGP, which needs (i) `(1 − α_A)(g_w − g^A) = (1 − α_S)(g_w − g^S)` (eq
   equilibrium (`krx_equilibrium_necessity`), and the full `krx_MaxPrinciple` along every CGP
   (`krx_maxPrinciple_of_cgp`); the CGP/BGP results hold without it (`*_unconditional`), and
   Proposition 20.3 is unconditional (no BGP when `g ≠ 0` and `γ^A > 0` or `γ^S > 0`). For a general
-  equilibrium the TVC is proved in lim-inf form, and in full exactly when the discounted per-capita
-  capital converges (`krx_maxPrinciple_iff_converges`); whether catching-up optimality forces that
-  convergence is open. Uniqueness of equilibrium (Ex 20.6 "the" path) is still not formalised.
-* Ex 20.4 (2) and Ex 20.9 when (20.21) fails: non-autonomous detrended dynamics (decision 6).
+  equilibrium the full TVC is proved when a steady state `B^M f'(k*) = ρ + εg` exists and `g ≥ 0` or
+  (20.21) holds (`krx_maxPrinciple_holds`), and without a steady state under (20.21) if
+  `ρ + εg ≠ n + g` (`krx_maxPrinciple_holds_of_discount_ne`). Uniqueness of the equilibrium path
+  (Ex 20.6) is proved in the same cases (`krx_equilibrium_unique`,
+  `krx_equilibrium_unique_of_discount_ne`). Open: (20.21) failing with `g < 0` or with no steady
+  state, and uniqueness in the borderline case below.
+* Optimality does not imply the TVC in general (`krx_maxPrinciple_general_false`, economy
+  `krx_example5`): with `ρ + εg = n + g` and `B^M f' > ρ + εg` everywhere, an equilibrium has a TVC
+  expression that returns to a positive constant for ever, with lim inf 0. This does not contradict
+  the book: that economy violates its Assumption 4 (`ρ = n`) and the Inada conditions. It uses this
+  project's definition of optimality (catching-up, with a lim-inf no-Ponzi condition).
+* Ex 20.4 (2) and Ex 20.9 when (20.21) fails: existence of an equilibrium is not proved. The
+  asymptotics of Ex 20.9 are proved for every equilibrium (`exercise_20_9`), so with `g > 0` and
+  (20.21) failing the results have no instance with an actual equilibrium.
 * Ex 20.7 (3) (derivation above), Ex 20.1 (2) (open-ended), Ex 20.10 (2) decentralised equilibrium.
 * Footnote 1's converse (constant `r` ⇒ constant consumption growth) not stated separately (it is
   immediate from `equation_20_18`).
@@ -148,8 +158,8 @@ CGP, which needs (i) `(1 − α_A)(g_w − g^A) = (1 − α_S)(g_w − g^S)` (eq
   (`proposition_20_11_local_existence`). Two links to the hypotheses of `proposition_20_11` are
   missing: (i) the static allocation behind (20.80) (Ex 20.16(1) first two equations and 20.16(3),
   not formalised); (ii) `proposition_20_11` quantifies over paths on all of `ℝ`, the stable
-  manifold gives paths on `[0, ∞)`. Uniqueness of the jump `ϕ₀` is proved among points of the
-  manifold only (the converse half of the stable manifold theorem is not in Ch 7).
+  manifold gives paths on `[0, ∞)`. The jump `ϕ₀` is unique among all
+  paths that stay near the rest point (`exercise_20_16_5_jump_unique`).
 * Remark on Ch 7's `StableManifoldConclusion` (not a printed error): it does not say the solution
   from a point of the manifold stays near `x*`, and states the graph map `h` only continuous. For a
   system defined or `C¹` only near the rest point, as (20.80), these facts are needed;

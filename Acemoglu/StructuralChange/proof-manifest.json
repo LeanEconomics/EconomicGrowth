@@ -21,7 +21,14 @@
     "AcemogluStructuralChange/MatsuyamaVariety.lean",
     "AcemogluStructuralChange/ServicesManufacturing.lean",
     "AcemogluStructuralChange/HouseholdNecessity.lean",
-    "AcemogluStructuralChange/KRXNecessity.lean"
+    "AcemogluStructuralChange/KRXNecessity.lean",
+    "AcemogluStructuralChange/AcemogluGuerrieriJumpUnique.lean",
+    "AcemogluStructuralChange/DetrendedTrajectory.lean",
+    "AcemogluStructuralChange/KRXTransversality.lean",
+    "AcemogluStructuralChange/KRXNoSteadyState.lean",
+    "AcemogluStructuralChange/KRXBorderlineTechnology.lean",
+    "AcemogluStructuralChange/KRXBorderline.lean",
+    "AcemogluStructuralChange/KRXAsymptotics.lean"
   ],
   "theorem_counts": {
     "AcemogluStructuralChange/KRXStatic.lean": 23,
@@ -44,7 +51,14 @@
     "AcemogluStructuralChange/MatsuyamaVariety.lean": 11,
     "AcemogluStructuralChange/ServicesManufacturing.lean": 18,
     "AcemogluStructuralChange/HouseholdNecessity.lean": 20,
-    "AcemogluStructuralChange/KRXNecessity.lean": 15
+    "AcemogluStructuralChange/KRXNecessity.lean": 15,
+    "AcemogluStructuralChange/AcemogluGuerrieriJumpUnique.lean": 1,
+    "AcemogluStructuralChange/DetrendedTrajectory.lean": 29,
+    "AcemogluStructuralChange/KRXTransversality.lean": 17,
+    "AcemogluStructuralChange/KRXNoSteadyState.lean": 12,
+    "AcemogluStructuralChange/KRXBorderlineTechnology.lean": 19,
+    "AcemogluStructuralChange/KRXBorderline.lean": 7,
+    "AcemogluStructuralChange/KRXAsymptotics.lean": 2
   },
   "scope": "Acemoglu Chapter 20 (MS pp. 813-848): structural change and economic growth.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 20"
