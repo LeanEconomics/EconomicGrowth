@@ -117,6 +117,10 @@ the [source map](source-map.md).
    with `n*(0) = n* = 1/4`. Part (3) (deindustrialisation) holds under the printed hypothesis alone.
 21. **Exercise 20.20 notation:** foreign agricultural productivity is
    `A^F` in the statement and part (1), `B^F` in part (2). Lean uses `BF` throughout. Notation only.
+22. **Exercise 20.4 (2), p. 845 (missing condition; new).** Printed: "an equilibrium path always
+   exists". True only if the economy can feed itself: if `γ^A ≥ B^A X(0) f(k(0))`, all labour in
+   agriculture produces no more than subsistence at date 0 and there is no equilibrium
+   (`krx_subsistence_no_equilibrium`). The text places no such restriction on `γ^A`.
 
 ## Ex 20.7 (3), derivation (not formalised)
 
@@ -142,9 +146,14 @@ CGP, which needs (i) `(1 − α_A)(g_w − g^A) = (1 − α_S)(g_w − g^S)` (eq
   expression that returns to a positive constant for ever, with lim inf 0. This does not contradict
   the book: that economy violates its Assumption 4 (`ρ = n`) and the Inada conditions. It uses this
   project's definition of optimality (catching-up, with a lim-inf no-Ponzi condition).
-* Ex 20.4 (2) and Ex 20.9 when (20.21) fails: existence of an equilibrium is not proved. The
-  asymptotics of Ex 20.9 are proved for every equilibrium (`exercise_20_9`), so with `g > 0` and
-  (20.21) failing the results have no instance with an actual equilibrium.
+* Ex 20.4 (2) and Ex 20.9 when (20.21) fails, `g > 0`: existence and uniqueness of an equilibrium
+  are proved from primitives in two cases, `γ^S = 0` with `k(0) ≤ k*` (`krx_subsistence_equilibrium`)
+  and `Δ ≤ 0` with `k(0) = k*` (`krx_endowment_equilibrium`); both have Cobb–Douglas instances
+  (`exercise_20_9_instance`). More generally the detrended path exists when
+  `max(Δ/X(0), 0) < g min(k(0), k*)` (`krx_forced_existence`), and it is an equilibrium if services
+  demand and manufacturing employment stay positive along it (`krx_forced_path`). Open: larger
+  `Δ/X(0)` with subsistence still affordable (the condition is sufficient, not sharp), and
+  positivity from primitives outside the two cases.
 * Ex 20.7 (3) (derivation above), Ex 20.1 (2) (open-ended), Ex 20.10 (2) decentralised equilibrium.
 * Footnote 1's converse (constant `r` ⇒ constant consumption growth) not stated separately (it is
   immediate from `equation_20_18`).
@@ -155,16 +164,19 @@ CGP, which needs (i) `(1 − α_A)(g_w − g^A) = (1 − α_S)(g_w − g^S)` (eq
   (`stableManifoldLocal`). Existence, local and detrended: for `(χ₀, κ₀)` near `(χ*, 1)` there is a
   path of (20.80) on `[0, ∞)` converging to the CGP, along which the undetrended `c, K` satisfy the
   Euler equation, `K̇ = Y − Lc` (with (20.80)'s output), the TVC and the CGP limits of Prop 20.11
-  (`proposition_20_11_local_existence`). Two links to the hypotheses of `proposition_20_11` are
-  missing: (i) the static allocation behind (20.80) (Ex 20.16(1) first two equations and 20.16(3),
-  not formalised); (ii) `proposition_20_11` quantifies over paths on all of `ℝ`, the stable
-  manifold gives paths on `[0, ∞)`. The jump `ϕ₀` is unique among all
+  (`proposition_20_11_local_existence`). This path is an equilibrium in the full sense, with the
+  static allocation, profit-maximising firms and an optimal household, and every equilibrium from
+  the same initial state coincides with it (`proposition_20_11_existence`,
+  `acemogluGuerrieri_equilibrium_unique`). `proposition_20_11_halfline` gives the proposition's
+  limits for equilibria on `[0, ∞)`; convergence of the sectoral rates and `r* > 0` are conclusions
+  there, given that `ċ/c` converges and `n + a₁/(1−α₁) > 0`. Open: existence from initial states far
+  from the CGP. The CGP is only asymptotic: `κ(t) < 1` at every date, so the exact rest point is
+  never an equilibrium path (`acemogluGuerrieri_never_at_restPoint`). The jump `ϕ₀` is unique among all
   paths that stay near the rest point (`exercise_20_16_5_jump_unique`).
 * Remark on Ch 7's `StableManifoldConclusion` (not a printed error): it does not say the solution
   from a point of the manifold stays near `x*`, and states the graph map `h` only continuous. For a
   system defined or `C¹` only near the rest point, as (20.80), these facts are needed;
   `stableManifoldLocal` restates the theorem with them (both are in the Ch 7 proof).
-* Ex 20.16(1) first two equations, (2), (3): not formalised (see rows).
 * Ex 20.14(2) path-level version: only the asymptotic algebra.
 * `proposition_20_5`/`proposition_20_6` hypotheses: no concrete two-sector equilibrium instance with
   capital deepening was built (the `N = 3` counterexample shows the hypothesis set of the printed

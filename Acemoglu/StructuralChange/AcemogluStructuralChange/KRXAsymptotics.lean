@@ -15,8 +15,8 @@ terms `γ^A, γ^S` vanish relative to technology `X(t)`.
   sectoral employment shares, for any `f` with a steady state.
 * `exercise_20_9`: the Cobb–Douglas case, with `k* = (αB^M/(ρ + εg))^{1/(1−α)}`.
 
-These are statements about every equilibrium; existence of an equilibrium with `g > 0` when (20.21)
-fails is not proved here.
+These are statements about every equilibrium; for existence of an equilibrium with `g > 0` when
+(20.21) fails see `KRXForcedExistence`.
 -/
 
 namespace Acemoglu.StructuralChange

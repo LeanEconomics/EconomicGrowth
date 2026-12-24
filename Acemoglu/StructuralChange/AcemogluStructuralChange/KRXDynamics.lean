@@ -24,10 +24,9 @@ Acemoglu, *Introduction to Modern Economic Growth*, §20.1, MS pp. 819–820, an
   services demand at `t = 0` suffices (manufacturing employment is then automatic).
 * `exercise_20_6_instance`: non-vacuity (Cobb–Douglas `√k`, `k(0) = 1/2 < k* = 1`).
 
-Not formalised here: existence of equilibrium when (20.21) fails (the detrended system then has
-the non-autonomous term `Δ/X(t)`; stable manifolds of non-autonomous flows are deferred under
-programme decision 6), and uniqueness of the equilibrium (needs necessity of the maximum
-principle, decision 6).
+Elsewhere: existence of equilibrium when (20.21) fails, where the detrended system has the
+non-autonomous term `Δ/X(t)` (`KRXForcedExistence`), and uniqueness of the equilibrium
+(`KRXTransversality`).
 -/
 
 namespace Acemoglu.StructuralChange

@@ -30,11 +30,14 @@ necessity of the Euler equation for Kongsamut–Rebelo–Xie equilibria, and of 
 principle along every constant growth path; for a general equilibrium the transversality condition
 and uniqueness of the path hold when a steady state exists and `g ≥ 0` or (20.21) holds
 (`krx_maxPrinciple_holds`, `krx_equilibrium_unique`), and can fail without one
-(`krx_maxPrinciple_general_false`). Deferred: the link from the Acemoglu–Guerrieri paths to
-Proposition 20.11's full equilibrium notion, and a world path with learning (`δ > 0`) for Exercise
-20.20(3).
+(`krx_maxPrinciple_general_false`). Proposition 20.11's equilibrium exists from every initial state
+near the constant growth path, with an optimal household and all of the proposition's limits, and
+is unique (`proposition_20_11_existence`); when (20.21) fails, Kongsamut–Rebelo–Xie equilibria
+exist under stated conditions, but not always, contrary to Exercise 20.4(2). Deferred: existence
+in Proposition 20.11 far from the constant growth path, and a world path with learning (`δ > 0`)
+for Exercise 20.20(3).
 
-**21 corrections and notes** are in [corrections](docs/corrections.md), most with a Lean
+**22 corrections and notes** are in [corrections](docs/corrections.md), most with a Lean
 counterexample. Among them:
 
 - The Euler equation (20.18) needs the preference weights to sum to one, and the transversality
@@ -47,13 +50,15 @@ counterexample. Among them:
   prices.
 
 Every numbered item and exercise is located in the [source map](docs/source-map.md). The library
-contains **477 theorems**.
+contains **572 theorems**.
 
 * **KRXStatic**, **KRXHousehold**, **KRXEquilibrium**, **KRXGrowth**, **KRXCounterexamples**,
   **KRXDynamics**, **KRXExercises**, **KRXNecessity**, **KRXTransversality**, **KRXNoSteadyState**,
-  **KRXBorderline**, **KRXAsymptotics** (§20.1, Exercises 20.1–20.10).
+  **KRXBorderline**, **KRXAsymptotics**, **KRXForcedSaddle**, **KRXForcedExistence** (§20.1, Exercises 20.1–20.10).
 * **SupplySide**, **AcemogluGuerrieriStatic**, **AcemogluGuerrieriGrowth**,
-  **AcemogluGuerrieriCGP**, **AcemogluGuerrieriStability** (§20.2, Exercises 20.11–20.16).
+  **AcemogluGuerrieriCGP**, **AcemogluGuerrieriStability**, **AcemogluGuerrieriEquilibrium**,
+  **AcemogluGuerrieriOptimality**, **AcemogluGuerrieriCGPAsymptotics**,
+  **AcemogluGuerrieriCGPEquilibrium** (§20.2, Exercises 20.11–20.16).
 * **MatsuyamaClosed**, **MatsuyamaOpen**, **MatsuyamaVariety**, **ServicesManufacturing** (§20.3,
   Exercises 20.17–20.20).
 

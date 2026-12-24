@@ -5,6 +5,7 @@ import AcemogluOptimalControl.StableManifoldFlows
 import AcemogluNeoclassicalGrowth.Household
 import AcemogluExpandingVariety.LabEquipmentEquilibrium
 import AcemogluOptimalControl.StableManifoldJump
+import AcemogluDifferentialEquations.ExistenceUniqueness
 set_option autoImplicit false
 
 /-
@@ -2721,10 +2722,9 @@ Acemoglu, *Introduction to Modern Economic Growth*, §20.1, MS pp. 819–820, an
   services demand at `t = 0` suffices (manufacturing employment is then automatic).
 * `exercise_20_6_instance`: non-vacuity (Cobb–Douglas `√k`, `k(0) = 1/2 < k* = 1`).
 
-Not formalised here: existence of equilibrium when (20.21) fails (the detrended system then has
-the non-autonomous term `Δ/X(t)`; stable manifolds of non-autonomous flows are deferred under
-programme decision 6), and uniqueness of the equilibrium (needs necessity of the maximum
-principle, decision 6).
+Elsewhere: existence of equilibrium when (20.21) fails, where the detrended system has the
+non-autonomous term `Δ/X(t)` (`KRXForcedExistence`), and uniqueness of the equilibrium
+(`KRXTransversality`).
 -/
 
 namespace Acemoglu.StructuralChange
@@ -15436,8 +15436,8 @@ terms `γ^A, γ^S` vanish relative to technology `X(t)`.
   sectoral employment shares, for any `f` with a steady state.
 * `exercise_20_9`: the Cobb–Douglas case, with `k* = (αB^M/(ρ + εg))^{1/(1−α)}`.
 
-These are statements about every equilibrium; existence of an equilibrium with `g > 0` when (20.21)
-fails is not proved here.
+These are statements about every equilibrium; for existence of an equilibrium with `g > 0` when
+(20.21) fails see `KRXForcedExistence`.
 -/
 
 namespace Acemoglu.StructuralChange
@@ -15607,6 +15607,4003 @@ theorem exercise_20_9 {E : krx_Economy} (hE : krx_Admissible E) {α : ℝ} (hα0
     krx_asymptotic_sectors hE hconc hdiff hfpos hf0 hg hk hks hP⟩
 
 end KRXAsymptotics
+
+end Acemoglu.StructuralChange
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Acemoglu–Guerrieri: the dynamic equilibrium and the system (20.80) (Exercise 20.16(1)–(3))
+
+Acemoglu, *Introduction to Modern Economic Growth*, §20.2.2, MS pp. 826–831, and Exercise
+20.16(1)–(3), MS pp. 846–847.
+
+* `AcemogluGuerrieriStaticAllocation`: the static equilibrium at one date ((20.39)–(20.45)).
+  It exists and is unique: `K₁ = κK`, `L₁ = λL` with `κ = AcemogluGuerrieri.kappa`, and its
+  interest rate and output are those of (20.80) (`acemogluGuerrieri_static_allocation`,
+  `acemogluGuerrieri_static_allocation_unique`), using `Y = η(κ)Y₁` (`equation_20_81`).
+* `AcemogluGuerrieriEquilibrium`: the dynamic equilibrium of MS p. 831 on `[0, ∞)`.
+* `exercise_20_16_1`: along every dynamic equilibrium the detrended variables
+  `(ϕ, χ, κ)` (`AcemogluGuerrieri.detrended`) solve all three equations of (20.80).
+* `acemogluGuerrieri_kappa_of_ode`: conversely a solution `κ` of the third equation of (20.80)
+  that starts at the static share stays equal to it.
+* `exercise_20_16_3`: a positive solution of (20.80) satisfying the transversality condition, with
+  `κ(0)` the static share, is a dynamic equilibrium.
+-/
+
+namespace Acemoglu.StructuralChange
+
+open Real Filter Topology Set
+open AcemogluGuerrieri
+
+section AcemogluGuerrieriEquilibrium
+
+namespace AcemogluGuerrieri
+
+variable (E : AcemogluGuerrieri)
+
+/-- (20.36): sectoral output `A K^α L^{1−α}`. -/
+noncomputable def sectorOutput (α A K L : ℝ) : ℝ := A * K ^ α * L ^ (1 - α)
+
+/-- (20.34) with (20.36): final output at the allocation `(K₁, K₂, L₁, L₂)`. -/
+noncomputable def finalOutput (A₁ A₂ K₁ K₂ L₁ L₂ : ℝ) : ℝ :=
+  E.cesOutput (sectorOutput E.α₁ A₁ K₁ L₁) (sectorOutput E.α₂ A₂ K₂ L₂)
+
+/-- The detrended capital stock `χ = K/(L A₁^{1/(1−α₁)})` of Exercise 20.16(1). -/
+noncomputable def chiOf (K L A₁ : ℝ) : ℝ := K / (L * A₁ ^ (1 / (1 - E.α₁)))
+
+end AcemogluGuerrieri
+
+/-- The static equilibrium at one date, MS pp. 827–828: positive allocations that clear the labour
+and capital markets ((20.39)–(20.40)), with the wage and the interest rate equal to the value of
+the marginal products in both sectors ((20.42)–(20.45)). -/
+structure AcemogluGuerrieriStaticAllocation (E : AcemogluGuerrieri)
+    (K L A₁ A₂ K₁ K₂ L₁ L₂ w r : ℝ) : Prop where
+  K₁_pos : 0 < K₁
+  K₂_pos : 0 < K₂
+  L₁_pos : 0 < L₁
+  L₂_pos : 0 < L₂
+  clearL : L₁ + L₂ = L
+  clearK : K₁ + K₂ = K
+  wage₁ : w = E.γ * (1 - E.α₁) * (E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ /
+    sectorOutput E.α₁ A₁ K₁ L₁) ^ (1 / E.ε) * (sectorOutput E.α₁ A₁ K₁ L₁ / L₁)
+  wage₂ : w = (1 - E.γ) * (1 - E.α₂) * (E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ /
+    sectorOutput E.α₂ A₂ K₂ L₂) ^ (1 / E.ε) * (sectorOutput E.α₂ A₂ K₂ L₂ / L₂)
+  rent₁ : r = E.γ * E.α₁ * (E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ /
+    sectorOutput E.α₁ A₁ K₁ L₁) ^ (1 / E.ε) * (sectorOutput E.α₁ A₁ K₁ L₁ / K₁)
+  rent₂ : r = (1 - E.γ) * E.α₂ * (E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ /
+    sectorOutput E.α₂ A₂ K₂ L₂) ^ (1 / E.ε) * (sectorOutput E.α₂ A₂ K₂ L₂ / K₂)
+
+/-- Acemoglu, MS p. 831, the dynamic equilibrium on `[0, ∞)`: labour and technology follow (20.1)
+and (20.38); at each date the allocation and the factor prices are a static equilibrium
+((20.39)–(20.45)); capital obeys the resource constraint (20.35) with equality; per-capita
+consumption obeys the Euler equation (20.58); and the transversality condition (20.59) holds. -/
+structure AcemogluGuerrieriEquilibrium (E : AcemogluGuerrieri) (n a₁ a₂ ρ θ : ℝ)
+    (L A₁ A₂ K c K₁ K₂ L₁ L₂ w r : ℝ → ℝ) : Prop where
+  L_pos : ∀ t, 0 ≤ t → 0 < L t
+  A₁_pos : ∀ t, 0 ≤ t → 0 < A₁ t
+  A₂_pos : ∀ t, 0 ≤ t → 0 < A₂ t
+  K_pos : ∀ t, 0 ≤ t → 0 < K t
+  c_pos : ∀ t, 0 ≤ t → 0 < c t
+  labour : ∀ t, 0 ≤ t → HasDerivAt L (n * L t) t
+  tech₁ : ∀ t, 0 ≤ t → HasDerivAt A₁ (a₁ * A₁ t) t
+  tech₂ : ∀ t, 0 ≤ t → HasDerivAt A₂ (a₂ * A₂ t) t
+  static : ∀ t, 0 ≤ t → AcemogluGuerrieriStaticAllocation E (K t) (L t) (A₁ t) (A₂ t)
+    (K₁ t) (K₂ t) (L₁ t) (L₂ t) (w t) (r t)
+  resource : ∀ t, 0 ≤ t → HasDerivAt K
+    (E.finalOutput (A₁ t) (A₂ t) (K₁ t) (K₂ t) (L₁ t) (L₂ t) - L t * c t) t
+  euler : ∀ t, 0 ≤ t → HasDerivAt c ((r t - ρ) / θ * c t) t
+  tvc : Tendsto (fun t => K t * exp (-∫ s in (0 : ℝ)..t, r s)) atTop (𝓝 0)
+
+variable {E : AcemogluGuerrieri}
+
+theorem acemogluGuerrieri_sectorOutput_pos {α A K L : ℝ} (hA : 0 < A) (hK : 0 < K) (hL : 0 < L) :
+    0 < sectorOutput α A K L := by
+  unfold sectorOutput; positivity
+
+/-- (20.46) solved for the odds of `κ`: `(1−κ)/κ = B (Y₁/Y₂)^{(1−ε)/ε}`. -/
+theorem acemogluGuerrieri_staticEqm_odds (hv : E.Valid) {K L A₁ A₂ κ : ℝ} (hK : 0 < K)
+    (hL : 0 < L) (hA₁ : 0 < A₁) (hA₂ : 0 < A₂) (h : E.StaticEqm K L A₁ A₂ κ) :
+    (sectorOutput E.α₁ A₁ (κ * K) (E.lam κ * L) /
+      sectorOutput E.α₂ A₂ ((1 - κ) * K) ((1 - E.lam κ) * L)) ^ E.β =
+        (1 - κ) / κ / E.B := by
+  obtain ⟨k0, k1, hk⟩ := h
+  have l0 := acemogluGuerrieri_lam_pos hv k0 k1
+  have l1 := acemogluGuerrieri_lam_lt_one hv k0 k1
+  have hB := acemogluGuerrieri_B_pos hv
+  have p1 : 0 < sectorOutput E.α₁ A₁ (κ * K) (E.lam κ * L) :=
+    acemogluGuerrieri_sectorOutput_pos hA₁ (by positivity) (by positivity)
+  have p2 : 0 < sectorOutput E.α₂ A₂ ((1 - κ) * K) ((1 - E.lam κ) * L) :=
+    acemogluGuerrieri_sectorOutput_pos hA₂ (mul_pos (by linarith) hK) (mul_pos (by linarith) hL)
+  change κ = (1 + E.B * (sectorOutput E.α₁ A₁ (κ * K) (E.lam κ * L) /
+      sectorOutput E.α₂ A₂ ((1 - κ) * K) ((1 - E.lam κ) * L)) ^ E.β)⁻¹ at hk
+  set X := (sectorOutput E.α₁ A₁ (κ * K) (E.lam κ * L) /
+      sectorOutput E.α₂ A₂ ((1 - κ) * K) ((1 - E.lam κ) * L)) ^ E.β
+  have hX : 0 < X := rpow_pos_of_pos (div_pos p1 p2) _
+  have : κ * (1 + E.B * X) = 1 := by
+    rw [hk]; exact inv_mul_cancel₀ (by positivity)
+  field_simp
+  linarith
+
+/-- (20.47) solved for the odds of `λ`: `(1−λ)/λ = c(1−κ)/κ`. -/
+theorem acemogluGuerrieri_lam_odds (hv : E.Valid) {κ : ℝ} (h0 : 0 < κ) (h1 : κ < 1) :
+    (1 - E.lam κ) / E.lam κ = E.c * ((1 - κ) / κ) := by
+  have hc := acemogluGuerrieri_c_pos hv
+  have h1' : 0 < 1 - κ := by linarith
+  have : 0 < 1 + E.c * ((1 - κ) / κ) := by positivity
+  unfold lam
+  field_simp
+  ring
+
+/-- (20.81): in the static equilibrium `Y = η(κ) Y₁` (`ε ≠ 1`). -/
+theorem equation_20_81 (hv : E.Valid) (hε : E.ε ≠ 1) {K L A₁ A₂ κ : ℝ} (hK : 0 < K)
+    (hL : 0 < L) (hA₁ : 0 < A₁) (hA₂ : 0 < A₂) (h : E.StaticEqm K L A₁ A₂ κ) :
+    E.finalOutput A₁ A₂ (κ * K) ((1 - κ) * K) (E.lam κ * L) ((1 - E.lam κ) * L) =
+      E.eta κ * sectorOutput E.α₁ A₁ (κ * K) (E.lam κ * L) := by
+  have hodds := acemogluGuerrieri_staticEqm_odds hv hK hL hA₁ hA₂ h
+  obtain ⟨k0, k1, -⟩ := h
+  have l0 := acemogluGuerrieri_lam_pos hv k0 k1
+  have l1 := acemogluGuerrieri_lam_lt_one hv k0 k1
+  have hB := acemogluGuerrieri_B_pos hv
+  have he := hv.ε_pos
+  have hγ := hv.γ_pos
+  have ha := hv.α₁_pos
+  have hγ1 : 0 < 1 - E.γ := by linarith [hv.γ_lt_one]
+  have ha2 : 0 < E.α₂ := by linarith [hv.α₁_lt_α₂]
+  have he1 : E.ε - 1 ≠ 0 := sub_ne_zero.2 hε
+  have k1' : 0 < 1 - κ := by linarith
+  have p1 : 0 < sectorOutput E.α₁ A₁ (κ * K) (E.lam κ * L) :=
+    acemogluGuerrieri_sectorOutput_pos hA₁ (by positivity) (by positivity)
+  have p2 : 0 < sectorOutput E.α₂ A₂ ((1 - κ) * K) ((1 - E.lam κ) * L) :=
+    acemogluGuerrieri_sectorOutput_pos hA₂ (mul_pos (by linarith) hK) (mul_pos (by linarith) hL)
+  unfold finalOutput cesOutput
+  set y₁ := sectorOutput E.α₁ A₁ (κ * K) (E.lam κ * L)
+  set y₂ := sectorOutput E.α₂ A₂ ((1 - κ) * K) ((1 - E.lam κ) * L)
+  have hq : (E.ε - 1) / E.ε = -E.β := by unfold AcemogluGuerrieri.β; ring
+  have e2 : y₂ ^ ((E.ε - 1) / E.ε) = y₁ ^ ((E.ε - 1) / E.ε) * ((1 - κ) / κ / E.B) := by
+    rw [← hodds, hq, div_rpow p1.le p2.le, rpow_neg p1.le, rpow_neg p2.le]
+    have := (rpow_pos_of_pos p1 E.β).ne'
+    field_simp
+  have e3 : E.γ * y₁ ^ ((E.ε - 1) / E.ε) + (1 - E.γ) * y₂ ^ ((E.ε - 1) / E.ε) =
+      y₁ ^ ((E.ε - 1) / E.ε) * (E.γ * (1 + E.α₁ / E.α₂ * ((1 - κ) / κ))) := by
+    rw [e2]; unfold AcemogluGuerrieri.B; field_simp
+  have hpos : 0 < 1 + E.α₁ / E.α₂ * ((1 - κ) / κ) := by positivity
+  rw [e3, mul_rpow (by positivity) (by positivity), ← rpow_mul p1.le,
+    show (E.ε - 1) / E.ε * (E.ε / (E.ε - 1)) = 1 by field_simp, rpow_one,
+    mul_rpow hγ.le hpos.le]
+  unfold eta
+  ring
+
+/-- Sector 1's average product of capital in detrended form:
+`Y₁/K₁ = λ^{1−α₁}κ^{−(1−α₁)}χ^{−(1−α₁)}`. -/
+theorem acemogluGuerrieri_averageProduct (hv : E.Valid) {K L A₁ κ l : ℝ} (hK : 0 < K)
+    (hL : 0 < L) (hA₁ : 0 < A₁) (k0 : 0 < κ) (l0 : 0 < l) :
+    sectorOutput E.α₁ A₁ (κ * K) (l * L) / (κ * K) =
+      l ^ (1 - E.α₁) * κ ^ (-(1 - E.α₁)) * E.chiOf K L A₁ ^ (-(1 - E.α₁)) := by
+  have h1 : 1 - E.α₁ ≠ 0 := by linarith [hv.α₁_lt_α₂, hv.α₂_lt_one]
+  unfold sectorOutput chiOf
+  apply acemogluGuerrieri_eq_of_log_eq (by positivity) (by positivity)
+  have e1 : log (A₁ * (κ * K) ^ E.α₁ * (l * L) ^ (1 - E.α₁) / (κ * K)) =
+      log A₁ + E.α₁ * (log κ + log K) + (1 - E.α₁) * (log l + log L) - (log κ + log K) := by
+    rw [log_div (by positivity) (by positivity), log_mul (by positivity) (by positivity),
+      log_mul (by positivity) (by positivity), log_rpow (by positivity),
+      log_rpow (by positivity), log_mul k0.ne' hK.ne', log_mul l0.ne' hL.ne']
+  have e2 : log (l ^ (1 - E.α₁) * κ ^ (-(1 - E.α₁)) *
+      (K / (L * A₁ ^ (1 / (1 - E.α₁)))) ^ (-(1 - E.α₁))) =
+      (1 - E.α₁) * log l + -(1 - E.α₁) * log κ +
+        -(1 - E.α₁) * (log K - (log L + 1 / (1 - E.α₁) * log A₁)) := by
+    rw [log_mul (by positivity) (by positivity), log_mul (by positivity) (by positivity),
+      log_rpow l0, log_rpow k0, log_rpow (by positivity), log_div (by positivity) (by positivity),
+      log_mul (by positivity) (by positivity), log_rpow hA₁]
+  rw [e1, e2]
+  field_simp
+  ring
+
+/-- Acemoglu, MS pp. 827–828, existence of the static allocation: at the equilibrium share
+`κ = AcemogluGuerrieri.kappa` and `λ = λ(κ)`, the allocation `K₁ = κK`, `K₂ = (1−κ)K`, `L₁ = λL`,
+`L₂ = (1−λ)L` solves (20.39)–(20.45), with the interest rate `r` of (20.80),
+`AcemogluGuerrieri.interestRate`, and output `Y = K · AcemogluGuerrieri.outputCapital`, both at
+`χ = K/(LA₁^{1/(1−α₁)})`. -/
+theorem acemogluGuerrieri_static_allocation (hv : E.Valid) (hε : E.ε ≠ 1) {K L A₁ A₂ : ℝ}
+    (hK : 0 < K) (hL : 0 < L) (hA₁ : 0 < A₁) (hA₂ : 0 < A₂) :
+    let κ := E.kappa hv K L A₁ A₂
+    AcemogluGuerrieriStaticAllocation E K L A₁ A₂ (κ * K) ((1 - κ) * K) (E.lam κ * L)
+        ((1 - E.lam κ) * L)
+        (E.γ * (1 - E.α₁) * E.eta κ ^ (1 / E.ε) *
+          (sectorOutput E.α₁ A₁ (κ * K) (E.lam κ * L) / (E.lam κ * L)))
+        (E.interestRate (E.chiOf K L A₁) κ) ∧
+      E.finalOutput A₁ A₂ (κ * K) ((1 - κ) * K) (E.lam κ * L) ((1 - E.lam κ) * L) =
+        E.outputCapital (E.chiOf K L A₁) κ * K := by
+  intro κ
+  have h := (acemogluGuerrieri_static_exists_unique hv hK hL hA₁ hA₂).1
+  change E.StaticEqm K L A₁ A₂ κ at h
+  have hodds := acemogluGuerrieri_staticEqm_odds hv hK hL hA₁ hA₂ h
+  have hY := equation_20_81 hv hε hK hL hA₁ hA₂ h
+  obtain ⟨k0, k1, -⟩ := h
+  have l0 := acemogluGuerrieri_lam_pos hv k0 k1
+  have l1 := acemogluGuerrieri_lam_lt_one hv k0 k1
+  have hlo := acemogluGuerrieri_lam_odds hv k0 k1
+  have hap := acemogluGuerrieri_averageProduct hv hK hL hA₁ k0 l0
+  have hB := acemogluGuerrieri_B_pos hv
+  have he := hv.ε_pos
+  have hγ := hv.γ_pos
+  have ha := hv.α₁_pos
+  have hγ1 : 0 < 1 - E.γ := by linarith [hv.γ_lt_one]
+  have ha2 : 0 < E.α₂ := by linarith [hv.α₁_lt_α₂]
+  have ha1' : 0 < 1 - E.α₁ := by linarith [hv.α₁_lt_α₂, hv.α₂_lt_one]
+  have ha2' : 0 < 1 - E.α₂ := by linarith [hv.α₂_lt_one]
+  have k1' : 0 < 1 - κ := by linarith
+  have l1' : 0 < 1 - E.lam κ := by linarith
+  have p1 : 0 < sectorOutput E.α₁ A₁ (κ * K) (E.lam κ * L) :=
+    acemogluGuerrieri_sectorOutput_pos hA₁ (by positivity) (by positivity)
+  have p2 : 0 < sectorOutput E.α₂ A₂ ((1 - κ) * K) ((1 - E.lam κ) * L) :=
+    acemogluGuerrieri_sectorOutput_pos hA₂ (mul_pos (by linarith) hK) (mul_pos (by linarith) hL)
+  have hηp : 0 < E.eta κ := by unfold AcemogluGuerrieri.eta; positivity
+  set y₁ := sectorOutput E.α₁ A₁ (κ * K) (E.lam κ * L) with hy₁
+  set y₂ := sectorOutput E.α₂ A₂ ((1 - κ) * K) ((1 - E.lam κ) * L) with hy₂
+  set Y := E.finalOutput A₁ A₂ (κ * K) ((1 - κ) * K) (E.lam κ * L) ((1 - E.lam κ) * L)
+  have hY1 : Y / y₁ = E.eta κ := by rw [hY]; field_simp
+  -- the relative price: `(Y/Y₂)^{1/ε} Y₂ = (Y/Y₁)^{1/ε} Y₁ (1−κ)/(κB)`
+  have hrel : (Y / y₂) ^ (1 / E.ε) * y₂ = E.eta κ ^ (1 / E.ε) * y₁ * ((1 - κ) / κ / E.B) := by
+    have e1 : Y / y₂ = E.eta κ * (y₁ / y₂) := by rw [← hY1]; field_simp
+    have e2 : (y₁ / y₂) ^ (1 / E.ε) = (y₁ / y₂) ^ E.β * (y₁ / y₂) := by
+      rw [show 1 / E.ε = E.β + 1 by unfold AcemogluGuerrieri.β; field_simp; ring,
+        rpow_add (by positivity), rpow_one]
+    rw [e1, mul_rpow hηp.le (by positivity), e2, hodds]
+    field_simp
+  have hr1 : E.interestRate (E.chiOf K L A₁) κ =
+      E.γ * E.α₁ * E.eta κ ^ (1 / E.ε) * (y₁ / (κ * K)) := by
+    rw [hap]; unfold AcemogluGuerrieri.interestRate; ring
+  refine ⟨⟨by positivity, by positivity, by positivity, by positivity, by ring, by ring, ?_, ?_,
+    ?_, ?_⟩, ?_⟩
+  · change _ = E.γ * (1 - E.α₁) * (Y / y₁) ^ (1 / E.ε) * (y₁ / (E.lam κ * L))
+    rw [hY1]
+  · change _ = (1 - E.γ) * (1 - E.α₂) * (Y / y₂) ^ (1 / E.ε) * (y₂ / ((1 - E.lam κ) * L))
+    rw [show (1 - E.γ) * (1 - E.α₂) * (Y / y₂) ^ (1 / E.ε) * (y₂ / ((1 - E.lam κ) * L)) =
+      (1 - E.γ) * (1 - E.α₂) * ((Y / y₂) ^ (1 / E.ε) * y₂) / ((1 - E.lam κ) * L) by ring, hrel]
+    have h2 : 1 - E.lam κ = E.lam κ * (E.c * ((1 - κ) / κ)) := by
+      rw [← hlo]; field_simp
+    rw [h2]
+    unfold AcemogluGuerrieri.B AcemogluGuerrieri.c
+    field_simp
+  · change _ = E.γ * E.α₁ * (Y / y₁) ^ (1 / E.ε) * (y₁ / (κ * K))
+    rw [hY1, hr1]
+  · change _ = (1 - E.γ) * E.α₂ * (Y / y₂) ^ (1 / E.ε) * (y₂ / ((1 - κ) * K))
+    rw [show (1 - E.γ) * E.α₂ * (Y / y₂) ^ (1 / E.ε) * (y₂ / ((1 - κ) * K)) =
+      (1 - E.γ) * E.α₂ * ((Y / y₂) ^ (1 / E.ε) * y₂) / ((1 - κ) * K) by ring, hrel, hr1]
+    unfold AcemogluGuerrieri.B
+    field_simp
+  · have : y₁ = E.lam κ ^ (1 - E.α₁) * κ ^ (-(1 - E.α₁)) * E.chiOf K L A₁ ^ (-(1 - E.α₁)) *
+        (κ * K) := by rw [← hap]; field_simp
+    have hk : κ ^ E.α₁ = κ ^ (-(1 - E.α₁)) * κ := by
+      rw [← rpow_add_one k0.ne']; ring_nf
+    rw [hY, this]
+    unfold AcemogluGuerrieri.outputCapital
+    rw [hk]
+    ring
+
+/-- Acemoglu, MS pp. 827–828, uniqueness of the static allocation: every solution of
+(20.39)–(20.45) has `K₁ = κK`, `K₂ = (1−κ)K`, `L₁ = λL`, `L₂ = (1−λ)L` with
+`κ = AcemogluGuerrieri.kappa`, `λ = λ(κ)`, the interest rate of (20.80) and
+`Y = K · AcemogluGuerrieri.outputCapital`. -/
+theorem acemogluGuerrieri_static_allocation_unique (hv : E.Valid) (hε : E.ε ≠ 1)
+    {K L A₁ A₂ K₁ K₂ L₁ L₂ w r : ℝ} (hA₁ : 0 < A₁) (hA₂ : 0 < A₂)
+    (h : AcemogluGuerrieriStaticAllocation E K L A₁ A₂ K₁ K₂ L₁ L₂ w r) :
+    K₁ = E.kappa hv K L A₁ A₂ * K ∧ K₂ = (1 - E.kappa hv K L A₁ A₂) * K ∧
+      L₁ = E.lam (E.kappa hv K L A₁ A₂) * L ∧ L₂ = (1 - E.lam (E.kappa hv K L A₁ A₂)) * L ∧
+      r = E.interestRate (E.chiOf K L A₁) (E.kappa hv K L A₁ A₂) ∧
+      E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ =
+        E.outputCapital (E.chiOf K L A₁) (E.kappa hv K L A₁ A₂) * K := by
+  have pK₁ := h.K₁_pos; have pK₂ := h.K₂_pos; have pL₁ := h.L₁_pos; have pL₂ := h.L₂_pos
+  have hK : 0 < K := by rw [← h.clearK]; linarith
+  have hL : 0 < L := by rw [← h.clearL]; linarith
+  have pY : 0 < E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ :=
+    acemogluGuerrieri_cesOutput_pos hv (acemogluGuerrieri_sectorOutput_pos hA₁ pK₁ pL₁)
+      (acemogluGuerrieri_sectorOutput_pos hA₂ pK₂ pL₂)
+  obtain ⟨h1, h2⟩ := equation_20_46_47 hv pY hA₁ hA₂ pK₁ pK₂ pL₁ pL₂
+    (h.wage₁.symm.trans h.wage₂) (h.rent₁.symm.trans h.rent₂)
+  rw [h.clearK, h.clearL] at h2
+  rw [h.clearK, h.clearL] at h1
+  have hk := (acemogluGuerrieri_static_exists_unique hv hK hL hA₁ hA₂).2 _ h2
+  rw [hk] at h1
+  have e1 : K₁ = E.kappa hv K L A₁ A₂ * K := by rw [← hk]; field_simp
+  have e2 : K₂ = (1 - E.kappa hv K L A₁ A₂) * K := by linarith [h.clearK]
+  have e3 : L₁ = E.lam (E.kappa hv K L A₁ A₂) * L := by rw [← h1]; field_simp
+  have e4 : L₂ = (1 - E.lam (E.kappa hv K L A₁ A₂)) * L := by linarith [h.clearL]
+  obtain ⟨s1, s2⟩ := acemogluGuerrieri_static_allocation hv hε hK hL hA₁ hA₂
+  refine ⟨e1, e2, e3, e4, ?_, ?_⟩
+  · rw [h.rent₁, s1.rent₁, ← e1, ← e2, ← e3, ← e4]
+  · rw [← s2, ← e1, ← e2, ← e3, ← e4]
+
+/-- The equilibrium share `κ` along paths differentiable at `t` (the third equation of (20.80),
+as `exercise_20_16_1_kappa` but with hypotheses at the date `t` only): with `K̇ = zK`, `L̇ = nL`,
+`Ȧ_s = a_sA_s` at `t`, `κ̇ = κ(1−κ)[(α₂−α₁)(z − n − a₁/(1−α₁)) + a₂ − (1−α₂)a₁/(1−α₁)]/
+[(1−ε)⁻¹ + (α₂−α₁)(κ−λ)]`. -/
+theorem acemogluGuerrieri_kappa_hasDerivAt (hv : E.Valid) (hε : E.ε ≠ 1) {K L A₁ A₂ : ℝ → ℝ}
+    {z n a₁ a₂ t : ℝ} (pK : 0 < K t) (pL : 0 < L t) (pA₁ : 0 < A₁ t) (pA₂ : 0 < A₂ t)
+    (dK : HasDerivAt K (z * K t) t) (dL : HasDerivAt L (n * L t) t)
+    (dA₁ : HasDerivAt A₁ (a₁ * A₁ t) t) (dA₂ : HasDerivAt A₂ (a₂ * A₂ t) t) :
+    HasDerivAt (fun τ => E.kappa hv (K τ) (L τ) (A₁ τ) (A₂ τ))
+      (E.kappa hv (K t) (L t) (A₁ t) (A₂ t) * ((1 - E.kappa hv (K t) (L t) (A₁ t) (A₂ t)) *
+          ((E.α₂ - E.α₁) * (z - n - a₁ / (1 - E.α₁)) + a₂ - (1 - E.α₂) / (1 - E.α₁) * a₁)) /
+        ((1 - E.ε)⁻¹ + (E.α₂ - E.α₁) * (E.kappa hv (K t) (L t) (A₁ t) (A₂ t) -
+          E.lam (E.kappa hv (K t) (L t) (A₁ t) (A₂ t))))) t := by
+  have hlog : ∀ {X : ℝ → ℝ} {g : ℝ}, 0 < X t → HasDerivAt X (g * X t) t →
+      HasDerivAt (fun τ => log (X τ)) g t := fun {X g} hX hd =>
+    (hd.log hX.ne').congr_deriv (by field_simp)
+  have hT : HasDerivAt (fun τ => E.target (K τ) (L τ) (A₁ τ) (A₂ τ))
+      (-E.β * (a₁ - a₂ + (E.α₁ - E.α₂) * (z - n))) t := by
+    have h := (((((hlog pA₁ dA₁).sub (hlog pA₂ dA₂)).add
+      (((hlog pK dK).sub (hlog pL dL)).const_mul (E.α₁ - E.α₂))).const_mul E.β).const_sub
+        (-log E.B))
+    exact h.congr_deriv (by ring)
+  have h := (acemogluGuerrieri_log_kappa_deriv hv hT rfl).1.exp
+  have e : (fun τ => exp (log (logistic ((E.psiIso hv).symm
+      (E.target (K τ) (L τ) (A₁ τ) (A₂ τ)))))) =
+      fun τ => E.kappa hv (K τ) (L τ) (A₁ τ) (A₂ τ) := by
+    funext τ; exact exp_log (acemogluGuerrieri_logistic_pos _)
+  rw [e] at h
+  refine h.congr_deriv ?_
+  have hb := acemogluGuerrieri_β_mul_ε hv
+  have k0 := acemogluGuerrieri_kappa_pos hv (K t) (L t) (A₁ t) (A₂ t)
+  have k1 := acemogluGuerrieri_kappa_lt_one hv (K t) (L t) (A₁ t) (A₂ t)
+  have hD := acemogluGuerrieri_D_pos hv k0 k1
+  have h1e : 1 - E.ε ≠ 0 := sub_ne_zero.2 (Ne.symm hε)
+  have ha1 : 1 - E.α₁ ≠ 0 := by linarith [hv.α₁_lt_α₂, hv.α₂_lt_one]
+  rw [show exp (log (logistic ((E.psiIso hv).symm (E.target (K t) (L t) (A₁ t) (A₂ t))))) =
+    E.kappa hv (K t) (L t) (A₁ t) (A₂ t) from congrFun e t]
+  set κ := E.kappa hv (K t) (L t) (A₁ t) (A₂ t)
+  have hDe : E.D κ (E.lam κ) = (1 - E.ε) * ((1 - E.ε)⁻¹ + (E.α₂ - E.α₁) * (κ - E.lam κ)) := by
+    unfold AcemogluGuerrieri.D; field_simp
+  have hin : (E.α₂ - E.α₁) * (z - n - a₁ / (1 - E.α₁)) + a₂ - (1 - E.α₂) / (1 - E.α₁) * a₁ =
+      (E.α₂ - E.α₁) * (z - n) + a₂ - a₁ := by
+    field_simp; ring
+  have key : (1 - κ) * (-E.β * (a₁ - a₂ + (E.α₁ - E.α₂) * (z - n))) * E.ε =
+      (1 - E.ε) * ((1 - κ) *
+        ((E.α₂ - E.α₁) * (z - n - a₁ / (1 - E.α₁)) + a₂ - (1 - E.α₂) / (1 - E.α₁) * a₁)) := by
+    rw [hin]
+    linear_combination (-(1 - κ) * (a₁ - a₂ + (E.α₁ - E.α₂) * (z - n))) * hb
+  rw [hDe, key, mul_div_mul_left _ _ h1e]
+  ring
+
+/-- `A₁^{1/(1−α₁)}` grows at `a₁/(1−α₁)`. -/
+theorem acemogluGuerrieri_techPower_hasDerivAt {A₁ : ℝ → ℝ} {a₁ p t : ℝ} (pA : 0 < A₁ t)
+    (dA : HasDerivAt A₁ (a₁ * A₁ t) t) :
+    HasDerivAt (fun τ => A₁ τ ^ p) (a₁ * p * A₁ t ^ p) t := by
+  have := dA.rpow_const (p := p) (Or.inl pA.ne')
+  refine this.congr_deriv ?_
+  rw [rpow_sub_one pA.ne']
+  field_simp
+
+/-- The detrended variables `(ϕ, χ, κ)` of Exercise 20.16(1) along paths `(L, A₁, A₂, K, c)`:
+`ϕ = c/A₁^{1/(1−α₁)}`, `χ = K/(LA₁^{1/(1−α₁)})`, `κ` the static equilibrium share. -/
+noncomputable def AcemogluGuerrieri.detrended (E : AcemogluGuerrieri) (hv : E.Valid)
+    (L A₁ A₂ K c : ℝ → ℝ) (t : ℝ) : Fin 3 → ℝ :=
+  ![c t / A₁ t ^ (1 / (1 - E.α₁)), E.chiOf (K t) (L t) (A₁ t),
+    E.kappa hv (K t) (L t) (A₁ t) (A₂ t)]
+
+/-- Acemoglu, Exercise 20.16(1), MS p. 846: along every dynamic equilibrium the detrended
+variables `ϕ = c/A₁^{1/(1−α₁)}`, `χ = K/(LA₁^{1/(1−α₁)})` and `κ = K₁/K` satisfy the three
+differential equations (20.80), with `λ = L₁/L` given by (20.47), and
+`r = AcemogluGuerrieri.interestRate χ κ`, `Y = K · AcemogluGuerrieri.outputCapital χ κ`. -/
+theorem exercise_20_16_1 (hv : E.Valid) (hε : E.ε ≠ 1) {n a₁ a₂ ρ θ : ℝ}
+    {L A₁ A₂ K c K₁ K₂ L₁ L₂ w r : ℝ → ℝ}
+    (h : AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r) {t : ℝ}
+    (ht : 0 ≤ t) :
+    HasDerivAt (E.detrended hv L A₁ A₂ K c)
+        (E.field n ρ θ a₁ a₂ (E.detrended hv L A₁ A₂ K c t)) t ∧
+      E.detrended hv L A₁ A₂ K c t 2 = K₁ t / K t ∧
+      E.lam (E.detrended hv L A₁ A₂ K c t 2) = L₁ t / L t ∧
+      r t = E.interestRate (E.detrended hv L A₁ A₂ K c t 1) (E.detrended hv L A₁ A₂ K c t 2) ∧
+      E.finalOutput (A₁ t) (A₂ t) (K₁ t) (K₂ t) (L₁ t) (L₂ t) =
+        E.outputCapital (E.detrended hv L A₁ A₂ K c t 1) (E.detrended hv L A₁ A₂ K c t 2) *
+          K t := by
+  have pK := h.K_pos t ht; have pL := h.L_pos t ht; have pA := h.A₁_pos t ht
+  have pA2 := h.A₂_pos t ht; have pc := h.c_pos t ht
+  obtain ⟨e1, e2, e3, e4, er, eY⟩ :=
+    acemogluGuerrieri_static_allocation_unique hv hε pA pA2 (h.static t ht)
+  have x0 : E.detrended hv L A₁ A₂ K c t 0 = c t / A₁ t ^ (1 / (1 - E.α₁)) := rfl
+  have x1 : E.detrended hv L A₁ A₂ K c t 1 = E.chiOf (K t) (L t) (A₁ t) := rfl
+  have x2 : E.detrended hv L A₁ A₂ K c t 2 = E.kappa hv (K t) (L t) (A₁ t) (A₂ t) := rfl
+  rw [x1, x2]
+  refine ⟨?_, by rw [e1]; field_simp, by rw [e3]; field_simp, er, eY⟩
+  set κ := E.kappa hv (K t) (L t) (A₁ t) (A₂ t)
+  set χ := E.chiOf (K t) (L t) (A₁ t) with hχ
+  have pp : 0 < A₁ t ^ (1 / (1 - E.α₁)) := by positivity
+  have pχ : 0 < χ := by rw [hχ]; unfold AcemogluGuerrieri.chiOf; positivity
+  have dp := acemogluGuerrieri_techPower_hasDerivAt (p := 1 / (1 - E.α₁)) pA (h.tech₁ t ht)
+  -- capital
+  have hz : c t / A₁ t ^ (1 / (1 - E.α₁)) / χ = L t * c t / K t := by
+    rw [hχ]; unfold AcemogluGuerrieri.chiOf; field_simp
+  have dK : HasDerivAt K ((E.outputCapital χ κ - c t / A₁ t ^ (1 / (1 - E.α₁)) / χ) * K t) t := by
+    refine (h.resource t ht).congr_deriv ?_
+    rw [eY, hz]; field_simp
+  rw [hasDerivAt_pi]
+  intro i
+  fin_cases i
+  · change HasDerivAt (fun τ => c τ / A₁ τ ^ (1 / (1 - E.α₁)))
+      (E.phiDot ρ θ a₁ (c t / A₁ t ^ (1 / (1 - E.α₁))) χ κ) t
+    refine ((h.euler t ht).div dp pp.ne').congr_deriv ?_
+    rw [acemogluGuerrieri_phiDot_eq, er]
+    field_simp
+  · change HasDerivAt (fun τ => K τ / (L τ * A₁ τ ^ (1 / (1 - E.α₁))))
+      (E.chiDot n a₁ (c t / A₁ t ^ (1 / (1 - E.α₁))) χ κ) t
+    refine (dK.div ((h.labour t ht).mul dp) (mul_pos pL pp).ne').congr_deriv ?_
+    unfold AcemogluGuerrieri.chiDot
+    rw [acemogluGuerrieri_chiGrowth_eq]
+    have hKe : K t = χ * (L t * A₁ t ^ (1 / (1 - E.α₁))) := by
+      rw [hχ]; unfold AcemogluGuerrieri.chiOf; field_simp
+    simp only [Pi.mul_apply]
+    rw [hKe]
+    field_simp
+    ring
+  · change HasDerivAt (fun τ => E.kappa hv (K τ) (L τ) (A₁ τ) (A₂ τ))
+      (E.kappaDot n a₁ a₂ (c t / A₁ t ^ (1 / (1 - E.α₁))) χ κ) t
+    refine (acemogluGuerrieri_kappa_hasDerivAt hv hε pK pL pA pA2 dK (h.labour t ht)
+      (h.tech₁ t ht) (h.tech₂ t ht)).congr_deriv ?_
+    unfold AcemogluGuerrieri.kappaDot
+    rw [acemogluGuerrieri_chiGrowth_eq]
+
+/-- Uniqueness for the `κ` equation of (20.80): if `κ` solves it along paths `K, L, A₁, A₂` of
+growth rates `z, n, a₁, a₂` on `[0, ∞)`, `κ > 0`, and `κ(0)` is the static equilibrium share,
+then `κ(t)` is the static equilibrium share `AcemogluGuerrieri.kappa` at every `t ≥ 0` (in
+particular `κ(t) < 1`). -/
+theorem acemogluGuerrieri_kappa_of_ode (hv : E.Valid) (hε : E.ε ≠ 1) {K L A₁ A₂ z κ : ℝ → ℝ}
+    {n a₁ a₂ : ℝ} (pK : ∀ t, 0 ≤ t → 0 < K t) (pL : ∀ t, 0 ≤ t → 0 < L t)
+    (pA₁ : ∀ t, 0 ≤ t → 0 < A₁ t) (pA₂ : ∀ t, 0 ≤ t → 0 < A₂ t) (pκ : ∀ t, 0 ≤ t → 0 < κ t)
+    (dK : ∀ t, 0 ≤ t → HasDerivAt K (z t * K t) t)
+    (dL : ∀ t, 0 ≤ t → HasDerivAt L (n * L t) t)
+    (dA₁ : ∀ t, 0 ≤ t → HasDerivAt A₁ (a₁ * A₁ t) t)
+    (dA₂ : ∀ t, 0 ≤ t → HasDerivAt A₂ (a₂ * A₂ t) t)
+    (dκ : ∀ t, 0 ≤ t → HasDerivAt κ (κ t * ((1 - κ t) *
+          ((E.α₂ - E.α₁) * (z t - n - a₁ / (1 - E.α₁)) + a₂ - (1 - E.α₂) / (1 - E.α₁) * a₁)) /
+        ((1 - E.ε)⁻¹ + (E.α₂ - E.α₁) * (κ t - E.lam (κ t)))) t)
+    (h0 : κ 0 = E.kappa hv (K 0) (L 0) (A₁ 0) (A₂ 0)) :
+    ∀ t, 0 ≤ t → κ t = E.kappa hv (K t) (L t) (A₁ t) (A₂ t) := by
+  set κs : ℝ → ℝ := fun t => E.kappa hv (K t) (L t) (A₁ t) (A₂ t) with hκs
+  have ds : ∀ t, 0 ≤ t → HasDerivAt κs _ t := fun t ht =>
+    acemogluGuerrieri_kappa_hasDerivAt hv hε (pK t ht) (pL t ht) (pA₁ t ht) (pA₂ t ht) (dK t ht)
+      (dL t ht) (dA₁ t ht) (dA₂ t ht)
+  have hb := acemogluGuerrieri_β_mul_ε hv
+  have h1e : 1 - E.ε ≠ 0 := sub_ne_zero.2 (Ne.symm hε)
+  have ha1 : 1 - E.α₁ ≠ 0 := by linarith [hv.α₁_lt_α₂, hv.α₂_lt_one]
+  -- the first integral `ψ(logit κ) − T(K, L, A₁, A₂)`
+  set u : ℝ → ℝ := fun t => log (κ t / (1 - κ t)) with hu
+  set Q : ℝ → ℝ := fun t => E.ψ (u t) - E.target (K t) (L t) (A₁ t) (A₂ t) with hQ
+  have hlogit : ∀ t, 0 ≤ t → κ t < 1 → logistic (u t) = κ t := fun t ht h1 =>
+    acemogluGuerrieri_logistic_logit (pκ t ht) h1
+  have hQ0 : ∀ t, 0 ≤ t → κ t < 1 → (Q t = 0 ↔ κ t = κs t) := by
+    intro t ht h1
+    have h2 := acemogluGuerrieri_staticEqm_iff hv (pK t ht) (pL t ht) (pA₁ t ht) (pA₂ t ht) (u t)
+    rw [hlogit t ht h1] at h2
+    have h3 := acemogluGuerrieri_static_exists_unique hv (pK t ht) (pL t ht) (pA₁ t ht)
+      (pA₂ t ht)
+    simp only [hQ, sub_eq_zero]
+    rw [← h2]
+    exact ⟨fun h => h3.2 _ h, fun h => by rw [h]; exact h3.1⟩
+  have dQ : ∀ t, 0 ≤ t → κ t < 1 → HasDerivAt Q 0 t := by
+    intro t ht h1
+    have k0 := pκ t ht
+    have k1' : 0 < 1 - κ t := by linarith
+    have hlog : ∀ {X : ℝ → ℝ} {g : ℝ}, 0 < X t → HasDerivAt X (g * X t) t →
+        HasDerivAt (fun τ => log (X τ)) g t := fun {X g} hX hd =>
+      (hd.log hX.ne').congr_deriv (by field_simp)
+    have hT : HasDerivAt (fun τ => E.target (K τ) (L τ) (A₁ τ) (A₂ τ))
+        (-E.β * (a₁ - a₂ + (E.α₁ - E.α₂) * (z t - n))) t := by
+      have h := (((((hlog (pA₁ t ht) (dA₁ t ht)).sub (hlog (pA₂ t ht) (dA₂ t ht))).add
+        (((hlog (pK t ht) (dK t ht)).sub (hlog (pL t ht) (dL t ht))).const_mul
+          (E.α₁ - E.α₂))).const_mul E.β).const_sub (-log E.B))
+      exact h.congr_deriv (by ring)
+    have hd := ((dκ t ht).div ((dκ t ht).const_sub 1) k1'.ne').log (div_pos k0 k1').ne'
+    have hψ := (acemogluGuerrieri_hasDerivAt_ψ (E := E) (u t)).comp t hd
+    refine (hψ.sub hT).congr_deriv ?_
+    rw [acemogluGuerrieri_ψ'_eq hv]
+    have hl : logistic (u t + E.d) = E.lam (κ t) := by
+      rw [← acemogluGuerrieri_lam_logistic hv, hlogit t ht h1]
+    rw [hl, hlogit t ht h1]
+    have hD := acemogluGuerrieri_D_pos hv k0 h1
+    have hDe : E.D (κ t) (E.lam (κ t)) =
+        (1 - E.ε) * ((1 - E.ε)⁻¹ + (E.α₂ - E.α₁) * (κ t - E.lam (κ t))) := by
+      unfold AcemogluGuerrieri.D; field_simp
+    set M := (1 - E.ε)⁻¹ + (E.α₂ - E.α₁) * (κ t - E.lam (κ t))
+    have hM : M ≠ 0 := by rintro hM; rw [hDe, hM, mul_zero] at hD; exact lt_irrefl _ hD
+    rw [hDe]
+    have he := hv.ε_pos.ne'
+    have hβ : E.β = (1 - E.ε) / E.ε := rfl
+    rw [hβ]
+    simp only [Pi.div_apply]
+    field_simp
+    ring
+  intro T hT
+  have hκc : ContinuousOn κ (Icc 0 T) := fun t ht => (dκ t ht.1).continuousAt.continuousWithinAt
+  have hsc : ContinuousOn κs (Icc 0 T) := fun t ht =>
+    (ds t ht.1).continuousAt.continuousWithinAt
+  have hcl : IsClosed ({t | κ t = κs t} ∩ Icc 0 T) := by
+    have := (hκc.sub hsc).preimage_isClosed_of_isClosed isClosed_Icc (isClosed_singleton (x := 0))
+    convert this using 1
+    ext t
+    simp only [mem_inter_iff, mem_ofPred_eq, mem_preimage, mem_singleton_iff, sub_eq_zero,
+      Pi.sub_apply, and_comm]
+  have hsub := hcl.Icc_subset_of_forall_exists_gt (a := 0) (b := T) h0 (by
+    rintro t ⟨hte, ht⟩ y hy
+    have h1 : κ t < 1 := by rw [hte]; exact acemogluGuerrieri_kappa_lt_one hv _ _ _ _
+    have hev := (dκ t ht.1).continuousAt.eventually (gt_mem_nhds h1)
+    obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.1 hev
+    set y' := min y (t + δ / 2)
+    have hty : t < y' := lt_min hy (by linarith)
+    have hlt : ∀ s ∈ Icc t y', κ s < 1 := fun s hs => hball (by
+      have : s ≤ t + δ / 2 := hs.2.trans (min_le_right _ _)
+      rw [Real.dist_eq, abs_of_nonneg (by linarith [hs.1])]; linarith)
+    have hc := constant_of_has_deriv_right_zero (f := Q) (a := t) (b := y')
+      (fun s hs => (dQ s (ht.1.trans hs.1) (hlt s hs)).continuousAt.continuousWithinAt)
+      (fun s hs => (dQ s (ht.1.trans hs.1) (hlt s ⟨hs.1, hs.2.le⟩)).hasDerivWithinAt)
+      y' ⟨hty.le, le_rfl⟩
+    refine ⟨y', ?_, hty, min_le_left _ _⟩
+    have h0t := ht.1.trans hty.le
+    rw [(hQ0 t ht.1 h1).2 hte] at hc
+    exact (hQ0 y' h0t (hlt y' ⟨hty.le, le_rfl⟩)).1 hc)
+  exact hsub ⟨hT, le_rfl⟩
+
+/-- Acemoglu, Exercise 20.16(3), MS p. 847: a positive solution `(ϕ, χ, κ)` of (20.80) on
+`[0, ∞)` that satisfies the transversality condition (Exercise 20.16(2), here
+`K(t)exp(−∫₀ᵗ r) → 0` with `r` and `K` in terms of `(χ, κ)`), and whose `κ(0)` is the static
+equilibrium share at the initial state, corresponds to a dynamic equilibrium:
+`c = ϕA₁^{1/(1−α₁)}`, `K = χLA₁^{1/(1−α₁)}`, with the factor allocation and prices of the static
+equilibrium at each date. -/
+theorem exercise_20_16_3 (hv : E.Valid) (hε : E.ε ≠ 1) {n a₁ a₂ ρ θ : ℝ} {L A₁ A₂ : ℝ → ℝ}
+    {x : ℝ → Fin 3 → ℝ} (pL : ∀ t, 0 ≤ t → 0 < L t) (pA₁ : ∀ t, 0 ≤ t → 0 < A₁ t)
+    (pA₂ : ∀ t, 0 ≤ t → 0 < A₂ t) (dL : ∀ t, 0 ≤ t → HasDerivAt L (n * L t) t)
+    (dA₁ : ∀ t, 0 ≤ t → HasDerivAt A₁ (a₁ * A₁ t) t)
+    (dA₂ : ∀ t, 0 ≤ t → HasDerivAt A₂ (a₂ * A₂ t) t) (px : ∀ t, 0 ≤ t → ∀ i, 0 < x t i)
+    (dx : ∀ t, 0 ≤ t → HasDerivAt x (E.field n ρ θ a₁ a₂ (x t)) t)
+    (h0 : x 0 2 = E.kappa hv (x 0 1 * L 0 * A₁ 0 ^ (1 / (1 - E.α₁))) (L 0) (A₁ 0) (A₂ 0))
+    (htvc : Tendsto (fun t => x t 1 * L t * A₁ t ^ (1 / (1 - E.α₁)) *
+      exp (-∫ s in (0 : ℝ)..t, E.interestRate (x s 1) (x s 2))) atTop (𝓝 0)) :
+    ∃ K₁ K₂ L₁ L₂ w r : ℝ → ℝ, AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L A₁ A₂
+        (fun t => x t 1 * L t * A₁ t ^ (1 / (1 - E.α₁)))
+        (fun t => x t 0 * A₁ t ^ (1 / (1 - E.α₁))) K₁ K₂ L₁ L₂ w r ∧
+      ∀ t, 0 ≤ t → E.detrended hv L A₁ A₂ (fun t => x t 1 * L t * A₁ t ^ (1 / (1 - E.α₁)))
+        (fun t => x t 0 * A₁ t ^ (1 / (1 - E.α₁))) t = x t := by
+  set K : ℝ → ℝ := fun t => x t 1 * L t * A₁ t ^ (1 / (1 - E.α₁)) with hK
+  set c : ℝ → ℝ := fun t => x t 0 * A₁ t ^ (1 / (1 - E.α₁)) with hc
+  have pp : ∀ t, 0 ≤ t → 0 < A₁ t ^ (1 / (1 - E.α₁)) := fun t ht => rpow_pos_of_pos (pA₁ t ht) _
+  have pK : ∀ t, 0 ≤ t → 0 < K t := fun t ht =>
+    mul_pos (mul_pos (px t ht 1) (pL t ht)) (pp t ht)
+  have dp := fun t ht => acemogluGuerrieri_techPower_hasDerivAt (p := 1 / (1 - E.α₁))
+    (pA₁ t ht) (dA₁ t ht)
+  have dxi : ∀ i, ∀ t, 0 ≤ t →
+      HasDerivAt (fun τ => x τ i) (E.field n ρ θ a₁ a₂ (x t) i) t := fun i t ht =>
+    hasDerivAt_pi.1 (dx t ht) i
+  have dK : ∀ t, 0 ≤ t → HasDerivAt K
+      ((E.outputCapital (x t 1) (x t 2) - x t 0 / x t 1) * K t) t := by
+    intro t ht
+    refine (((dxi 1 t ht).mul (dL t ht)).mul (dp t ht)).congr_deriv ?_
+    change (x t 1 * E.chiGrowth n a₁ (x t 0) (x t 1) (x t 2) * L t + x t 1 * (n * L t)) *
+      A₁ t ^ (1 / (1 - E.α₁)) + x t 1 * L t * (a₁ * (1 / (1 - E.α₁)) *
+        A₁ t ^ (1 / (1 - E.α₁))) = _
+    rw [acemogluGuerrieri_chiGrowth_eq]
+    simp only [hK]
+    ring
+  have hκ := acemogluGuerrieri_kappa_of_ode hv hε (κ := fun t => x t 2) pK pL pA₁ pA₂
+    (fun t ht => px t ht 2) dK dL dA₁ dA₂ (fun t ht => by
+      refine (dxi 2 t ht).congr_deriv ?_
+      change E.kappaDot n a₁ a₂ (x t 0) (x t 1) (x t 2) = _
+      unfold AcemogluGuerrieri.kappaDot
+      rw [acemogluGuerrieri_chiGrowth_eq]) h0
+  have hχ : ∀ t, 0 ≤ t → E.chiOf (K t) (L t) (A₁ t) = x t 1 := fun t ht => by
+    have := pL t ht; have := pp t ht
+    simp only [hK, AcemogluGuerrieri.chiOf]
+    field_simp
+  have hst := fun t ht => acemogluGuerrieri_static_allocation hv hε (pK t ht) (pL t ht)
+    (pA₁ t ht) (pA₂ t ht)
+  simp only [] at hst
+  refine ⟨fun t => x t 2 * K t, fun t => (1 - x t 2) * K t, fun t => E.lam (x t 2) * L t,
+    fun t => (1 - E.lam (x t 2)) * L t, fun t => E.γ * (1 - E.α₁) * E.eta (x t 2) ^ (1 / E.ε) *
+          (sectorOutput E.α₁ (A₁ t) (x t 2 * K t) (E.lam (x t 2) * L t) / (E.lam (x t 2) * L t)),
+    fun t => E.interestRate (x t 1) (x t 2),
+    ⟨pL, pA₁, pA₂, pK, fun t ht => mul_pos (px t ht 0) (pp t ht), dL, dA₁, dA₂, fun t ht => ?_,
+      fun t ht => ?_, fun t ht => ?_, htvc⟩, fun t ht => ?_⟩
+  · have := (hst t ht).1
+    rw [hχ t ht, ← hκ t ht] at this
+    exact this
+  · refine (dK t ht).congr_deriv ?_
+    have := (hst t ht).2
+    rw [hχ t ht, ← hκ t ht] at this
+    rw [this]
+    have := (px t ht 1).ne'
+    simp only [hK, hc]
+    field_simp
+  · refine ((dxi 0 t ht).mul (dp t ht)).congr_deriv ?_
+    change E.phiDot ρ θ a₁ (x t 0) (x t 1) (x t 2) * A₁ t ^ (1 / (1 - E.α₁)) +
+      x t 0 * (a₁ * (1 / (1 - E.α₁)) * A₁ t ^ (1 / (1 - E.α₁))) = _
+    rw [acemogluGuerrieri_phiDot_eq]
+    simp only [hc]
+    ring
+  · funext i
+    have := pp t ht
+    fin_cases i
+    · change x t 0 * A₁ t ^ (1 / (1 - E.α₁)) / A₁ t ^ (1 / (1 - E.α₁)) = x t 0
+      field_simp
+    · exact hχ t ht
+    · exact (hκ t ht).symm
+
+end AcemogluGuerrieriEquilibrium
+
+end Acemoglu.StructuralChange
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Acemoglu–Guerrieri: optimality and uniqueness of the dynamic equilibrium
+
+Acemoglu, *Introduction to Modern Economic Growth*, §20.2.2, MS pp. 827–833. The equilibrium
+conditions of MS p. 831 (`AcemogluGuerrieriEquilibrium`) imply the optimising behaviour in the
+definition of MS p. 827, and they determine the equilibrium.
+
+* `acemogluGuerrieri_firms_optimal`: at a static allocation the final-good producer and both
+  intermediate sectors maximise profits (which are zero); `acemogluGuerrieri_output_le_cost`:
+  `Y = rK + wL`, and no other allocation produces more than its cost.
+* `acemogluGuerrieri_household_optimal`: the household's plan is optimal (Chapter 8's
+  `HouseholdOptimal`; CRRA utility, logarithmic for `θ = 1`), by sufficiency of the Euler equation
+  and the transversality condition.
+* `acemogluGuerrieri_equilibrium_unique`: two dynamic equilibria with the same initial state
+  coincide on `[0, ∞)`. This is global: it needs neither (20.64) nor closeness to the constant
+  growth path nor convergence.
+-/
+
+namespace Acemoglu.StructuralChange
+
+open Real Filter Topology Set
+open AcemogluGuerrieri Acemoglu.NeoclassicalGrowth AKMM.ContinuousTime
+
+section AcemogluGuerrieriOptimality
+
+variable {E : AcemogluGuerrieri}
+
+/-- A cost-share form of the AM–GM inequality for Cobb–Douglas technologies: at factor prices
+equal to the values of the marginal products at `(K, L)`, no `(k, l) ≥ 0` earns positive
+profits. -/
+theorem acemogluGuerrieri_sector_profit {α A K L p k l : ℝ} (h0 : 0 < α) (h1 : α < 1)
+    (hA : 0 < A) (hK : 0 < K) (hL : 0 < L) (hp : 0 < p) (hk : 0 ≤ k) (hl : 0 ≤ l) :
+    p * sectorOutput α A k l ≤
+      p * α * (sectorOutput α A K L / K) * k + p * (1 - α) * (sectorOutput α A K L / L) * l := by
+  have hY := acemogluGuerrieri_sectorOutput_pos (α := α) hA hK hL
+  have h := geom_mean_le_arith_mean2_weighted h0.le (by linarith : 0 ≤ 1 - α)
+    (div_nonneg hk hK.le) (div_nonneg hl hL.le) (by ring)
+  have e : sectorOutput α A k l =
+      sectorOutput α A K L * ((k / K) ^ α * (l / L) ^ (1 - α)) := by
+    unfold sectorOutput
+    rw [div_rpow hk hK.le, div_rpow hl hL.le]
+    field_simp
+  rw [e]
+  calc p * (sectorOutput α A K L * ((k / K) ^ α * (l / L) ^ (1 - α)))
+      ≤ p * (sectorOutput α A K L * (α * (k / K) + (1 - α) * (l / L))) := by gcongr
+    _ = _ := by field_simp
+
+/-- `t^q ≥ 1 + q(t − 1)` for `q < 0`, `t > 0`. -/
+theorem acemogluGuerrieri_bernoulli_neg {q t : ℝ} (hq : q < 0) (ht : 0 < t) :
+    1 + q * (t - 1) ≤ t ^ q := by
+  rw [rpow_def_of_pos ht]
+  have h1 := add_one_le_exp (log t * q)
+  have h2 := log_le_sub_one_of_pos ht
+  nlinarith
+
+/-- `t^q ≤ 1 + q(t − 1)` for `0 < q < 1`, `t > 0`. -/
+theorem acemogluGuerrieri_bernoulli_pos {q t : ℝ} (hq : 0 < q) (hq1 : q < 1) (ht : 0 < t) :
+    t ^ q ≤ 1 + q * (t - 1) := by
+  have := rpow_one_add_le_one_add_mul_self (s := t - 1) (by linarith) hq.le hq1.le
+  rwa [add_sub_cancel] at this
+
+/-- Weighted power means: `(ω₁t₁^q + ω₂t₂^q)^{1/q} ≤ ω₁t₁ + ω₂t₂` for `q < 1`, `q ≠ 0`,
+`ω₁ + ω₂ = 1`. -/
+theorem acemogluGuerrieri_power_mean {q ω₁ ω₂ t₁ t₂ : ℝ} (hq1 : q < 1) (hq0 : q ≠ 0)
+    (h1 : 0 < ω₁) (h2 : 0 < ω₂) (hs : ω₁ + ω₂ = 1) (p1 : 0 < t₁) (p2 : 0 < t₂) :
+    (ω₁ * t₁ ^ q + ω₂ * t₂ ^ q) ^ (1 / q) ≤ ω₁ * t₁ + ω₂ * t₂ := by
+  set T := ω₁ * t₁ + ω₂ * t₂ with hT
+  have pT : 0 < T := by positivity
+  have e : ω₁ * t₁ ^ q + ω₂ * t₂ ^ q = T ^ q * (ω₁ * (t₁ / T) ^ q + ω₂ * (t₂ / T) ^ q) := by
+    rw [div_rpow p1.le pT.le, div_rpow p2.le pT.le]; field_simp
+  have hsum : ω₁ * (1 + q * (t₁ / T - 1)) + ω₂ * (1 + q * (t₂ / T - 1)) = 1 := by
+    have : ω₁ * (t₁ / T) + ω₂ * (t₂ / T) = 1 := by rw [hT]; field_simp
+    linear_combination (1 - q) * hs + q * this
+  have q1 : 0 < t₁ / T := by positivity
+  have q2 : 0 < t₂ / T := by positivity
+  have hS : (ω₁ * (t₁ / T) ^ q + ω₂ * (t₂ / T) ^ q) ^ (1 / q) ≤ 1 := by
+    rcases lt_or_gt_of_ne hq0 with hq | hq
+    · refine rpow_le_one_of_one_le_of_nonpos ?_ (one_div_neg.2 hq).le
+      rw [← hsum]
+      gcongr
+      · exact acemogluGuerrieri_bernoulli_neg hq q1
+      · exact acemogluGuerrieri_bernoulli_neg hq q2
+    · refine rpow_le_one (by positivity) ?_ (by positivity)
+      rw [← hsum]
+      gcongr
+      · exact acemogluGuerrieri_bernoulli_pos hq hq1 q1
+      · exact acemogluGuerrieri_bernoulli_pos hq hq1 q2
+  rw [e, mul_rpow (by positivity) (by positivity), ← rpow_mul pT.le,
+    mul_one_div_cancel hq0, rpow_one]
+  exact mul_le_of_le_one_right pT.le hS
+
+/-- The final-good producer: at the prices (20.41), `p₁ = γ(Y/Y₁)^{1/ε}`,
+`p₂ = (1−γ)(Y/Y₂)^{1/ε}`, no input bundle earns positive profits, and the bundle `(Y₁, Y₂)`
+earns zero (`ε ≠ 1`). -/
+theorem acemogluGuerrieri_final_profit (hv : E.Valid) (hε : E.ε ≠ 1) {y₁ y₂ x₁ x₂ : ℝ}
+    (h1 : 0 < y₁) (h2 : 0 < y₂) (p1 : 0 < x₁) (p2 : 0 < x₂) :
+    E.cesOutput x₁ x₂ ≤ E.γ * (E.cesOutput y₁ y₂ / y₁) ^ (1 / E.ε) * x₁ +
+        (1 - E.γ) * (E.cesOutput y₁ y₂ / y₂) ^ (1 / E.ε) * x₂ ∧
+      E.cesOutput y₁ y₂ = E.γ * (E.cesOutput y₁ y₂ / y₁) ^ (1 / E.ε) * y₁ +
+        (1 - E.γ) * (E.cesOutput y₁ y₂ / y₂) ^ (1 / E.ε) * y₂ := by
+  have he := hv.ε_pos
+  have hγ := hv.γ_pos
+  have hγ1 : 0 < 1 - E.γ := by linarith [hv.γ_lt_one]
+  have hY := acemogluGuerrieri_cesOutput_pos hv h1 h2
+  have hYr := acemogluGuerrieri_cesOutput_rpow hv hε h1 h2
+  set Y := E.cesOutput y₁ y₂
+  set q := (E.ε - 1) / E.ε with hq
+  have hq1 : q < 1 := by rw [hq, div_lt_one he]; linarith
+  have hq0 : q ≠ 0 := div_ne_zero (sub_ne_zero.2 hε) he.ne'
+  have hie : 1 / E.ε = 1 - q := by rw [hq]; field_simp; ring
+  have hqi : E.ε / (E.ε - 1) = 1 / q := by rw [hq]; simp
+  have price : ∀ {y : ℝ}, 0 < y → (Y / y) ^ (1 / E.ε) = (y / Y) ^ q * (Y / y) := by
+    intro y hy
+    rw [hie, sub_eq_add_neg, rpow_add (by positivity), rpow_one, rpow_neg (by positivity),
+      ← inv_rpow (by positivity), inv_div]
+    ring
+  have hw : E.γ * (y₁ / Y) ^ q + (1 - E.γ) * (y₂ / Y) ^ q = 1 := by
+    rw [div_rpow h1.le hY.le, div_rpow h2.le hY.le]
+    have := (rpow_pos_of_pos hY q).ne'
+    field_simp
+    exact hYr.symm
+  have hm := acemogluGuerrieri_power_mean hq1 hq0 (ω₁ := E.γ * (y₁ / Y) ^ q)
+    (ω₂ := (1 - E.γ) * (y₂ / Y) ^ q) (by positivity) (by positivity) hw
+    (t₁ := x₁ / y₁) (t₂ := x₂ / y₂) (by positivity) (by positivity)
+  rw [price h1, price h2]
+  constructor
+  · have e : E.cesOutput x₁ x₂ = Y * (E.γ * (y₁ / Y) ^ q * (x₁ / y₁) ^ q +
+        (1 - E.γ) * (y₂ / Y) ^ q * (x₂ / y₂) ^ q) ^ (1 / q) := by
+      have e1 : E.γ * (y₁ / Y) ^ q * (x₁ / y₁) ^ q + (1 - E.γ) * (y₂ / Y) ^ q * (x₂ / y₂) ^ q =
+          (Y ^ q)⁻¹ * (E.γ * x₁ ^ q + (1 - E.γ) * x₂ ^ q) := by
+        rw [div_rpow h1.le hY.le, div_rpow h2.le hY.le, div_rpow p1.le h1.le,
+          div_rpow p2.le h2.le]
+        field_simp
+      rw [e1, mul_rpow (by positivity) (by positivity), inv_rpow (by positivity),
+        ← rpow_mul hY.le, mul_one_div_cancel hq0, rpow_one, ← hqi]
+      unfold cesOutput
+      rw [← hq]
+      field_simp
+    rw [e]
+    refine (mul_le_mul_of_nonneg_left hm hY.le).trans (le_of_eq ?_)
+    field_simp
+  · field_simp
+    linear_combination -hw
+
+/-- Firms' side of the equilibrium definition, MS p. 827: at a static allocation with the prices
+`p₁ = γ(Y/Y₁)^{1/ε}`, `p₂ = (1−γ)(Y/Y₂)^{1/ε}` of (20.41), the final-good producer and both
+intermediate sectors maximise profits, which are zero. -/
+theorem acemogluGuerrieri_firms_optimal (hv : E.Valid) (hε : E.ε ≠ 1)
+    {K L A₁ A₂ K₁ K₂ L₁ L₂ w r : ℝ} (hA₁ : 0 < A₁) (hA₂ : 0 < A₂)
+    (h : AcemogluGuerrieriStaticAllocation E K L A₁ A₂ K₁ K₂ L₁ L₂ w r) :
+    ∃ p₁ p₂ : ℝ, 0 < p₁ ∧ 0 < p₂ ∧
+      (∀ x₁ x₂, 0 < x₁ → 0 < x₂ → E.cesOutput x₁ x₂ - p₁ * x₁ - p₂ * x₂ ≤ 0) ∧
+      E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ - p₁ * sectorOutput E.α₁ A₁ K₁ L₁ -
+        p₂ * sectorOutput E.α₂ A₂ K₂ L₂ = 0 ∧
+      (∀ k l, 0 ≤ k → 0 ≤ l → p₁ * sectorOutput E.α₁ A₁ k l - w * l - r * k ≤ 0) ∧
+      p₁ * sectorOutput E.α₁ A₁ K₁ L₁ - w * L₁ - r * K₁ = 0 ∧
+      (∀ k l, 0 ≤ k → 0 ≤ l → p₂ * sectorOutput E.α₂ A₂ k l - w * l - r * k ≤ 0) ∧
+      p₂ * sectorOutput E.α₂ A₂ K₂ L₂ - w * L₂ - r * K₂ = 0 := by
+  have pK₁ := h.K₁_pos; have pK₂ := h.K₂_pos; have pL₁ := h.L₁_pos; have pL₂ := h.L₂_pos
+  have hγ := hv.γ_pos
+  have hγ1 : 0 < 1 - E.γ := by linarith [hv.γ_lt_one]
+  have ha := hv.α₁_pos
+  have ha2 : 0 < E.α₂ := by linarith [hv.α₁_lt_α₂]
+  have ha1' : E.α₁ < 1 := by linarith [hv.α₁_lt_α₂, hv.α₂_lt_one]
+  have p1 := acemogluGuerrieri_sectorOutput_pos (α := E.α₁) hA₁ pK₁ pL₁
+  have p2 := acemogluGuerrieri_sectorOutput_pos (α := E.α₂) hA₂ pK₂ pL₂
+  have pY : 0 < E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ := acemogluGuerrieri_cesOutput_pos hv p1 p2
+  have w1 := h.wage₁; have w2 := h.wage₂; have r1 := h.rent₁; have r2 := h.rent₂
+  have hf : ∀ x₁ x₂ : ℝ, 0 < x₁ → 0 < x₂ → _ := fun x₁ x₂ q1 q2 =>
+    acemogluGuerrieri_final_profit (x₁ := x₁) (x₂ := x₂) hv hε p1 p2 q1 q2
+  change ∀ x₁ x₂ : ℝ, 0 < x₁ → 0 < x₂ → E.cesOutput x₁ x₂ ≤
+      E.γ * (E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ / sectorOutput E.α₁ A₁ K₁ L₁) ^ (1 / E.ε) * x₁ +
+      (1 - E.γ) * (E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ / sectorOutput E.α₂ A₂ K₂ L₂) ^ (1 / E.ε) *
+        x₂ ∧ E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ =
+      E.γ * (E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ / sectorOutput E.α₁ A₁ K₁ L₁) ^ (1 / E.ε) *
+        sectorOutput E.α₁ A₁ K₁ L₁ +
+      (1 - E.γ) * (E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ / sectorOutput E.α₂ A₂ K₂ L₂) ^ (1 / E.ε) *
+        sectorOutput E.α₂ A₂ K₂ L₂ at hf
+  set p₁ := E.γ * (E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ / sectorOutput E.α₁ A₁ K₁ L₁) ^ (1 / E.ε)
+    with hp₁
+  set p₂ := (1 - E.γ) *
+    (E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ / sectorOutput E.α₂ A₂ K₂ L₂) ^ (1 / E.ε) with hp₂
+  have q1 : 0 < p₁ := by positivity
+  have q2 : 0 < p₂ := by positivity
+  have w1' : w = p₁ * (1 - E.α₁) * (sectorOutput E.α₁ A₁ K₁ L₁ / L₁) := by rw [w1, hp₁]; ring
+  have w2' : w = p₂ * (1 - E.α₂) * (sectorOutput E.α₂ A₂ K₂ L₂ / L₂) := by rw [w2, hp₂]; ring
+  have r1' : r = p₁ * E.α₁ * (sectorOutput E.α₁ A₁ K₁ L₁ / K₁) := by rw [r1, hp₁]; ring
+  have r2' : r = p₂ * E.α₂ * (sectorOutput E.α₂ A₂ K₂ L₂ / K₂) := by rw [r2, hp₂]; ring
+  refine ⟨p₁, p₂, q1, q2, fun x₁ x₂ y1 y2 => by linarith [(hf x₁ x₂ y1 y2).1],
+    by linarith [(hf _ _ p1 p2).2], fun k l hk hl => ?_, ?_, fun k l hk hl => ?_, ?_⟩
+  · have := acemogluGuerrieri_sector_profit ha ha1' hA₁ pK₁ pL₁ q1 hk hl
+    rw [← w1', ← r1'] at this
+    linarith
+  · rw [show w * L₁ = p₁ * (1 - E.α₁) * (sectorOutput E.α₁ A₁ K₁ L₁ / L₁) * L₁ by rw [← w1'],
+      show r * K₁ = p₁ * E.α₁ * (sectorOutput E.α₁ A₁ K₁ L₁ / K₁) * K₁ by rw [← r1']]
+    field_simp
+    ring
+  · have := acemogluGuerrieri_sector_profit ha2 hv.α₂_lt_one hA₂ pK₂ pL₂ q2 hk hl
+    rw [← w2', ← r2'] at this
+    linarith
+  · rw [show w * L₂ = p₂ * (1 - E.α₂) * (sectorOutput E.α₂ A₂ K₂ L₂ / L₂) * L₂ by rw [← w2'],
+      show r * K₂ = p₂ * E.α₂ * (sectorOutput E.α₂ A₂ K₂ L₂ / K₂) * K₂ by rw [← r2']]
+    field_simp
+    ring
+
+/-- At a static allocation final output is exhausted by factor payments, `Y = rK + wL`, and no
+other positive allocation of any quantities `(K', L')` produces more than its cost `rK' + wL'` at
+the equilibrium factor prices. -/
+theorem acemogluGuerrieri_output_le_cost (hv : E.Valid) (hε : E.ε ≠ 1)
+    {K L A₁ A₂ K₁ K₂ L₁ L₂ w r : ℝ} (hA₁ : 0 < A₁) (hA₂ : 0 < A₂)
+    (h : AcemogluGuerrieriStaticAllocation E K L A₁ A₂ K₁ K₂ L₁ L₂ w r) :
+    E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ = r * K + w * L ∧
+      ∀ k₁ k₂ l₁ l₂, 0 < k₁ → 0 < k₂ → 0 < l₁ → 0 < l₂ →
+        E.finalOutput A₁ A₂ k₁ k₂ l₁ l₂ ≤ r * (k₁ + k₂) + w * (l₁ + l₂) := by
+  obtain ⟨p₁, p₂, -, -, f1, f2, s1, s2, s3, s4⟩ :=
+    acemogluGuerrieri_firms_optimal hv hε hA₁ hA₂ h
+  refine ⟨?_, fun k₁ k₂ l₁ l₂ q1 q2 q3 q4 => ?_⟩
+  · rw [← h.clearK, ← h.clearL]; linarith
+  · have h1 := f1 _ _ (acemogluGuerrieri_sectorOutput_pos (α := E.α₁) hA₁ q1 q3)
+      (acemogluGuerrieri_sectorOutput_pos (α := E.α₂) hA₂ q2 q4)
+    have h2 := s1 k₁ l₁ q1.le q3.le
+    have h3 := s3 k₂ l₂ q2.le q4.le
+    unfold finalOutput
+    linarith
+
+/-- The interest rate in (20.80) is continuous at `χ > 0`, `κ ∈ (0, 1)`; so is `Y/K`. -/
+theorem acemogluGuerrieri_rates_continuousAt (hv : E.Valid) {χ κ : ℝ} (hχ : 0 < χ) (h0 : 0 < κ)
+    (h1 : κ ≤ 1) :
+    ContinuousAt (fun v : ℝ × ℝ => E.interestRate v.1 v.2) (χ, κ) ∧
+      ContinuousAt (fun v : ℝ × ℝ => E.outputCapital v.1 v.2) (χ, κ) := by
+  have hc := acemogluGuerrieri_c_pos hv
+  have hγ := hv.γ_pos
+  have ha := hv.α₁_pos
+  have ha2 : 0 < E.α₂ := by linarith [hv.α₁_lt_α₂]
+  have h1' : 0 ≤ (1 - κ) / κ := div_nonneg (by linarith) h0.le
+  have k1 : 1 + E.c * ((1 - κ) / κ) ≠ 0 := by positivity
+  have k2 : (1 + E.c * ((1 - κ) / κ))⁻¹ ≠ 0 := inv_ne_zero k1
+  have k3 : 1 + E.α₁ / E.α₂ * ((1 - κ) / κ) ≠ 0 := by positivity
+  have k4 : κ ≠ 0 := h0.ne'
+  have k5 : χ ≠ 0 := hχ.ne'
+  have k6 : E.γ ^ (E.ε / (E.ε - 1)) * (1 + E.α₁ / E.α₂ * ((1 - κ) / κ)) ^ (E.ε / (E.ε - 1)) ≠
+      0 := by positivity
+  have hl : ContinuousAt (fun v : ℝ × ℝ => E.lam v.2) (χ, κ) := by
+    unfold AcemogluGuerrieri.lam
+    exact ((continuousAt_const.add (continuousAt_const.mul
+      ((continuousAt_const.sub continuousAt_snd).div continuousAt_snd k4))).inv₀ k1)
+  have hη : ContinuousAt (fun v : ℝ × ℝ => E.eta v.2) (χ, κ) := by
+    unfold AcemogluGuerrieri.eta
+    exact continuousAt_const.mul ((continuousAt_const.add (continuousAt_const.mul
+      ((continuousAt_const.sub continuousAt_snd).div continuousAt_snd k4))).rpow_const
+        (Or.inl k3))
+  have hl' := hl.rpow_const (p := 1 - E.α₁) (Or.inl k2)
+  have hχ' := (continuousAt_fst (p := (χ, κ))).rpow_const (p := -(1 - E.α₁)) (Or.inl k5)
+  constructor
+  · unfold AcemogluGuerrieri.interestRate
+    exact (((continuousAt_const.mul (hη.rpow_const (Or.inl k6))).mul hl').mul
+      (continuousAt_snd.rpow_const (Or.inl k4))).mul hχ'
+  · unfold AcemogluGuerrieri.outputCapital
+    exact ((hl'.mul (continuousAt_snd.rpow_const (Or.inl k4))).mul hχ').mul hη
+
+section Dynamic
+
+variable {n a₁ a₂ ρ θ : ℝ} {L A₁ A₂ K c K₁ K₂ L₁ L₂ w r : ℝ → ℝ}
+
+/-- The interest rate of a dynamic equilibrium is continuous on `[0, ∞)`. -/
+theorem acemogluGuerrieri_equilibrium_r_continuousOn (hv : E.Valid) (hε : E.ε ≠ 1)
+    (h : AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r) :
+    ContinuousOn r (Ici 0) := by
+  intro t ht
+  have ht : 0 ≤ t := ht
+  have hd := (exercise_20_16_1 hv hε h ht).1
+  have h1 := (hasDerivAt_pi.1 hd 1).continuousAt
+  have h2 := (hasDerivAt_pi.1 hd 2).continuousAt
+  have hχ : 0 < E.detrended hv L A₁ A₂ K c t 1 := by
+    have := h.K_pos t ht; have := h.L_pos t ht; have := h.A₁_pos t ht
+    change 0 < E.chiOf (K t) (L t) (A₁ t)
+    unfold AcemogluGuerrieri.chiOf; positivity
+  have hc := (acemogluGuerrieri_rates_continuousAt hv hχ
+    (acemogluGuerrieri_kappa_pos hv (K t) (L t) (A₁ t) (A₂ t))
+    (acemogluGuerrieri_kappa_lt_one hv (K t) (L t) (A₁ t) (A₂ t)).le).1
+  have := ContinuousAt.comp (f := fun s => (E.detrended hv L A₁ A₂ K c s 1,
+    E.detrended hv L A₁ A₂ K c s 2)) hc (h1.prodMk h2)
+  exact (this.continuousWithinAt (s := Ici 0)).congr
+    (fun s hs => (exercise_20_16_1 hv hε h hs).2.2.2.1) (exercise_20_16_1 hv hε h ht).2.2.2.1
+
+/-- The discounted marginal utility `e^{−ρt}c^{−θ}` decays at the rate `r`, and equals
+`c(0)^{−θ}exp(−∫₀ᵗ r)`. -/
+theorem acemogluGuerrieri_costate (hv : E.Valid) (hε : E.ε ≠ 1) (hθ : θ ≠ 0)
+    (h : AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r) {t : ℝ}
+    (ht : 0 ≤ t) :
+    HasDerivAt (fun s => c s ^ (-θ)) (-(r t - ρ) * c t ^ (-θ)) t ∧
+      HasDerivAt (fun s => exp (-ρ * s) * c s ^ (-θ)) (-r t * (exp (-ρ * t) * c t ^ (-θ))) t ∧
+      exp (-ρ * t) * c t ^ (-θ) = c 0 ^ (-θ) * exp (-∫ s in (0 : ℝ)..t, r s) := by
+  have d1 : ∀ s, 0 ≤ s → HasDerivAt (fun s => c s ^ (-θ)) (-(r s - ρ) * c s ^ (-θ)) s := by
+    intro s hs
+    have pc := h.c_pos s hs
+    refine ((h.euler s hs).rpow_const (p := -θ) (Or.inl pc.ne')).congr_deriv ?_
+    rw [rpow_sub_one pc.ne']
+    field_simp
+  have d2 : ∀ s, 0 ≤ s → HasDerivAt (fun s => exp (-ρ * s) * c s ^ (-θ))
+      (-r s * (exp (-ρ * s) * c s ^ (-θ))) s := by
+    intro s hs
+    have := ((hasDerivAt_id s).const_mul (-ρ)).exp.mul (d1 s hs)
+    refine this.congr_deriv ?_
+    simp only [id]
+    ring
+  refine ⟨d1 t ht, d2 t ht, ?_⟩
+  -- `R` extends `r` continuously to `ℝ`
+  have hr := acemogluGuerrieri_equilibrium_r_continuousOn hv hε h
+  have hR := krx_nec_rext_continuous hr
+  have dI : ∀ s, HasDerivAt (fun x => ∫ y in (0 : ℝ)..x, krx_nec_rext r y) (krx_nec_rext r s) s :=
+    fun s => (hR.integral_hasStrictDerivAt 0 s).hasDerivAt
+  have hint : ∫ s in (0 : ℝ)..t, r s = ∫ s in (0 : ℝ)..t, krx_nec_rext r s := by
+    refine intervalIntegral.integral_congr fun s hs => ?_
+    rw [uIcc_of_le ht] at hs
+    exact (krx_nec_rext_eq hs.1).symm
+  have dG : ∀ s, 0 ≤ s → HasDerivAt (fun s => exp (-ρ * s) * c s ^ (-θ) *
+      exp (∫ y in (0 : ℝ)..s, krx_nec_rext r y)) 0 s := by
+    intro s hs
+    refine ((d2 s hs).mul (dI s).exp).congr_deriv ?_
+    rw [krx_nec_rext_eq hs]
+    ring
+  have hG := constant_of_has_deriv_right_zero (a := 0) (b := t)
+    (fun s hs => (dG s hs.1).continuousAt.continuousWithinAt)
+    (fun s hs => (dG s hs.1).hasDerivWithinAt) t ⟨ht, le_rfl⟩
+  simp only [mul_zero, exp_zero, one_mul, intervalIntegral.integral_same, mul_one] at hG
+  rw [hint, ← hG, mul_assoc, ← exp_add]
+  simp
+
+/-- The transversality condition in terms of marginal utility: `e^{−ρt}c^{−θ}K → 0`. -/
+theorem acemogluGuerrieri_costate_tvc (hv : E.Valid) (hε : E.ε ≠ 1) (hθ : θ ≠ 0)
+    (h : AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r) :
+    Tendsto (fun t => exp (-ρ * t) * c t ^ (-θ) * K t) atTop (𝓝 0) := by
+  have := h.tvc.const_mul (c 0 ^ (-θ))
+  rw [mul_zero] at this
+  refine this.congr' ?_
+  filter_upwards [eventually_ge_atTop 0] with t ht
+  rw [(acemogluGuerrieri_costate hv hε hθ h ht).2.2]
+  ring
+
+end Dynamic
+
+/-- A path with constant growth rate `g` on `[0, ∞)` is `X(0)e^{gt}`. -/
+theorem acemogluGuerrieri_exp_path {X : ℝ → ℝ} {g t : ℝ}
+    (hX : ∀ t, 0 ≤ t → HasDerivAt X (g * X t) t) (ht : 0 ≤ t) : X t = X 0 * exp (g * t) := by
+  have dG : ∀ s, 0 ≤ s → HasDerivAt (fun s => X s * exp (-g * s)) 0 s := by
+    intro s hs
+    refine ((hX s hs).mul ((hasDerivAt_id s).const_mul (-g)).exp).congr_deriv ?_
+    simp only [id]; ring
+  have hG := constant_of_has_deriv_right_zero (a := 0) (b := t)
+    (fun s hs => (dG s hs.1).continuousAt.continuousWithinAt)
+    (fun s hs => (dG s hs.1).hasDerivWithinAt) t ⟨ht, le_rfl⟩
+  simp only [mul_zero, exp_zero, mul_one] at hG
+  rw [← hG, mul_assoc, ← exp_add]
+  simp
+
+/-- The instantaneous utility of (20.2): CRRA with elasticity `θ`, logarithmic at `θ = 1`. -/
+noncomputable def acemogluGuerrieri_utility (θ c : ℝ) : ℝ :=
+  if θ = 1 then log c else crraUtility θ c
+
+theorem acemogluGuerrieri_utility_props {θ : ℝ} (hθ : 0 < θ) :
+    ConcaveOn ℝ (Ioi 0) (acemogluGuerrieri_utility θ) ∧
+      ∀ y, 0 < y → HasDerivAt (acemogluGuerrieri_utility θ) (y ^ (-θ)) y := by
+  by_cases h : θ = 1
+  · have e : acemogluGuerrieri_utility θ = log := by
+      funext y; simp [acemogluGuerrieri_utility, h]
+    rw [e]
+    refine ⟨strictConcaveOn_log_Ioi.concaveOn, fun y hy => ?_⟩
+    rw [h, rpow_neg_one]
+    exact hasDerivAt_log hy.ne'
+  · have e : acemogluGuerrieri_utility θ = crraUtility θ := by
+      funext y; simp [acemogluGuerrieri_utility, h]
+    rw [e]
+    exact ⟨(krx_crra_strictConcave hθ h).concaveOn, fun y hy =>
+      (continuousHamiltonian_crra_derivs h hy).1⟩
+
+section Dynamic2
+
+variable {n a₁ a₂ ρ θ : ℝ} {L A₁ A₂ K c K₁ K₂ L₁ L₂ w r : ℝ → ℝ}
+
+/-- Acemoglu, MS pp. 827 and 830: in a dynamic equilibrium the representative household's plan
+is optimal. With per-capita assets `a = K/L` it maximises `∫ e^{−(ρ−n)t}u(c(t))dt` ((20.2), `u`
+CRRA with elasticity `θ > 0`, logarithmic for `θ = 1`) subject to `ȧ = (r − n)a + w − c` and the
+no-Ponzi condition, in the catching-up sense of Chapter 8 (Euler equation and transversality
+condition are sufficient: `household_sufficiency`). -/
+theorem acemogluGuerrieri_household_optimal (hv : E.Valid) (hε : E.ε ≠ 1) (hθ : 0 < θ)
+    (h : AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r) :
+    HouseholdOptimal ρ n (acemogluGuerrieri_utility θ) r w (K 0 / L 0) (fun t => K t / L t)
+      c := by
+  obtain ⟨hu, hu'⟩ := acemogluGuerrieri_utility_props hθ
+  have hr := acemogluGuerrieri_equilibrium_r_continuousOn hv hε h
+  refine krx_nec_optimal_congr (r := krx_nec_rext r) (fun t ht => (krx_nec_rext_eq ht).symm) ?_
+  have hL := fun t (ht : 0 ≤ t) => acemogluGuerrieri_exp_path h.labour ht
+  refine (household_sufficiency (a := fun t => K t / L t) (μ := fun t => c t ^ (-θ))
+    (u' := fun y => y ^ (-θ))
+    (krx_nec_rext_continuous hr) hu hu' (fun y hy => rpow_pos_of_pos hy _) rfl h.c_pos
+    (fun t ht => (h.euler t ht).continuousAt.continuousWithinAt) (fun t ht => ?_)
+    (fun t _ => rfl) (fun t ht => ?_) ?_).2
+  · have pL := h.L_pos t ht
+    refine ((h.resource t ht).div (h.labour t ht) pL.ne').congr_deriv ?_
+    rw [(acemogluGuerrieri_output_le_cost hv hε (h.A₁_pos t ht) (h.A₂_pos t ht)
+      (h.static t ht)).1, krx_nec_rext_eq ht]
+    field_simp
+    ring
+  · rw [krx_nec_rext_eq ht]
+    exact (acemogluGuerrieri_costate hv hε hθ.ne' h ht).1
+  · have := (acemogluGuerrieri_costate_tvc hv hε hθ.ne' h).div_const (L 0)
+    rw [zero_div] at this
+    refine this.congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    have p0 := h.L_pos 0 le_rfl
+    rw [hL t ht, show -(ρ - n) * t = -ρ * t + n * t by ring, exp_add]
+    field_simp
+
+end Dynamic2
+
+section Uniqueness
+
+variable {n a₁ a₂ ρ θ : ℝ} {L A₁ A₂ K c K₁ K₂ L₁ L₂ w r : ℝ → ℝ}
+  {L' A₁' A₂' K' c' K₁' K₂' L₁' L₂' w' r' : ℝ → ℝ}
+
+/-- **Uniqueness of the dynamic equilibrium** (Proposition 20.11, "unique", MS p. 833, for a given
+initial state). Two dynamic equilibria on `[0, ∞)` with the same initial labour, technology and
+capital coincide at every date `t ≥ 0`: same capital, consumption, factor allocation, wage and
+interest rate. No restriction on the initial state, no closeness to the constant growth path and
+no convergence is assumed. (Proof: with `M = e^{−ρt}c^{−θ}`, the function `(M − M')(K' − K)` is
+nonincreasing, because output is at most its cost at the other equilibrium's factor prices and
+marginal utility is decreasing; it starts at `0`, and by the two transversality conditions its
+limit is at least `0`.) -/
+theorem acemogluGuerrieri_equilibrium_unique (hv : E.Valid) (hε : E.ε ≠ 1) (hθ : 0 < θ)
+    (h : AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r)
+    (h' : AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L' A₁' A₂' K' c' K₁' K₂' L₁' L₂' w' r')
+    (hL0 : L' 0 = L 0) (hA₁0 : A₁' 0 = A₁ 0) (hA₂0 : A₂' 0 = A₂ 0) (hK0 : K' 0 = K 0) {t : ℝ}
+    (ht : 0 ≤ t) :
+    K' t = K t ∧ c' t = c t ∧ K₁' t = K₁ t ∧ K₂' t = K₂ t ∧ L₁' t = L₁ t ∧ L₂' t = L₂ t ∧
+      w' t = w t ∧ r' t = r t := by
+  have eL : ∀ s, 0 ≤ s → L' s = L s := fun s hs => by
+    rw [acemogluGuerrieri_exp_path h'.labour hs, acemogluGuerrieri_exp_path h.labour hs, hL0]
+  have eA₁ : ∀ s, 0 ≤ s → A₁' s = A₁ s := fun s hs => by
+    rw [acemogluGuerrieri_exp_path h'.tech₁ hs, acemogluGuerrieri_exp_path h.tech₁ hs, hA₁0]
+  have eA₂ : ∀ s, 0 ≤ s → A₂' s = A₂ s := fun s hs => by
+    rw [acemogluGuerrieri_exp_path h'.tech₂ hs, acemogluGuerrieri_exp_path h.tech₂ hs, hA₂0]
+  set Y : ℝ → ℝ := fun s => E.finalOutput (A₁ s) (A₂ s) (K₁ s) (K₂ s) (L₁ s) (L₂ s) with hYdef
+  set Y' : ℝ → ℝ := fun s => E.finalOutput (A₁ s) (A₂ s) (K₁' s) (K₂' s) (L₁' s) (L₂' s)
+    with hY'def
+  have st' : ∀ s, 0 ≤ s → AcemogluGuerrieriStaticAllocation E (K' s) (L s) (A₁ s) (A₂ s)
+      (K₁' s) (K₂' s) (L₁' s) (L₂' s) (w' s) (r' s) := fun s hs => by
+    have := h'.static s hs
+    rwa [eL s hs, eA₁ s hs, eA₂ s hs] at this
+  -- output is below its cost at the other equilibrium's prices
+  have c1 : ∀ s, 0 ≤ s → Y' s - Y s ≤ r s * (K' s - K s) := fun s hs => by
+    have h1 := acemogluGuerrieri_output_le_cost hv hε (h.A₁_pos s hs) (h.A₂_pos s hs)
+      (h.static s hs)
+    have q := st' s hs
+    have h2 := h1.2 _ _ _ _ q.K₁_pos q.K₂_pos q.L₁_pos q.L₂_pos
+    rw [q.clearK, q.clearL] at h2
+    have h3 := h1.1
+    simp only [hYdef, hY'def]
+    linarith
+  have c2 : ∀ s, 0 ≤ s → Y s - Y' s ≤ r' s * (K s - K' s) := fun s hs => by
+    have h1 := acemogluGuerrieri_output_le_cost hv hε (h.A₁_pos s hs) (h.A₂_pos s hs) (st' s hs)
+    have q := h.static s hs
+    have h2 := h1.2 _ _ _ _ q.K₁_pos q.K₂_pos q.L₁_pos q.L₂_pos
+    rw [q.clearK, q.clearL] at h2
+    have h3 := h1.1
+    simp only [hYdef, hY'def]
+    linarith
+  have dK : ∀ s, 0 ≤ s → HasDerivAt K (Y s - L s * c s) s := h.resource
+  have dK' : ∀ s, 0 ≤ s → HasDerivAt K' (Y' s - L s * c' s) s := fun s hs => by
+    have := h'.resource s hs
+    rwa [eL s hs, eA₁ s hs, eA₂ s hs] at this
+  set M : ℝ → ℝ := fun s => exp (-ρ * s) * c s ^ (-θ) with hM
+  set M' : ℝ → ℝ := fun s => exp (-ρ * s) * c' s ^ (-θ) with hM'
+  have pM : ∀ s, 0 ≤ s → 0 < M s := fun s hs => by
+    have := h.c_pos s hs; positivity
+  have pM' : ∀ s, 0 ≤ s → 0 < M' s := fun s hs => by
+    have := h'.c_pos s hs; positivity
+  have dM : ∀ s, 0 ≤ s → HasDerivAt M (-r s * M s) s := fun s hs =>
+    (acemogluGuerrieri_costate hv hε hθ.ne' h hs).2.1
+  have dM' : ∀ s, 0 ≤ s → HasDerivAt M' (-r' s * M' s) s := fun s hs =>
+    (acemogluGuerrieri_costate hv hε hθ.ne' h' hs).2.1
+  have mono : ∀ s, 0 ≤ s → 0 ≤ (M s - M' s) * (c' s - c s) ∧
+      ((M s - M' s) * (c' s - c s) = 0 → c' s = c s) := fun s hs => by
+    have pc := h.c_pos s hs
+    have pc' := h'.c_pos s hs
+    have e : M s - M' s = exp (-ρ * s) * (c s ^ (-θ) - c' s ^ (-θ)) := by
+      simp only [hM, hM']; ring
+    have pe := exp_pos (-ρ * s)
+    rcases lt_trichotomy (c s) (c' s) with hlt | heq | hgt
+    · have := rpow_lt_rpow_of_neg pc hlt (neg_lt_zero.2 hθ)
+      have : 0 < (M s - M' s) * (c' s - c s) := by
+        rw [e]; exact mul_pos (mul_pos pe (by linarith)) (by linarith)
+      exact ⟨this.le, fun h0 => absurd h0 this.ne'⟩
+    · exact ⟨by rw [heq]; simp, fun _ => heq.symm⟩
+    · have := rpow_lt_rpow_of_neg pc' hgt (neg_lt_zero.2 hθ)
+      have : 0 < (M s - M' s) * (c' s - c s) := by
+        rw [e]; exact mul_pos_of_neg_of_neg (mul_neg_of_pos_of_neg pe (by linarith))
+          (by linarith)
+      exact ⟨this.le, fun h0 => absurd h0 this.ne'⟩
+  set V : ℝ → ℝ := fun s => (M s - M' s) * (K' s - K s) with hV
+  have dV : ∀ s, 0 ≤ s → HasDerivAt V (M s * (Y' s - Y s - r s * (K' s - K s)) +
+      M' s * (Y s - Y' s - r' s * (K s - K' s)) - L s * ((M s - M' s) * (c' s - c s))) s := by
+    intro s hs
+    refine (((dM s hs).sub (dM' s hs)).mul ((dK' s hs).sub (dK s hs))).congr_deriv ?_
+    simp only [Pi.sub_apply]
+    ring
+  have hanti : AntitoneOn V (Ici 0) := by
+    refine antitoneOn_of_deriv_nonpos (convex_Ici 0)
+      (fun s hs => (dV s hs).continuousAt.continuousWithinAt)
+      (fun s hs => (dV s (interior_subset hs)).differentiableAt.differentiableWithinAt) ?_
+    intro s hs
+    have hs : 0 ≤ s := interior_subset hs
+    rw [(dV s hs).deriv]
+    have h1 := mul_nonpos_of_nonneg_of_nonpos (pM s hs).le (sub_nonpos.2 (c1 s hs))
+    have h2 := mul_nonpos_of_nonneg_of_nonpos (pM' s hs).le (sub_nonpos.2 (c2 s hs))
+    have h3 := mul_nonneg (h.L_pos s hs).le (mono s hs).1
+    linarith
+  have hV0 : V 0 = 0 := by simp [hV, hK0]
+  have hlow : Tendsto (fun s => -(M s * K s + M' s * K' s)) atTop (𝓝 0) := by
+    have := ((acemogluGuerrieri_costate_tvc hv hε hθ.ne' h).add
+      (acemogluGuerrieri_costate_tvc hv hε hθ.ne' h')).neg
+    rwa [add_zero, neg_zero] at this
+  have hVz : ∀ s, 0 ≤ s → V s = 0 := by
+    intro s hs
+    refine le_antisymm (hV0 ▸ hanti (mem_Ici.2 le_rfl) hs hs) ?_
+    refine le_of_tendsto hlow ?_
+    filter_upwards [eventually_ge_atTop s] with T hT
+    have hT0 := hs.trans hT
+    refine le_trans ?_ (hanti hs hT0 hT)
+    have h1 := mul_pos (pM T hT0) (h'.K_pos T hT0)
+    have h2 := mul_pos (pM' T hT0) (h.K_pos T hT0)
+    simp only [hV]
+    linarith
+  -- hence every nonpositive term of the derivative vanishes for `s > 0`
+  have hzero : ∀ s, 0 < s → c' s = c s ∧ Y' s - Y s - r s * (K' s - K s) = 0 := by
+    intro s hs
+    have e : V =ᶠ[𝓝 s] fun _ => 0 := by
+      filter_upwards [Ioi_mem_nhds hs] with u hu using hVz u (le_of_lt hu)
+    have hd := (dV s hs.le).unique ((hasDerivAt_const s (0 : ℝ)).congr_of_eventuallyEq e)
+    have h1 := mul_nonpos_of_nonneg_of_nonpos (pM s hs.le).le (sub_nonpos.2 (c1 s hs.le))
+    have h2 := mul_nonpos_of_nonneg_of_nonpos (pM' s hs.le).le (sub_nonpos.2 (c2 s hs.le))
+    have h3 := mul_nonneg (h.L_pos s hs.le).le (mono s hs.le).1
+    have h4 : L s * ((M s - M' s) * (c' s - c s)) = 0 := by linarith
+    have h5 : M s * (Y' s - Y s - r s * (K' s - K s)) = 0 := by linarith
+    exact ⟨(mono s hs.le).2 ((mul_eq_zero.1 h4).resolve_left (h.L_pos s hs.le).ne'),
+      (mul_eq_zero.1 h5).resolve_left (pM s hs.le).ne'⟩
+  have hK : ∀ s, 0 ≤ s → K' s = K s := by
+    intro s hs
+    have hc := constant_of_has_deriv_right_zero (f := fun u => M u * (K' u - K u)) (a := 0)
+      (b := s) (fun u hu => ((dM u hu.1).mul ((dK' u hu.1).sub
+        (dK u hu.1))).continuousAt.continuousWithinAt) (fun u hu => by
+          have hd := (dM u hu.1).mul ((dK' u hu.1).sub (dK u hu.1))
+          refine (hd.congr_deriv ?_).hasDerivWithinAt
+          simp only [Pi.sub_apply]
+          rcases hu.1.eq_or_lt with h0 | h0
+          · -- at `0`: `K' = K` and, by continuity, `c' = c`
+            subst h0
+            have hc0 : c' 0 = c 0 := by
+              have t1 := ((h'.euler 0 le_rfl).continuousAt.tendsto).mono_left
+                (nhdsWithin_le_nhds (s := Ioi 0))
+              have t2 := ((h.euler 0 le_rfl).continuousAt.tendsto).mono_left
+                (nhdsWithin_le_nhds (s := Ioi 0))
+              refine tendsto_nhds_unique (t1.congr' ?_) t2
+              filter_upwards [self_mem_nhdsWithin] with u hu using (hzero u hu).1
+            have h1 := c1 0 le_rfl
+            have h2 := c2 0 le_rfl
+            rw [hK0, sub_self, mul_zero] at h1 h2
+            rw [hK0, hc0]
+            have : Y' 0 = Y 0 := by linarith
+            rw [this]; ring
+          · obtain ⟨z1, z2⟩ := hzero u h0
+            rw [z1]
+            linear_combination M u * z2) s ⟨hs, le_rfl⟩
+    simp only [hK0, sub_self, mul_zero] at hc
+    exact sub_eq_zero.1 ((mul_eq_zero.1 hc).resolve_left (pM s hs).ne')
+  have hc : c' t = c t := by
+    rcases ht.eq_or_lt with h0 | h0
+    · subst h0
+      have t1 := ((h'.euler 0 le_rfl).continuousAt.tendsto).mono_left
+        (nhdsWithin_le_nhds (s := Ioi 0))
+      have t2 := ((h.euler 0 le_rfl).continuousAt.tendsto).mono_left
+        (nhdsWithin_le_nhds (s := Ioi 0))
+      refine tendsto_nhds_unique (t1.congr' ?_) t2
+      filter_upwards [self_mem_nhdsWithin] with u hu using (hzero u hu).1
+    · exact (hzero t h0).1
+  have hKt := hK t ht
+  have s1 := st' t ht
+  rw [hKt] at s1
+  have s2 := h.static t ht
+  obtain ⟨e1, e2, e3, e4, -, -⟩ := acemogluGuerrieri_static_allocation_unique hv hε
+    (h.A₁_pos t ht) (h.A₂_pos t ht) s1
+  obtain ⟨g1, g2, g3, g4, -, -⟩ := acemogluGuerrieri_static_allocation_unique hv hε
+    (h.A₁_pos t ht) (h.A₂_pos t ht) s2
+  have f1 := e1.trans g1.symm
+  have f2 := e2.trans g2.symm
+  have f3 := e3.trans g3.symm
+  have f4 := e4.trans g4.symm
+  refine ⟨hKt, hc, f1, f2, f3, f4, ?_, ?_⟩
+  · rw [s1.wage₁, s2.wage₁, f1, f2, f3, f4]
+  · rw [s1.rent₁, s2.rent₁, f1, f2, f3, f4]
+
+end Uniqueness
+
+end AcemogluGuerrieriOptimality
+
+end Acemoglu.StructuralChange
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Acemoglu–Guerrieri: Proposition 20.11 for equilibria on `[0, ∞)`
+
+Acemoglu, *Introduction to Modern Economic Growth*, Proposition 20.11, MS p. 833, and Exercise
+20.15, MS p. 846. The book defines a constant growth path as an equilibrium along which `ċ/c`
+converges (MS p. 832). From this alone, on `[0, ∞)`, all conclusions of the proposition follow.
+
+* `acemogluGuerrieri_kappa_tendsto_one`: under (20.64) and a convergent interest rate, `κ → 1`.
+  The reason is `acemogluGuerrieri_kappa_state`: at a given interest rate `κ` depends only on
+  `log A₂ − ((1−α₂)/(1−α₁)) log A₁`, which is a linear function of time.
+* `acemogluGuerrieri_interest_limit_pos`: the limiting interest rate is positive when
+  `n + a₁/(1−α₁) > 0`.
+* `acemogluGuerrieri_cgp_tendsto_restPoint`: `g_c* = a₁/(1−α₁)`, `r* = ρ + θa₁/(1−α₁)` and the
+  detrended variables converge to the rest point of (20.80) (with `acemogluGuerrieri_ratio_limit`
+  for the unstable consumption–capital ratio, and the transversality condition).
+* `proposition_20_11_halfline`: all the limits of the proposition
+  (`AcemogluGuerrieriCGPLimits`). `proposition_20_11` assumed in addition that the sectoral growth
+  rates converge and that `ρ + θg_c* > 0`, and used paths on all of `ℝ`.
+-/
+
+namespace Acemoglu.StructuralChange
+
+open Real Filter Topology Set
+open AcemogluGuerrieri
+
+section AcemogluGuerrieriCGPAsymptotics
+
+/-! ### Scalar tools on half-lines -/
+
+/-- A function whose derivative is at most `−m < 0` on a half-line tends to `−∞`. -/
+theorem acemogluGuerrieri_atBot_of_deriv_le {f f' : ℝ → ℝ} {T m : ℝ}
+    (hf : ∀ t, T ≤ t → HasDerivAt f (f' t) t) (hle : ∀ t, T ≤ t → f' t ≤ -m) (hm : 0 < m) :
+    Tendsto f atTop atBot := by
+  have hb : ∀ t, T < t → f t ≤ f T + -m * (t - T) := by
+    intro t ht
+    obtain ⟨ξ, hξ, hξe⟩ := exists_hasDerivAt_eq_slope f f' ht
+      (fun x hx => (hf x hx.1).continuousAt.continuousWithinAt) (fun x hx => hf x hx.1.le)
+    have h1 := hle ξ hξ.1.le
+    rw [hξe, div_le_iff₀ (by linarith)] at h1
+    linarith
+  have hlin : Tendsto (fun t => f T + -m * (t - T)) atTop atBot := by
+    have h1 : Tendsto (fun t : ℝ => -m * t) atTop atBot :=
+      tendsto_id.const_mul_atTop_of_neg (by linarith)
+    exact (tendsto_atBot_add_const_right _ (f T + m * T) h1).congr fun t => by ring
+  exact tendsto_atBot_mono' _ (eventually_atTop.2 ⟨T + 1, fun t ht => hb t (by linarith)⟩) hlin
+
+/-- If `f` converges and `f'` (on a half-line) converges to `c`, then `c = 0`. -/
+theorem acemogluGuerrieri_deriv_limit_zero {f f' : ℝ → ℝ} {c l T : ℝ}
+    (hf : ∀ t, T ≤ t → HasDerivAt f (f' t) t) (hf' : Tendsto f' atTop (𝓝 c))
+    (hl : Tendsto f atTop (𝓝 l)) : c = 0 := by
+  rcases lt_trichotomy c 0 with hc | hc | hc
+  · exfalso
+    obtain ⟨T₀, hT⟩ := eventually_atTop.1 (hf'.eventually (gt_mem_nhds (by linarith :
+      c < -(-c / 2))))
+    exact not_tendsto_nhds_of_tendsto_atBot (acemogluGuerrieri_atBot_of_deriv_le (T := max T T₀)
+      (fun t ht => hf t ((le_max_left _ _).trans ht))
+      (fun t ht => (hT t ((le_max_right _ _).trans ht)).le) (by linarith)) l hl
+  · exact hc
+  · exfalso
+    obtain ⟨T₀, hT⟩ := eventually_atTop.1 (hf'.eventually (lt_mem_nhds (by linarith :
+      c / 2 < c)))
+    exact not_tendsto_nhds_of_tendsto_atBot (acemogluGuerrieri_atBot_of_deriv_le (T := max T T₀)
+      (m := c / 2) (fun t ht => (hf t ((le_max_left _ _).trans ht)).neg)
+      (fun t ht => neg_le_neg (hT t ((le_max_right _ _).trans ht)).le) (by linarith)) (-l) hl.neg
+
+/-- The unstable scalar equation behind the consumption–capital ratio. Let `q > 0` solve
+`q̇ = q(q − b(t))` with `b → b*`, and let a convergent `v` satisfy `v̇ = s(t) − q`, `s → s*`. Then
+`q → s*`, and `s* = 0` or `s* = b*`. (If `q` were ever above `b*` by a margin it would explode
+and `v` would tend to `−∞`; if ever below by a margin, `q → 0`.) -/
+theorem acemogluGuerrieri_ratio_limit {q b v s : ℝ → ℝ} {bs ss vs : ℝ}
+    (pq : ∀ t, 0 ≤ t → 0 < q t) (dq : ∀ t, 0 ≤ t → HasDerivAt q (q t * (q t - b t)) t)
+    (lb : Tendsto b atTop (𝓝 bs)) (dv : ∀ t, 0 ≤ t → HasDerivAt v (s t - q t) t)
+    (ls : Tendsto s atTop (𝓝 ss)) (lv : Tendsto v atTop (𝓝 vs)) :
+    Tendsto q atTop (𝓝 ss) ∧ (ss = 0 ∨ ss = bs) := by
+  have dlog : ∀ t, 0 ≤ t → HasDerivAt (fun τ => log (q τ)) (q t - b t) t := fun t ht =>
+    ((dq t ht).log (pq t ht).ne').congr_deriv (by have := (pq t ht).ne'; field_simp)
+  -- upper side
+  have up : ∀ δ > 0, ∀ᶠ t in atTop, q t < bs + δ := by
+    intro δ hδ
+    by_contra hc
+    rw [not_eventually] at hc
+    obtain ⟨T, hT⟩ := eventually_atTop.1 ((lb.eventually (gt_mem_nhds (by linarith :
+      bs < bs + δ / 2))).and (ls.eventually (gt_mem_nhds (by linarith : ss < ss + 1))))
+    obtain ⟨t1, ht1, hq1⟩ := (frequently_atTop.1 hc) (max T 0)
+    have h1T : T ≤ t1 := (le_max_left _ _).trans ht1
+    have h10 : 0 ≤ t1 := (le_max_right _ _).trans ht1
+    have stay : ∀ t, t1 ≤ t → bs + δ ≤ q t := by
+      intro t ht
+      have := image_le_of_deriv_right_lt_deriv_boundary (f := fun τ => -q τ)
+        (f' := fun τ => -(q τ * (q τ - b τ))) (a := t1) (b := t) (B := fun _ => -(bs + δ))
+        (B' := fun _ => 0)
+        (fun x hx => (dq x (h10.trans hx.1)).neg.continuousAt.continuousWithinAt)
+        (fun x hx => (dq x (h10.trans hx.1)).neg.hasDerivWithinAt)
+        (neg_le_neg (not_lt.1 hq1)) (fun x => hasDerivAt_const x _)
+        (fun x hx he => by
+          have e : q x = bs + δ := neg_injective he
+          have h2 := (hT x (h1T.trans hx.1)).1
+          have h3 := pq x (h10.trans hx.1)
+          have : 0 < q x * (q x - b x) := mul_pos h3 (by linarith)
+          linarith) ⟨ht, le_rfl⟩
+      linarith
+    have hqinf : Tendsto (fun τ => -log (q τ)) atTop atBot :=
+      acemogluGuerrieri_atBot_of_deriv_le (T := t1) (m := δ / 2)
+        (fun t ht => (dlog t (h10.trans ht)).neg) (fun t ht => by
+          have := stay t ht; have := (hT t (h1T.trans ht)).1; linarith) (by linarith)
+    have hqinf' : Tendsto (fun τ => log (q τ)) atTop atTop := tendsto_neg_atBot_iff.1 hqinf
+    obtain ⟨T2, hT2⟩ := eventually_atTop.1 (hqinf'.eventually_ge_atTop (ss + 2))
+    refine not_tendsto_nhds_of_tendsto_atBot (acemogluGuerrieri_atBot_of_deriv_le
+      (T := max t1 T2) (m := 1) (fun t ht => dv t (h10.trans ((le_max_left _ _).trans ht)))
+      (fun t ht => ?_) one_pos) vs lv
+    have e1 := hT2 t ((le_max_right _ _).trans ht)
+    have e2 := log_le_sub_one_of_pos (pq t (h10.trans ((le_max_left _ _).trans ht)))
+    have e3 := (hT t (h1T.trans ((le_max_left _ _).trans ht))).2
+    linarith
+  -- lower side
+  have down : (Tendsto q atTop (𝓝 0)) ∨ ∀ δ > 0, ∀ᶠ t in atTop, bs - δ < q t := by
+    by_contra hcon
+    push Not at hcon
+    obtain ⟨hn, δ, hδ, hc⟩ := hcon
+    apply hn
+    obtain ⟨T, hT⟩ := eventually_atTop.1 (lb.eventually (lt_mem_nhds (by linarith :
+      bs - δ / 2 < bs)))
+    obtain ⟨t1, ht1, hq1⟩ := (frequently_atTop.1 hc) (max T 0)
+    have h1T : T ≤ t1 := (le_max_left _ _).trans ht1
+    have h10 : 0 ≤ t1 := (le_max_right _ _).trans ht1
+    have stay : ∀ t, t1 ≤ t → q t ≤ bs - δ := by
+      intro t ht
+      exact image_le_of_deriv_right_lt_deriv_boundary (f := q)
+        (f' := fun τ => q τ * (q τ - b τ)) (a := t1) (b := t) (B := fun _ => bs - δ)
+        (B' := fun _ => 0)
+        (fun x hx => (dq x (h10.trans hx.1)).continuousAt.continuousWithinAt)
+        (fun x hx => (dq x (h10.trans hx.1)).hasDerivWithinAt)
+        hq1 (fun x => hasDerivAt_const x _)
+        (fun x hx he => by
+          have he : q x = bs - δ := he
+          have h2 := hT x (h1T.trans hx.1)
+          exact mul_neg_of_pos_of_neg (pq x (h10.trans hx.1)) (by linarith)) ⟨ht, le_rfl⟩
+    have hq0 : Tendsto (fun τ => log (q τ)) atTop atBot :=
+      acemogluGuerrieri_atBot_of_deriv_le (T := t1) (m := δ / 2)
+        (fun t ht => dlog t (h10.trans ht)) (fun t ht => by
+          have := stay t ht; have := hT t (h1T.trans ht); linarith) (by linarith)
+    refine (tendsto_exp_atBot.comp hq0).congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht using exp_log (pq t ht)
+  have fin : ∀ l, Tendsto q atTop (𝓝 l) → l = ss := fun l hl => by
+    have := acemogluGuerrieri_deriv_limit_zero dv (ls.sub hl) lv
+    linarith
+  rcases down with h | h
+  · have := fin 0 h
+    exact ⟨this ▸ h, Or.inl this.symm⟩
+  · have hq : Tendsto q atTop (𝓝 bs) := by
+      rw [Metric.tendsto_nhds]
+      intro δ hδ
+      filter_upwards [up δ hδ, h δ hδ] with t h1 h2
+      rw [Real.dist_eq, abs_lt]
+      constructor <;> linarith
+    have := fin bs hq
+    exact ⟨this ▸ hq, Or.inr this.symm⟩
+
+/-! ### The static equilibrium in the coordinate `u = log(κ/(1−κ))` -/
+
+variable {E : AcemogluGuerrieri}
+
+/-- `log(1 + e^{−v})`. -/
+noncomputable def acemogluGuerrieri_softplus (v : ℝ) : ℝ := log (1 + exp (-v))
+
+theorem acemogluGuerrieri_log_logistic (v : ℝ) :
+    log (logistic v) = -acemogluGuerrieri_softplus v := by
+  unfold logistic acemogluGuerrieri_softplus
+  rw [one_div, log_inv]
+
+theorem acemogluGuerrieri_log_one_sub_logistic (v : ℝ) :
+    log (1 - logistic v) = -v - acemogluGuerrieri_softplus v := by
+  have h0 := acemogluGuerrieri_logistic_pos v
+  have h1 : 0 < 1 - logistic v := by linarith [acemogluGuerrieri_logistic_lt_one v]
+  have h := congrArg log (acemogluGuerrieri_logistic_odds v)
+  rw [log_div h1.ne' h0.ne', log_exp, acemogluGuerrieri_log_logistic] at h
+  linarith
+
+/-- `ψ(u) = u/ε + β(1−α₂)d + β(α₂−α₁)[ℓ(u) − ℓ(u+d)]`, `ℓ(v) = log(1+e^{−v})`. -/
+theorem acemogluGuerrieri_ψ_eq (hv : E.Valid) (u : ℝ) :
+    E.ψ u = u / E.ε + E.β * (1 - E.α₂) * E.d + E.β * (E.α₂ - E.α₁) *
+      (acemogluGuerrieri_softplus u - acemogluGuerrieri_softplus (u + E.d)) := by
+  have he := hv.ε_pos.ne'
+  have hb : 1 / E.ε = 1 + E.β := by unfold AcemogluGuerrieri.β; field_simp; ring
+  unfold AcemogluGuerrieri.ψ AcemogluGuerrieri.h
+  rw [acemogluGuerrieri_log_logistic, acemogluGuerrieri_log_logistic,
+    acemogluGuerrieri_log_one_sub_logistic, acemogluGuerrieri_log_one_sub_logistic,
+    div_eq_mul_one_div, hb]
+  ring
+
+/-- `0 ≤ ℓ(u) − ℓ(u+d)`. -/
+theorem acemogluGuerrieri_softplus_diff_nonneg (hv : E.Valid) (u : ℝ) :
+    0 ≤ acemogluGuerrieri_softplus u - acemogluGuerrieri_softplus (u + E.d) := by
+  have := acemogluGuerrieri_d_pos hv
+  unfold acemogluGuerrieri_softplus
+  rw [sub_nonneg]
+  refine log_le_log (by positivity) ?_
+  have := exp_le_exp.2 (by linarith : -(u + E.d) ≤ -u)
+  linarith
+
+/-- The interest rate of (20.80) in the coordinate `u`, `κ = σ(u)`: `log r = log(α₁γ) +
+(log γ + log(1 + (α₁/α₂)e^{−u}))/(ε−1) + (1−α₁)[ℓ(u) − ℓ(u+d)] − (1−α₁) log χ`. -/
+theorem acemogluGuerrieri_log_interestRate (hv : E.Valid) (hε : E.ε ≠ 1) {χ : ℝ} (hχ : 0 < χ)
+    (u : ℝ) :
+    0 < E.interestRate χ (logistic u) ∧ log (E.interestRate χ (logistic u)) =
+      log (E.α₁ * E.γ) + (log E.γ + log (1 + E.α₁ / E.α₂ * exp (-u))) / (E.ε - 1) +
+        (1 - E.α₁) * (acemogluGuerrieri_softplus u - acemogluGuerrieri_softplus (u + E.d)) -
+          (1 - E.α₁) * log χ := by
+  have hγ := hv.γ_pos
+  have ha := hv.α₁_pos
+  have he := hv.ε_pos
+  have ha2 : 0 < E.α₂ := by linarith [hv.α₁_lt_α₂]
+  have he1 : E.ε - 1 ≠ 0 := sub_ne_zero.2 hε
+  have k0 := acemogluGuerrieri_logistic_pos u
+  have l0 := acemogluGuerrieri_logistic_pos (u + E.d)
+  have hη : E.eta (logistic u) =
+      E.γ ^ (E.ε / (E.ε - 1)) * (1 + E.α₁ / E.α₂ * exp (-u)) ^ (E.ε / (E.ε - 1)) := by
+    unfold AcemogluGuerrieri.eta; rw [acemogluGuerrieri_logistic_odds]
+  have pη : 0 < E.eta (logistic u) := by rw [hη]; positivity
+  unfold AcemogluGuerrieri.interestRate
+  rw [acemogluGuerrieri_lam_logistic hv]
+  refine ⟨by positivity, ?_⟩
+  rw [log_mul (by positivity) (by positivity), log_mul (by positivity) (by positivity),
+    log_mul (by positivity) (by positivity), log_mul (by positivity) (by positivity),
+    log_rpow pη, log_rpow l0, log_rpow k0, log_rpow hχ, hη,
+    log_mul (rpow_pos_of_pos hγ _).ne' (by positivity), log_rpow hγ, log_rpow (by positivity),
+    acemogluGuerrieri_log_logistic, acemogluGuerrieri_log_logistic]
+  field_simp
+  ring
+
+/-- (20.46) with the interest rate substituted for capital: in the static equilibrium,
+`u = log(κ/(1−κ))` satisfies `u/ε + ((α₂−α₁)/(ε(1−α₁))) log(1 + (α₁/α₂)e^{−u}) = const −
+(β(α₂−α₁)/(1−α₁)) log r + β[log A₂ − ((1−α₂)/(1−α₁)) log A₁]`: at a given interest rate, `κ` is
+driven by relative technology alone. -/
+theorem acemogluGuerrieri_kappa_state (hv : E.Valid) (hε : E.ε ≠ 1) {K L A₁ A₂ : ℝ}
+    (pK : 0 < K) (pL : 0 < L) (pA : 0 < A₁) :
+    E.uStar hv K L A₁ A₂ / E.ε + (E.α₂ - E.α₁) / (E.ε * (1 - E.α₁)) *
+        log (1 + E.α₁ / E.α₂ * exp (-E.uStar hv K L A₁ A₂)) =
+      -log E.B - E.β * (1 - E.α₂) * E.d + E.β * (E.α₂ - E.α₁) / (1 - E.α₁) *
+          (log (E.α₁ * E.γ) + log E.γ / (E.ε - 1) -
+            log (E.interestRate (E.chiOf K L A₁) (E.kappa hv K L A₁ A₂))) +
+        E.β * (log A₂ - (1 - E.α₂) / (1 - E.α₁) * log A₁) := by
+  have he := hv.ε_pos.ne'
+  have he1 : E.ε - 1 ≠ 0 := sub_ne_zero.2 hε
+  have ha1 : 1 - E.α₁ ≠ 0 := by linarith [hv.α₁_lt_α₂, hv.α₂_lt_one]
+  have pχ : 0 < E.chiOf K L A₁ := by unfold AcemogluGuerrieri.chiOf; positivity
+  have h1 := acemogluGuerrieri_ψ_uStar hv K L A₁ A₂
+  rw [acemogluGuerrieri_ψ_eq hv] at h1
+  have h2 := (acemogluGuerrieri_log_interestRate hv hε pχ (E.uStar hv K L A₁ A₂)).2
+  have h3 : log (E.chiOf K L A₁) = log K - log L - 1 / (1 - E.α₁) * log A₁ := by
+    unfold AcemogluGuerrieri.chiOf
+    rw [log_div pK.ne' (by positivity), log_mul pL.ne' (by positivity), log_rpow pA]
+    ring
+  unfold AcemogluGuerrieri.kappa
+  rw [h3] at h2
+  rw [h2]
+  set u := E.uStar hv K L A₁ A₂
+  set N := log (1 + E.α₁ / E.α₂ * exp (-u))
+  set Δ := acemogluGuerrieri_softplus u - acemogluGuerrieri_softplus (u + E.d)
+  have hb : E.β / (E.ε - 1) = -(1 / E.ε) := by
+    unfold AcemogluGuerrieri.β; field_simp; ring
+  unfold target at h1
+  have e1 : u / E.ε = -log E.B - E.β * (log A₁ - log A₂ + (E.α₁ - E.α₂) * (log K - log L)) -
+      E.β * (1 - E.α₂) * E.d - E.β * (E.α₂ - E.α₁) * Δ := by linear_combination h1
+  have e2 : E.β * (E.α₂ - E.α₁) / (1 - E.α₁) * (log (E.α₁ * E.γ) + log E.γ / (E.ε - 1) -
+      (log (E.α₁ * E.γ) + (log E.γ + N) / (E.ε - 1) + (1 - E.α₁) * Δ -
+        (1 - E.α₁) * (log K - log L - 1 / (1 - E.α₁) * log A₁))) =
+      (E.α₂ - E.α₁) / (E.ε * (1 - E.α₁)) * N - E.β * (E.α₂ - E.α₁) * Δ +
+        E.β * (E.α₂ - E.α₁) * (log K - log L - 1 / (1 - E.α₁) * log A₁) := by
+    have : (E.α₂ - E.α₁) / (E.ε * (1 - E.α₁)) = -(E.β / (E.ε - 1)) * (E.α₂ - E.α₁) /
+        (1 - E.α₁) := by rw [hb]; field_simp
+    rw [this]
+    field_simp
+    ring
+  rw [e2, e1]
+  field_simp
+  ring
+
+/-- `u + k log(1 + b e^{−u}) → +∞` forces `u → +∞` when `0 ≤ k < 1` and `0 < b ≤ 1`. -/
+theorem acemogluGuerrieri_coercive {u : ℝ → ℝ} {k b : ℝ} (hk0 : 0 ≤ k) (hk1 : k < 1)
+    (hb0 : 0 < b) (hb1 : b ≤ 1)
+    (h : Tendsto (fun t => u t + k * log (1 + b * exp (-u t))) atTop atTop) :
+    Tendsto u atTop atTop := by
+  have bound : ∀ v : ℝ, v + k * log (1 + b * exp (-v)) ≤ (1 - k) * v + k * log (1 + exp v) := by
+    intro v
+    have h1 : log (1 + b * exp (-v)) ≤ -v + log (1 + exp v) := by
+      rw [← log_exp (-v), ← log_mul (exp_pos _).ne' (by positivity), log_exp]
+      refine log_le_log (by positivity) ?_
+      rw [mul_add, ← exp_add]
+      have := mul_le_mul_of_nonneg_right hb1 (exp_pos (-v)).le
+      simp only [neg_add_cancel, exp_zero, mul_one]
+      linarith
+    nlinarith
+  rw [tendsto_atTop]
+  intro U
+  filter_upwards [h.eventually_gt_atTop ((1 - k) * U + k * log (1 + exp U))] with t ht
+  by_contra hc
+  have hc := not_le.1 hc
+  have h1 := bound (u t)
+  have h2 : log (1 + exp (u t)) ≤ log (1 + exp U) :=
+    log_le_log (by positivity) (by have := exp_le_exp.2 hc.le; linarith)
+  nlinarith
+
+section Path
+
+variable {n a₁ a₂ ρ θ : ℝ} {L A₁ A₂ K c K₁ K₂ L₁ L₂ w r : ℝ → ℝ}
+
+/-- `log X(t) = log X(0) + gt` for a positive path of constant growth rate `g`. -/
+theorem acemogluGuerrieri_log_path {X : ℝ → ℝ} {g t : ℝ} (pX : 0 < X 0)
+    (hX : ∀ t, 0 ≤ t → HasDerivAt X (g * X t) t) (ht : 0 ≤ t) : log (X t) = log (X 0) + g * t := by
+  rw [acemogluGuerrieri_exp_path hX ht, log_mul pX.ne' (exp_pos _).ne', log_exp]
+
+/-- Under (20.64), a dynamic equilibrium whose interest rate converges to `r* > 0` has
+`κ → 1`: sector 1 is asymptotically dominant (without assuming that sectoral growth rates
+converge). -/
+theorem acemogluGuerrieri_kappa_tendsto_one (hv : E.Valid)
+    (h64 : equation_20_64 E.ε a₁ a₂ E.α₁ E.α₂)
+    (h : AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r) {rs : ℝ}
+    (hr : Tendsto r atTop (𝓝 rs)) (hrs : 0 < rs ∨ (rs = 0 ∧ E.ε < 1)) :
+    Tendsto (fun t => E.uStar hv (K t) (L t) (A₁ t) (A₂ t)) atTop atTop ∧
+      Tendsto (fun t => E.kappa hv (K t) (L t) (A₁ t) (A₂ t)) atTop (𝓝 1) := by
+  have hε := acemogluGuerrieri_64_ne_one h64
+  have he := hv.ε_pos
+  have ha := hv.α₁_pos
+  have h12 := hv.α₁_lt_α₂
+  have h21 := hv.α₂_lt_one
+  have ha1 : 0 < 1 - E.α₁ := by linarith
+  have hM : 0 < E.β * (a₂ - (1 - E.α₂) / (1 - E.α₁) * a₁) := by
+    have := acemogluGuerrieri_64_pos h64
+    have e : E.β * (a₂ - (1 - E.α₂) / (1 - E.α₁) * a₁) = (1 - E.α₂) / E.ε *
+        ((1 - E.ε) * (a₂ / (1 - E.α₂) - a₁ / (1 - E.α₁))) := by
+      have : 1 - E.α₂ ≠ 0 := by linarith
+      unfold AcemogluGuerrieri.β; field_simp
+    rw [e]
+    exact mul_pos (div_pos (by linarith) he) this
+  set u : ℝ → ℝ := fun t => E.uStar hv (K t) (L t) (A₁ t) (A₂ t) with hu
+  have pr : ∀ t, 0 ≤ t → 0 < r t := fun t ht => by
+    have q := h.static t ht
+    have := q.K₁_pos; have := q.K₂_pos; have := q.L₁_pos; have := q.L₂_pos
+    have p1 := acemogluGuerrieri_sectorOutput_pos (α := E.α₁) (h.A₁_pos t ht) q.K₁_pos q.L₁_pos
+    have p2 := acemogluGuerrieri_sectorOutput_pos (α := E.α₂) (h.A₂_pos t ht) q.K₂_pos q.L₂_pos
+    have pY : 0 < E.finalOutput (A₁ t) (A₂ t) (K₁ t) (K₂ t) (L₁ t) (L₂ t) :=
+      acemogluGuerrieri_cesOutput_pos hv p1 p2
+    have := hv.γ_pos
+    rw [q.rent₁]; positivity
+  -- the driving term
+  set C := -log E.B - E.β * (1 - E.α₂) * E.d + E.β * (E.α₂ - E.α₁) / (1 - E.α₁) *
+      (log (E.α₁ * E.γ) + log E.γ / (E.ε - 1)) +
+      E.β * (log (A₂ 0) - (1 - E.α₂) / (1 - E.α₁) * log (A₁ 0)) with hC
+  have key : ∀ t, 0 ≤ t → u t + (E.α₂ - E.α₁) / (1 - E.α₁) *
+      log (1 + E.α₁ / E.α₂ * exp (-u t)) =
+      E.ε * (C + -(E.β * (E.α₂ - E.α₁) / (1 - E.α₁)) * log (r t) +
+        E.β * (a₂ - (1 - E.α₂) / (1 - E.α₁) * a₁) * t) := by
+    intro t ht
+    have h1 := acemogluGuerrieri_kappa_state (A₂ := A₂ t) hv hε (h.K_pos t ht) (h.L_pos t ht)
+      (h.A₁_pos t ht)
+    have h2 := (exercise_20_16_1 hv hε h ht).2.2.2.1
+    change r t = E.interestRate (E.chiOf (K t) (L t) (A₁ t))
+      (E.kappa hv (K t) (L t) (A₁ t) (A₂ t)) at h2
+    rw [← h2, acemogluGuerrieri_log_path (h.A₁_pos 0 le_rfl) h.tech₁ ht,
+      acemogluGuerrieri_log_path (h.A₂_pos 0 le_rfl) h.tech₂ ht] at h1
+    have e : u t + (E.α₂ - E.α₁) / (1 - E.α₁) * log (1 + E.α₁ / E.α₂ * exp (-u t)) =
+        E.ε * (u t / E.ε + (E.α₂ - E.α₁) / (E.ε * (1 - E.α₁)) *
+          log (1 + E.α₁ / E.α₂ * exp (-u t))) := by field_simp
+    rw [e]
+    congr 1
+    simp only [hu, hC]
+    rw [h1]
+    ring
+  have hlin : Tendsto (fun t => E.β * (a₂ - (1 - E.α₂) / (1 - E.α₁) * a₁) * t) atTop atTop :=
+    tendsto_id.const_mul_atTop hM
+  have hdrive : Tendsto (fun t => C + -(E.β * (E.α₂ - E.α₁) / (1 - E.α₁)) * log (r t) +
+      E.β * (a₂ - (1 - E.α₂) / (1 - E.α₁) * a₁) * t) atTop atTop := by
+    rcases hrs with hrs | ⟨hrs, hlt⟩
+    · have h1 : Tendsto (fun t => log (r t)) atTop (𝓝 (log rs)) := hr.log hrs.ne'
+      exact ((h1.const_mul _).const_add C).add_atTop hlin
+    · have hβ : 0 < E.β := (acemogluGuerrieri_β_pos_iff hv).2 hlt
+      have h1 : Tendsto (fun t => log (r t)) atTop atBot := by
+        refine tendsto_log_nhdsGT_zero.comp (tendsto_nhdsWithin_iff.2 ⟨hrs ▸ hr, ?_⟩)
+        filter_upwards [eventually_ge_atTop 0] with t ht using pr t ht
+      have h2 : Tendsto (fun t => -(E.β * (E.α₂ - E.α₁) / (1 - E.α₁)) * log (r t)) atTop
+          atTop := h1.const_mul_atBot_of_neg
+            (neg_lt_zero.2 (div_pos (mul_pos hβ (by linarith)) ha1))
+      exact (tendsto_atTop_add_const_left _ C h2).atTop_add_atTop hlin
+  have hu1 : Tendsto u atTop atTop := by
+    refine acemogluGuerrieri_coercive (k := (E.α₂ - E.α₁) / (1 - E.α₁)) (b := E.α₁ / E.α₂)
+      (div_nonneg (by linarith) ha1.le) (by rw [div_lt_one ha1]; linarith)
+      (div_pos ha (by linarith)) ((div_le_one (by linarith)).2 h12.le) ?_
+    refine (hdrive.const_mul_atTop he).congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht using (key t ht).symm
+  refine ⟨hu1, ?_⟩
+  have h1 : Tendsto (fun t => exp (-u t)) atTop (𝓝 0) :=
+    tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp hu1)
+  have h2 := (h1.const_add 1).inv₀ (by norm_num)
+  simp only [add_zero, inv_one] at h2
+  refine h2.congr fun t => ?_
+  simp only [hu, AcemogluGuerrieri.kappa, logistic, one_div]
+
+end Path
+
+/-- The capital share at a static allocation is `rK/Y = σ_K(κ) = α₁α₂/(α₁(1−κ) + α₂κ)`
+((20.51)), so `Y/K = r/σ_K(κ)`. -/
+theorem acemogluGuerrieri_capital_share (hv : E.Valid) (hε : E.ε ≠ 1)
+    {K L A₁ A₂ K₁ K₂ L₁ L₂ w r : ℝ} (hA₁ : 0 < A₁) (hA₂ : 0 < A₂)
+    (h : AcemogluGuerrieriStaticAllocation E K L A₁ A₂ K₁ K₂ L₁ L₂ w r) :
+    0 < r ∧ r * K / E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ = E.sigmaK (E.kappa hv K L A₁ A₂) ∧
+      E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ / K = r / E.sigmaK (E.kappa hv K L A₁ A₂) := by
+  have pK₁ := h.K₁_pos; have pK₂ := h.K₂_pos; have pL₁ := h.L₁_pos; have pL₂ := h.L₂_pos
+  have hK : 0 < K := by rw [← h.clearK]; linarith
+  have hL : 0 < L := by rw [← h.clearL]; linarith
+  have p1 := acemogluGuerrieri_sectorOutput_pos (α := E.α₁) hA₁ pK₁ pL₁
+  have p2 := acemogluGuerrieri_sectorOutput_pos (α := E.α₂) hA₂ pK₂ pL₂
+  have pY : 0 < E.finalOutput A₁ A₂ K₁ K₂ L₁ L₂ := acemogluGuerrieri_cesOutput_pos hv p1 p2
+  have pr : 0 < r := by
+    have := hv.γ_pos; have := hv.α₁_pos
+    rw [h.rent₁]; positivity
+  obtain ⟨e1, e2, e3, e4, -, -⟩ :=
+    acemogluGuerrieri_static_allocation_unique hv hε hA₁ hA₂ h
+  have h51 := equation_20_51 hv hε hK hL hA₁ hA₂
+    (acemogluGuerrieri_static_exists_unique hv hK hL hA₁ hA₂).1
+  have h52 := h51.1.trans h51.2
+  change E.γ * E.α₁ * (E.finalOutput A₁ A₂ (E.kappa hv K L A₁ A₂ * K)
+    ((1 - E.kappa hv K L A₁ A₂) * K) (E.lam (E.kappa hv K L A₁ A₂) * L)
+    ((1 - E.lam (E.kappa hv K L A₁ A₂)) * L) / sectorOutput E.α₁ A₁ (E.kappa hv K L A₁ A₂ * K)
+      (E.lam (E.kappa hv K L A₁ A₂) * L)) ^ (1 / E.ε) * (sectorOutput E.α₁ A₁
+      (E.kappa hv K L A₁ A₂ * K) (E.lam (E.kappa hv K L A₁ A₂) * L) /
+        (E.kappa hv K L A₁ A₂ * K)) * K / E.finalOutput A₁ A₂ (E.kappa hv K L A₁ A₂ * K)
+    ((1 - E.kappa hv K L A₁ A₂) * K) (E.lam (E.kappa hv K L A₁ A₂) * L)
+    ((1 - E.lam (E.kappa hv K L A₁ A₂)) * L) = _ at h52
+  rw [← e1, ← e2, ← e3, ← e4, ← h.rent₁] at h52
+  refine ⟨pr, h52, ?_⟩
+  rw [← h52]
+  field_simp
+
+section Path2
+
+variable {n a₁ a₂ ρ θ : ℝ} {L A₁ A₂ K c K₁ K₂ L₁ L₂ w r : ℝ → ℝ}
+
+/-- In a dynamic equilibrium `K̇/K = r/σ_K(κ) − Lc/K`. -/
+theorem acemogluGuerrieri_capital_growth (hv : E.Valid) (hε : E.ε ≠ 1)
+    (h : AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r) {t : ℝ}
+    (ht : 0 ≤ t) :
+    HasDerivAt K ((r t / E.sigmaK (E.kappa hv (K t) (L t) (A₁ t) (A₂ t)) - L t * c t / K t) *
+      K t) t := by
+  refine (h.resource t ht).congr_deriv ?_
+  rw [← (acemogluGuerrieri_capital_share hv hε (h.A₁_pos t ht) (h.A₂_pos t ht)
+    (h.static t ht)).2.2]
+  have := (h.K_pos t ht).ne'
+  field_simp
+
+/-- `log χ` moves at the rate `r/σ_K(κ) − Lc/K − n − a₁/(1−α₁)`. -/
+theorem acemogluGuerrieri_logChi_hasDerivAt (hv : E.Valid) (hε : E.ε ≠ 1)
+    (h : AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r) {t : ℝ}
+    (ht : 0 ≤ t) :
+    HasDerivAt (fun s => log (E.chiOf (K s) (L s) (A₁ s)))
+      ((r t / E.sigmaK (E.kappa hv (K t) (L t) (A₁ t) (A₂ t)) - n - a₁ / (1 - E.α₁)) -
+        L t * c t / K t) t := by
+  have pK := h.K_pos t ht; have pL := h.L_pos t ht; have pA := h.A₁_pos t ht
+  have pp : 0 < A₁ t ^ (1 / (1 - E.α₁)) := by positivity
+  have dp := acemogluGuerrieri_techPower_hasDerivAt (p := 1 / (1 - E.α₁)) pA (h.tech₁ t ht)
+  have := (((acemogluGuerrieri_capital_growth hv hε h ht).div ((h.labour t ht).mul dp)
+    (mul_pos pL pp).ne').log (div_pos pK (mul_pos pL pp)).ne')
+  refine this.congr_deriv ?_
+  simp only [Pi.mul_apply, Pi.div_apply]
+  field_simp
+  ring
+
+/-- `log χ = [log(α₁γ) + (log γ + log(1 + (α₁/α₂)e^{−u}))/(ε−1) − log r]/(1−α₁) + ℓ(u) − ℓ(u+d)`
+along a dynamic equilibrium. -/
+theorem acemogluGuerrieri_logChi_eq (hv : E.Valid) (hε : E.ε ≠ 1)
+    (h : AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r) {t : ℝ}
+    (ht : 0 ≤ t) :
+    log (E.chiOf (K t) (L t) (A₁ t)) = (log (E.α₁ * E.γ) + (log E.γ +
+      log (1 + E.α₁ / E.α₂ * exp (-E.uStar hv (K t) (L t) (A₁ t) (A₂ t)))) / (E.ε - 1) -
+        log (r t)) / (1 - E.α₁) +
+      (acemogluGuerrieri_softplus (E.uStar hv (K t) (L t) (A₁ t) (A₂ t)) -
+        acemogluGuerrieri_softplus (E.uStar hv (K t) (L t) (A₁ t) (A₂ t) + E.d)) := by
+  have pK := h.K_pos t ht; have pL := h.L_pos t ht; have pA := h.A₁_pos t ht
+  have pχ : 0 < E.chiOf (K t) (L t) (A₁ t) := by unfold AcemogluGuerrieri.chiOf; positivity
+  have ha1 : 1 - E.α₁ ≠ 0 := by linarith [hv.α₁_lt_α₂, hv.α₂_lt_one]
+  have h2 := (exercise_20_16_1 hv hε h ht).2.2.2.1
+  change r t = E.interestRate (E.chiOf (K t) (L t) (A₁ t))
+    (logistic (E.uStar hv (K t) (L t) (A₁ t) (A₂ t))) at h2
+  have h3 := (acemogluGuerrieri_log_interestRate hv hε pχ
+    (E.uStar hv (K t) (L t) (A₁ t) (A₂ t))).2
+  rw [← h2] at h3
+  rw [h3]
+  field_simp
+  ring
+
+/-- With `n + a₁/(1−α₁) > 0` the limiting interest rate of a dynamic equilibrium is positive (so
+the hypothesis `ρ + θ g_c* > 0` of `proposition_20_11` is automatic). -/
+theorem acemogluGuerrieri_interest_limit_pos (hv : E.Valid)
+    (h64 : equation_20_64 E.ε a₁ a₂ E.α₁ E.α₂) (hg : 0 < n + a₁ / (1 - E.α₁))
+    (h : AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r) {rs : ℝ}
+    (hr : Tendsto r atTop (𝓝 rs)) : 0 < rs := by
+  have hε := acemogluGuerrieri_64_ne_one h64
+  have ha := hv.α₁_pos
+  have ha1 : 0 < 1 - E.α₁ := by linarith [hv.α₁_lt_α₂, hv.α₂_lt_one]
+  have ha2 : 0 < E.α₂ := by linarith [hv.α₁_lt_α₂]
+  have pr : ∀ t, 0 ≤ t → 0 < r t := fun t ht =>
+    (acemogluGuerrieri_capital_share hv hε (h.A₁_pos t ht) (h.A₂_pos t ht) (h.static t ht)).1
+  have h0 : 0 ≤ rs := ge_of_tendsto hr (by
+    filter_upwards [eventually_ge_atTop 0] with t ht using (pr t ht).le)
+  rcases h0.eq_or_lt with h0 | h0
+  swap
+  · exact h0
+  exfalso
+  have h0 := h0.symm
+  -- `log χ` is bounded below by `const − log r/(1−α₁)`
+  set u : ℝ → ℝ := fun t => E.uStar hv (K t) (L t) (A₁ t) (A₂ t) with hu
+  have hN : ∃ C, ∀ᶠ t in atTop, C ≤ log (1 + E.α₁ / E.α₂ * exp (-u t)) / (E.ε - 1) := by
+    rcases lt_or_gt_of_ne hε with hlt | hgt
+    · have h1 := (acemogluGuerrieri_kappa_tendsto_one hv h64 h hr (Or.inr ⟨h0, hlt⟩)).1
+      have h2 : Tendsto (fun t => exp (-u t)) atTop (𝓝 0) :=
+        tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp h1)
+      have h3 := ((h2.const_mul (E.α₁ / E.α₂)).const_add 1).log (by norm_num)
+      have h4 := h3.div_const (E.ε - 1)
+      simp only [mul_zero, add_zero, log_one, zero_div] at h4
+      exact ⟨-1, (h4.eventually (lt_mem_nhds (by norm_num : (-1 : ℝ) < 0))).mono
+        fun t ht => ht.le⟩
+    · refine ⟨0, Eventually.of_forall fun t => div_nonneg (log_nonneg ?_) (by linarith)⟩
+      have : 0 < E.α₁ / E.α₂ * exp (-u t) := by positivity
+      linarith
+  obtain ⟨C, hC⟩ := hN
+  have hlogr : Tendsto (fun t => log (r t)) atTop atBot := by
+    refine tendsto_log_nhdsGT_zero.comp (tendsto_nhdsWithin_iff.2 ⟨h0 ▸ hr, ?_⟩)
+    filter_upwards [eventually_ge_atTop 0] with t ht using pr t ht
+  have hup : Tendsto (fun t => log (E.chiOf (K t) (L t) (A₁ t))) atTop atTop := by
+    have h1 : Tendsto (fun t => (log (E.α₁ * E.γ) + log E.γ / (E.ε - 1) + C +
+        -log (r t)) / (1 - E.α₁)) atTop atTop :=
+      (tendsto_atTop_add_const_left _ _ (tendsto_neg_atBot_atTop.comp hlogr)).atTop_div_const ha1
+    refine tendsto_atTop_mono' _ ?_ h1
+    filter_upwards [hC, eventually_ge_atTop 0] with t h2 ht
+    rw [acemogluGuerrieri_logChi_eq hv hε h ht]
+    have h3 := acemogluGuerrieri_softplus_diff_nonneg hv (u t)
+    have h4 : (log (E.α₁ * E.γ) + log E.γ / (E.ε - 1) + C + -log (r t)) / (1 - E.α₁) ≤
+        (log (E.α₁ * E.γ) + (log E.γ + log (1 + E.α₁ / E.α₂ * exp (-u t))) / (E.ε - 1) -
+          log (r t)) / (1 - E.α₁) := by
+      refine div_le_div_of_nonneg_right ?_ ha1.le
+      rw [add_div]
+      linarith
+    linarith
+  -- but `log χ` falls, since `Y/K ≤ r/α₁ → 0`
+  obtain ⟨T, hT⟩ := eventually_atTop.1 (hr.eventually (gt_mem_nhds (by
+    rw [h0]; positivity : rs < E.α₁ * ((n + a₁ / (1 - E.α₁)) / 2))))
+  have hdown := acemogluGuerrieri_atBot_of_deriv_le (T := max T 0)
+    (m := (n + a₁ / (1 - E.α₁)) / 2)
+    (fun t ht => acemogluGuerrieri_logChi_hasDerivAt hv hε h ((le_max_right _ _).trans ht))
+    (fun t ht => by
+      have ht0 : 0 ≤ t := (le_max_right _ _).trans ht
+      have h1 := hT t ((le_max_left _ _).trans ht)
+      have hs := acemogluGuerrieri_sigmaK_bounds hv
+        (acemogluGuerrieri_kappa_pos hv (K t) (L t) (A₁ t) (A₂ t))
+        (acemogluGuerrieri_kappa_lt_one hv (K t) (L t) (A₁ t) (A₂ t))
+      have h2 : r t / E.sigmaK (E.kappa hv (K t) (L t) (A₁ t) (A₂ t)) ≤ r t / E.α₁ :=
+        div_le_div_of_nonneg_left (pr t ht0).le ha hs.1.le
+      have h3 : r t / E.α₁ < (n + a₁ / (1 - E.α₁)) / 2 := by
+        rw [div_lt_iff₀ ha]; linarith
+      have h4 : 0 < L t * c t / K t :=
+        div_pos (mul_pos (h.L_pos t ht0) (h.c_pos t ht0)) (h.K_pos t ht0)
+      linarith) (by linarith)
+  exact (hdown.eventually_lt_atBot 0).and (hup.eventually_gt_atTop 0) |>.exists.elim
+    fun t ht => lt_asymm ht.1 ht.2
+
+/-- The core of Proposition 20.11 with the book's definition of a CGP only. Under (20.37),
+(20.64), `θ > 0` and `n + a₁/(1−α₁) > 0`, let a dynamic equilibrium on `[0, ∞)` have a convergent
+growth rate of per-capita consumption, `ċ/c → g_c*`. Then `g_c* = a₁/(1−α₁)`, the interest rate
+converges to `ρ + θa₁/(1−α₁) > 0`, and the detrended variables `(ϕ, χ, κ)` converge to the rest
+point `(ϕ*, χ*, 1)` of (20.80). -/
+theorem acemogluGuerrieri_cgp_tendsto_restPoint (hv : E.Valid)
+    (h64 : equation_20_64 E.ε a₁ a₂ E.α₁ E.α₂) (hθ : 0 < θ) (hg : 0 < n + a₁ / (1 - E.α₁))
+    (h : AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r) {gcs : ℝ}
+    (hgc : Tendsto (logDeriv c) atTop (𝓝 gcs)) :
+    gcs = a₁ / (1 - E.α₁) ∧ 0 < ρ + θ * (a₁ / (1 - E.α₁)) ∧
+      Tendsto r atTop (𝓝 (ρ + θ * (a₁ / (1 - E.α₁)))) ∧
+      Tendsto (E.detrended hv L A₁ A₂ K c) atTop (𝓝 (E.restPoint n ρ θ a₁)) := by
+  have hε := acemogluGuerrieri_64_ne_one h64
+  have ha := hv.α₁_pos
+  have ha1 : 0 < 1 - E.α₁ := by linarith [hv.α₁_lt_α₂, hv.α₂_lt_one]
+  have ha2 : 0 < E.α₂ := by linarith [hv.α₁_lt_α₂]
+  -- the interest rate converges
+  have hr : Tendsto r atTop (𝓝 (ρ + θ * gcs)) := by
+    refine ((hgc.const_mul θ).const_add ρ).congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    have := (h.c_pos t ht).ne'
+    rw [logDeriv_apply, (h.euler t ht).deriv]
+    field_simp
+    ring
+  set rs := ρ + θ * gcs with hrs
+  have prs := acemogluGuerrieri_interest_limit_pos hv h64 hg h hr
+  obtain ⟨hu, hκ⟩ := acemogluGuerrieri_kappa_tendsto_one hv h64 h hr (Or.inl prs)
+  have hσ : Tendsto (fun t => r t / E.sigmaK (E.kappa hv (K t) (L t) (A₁ t) (A₂ t))) atTop
+      (𝓝 (rs / E.α₁)) := hr.div (acemogluGuerrieri_sigmaK_tendsto hv hκ) ha.ne'
+  -- `log χ` converges
+  have hsp : ∀ b : ℝ, Tendsto (fun t => acemogluGuerrieri_softplus
+      (E.uStar hv (K t) (L t) (A₁ t) (A₂ t) + b)) atTop (𝓝 0) := fun b => by
+    have h1 : Tendsto (fun t => exp (-(E.uStar hv (K t) (L t) (A₁ t) (A₂ t) + b))) atTop (𝓝 0) :=
+      tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp (tendsto_atTop_add_const_right _ b hu))
+    have h2 := (h1.const_add 1).log (by norm_num)
+    simpa [acemogluGuerrieri_softplus] using h2
+  obtain ⟨lv, hlv⟩ : ∃ lv, Tendsto (fun t => log (E.chiOf (K t) (L t) (A₁ t))) atTop (𝓝 lv) := by
+    have h1 : Tendsto (fun t => exp (-E.uStar hv (K t) (L t) (A₁ t) (A₂ t))) atTop (𝓝 0) :=
+      tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp hu)
+    have h2 := ((h1.const_mul (E.α₁ / E.α₂)).const_add 1).log (by norm_num)
+    have h3 := hsp 0
+    simp only [add_zero] at h3
+    refine ⟨_, (((((h2.const_add (log E.γ)).div_const (E.ε - 1)).const_add
+      (log (E.α₁ * E.γ))).sub (hr.log prs.ne')).div_const (1 - E.α₁) |>.add
+        (h3.sub (hsp E.d))).congr' ?_⟩
+    filter_upwards [eventually_ge_atTop 0] with t ht using
+      (acemogluGuerrieri_logChi_eq hv hε h ht).symm
+  -- the consumption–capital ratio
+  set q : ℝ → ℝ := fun t => L t * c t / K t with hq
+  have pq : ∀ t, 0 ≤ t → 0 < q t := fun t ht =>
+    div_pos (mul_pos (h.L_pos t ht) (h.c_pos t ht)) (h.K_pos t ht)
+  have dq : ∀ t, 0 ≤ t → HasDerivAt q (q t * (q t -
+      (r t / E.sigmaK (E.kappa hv (K t) (L t) (A₁ t) (A₂ t)) - n - (r t - ρ) / θ))) t := by
+    intro t ht
+    have := (h.K_pos t ht).ne'
+    refine (((h.labour t ht).mul (h.euler t ht)).div (acemogluGuerrieri_capital_growth hv hε h ht)
+      this).congr_deriv ?_
+    simp only [Pi.mul_apply, hq]
+    field_simp
+    ring
+  have hgc' : Tendsto (fun t => (r t - ρ) / θ) atTop (𝓝 gcs) := by
+    have := (hr.sub_const ρ).div_const θ
+    rwa [show (rs - ρ) / θ = gcs by rw [hrs]; field_simp; ring] at this
+  obtain ⟨lq, hcase⟩ := acemogluGuerrieri_ratio_limit pq dq ((hσ.sub_const n).sub hgc')
+    (fun t ht => acemogluGuerrieri_logChi_hasDerivAt hv hε h ht)
+    ((hσ.sub_const n).sub_const (a₁ / (1 - E.α₁))) hlv
+  have hgcs : gcs = a₁ / (1 - E.α₁) := by
+    rcases hcase with h0 | h1
+    · -- `Lc/K → 0` violates the transversality condition
+      exfalso
+      rw [h0] at lq
+      set M : ℝ → ℝ := fun t => exp (-ρ * t) * c t ^ (-θ) * K t with hM
+      have pM : ∀ t, 0 ≤ t → 0 < M t := fun t ht => by
+        have := h.c_pos t ht; have := h.K_pos t ht; positivity
+      have dM : ∀ t, 0 ≤ t → HasDerivAt (fun s => -log (M s))
+          (-(r t / E.sigmaK (E.kappa hv (K t) (L t) (A₁ t) (A₂ t)) - q t - r t)) t := by
+        intro t ht
+        have e1 := (acemogluGuerrieri_costate hv hε hθ.ne' h ht).2.1
+        refine (((e1.mul (acemogluGuerrieri_capital_growth hv hε h ht)).log
+          (pM t ht).ne').neg).congr_deriv ?_
+        have := h.c_pos t ht; have := h.K_pos t ht
+        have := (rpow_pos_of_pos (h.c_pos t ht) (-θ)).ne'
+        simp only [Pi.mul_apply, hq]
+        field_simp
+        ring
+      have hl : Tendsto (fun t => -(r t / E.sigmaK (E.kappa hv (K t) (L t) (A₁ t) (A₂ t)) -
+          q t - r t)) atTop (𝓝 (-(rs / E.α₁ - 0 - rs))) := ((hσ.sub lq).sub hr).neg
+      have hpos : 0 < rs / E.α₁ - 0 - rs := by
+        have : rs < rs / E.α₁ := by rw [lt_div_iff₀ ha]; nlinarith
+        linarith
+      obtain ⟨T, hT⟩ := eventually_atTop.1 (hl.eventually (gt_mem_nhds (by linarith :
+        -(rs / E.α₁ - 0 - rs) < -((rs / E.α₁ - 0 - rs) / 2))))
+      have h1 := acemogluGuerrieri_atBot_of_deriv_le (T := max T 0)
+        (fun t ht => dM t ((le_max_right _ _).trans ht))
+        (fun t ht => (hT t ((le_max_left _ _).trans ht)).le) (by linarith)
+      have h2 : Tendsto (fun t => exp (log (M t))) atTop atTop :=
+        tendsto_exp_atTop.comp (tendsto_neg_atBot_iff.1 h1)
+      have h3 : Tendsto M atTop atTop := h2.congr' (by
+        filter_upwards [eventually_ge_atTop 0] with t ht using exp_log (pM t ht))
+      exact not_tendsto_nhds_of_tendsto_atTop h3 0
+        (acemogluGuerrieri_costate_tvc hv hε hθ.ne' h)
+    · linarith
+  subst hgcs
+  -- the limit of `χ` is `χ*`
+  have pχ : ∀ t, 0 ≤ t → 0 < E.chiOf (K t) (L t) (A₁ t) := fun t ht => by
+    have := h.K_pos t ht; have := h.L_pos t ht; have := h.A₁_pos t ht
+    unfold AcemogluGuerrieri.chiOf; positivity
+  have hχ : Tendsto (fun t => E.chiOf (K t) (L t) (A₁ t)) atTop (𝓝 (exp lv)) :=
+    (hlv.rexp).congr' (by
+      filter_upwards [eventually_ge_atTop 0] with t ht using exp_log (pχ t ht))
+  have hη := acemogluGuerrieri_eta_one_pos hv
+  have hχs : exp lv = E.chiStar ρ θ a₁ := by
+    have h1 := (acemogluGuerrieri_rates_continuousAt hv (exp_pos lv) one_pos le_rfl).1.tendsto.comp
+      (hχ.prodMk_nhds hκ)
+    have h2 : E.interestRate (exp lv) 1 = rs := by
+      refine tendsto_nhds_unique (h1.congr' ?_) hr
+      filter_upwards [eventually_ge_atTop 0] with t ht using
+        (exercise_20_16_1 hv hε h ht).2.2.2.1.symm
+    have h3 : E.interestRate (exp lv) 1 = E.α₁ * E.eta 1 * exp lv ^ (-(1 - E.α₁)) := by
+      unfold AcemogluGuerrieri.interestRate
+      rw [acemogluGuerrieri_lam_one, one_rpow, one_rpow]
+      conv_rhs => rw [← acemogluGuerrieri_gamma_eta hv hε]
+      ring
+    have h4 : rs / (E.α₁ * E.eta 1) = exp lv ^ (-(1 - E.α₁)) := by
+      rw [← h2, h3]; field_simp
+    unfold AcemogluGuerrieri.chiStar
+    rw [← hrs, h4, ← rpow_mul (exp_pos _).le,
+      show -(1 - E.α₁) * -(1 / (1 - E.α₁)) = 1 by field_simp, rpow_one]
+  rw [hχs] at hχ
+  refine ⟨rfl, prs, hr, ?_⟩
+  rw [tendsto_pi_nhds]
+  intro i
+  fin_cases i
+  · have h1 := hχ.mul lq
+    have e : E.chiStar ρ θ a₁ * (rs / E.α₁ - n - a₁ / (1 - E.α₁)) = E.phiStar n ρ θ a₁ := rfl
+    rw [e] at h1
+    refine h1.congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    have := (h.K_pos t ht).ne'; have := (h.L_pos t ht).ne'
+    have := (rpow_pos_of_pos (h.A₁_pos t ht) (1 / (1 - E.α₁))).ne'
+    change K t / (L t * A₁ t ^ (1 / (1 - E.α₁))) * (L t * c t / K t) =
+      c t / A₁ t ^ (1 / (1 - E.α₁))
+    field_simp
+  · exact hχ
+  · exact hκ
+
+end Path2
+
+/-! ### Asymptotic growth rates -/
+
+/-- The asymptotic growth rate of MS p. 831: `X` is differentiable for `t > 0` and
+`Ẋ(t)/X(t) → g`. -/
+def acemogluGuerrieri_GrowthRate (X : ℝ → ℝ) (g : ℝ) : Prop :=
+  (∀ t, 0 < t → DifferentiableAt ℝ X t) ∧ Tendsto (logDeriv X) atTop (𝓝 g)
+
+/-- `Ẋ = x(t)X` with `x → g` for `t > 0` gives the asymptotic growth rate `g`. -/
+theorem acemogluGuerrieri_growthRate_of {X x : ℝ → ℝ} {g : ℝ} (pX : ∀ t, 0 < t → 0 < X t)
+    (dX : ∀ t, 0 < t → HasDerivAt X (x t * X t) t) (hx : Tendsto x atTop (𝓝 g)) :
+    acemogluGuerrieri_GrowthRate X g := by
+  refine ⟨fun t ht => (dX t ht).differentiableAt, hx.congr' ?_⟩
+  filter_upwards [eventually_gt_atTop 0] with t ht
+  have := (pX t ht).ne'
+  rw [logDeriv_apply, (dX t ht).deriv]
+  field_simp
+
+/-- `d log λ = (1−λ)ω dt` when `d log κ = (1−κ)ω dt`: along (20.47),
+`λ′(κ) = λ(1−λ)/(κ(1−κ))`. -/
+theorem acemogluGuerrieri_lam_hasDerivAt (hv : E.Valid) {κ : ℝ} (h0 : 0 < κ) (h1 : κ < 1) :
+    HasDerivAt E.lam (E.lam κ * (1 - E.lam κ) / (κ * (1 - κ))) κ := by
+  have hc := acemogluGuerrieri_c_pos hv
+  have h1' : 0 < 1 - κ := by linarith
+  have hN : 1 + E.c * ((1 - κ) / κ) ≠ 0 := by positivity
+  have hd := ((((((hasDerivAt_id κ).const_sub 1).div (hasDerivAt_id κ) h0.ne').const_mul
+    E.c).const_add 1).inv hN)
+  have e : E.lam = fun k => (1 + E.c * ((1 - k) / k))⁻¹ := rfl
+  rw [e]
+  refine hd.congr_deriv ?_
+  simp only [id, Pi.div_apply]
+  field_simp
+  ring
+
+/-- The conclusions of Proposition 20.11 (with Exercise 20.15) along paths on `[0, ∞)`: shares,
+growth rates (20.65)–(20.68), the capital share and the interest rate. -/
+structure AcemogluGuerrieriCGPLimits (E : AcemogluGuerrieri) (n a₁ a₂ ρ θ : ℝ)
+    (L A₁ A₂ K c K₁ K₂ L₁ L₂ r : ℝ → ℝ) : Prop where
+  share_K : Tendsto (fun t => K₁ t / K t) atTop (𝓝 1)
+  share_L : Tendsto (fun t => L₁ t / L t) atTop (𝓝 1)
+  rate_Y : acemogluGuerrieri_GrowthRate
+    (fun t => E.finalOutput (A₁ t) (A₂ t) (K₁ t) (K₂ t) (L₁ t) (L₂ t)) (n + a₁ / (1 - E.α₁))
+  rate_C : acemogluGuerrieri_GrowthRate (fun t => L t * c t) (n + a₁ / (1 - E.α₁))
+  rate_Y₁ : acemogluGuerrieri_GrowthRate (fun t => sectorOutput E.α₁ (A₁ t) (K₁ t) (L₁ t))
+    (n + a₁ / (1 - E.α₁))
+  rate_K : acemogluGuerrieri_GrowthRate K (n + a₁ / (1 - E.α₁))
+  rate_K₁ : acemogluGuerrieri_GrowthRate K₁ (n + a₁ / (1 - E.α₁))
+  rate_c : acemogluGuerrieri_GrowthRate c (a₁ / (1 - E.α₁))
+  rate_K₂ : acemogluGuerrieri_GrowthRate K₂
+    (n - (1 - E.ε) * a₂ + (1 + (1 - E.ε) * (1 - E.α₂)) * (a₁ / (1 - E.α₁)))
+  rate_Y₂ : acemogluGuerrieri_GrowthRate (fun t => sectorOutput E.α₂ (A₂ t) (K₂ t) (L₂ t))
+    (n + E.ε * a₂ + (1 - E.ε * (1 - E.α₂)) * (a₁ / (1 - E.α₁)))
+  rate_L₁ : acemogluGuerrieri_GrowthRate L₁ n
+  rate_L₂ : acemogluGuerrieri_GrowthRate L₂
+    (n - (1 - E.ε) * (1 - E.α₂) * (a₂ / (1 - E.α₂) - a₁ / (1 - E.α₁)))
+  capital_share : Tendsto (fun t => r t * K t /
+    E.finalOutput (A₁ t) (A₂ t) (K₁ t) (K₂ t) (L₁ t) (L₂ t)) atTop (𝓝 E.α₁)
+  interest : Tendsto r atTop (𝓝 (ρ + θ * (a₁ / (1 - E.α₁))))
+
+/-- Growth of a Cobb–Douglas output: `g = a + αz + (1−α)n` at a date. -/
+theorem acemogluGuerrieri_sectorOutput_growth {α a z m t : ℝ} {A K L : ℝ → ℝ} (pA : 0 < A t)
+    (pK : 0 < K t) (pL : 0 < L t) (dA : HasDerivAt A (a * A t) t) (dK : HasDerivAt K (z * K t) t)
+    (dL : HasDerivAt L (m * L t) t) :
+    HasDerivAt (fun s => sectorOutput α (A s) (K s) (L s))
+      ((a + α * z + (1 - α) * m) * sectorOutput α (A t) (K t) (L t)) t := by
+  have h1 := dK.rpow_const (p := α) (Or.inl pK.ne')
+  have h2 := dL.rpow_const (p := 1 - α) (Or.inl pL.ne')
+  unfold sectorOutput
+  refine ((dA.mul h1).mul h2).congr_deriv ?_
+  rw [rpow_sub_one pK.ne', rpow_sub_one pL.ne']
+  simp only [Pi.mul_apply]
+  field_simp
+
+section Path3
+
+variable {n a₁ a₂ ρ θ : ℝ} {L A₁ A₂ K c K₁ K₂ L₁ L₂ w r : ℝ → ℝ}
+
+/-- Acemoglu, Proposition 20.11, MS p. 833 (with Exercise 20.15), for equilibria on `[0, ∞)` and
+with the book's definition of a constant growth path only: under (20.37), (20.64), `θ > 0` and
+`n + a₁/(1−α₁) > 0`, every dynamic equilibrium along which `ċ/c` converges satisfies all the
+conclusions of the proposition: `κ, λ → 1`, `g* = g_C* = g₁* = z* = z₁* = n + a₁/(1−α₁)`, (20.66),
+(20.67) (corrected), (20.68), `σ_K* = α₁`, `g_c* = a₁/(1−α₁)`, `r* = ρ + θa₁/(1−α₁)`. Compared with
+`proposition_20_11`, which quantifies over paths on all of `ℝ`, the convergence of the sectoral
+growth rates `n_s, z_s, K̇/K` and `ρ + θg_c* > 0` are conclusions here, not hypotheses. -/
+theorem proposition_20_11_halfline (hv : E.Valid) (h64 : equation_20_64 E.ε a₁ a₂ E.α₁ E.α₂)
+    (hθ : 0 < θ) (hg : 0 < n + a₁ / (1 - E.α₁))
+    (h : AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r) {gcs : ℝ}
+    (hgc : Tendsto (logDeriv c) atTop (𝓝 gcs)) :
+    AcemogluGuerrieriCGPLimits E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ r := by
+  have hε := acemogluGuerrieri_64_ne_one h64
+  have ha := hv.α₁_pos
+  have ha1 : 0 < 1 - E.α₁ := by linarith [hv.α₁_lt_α₂, hv.α₂_lt_one]
+  have ha2 : 0 < E.α₂ := by linarith [hv.α₁_lt_α₂]
+  have ha2' : 0 < 1 - E.α₂ := by linarith [hv.α₂_lt_one]
+  have hγ := hv.γ_pos
+  have he1 : E.ε - 1 ≠ 0 := sub_ne_zero.2 hε
+  have he1' : 1 - E.ε ≠ 0 := sub_ne_zero.2 (Ne.symm hε)
+  obtain ⟨hgcs, prs, hr, hx⟩ := acemogluGuerrieri_cgp_tendsto_restPoint hv h64 hθ hg h hgc
+  subst hgcs
+  set G := a₁ / (1 - E.α₁) with hG
+  set κ : ℝ → ℝ := fun t => E.kappa hv (K t) (L t) (A₁ t) (A₂ t) with hκdef
+  have k0 : ∀ t, 0 < κ t := fun t => acemogluGuerrieri_kappa_pos hv _ _ _ _
+  have k1 : ∀ t, κ t < 1 := fun t => acemogluGuerrieri_kappa_lt_one hv _ _ _ _
+  have l0 : ∀ t, 0 < E.lam (κ t) := fun t => acemogluGuerrieri_lam_pos hv (k0 t) (k1 t)
+  have l1 : ∀ t, E.lam (κ t) < 1 := fun t => acemogluGuerrieri_lam_lt_one hv (k0 t) (k1 t)
+  have hκ : Tendsto κ atTop (𝓝 1) := (tendsto_pi_nhds.1 hx) 2
+  have hlam := acemogluGuerrieri_lam_tendsto_one (E := E) hκ
+  have hσ : Tendsto (fun t => r t / E.sigmaK (κ t)) atTop (𝓝 ((ρ + θ * G) / E.α₁)) :=
+    hr.div (acemogluGuerrieri_sigmaK_tendsto hv hκ) ha.ne'
+  have hst := fun t (ht : 0 ≤ t) => acemogluGuerrieri_static_allocation_unique hv hε
+    (h.A₁_pos t ht) (h.A₂_pos t ht) (h.static t ht)
+  have hcs := fun t (ht : 0 ≤ t) => acemogluGuerrieri_capital_share hv hε
+    (h.A₁_pos t ht) (h.A₂_pos t ht) (h.static t ht)
+  -- capital
+  set z : ℝ → ℝ := fun t => r t / E.sigmaK (κ t) - L t * c t / K t with hz
+  have dK : ∀ t, 0 ≤ t → HasDerivAt K (z t * K t) t := fun t ht =>
+    acemogluGuerrieri_capital_growth hv hε h ht
+  have hq : Tendsto (fun t => L t * c t / K t) atTop (𝓝 ((ρ + θ * G) / E.α₁ - n - G)) := by
+    have pχs := acemogluGuerrieri_chiStar_pos hv prs
+    have h1 := ((tendsto_pi_nhds.1 hx) 0).div ((tendsto_pi_nhds.1 hx) 1) pχs.ne'
+    have e : E.restPoint n ρ θ a₁ 0 / E.restPoint n ρ θ a₁ 1 = (ρ + θ * G) / E.α₁ - n - G := by
+      change E.chiStar ρ θ a₁ * ((ρ + θ * G) / E.α₁ - n - G) / E.chiStar ρ θ a₁ = _
+      rw [mul_div_cancel_left₀ _ pχs.ne']
+    rw [e] at h1
+    refine h1.congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    have := (h.K_pos t ht).ne'; have := (h.L_pos t ht).ne'
+    have := (rpow_pos_of_pos (h.A₁_pos t ht) (1 / (1 - E.α₁))).ne'
+    change c t / A₁ t ^ (1 / (1 - E.α₁)) / (K t / (L t * A₁ t ^ (1 / (1 - E.α₁)))) = _
+    field_simp
+  have lz : Tendsto z atTop (𝓝 (n + G)) := by
+    have := hσ.sub hq
+    rwa [show (ρ + θ * G) / E.α₁ - ((ρ + θ * G) / E.α₁ - n - G) = n + G by ring] at this
+  -- the common factor `ω` of the reallocation rates
+  set ω : ℝ → ℝ := fun t => ((E.α₂ - E.α₁) * (z t - n - G) + a₂ - (1 - E.α₂) / (1 - E.α₁) * a₁) /
+    ((1 - E.ε)⁻¹ + (E.α₂ - E.α₁) * (κ t - E.lam (κ t))) with hω
+  set W := (1 - E.ε) * (a₂ - (1 - E.α₂) * G) with hW
+  have lω : Tendsto ω atTop (𝓝 W) := by
+    have h1 := ((((lz.sub_const n).sub_const G).const_mul (E.α₂ - E.α₁)).add_const a₂).sub_const
+      ((1 - E.α₂) / (1 - E.α₁) * a₁)
+    have h2 := ((hκ.sub hlam).const_mul (E.α₂ - E.α₁)).const_add ((1 - E.ε)⁻¹)
+    have h3 := h1.div h2 (by simpa using he1')
+    convert h3 using 2
+    rw [hW, hG]
+    simp only [sub_self, mul_zero, add_zero]
+    field_simp
+    ring
+  have dκ : ∀ t, 0 ≤ t → HasDerivAt κ (κ t * (1 - κ t) * ω t) t := fun t ht =>
+    (acemogluGuerrieri_kappa_hasDerivAt hv hε (h.K_pos t ht) (h.L_pos t ht) (h.A₁_pos t ht)
+      (h.A₂_pos t ht) (dK t ht) (h.labour t ht) (h.tech₁ t ht) (h.tech₂ t ht)).congr_deriv (by
+        simp only [hω, hκdef, hG]; ring)
+  have dlam : ∀ t, 0 ≤ t → HasDerivAt (fun s => E.lam (κ s))
+      (E.lam (κ t) * (1 - E.lam (κ t)) * ω t) t := fun t ht => by
+    refine ((acemogluGuerrieri_lam_hasDerivAt hv (k0 t) (k1 t)).comp t (dκ t ht)).congr_deriv ?_
+    have := (k0 t).ne'; have : 1 - κ t ≠ 0 := by linarith [k1 t]
+    field_simp
+  -- paths given on `[0, ∞)` agree near `t > 0`
+  have near : ∀ {X Z : ℝ → ℝ} {t : ℝ}, (∀ s, 0 ≤ s → X s = Z s) → 0 < t → X =ᶠ[𝓝 t] Z :=
+    fun hXZ ht => by filter_upwards [Ioi_mem_nhds ht] with s hs using hXZ s (le_of_lt hs)
+  have dK₁ : ∀ t, 0 < t → HasDerivAt K₁ ((z t + (1 - κ t) * ω t) * K₁ t) t := fun t ht => by
+    refine (((dκ t ht.le).mul (dK t ht.le)).congr_of_eventuallyEq
+      (near (fun s hs => (hst s hs).1) ht)).congr_deriv ?_
+    rw [(hst t ht.le).1]; ring
+  have dK₂ : ∀ t, 0 < t → HasDerivAt K₂ ((z t - κ t * ω t) * K₂ t) t := fun t ht => by
+    refine ((((dκ t ht.le).const_sub 1).mul (dK t ht.le)).congr_of_eventuallyEq
+      (near (fun s hs => (hst s hs).2.1) ht)).congr_deriv ?_
+    rw [(hst t ht.le).2.1]; ring
+  have dL₁ : ∀ t, 0 < t → HasDerivAt L₁ ((n + (1 - E.lam (κ t)) * ω t) * L₁ t) t := fun t ht => by
+    refine (((dlam t ht.le).mul (h.labour t ht.le)).congr_of_eventuallyEq
+      (near (fun s hs => (hst s hs).2.2.1) ht)).congr_deriv ?_
+    rw [(hst t ht.le).2.2.1]; ring
+  have dL₂ : ∀ t, 0 < t → HasDerivAt L₂ ((n - E.lam (κ t) * ω t) * L₂ t) t := fun t ht => by
+    refine ((((dlam t ht.le).const_sub 1).mul (h.labour t ht.le)).congr_of_eventuallyEq
+      (near (fun s hs => (hst s hs).2.2.2.1) ht)).congr_deriv ?_
+    rw [(hst t ht.le).2.2.2.1]; ring
+  have pK₁ := fun t (ht : 0 < t) => (h.static t ht.le).K₁_pos
+  have pK₂ := fun t (ht : 0 < t) => (h.static t ht.le).K₂_pos
+  have pL₁ := fun t (ht : 0 < t) => (h.static t ht.le).L₁_pos
+  have pL₂ := fun t (ht : 0 < t) => (h.static t ht.le).L₂_pos
+  have lz₁ : Tendsto (fun t => z t + (1 - κ t) * ω t) atTop (𝓝 (n + G)) := by
+    have := lz.add ((hκ.const_sub 1).mul lω)
+    simpa using this
+  have lz₂ : Tendsto (fun t => z t - κ t * ω t) atTop (𝓝 (n + G - W)) := by
+    have := lz.sub (hκ.mul lω)
+    simpa using this
+  have ln₁ : Tendsto (fun t => n + (1 - E.lam (κ t)) * ω t) atTop (𝓝 n) := by
+    have := ((hlam.const_sub 1).mul lω).const_add n
+    simpa using this
+  have ln₂ : Tendsto (fun t => n - E.lam (κ t) * ω t) atTop (𝓝 (n - W)) := by
+    have := (hlam.mul lω).const_sub n
+    simpa using this
+  have dY₁ := fun t (ht : 0 < t) => acemogluGuerrieri_sectorOutput_growth (α := E.α₁)
+    (h.A₁_pos t ht.le) (pK₁ t ht) (pL₁ t ht) (h.tech₁ t ht.le) (dK₁ t ht) (dL₁ t ht)
+  have dY₂ := fun t (ht : 0 < t) => acemogluGuerrieri_sectorOutput_growth (α := E.α₂)
+    (h.A₂_pos t ht.le) (pK₂ t ht) (pL₂ t ht) (h.tech₂ t ht.le) (dK₂ t ht) (dL₂ t ht)
+  have pY₁ := fun t (ht : 0 < t) => acemogluGuerrieri_sectorOutput_pos (α := E.α₁)
+    (h.A₁_pos t ht.le) (pK₁ t ht) (pL₁ t ht)
+  have pY₂ := fun t (ht : 0 < t) => acemogluGuerrieri_sectorOutput_pos (α := E.α₂)
+    (h.A₂_pos t ht.le) (pK₂ t ht) (pL₂ t ht)
+  have hGa : a₁ = (1 - E.α₁) * G := by rw [hG]; field_simp
+  have lg₁ : Tendsto (fun t => a₁ + E.α₁ * (z t + (1 - κ t) * ω t) +
+      (1 - E.α₁) * (n + (1 - E.lam (κ t)) * ω t)) atTop (𝓝 (n + G)) := by
+    have := ((lz₁.const_mul E.α₁).const_add a₁).add (ln₁.const_mul (1 - E.α₁))
+    rwa [show a₁ + E.α₁ * (n + G) + (1 - E.α₁) * n = n + G by
+      linear_combination hGa] at this
+  have lg₂ : Tendsto (fun t => a₂ + E.α₂ * (z t - κ t * ω t) +
+      (1 - E.α₂) * (n - E.lam (κ t) * ω t)) atTop
+        (𝓝 (n + E.ε * a₂ + (1 - E.ε * (1 - E.α₂)) * G)) := by
+    have := ((lz₂.const_mul E.α₂).const_add a₂).add (ln₂.const_mul (1 - E.α₂))
+    rwa [show a₂ + E.α₂ * (n + G - W) + (1 - E.α₂) * (n - W) =
+      n + E.ε * a₂ + (1 - E.ε * (1 - E.α₂)) * G by rw [hW]; ring] at this
+  -- output `Y = η(κ)Y₁`
+  set N : ℝ → ℝ := fun t => 1 + E.α₁ / E.α₂ * ((1 - κ t) / κ t) with hN
+  have pN : ∀ t, 0 < N t := fun t => by
+    have := k0 t; have : 0 < 1 - κ t := by linarith [k1 t]
+    simp only [hN]; positivity
+  have dη : ∀ t, 0 ≤ t → HasDerivAt (fun s => E.eta (κ s)) ((-(E.ε / (E.ε - 1)) *
+      (E.α₁ / E.α₂ * ((1 - κ t) / κ t) * ω t / N t)) * E.eta (κ t)) t := fun t ht => by
+    have hk := (k0 t).ne'
+    have dN : HasDerivAt N (-(E.α₁ / E.α₂ * ((1 - κ t) / κ t) * ω t)) t := by
+      refine ((((dκ t ht).const_sub 1).div (dκ t ht) hk).const_mul (E.α₁ / E.α₂)
+        |>.const_add 1).congr_deriv ?_
+      field_simp
+      ring
+    have h1 := (dN.rpow_const (p := E.ε / (E.ε - 1)) (Or.inl (pN t).ne')).const_mul
+      (E.γ ^ (E.ε / (E.ε - 1)))
+    refine h1.congr_deriv ?_
+    rw [rpow_sub_one (pN t).ne']
+    unfold AcemogluGuerrieri.eta
+    change _ = _ * (E.γ ^ (E.ε / (E.ε - 1)) * N t ^ (E.ε / (E.ε - 1)))
+    have := (pN t).ne'
+    field_simp
+  have hYeq : ∀ t, 0 ≤ t → E.finalOutput (A₁ t) (A₂ t) (K₁ t) (K₂ t) (L₁ t) (L₂ t) =
+      E.eta (κ t) * sectorOutput E.α₁ (A₁ t) (K₁ t) (L₁ t) := fun t ht => by
+    obtain ⟨e1, e2, e3, e4, -, -⟩ := hst t ht
+    have := equation_20_81 hv hε (h.K_pos t ht) (h.L_pos t ht) (h.A₁_pos t ht) (h.A₂_pos t ht)
+      (acemogluGuerrieri_static_exists_unique hv (h.K_pos t ht) (h.L_pos t ht) (h.A₁_pos t ht)
+        (h.A₂_pos t ht)).1
+    rw [e1, e2, e3, e4]
+    exact this
+  have pη : ∀ t, 0 < E.eta (κ t) := fun t => by
+    unfold AcemogluGuerrieri.eta
+    exact mul_pos (rpow_pos_of_pos hγ _) (rpow_pos_of_pos (pN t) _)
+  have lηr : Tendsto (fun t => -(E.ε / (E.ε - 1)) *
+      (E.α₁ / E.α₂ * ((1 - κ t) / κ t) * ω t / N t)) atTop (𝓝 0) := by
+    have h1 := ((hκ.const_sub 1).div hκ one_ne_zero).const_mul (E.α₁ / E.α₂)
+    have h2 := ((h1.mul lω).div (h1.const_add 1) (by norm_num)).const_mul (-(E.ε / (E.ε - 1)))
+    simpa using h2
+  have rw66 : n + G - W = n - (1 - E.ε) * a₂ + (1 + (1 - E.ε) * (1 - E.α₂)) * G := by
+    rw [hW]; ring
+  have rw68 : n - W = n - (1 - E.ε) * (1 - E.α₂) * (a₂ / (1 - E.α₂) - G) := by
+    rw [hW]; field_simp
+  have lgc : Tendsto (fun t => (r t - ρ) / θ) atTop (𝓝 G) := by
+    have := (hr.sub_const ρ).div_const θ
+    rwa [show (ρ + θ * G - ρ) / θ = G by field_simp; ring] at this
+  refine ⟨?_, ?_, ?_, ?_, acemogluGuerrieri_growthRate_of pY₁ dY₁ lg₁,
+    acemogluGuerrieri_growthRate_of (fun t ht => h.K_pos t ht.le) (fun t ht => dK t ht.le) lz,
+    acemogluGuerrieri_growthRate_of pK₁ dK₁ lz₁,
+    acemogluGuerrieri_growthRate_of (fun t ht => h.c_pos t ht.le) (fun t ht => h.euler t ht.le)
+      lgc, ?_,
+    acemogluGuerrieri_growthRate_of pY₂ dY₂ lg₂, acemogluGuerrieri_growthRate_of pL₁ dL₁ ln₁, ?_,
+    ?_, hr⟩
+  · refine hκ.congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    rw [(hst t ht).1]
+    have := (h.K_pos t ht).ne'
+    field_simp
+    rfl
+  · refine hlam.congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    rw [(hst t ht).2.2.1]
+    have := (h.L_pos t ht).ne'
+    field_simp
+    rfl
+  · refine acemogluGuerrieri_growthRate_of (x := fun t => -(E.ε / (E.ε - 1)) *
+      (E.α₁ / E.α₂ * ((1 - κ t) / κ t) * ω t / N t) + (a₁ + E.α₁ * (z t + (1 - κ t) * ω t) +
+      (1 - E.α₁) * (n + (1 - E.lam (κ t)) * ω t))) (fun t ht => ?_) (fun t ht => ?_) ?_
+    · rw [hYeq t ht.le]; exact mul_pos (pη t) (pY₁ t ht)
+    · refine (((dη t ht.le).mul (dY₁ t ht)).congr_of_eventuallyEq (near hYeq ht)).congr_deriv ?_
+      rw [hYeq t ht.le]; ring
+    · have := lηr.add lg₁
+      rwa [zero_add] at this
+  · refine acemogluGuerrieri_growthRate_of (x := fun t => n + (r t - ρ) / θ)
+      (fun t ht => mul_pos (h.L_pos t ht.le) (h.c_pos t ht.le)) (fun t ht => ?_)
+      (lgc.const_add n)
+    exact ((h.labour t ht.le).mul (h.euler t ht.le)).congr_deriv (by ring)
+  · rw [← rw66]
+    exact acemogluGuerrieri_growthRate_of pK₂ dK₂ lz₂
+  · rw [← rw68]
+    exact acemogluGuerrieri_growthRate_of pL₂ dL₂ ln₂
+  · refine (acemogluGuerrieri_sigmaK_tendsto hv hκ).congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht using (hcs t ht).2.1.symm
+
+end Path3
+
+end AcemogluGuerrieriCGPAsymptotics
+
+end Acemoglu.StructuralChange
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Acemoglu–Guerrieri: existence and uniqueness of the CGP equilibrium (Proposition 20.11)
+
+Acemoglu, *Introduction to Modern Economic Growth*, Proposition 20.11, MS p. 833 ("there exists a
+unique CGP"), with Exercise 20.16, MS pp. 846–847, in the full sense of the equilibrium definition
+of MS pp. 827 and 831 (`AcemogluGuerrieriEquilibrium`) and unconditionally.
+
+* `proposition_20_11_existence`: under (20.37), (20.64), `θ > 0`, `n + a₁/(1−α₁) > 0` and
+  `(1−θ)a₁/(1−α₁) < ρ − n` there is `δ > 0` such that from every initial state
+  `(K₀, L₀, A₁(0), A₂(0))` whose detrended capital is within `δ` of `χ*` and whose static
+  equilibrium share is within `δ` of `1` there is a dynamic equilibrium on `[0, ∞)`; it is a
+  constant growth path with all the limits of the proposition (`AcemogluGuerrieriCGPLimits`), its
+  detrended variables converge to `(ϕ*, χ*, 1)`, the household's plan is optimal, and every dynamic
+  equilibrium from the same initial state equals it.
+* `proposition_20_11_existence_20_63`: the same under the book's (20.63) with strict inequality
+  (and `θ ≤ 1` or `ρ ≥ n`, see `equation_20_63_insufficient`), `a₁ > 0`, `n ≥ 0`.
+* `acemogluGuerrieri_initial_states`: the set of initial states is not empty: for any `K₀, L₀,
+  A₁(0) > 0` and `κ₀ ∈ (0,1)` exactly one `A₂(0)` has static share `κ₀`.
+* `acemogluGuerrieri_never_at_restPoint`: the rest point itself (exact constant growth with
+  `κ = 1`) is not an equilibrium path; the CGP is reached only asymptotically.
+* `proposition_20_11_instance`: a concrete economy with such an equilibrium.
+
+The state must be near the CGP: global existence (from every `K(0) > 0`) is not proved. Uniqueness
+is global (`acemogluGuerrieri_equilibrium_unique`).
+-/
+
+namespace Acemoglu.StructuralChange
+
+open Real Filter Topology Set
+open AcemogluGuerrieri Acemoglu.NeoclassicalGrowth
+
+section AcemogluGuerrieriCGPEquilibrium
+
+variable {E : AcemogluGuerrieri}
+
+/-- For given `K, L, A₁ > 0` and `κ₀ ∈ (0, 1)` there is exactly one `A₂ > 0` at which the static
+equilibrium share of sector 1 is `κ₀` (`ε ≠ 1`). -/
+theorem acemogluGuerrieri_initial_states (hv : E.Valid) (hε : E.ε ≠ 1) {K L A₁ κ₀ : ℝ}
+    (h0 : 0 < κ₀) (h1 : κ₀ < 1) :
+    ∃ A₂, 0 < A₂ ∧ E.kappa hv K L A₁ A₂ = κ₀ ∧ ∀ A, 0 < A → E.kappa hv K L A₁ A = κ₀ → A = A₂ := by
+  have hβ : E.β ≠ 0 := by
+    unfold AcemogluGuerrieri.β
+    exact div_ne_zero (sub_ne_zero.2 (Ne.symm hε)) hv.ε_pos.ne'
+  set u₀ := log (κ₀ / (1 - κ₀)) with hu₀
+  have hiff : ∀ A, E.kappa hv K L A₁ A = κ₀ ↔ E.target K L A₁ A = E.ψ u₀ := by
+    intro A
+    have hl : logistic u₀ = κ₀ := acemogluGuerrieri_logistic_logit h0 h1
+    unfold AcemogluGuerrieri.kappa
+    rw [← acemogluGuerrieri_ψ_uStar hv, (acemogluGuerrieri_ψ_strictMono hv).injective.eq_iff]
+    conv_lhs => rw [← hl]
+    exact acemogluGuerrieri_logistic_strictMono.injective.eq_iff
+  set a := (E.ψ u₀ + log E.B) / E.β + log A₁ + (E.α₁ - E.α₂) * (log K - log L) with ha
+  have hsol : ∀ A, E.target K L A₁ A = E.ψ u₀ ↔ log A = a := by
+    intro A
+    unfold target
+    rw [ha]
+    constructor
+    · intro h
+      rw [← h]; field_simp; ring
+    · intro h
+      rw [h]; field_simp; ring
+  refine ⟨exp a, exp_pos a, (hiff _).2 ((hsol _).2 (log_exp a)), fun A hA h => ?_⟩
+  rw [← (hsol A).1 ((hiff A).1 h), exp_log hA]
+
+/-- The exact constant growth path `(ϕ, χ, κ) = (ϕ*, χ*, 1)` is a rest point of (20.80) but not an
+equilibrium path: in every dynamic equilibrium `κ(t) < 1` at every date (both sectors produce,
+MS p. 835), so the detrended state never equals the rest point. -/
+theorem acemogluGuerrieri_never_at_restPoint (hv : E.Valid) (hε : E.ε ≠ 1) {n a₁ a₂ ρ θ : ℝ}
+    {L A₁ A₂ K c K₁ K₂ L₁ L₂ w r : ℝ → ℝ} (hθ : 0 < θ) (hP : 0 < ρ + θ * (a₁ / (1 - E.α₁)))
+    (h : AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r) :
+    E.field n ρ θ a₁ a₂ (E.restPoint n ρ θ a₁) = 0 ∧
+      ∀ t, 0 ≤ t → K₁ t / K t < 1 ∧
+        E.detrended hv L A₁ A₂ K c t ≠ E.restPoint n ρ θ a₁ := by
+  refine ⟨acemogluGuerrieri_field_restPoint hv hε hθ hP, fun t ht => ?_⟩
+  have h1 := (exercise_20_16_1 hv hε h ht).2.1
+  have h2 : E.detrended hv L A₁ A₂ K c t 2 < 1 := acemogluGuerrieri_kappa_lt_one hv _ _ _ _
+  refine ⟨h1 ▸ h2, fun he => ?_⟩
+  rw [he] at h2
+  exact lt_irrefl _ h2
+
+/-- Acemoglu, Proposition 20.11, MS p. 833 ("there exists a unique CGP"), unconditional, near the
+constant growth path. Assume (20.37) (`E.Valid`), (20.64), `θ > 0`, `n + a₁/(1−α₁) > 0` and the
+transversality condition `(1−θ)a₁/(1−α₁) < ρ − n`. There is `δ > 0` such that for every initial
+state `K₀, L₀, A₁₀, A₂₀ > 0` with `|K₀/(L₀A₁₀^{1/(1−α₁)}) − χ*| < δ` and static equilibrium share
+`|κ₀ − 1| < δ` there is a dynamic equilibrium (`AcemogluGuerrieriEquilibrium`: static factor
+allocation and prices, resource constraint, Euler equation, transversality condition, on
+`[0, ∞)`) from that state such that: the household's plan is optimal; `ċ/c` converges, and all the
+conclusions of the proposition hold (`AcemogluGuerrieriCGPLimits`); the detrended variables
+converge to `(ϕ*, χ*, 1)`; and every dynamic equilibrium with the same initial state (with no
+restriction to paths near the CGP) coincides with it for all `t ≥ 0`. -/
+theorem proposition_20_11_existence (hv : E.Valid) {n a₁ a₂ ρ θ : ℝ}
+    (h64 : equation_20_64 E.ε a₁ a₂ E.α₁ E.α₂) (hθ : 0 < θ) (hg : 0 < n + a₁ / (1 - E.α₁))
+    (htvc : (1 - θ) * (a₁ / (1 - E.α₁)) < ρ - n) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ K₀ L₀ A₁₀ A₂₀ : ℝ, 0 < K₀ → 0 < L₀ → 0 < A₁₀ → 0 < A₂₀ →
+      |E.chiOf K₀ L₀ A₁₀ - E.chiStar ρ θ a₁| < δ → |E.kappa hv K₀ L₀ A₁₀ A₂₀ - 1| < δ →
+      ∃ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r : ℝ → ℝ,
+        (L 0 = L₀ ∧ A₁ 0 = A₁₀ ∧ A₂ 0 = A₂₀ ∧ K 0 = K₀) ∧
+        AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r ∧
+        HouseholdOptimal ρ n (acemogluGuerrieri_utility θ) r w (K 0 / L 0) (fun t => K t / L t)
+          c ∧
+        AcemogluGuerrieriCGPLimits E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ r ∧
+        Tendsto (E.detrended hv L A₁ A₂ K c) atTop (𝓝 (E.restPoint n ρ θ a₁)) ∧
+        ∀ L' A₁' A₂' K' c' K₁' K₂' L₁' L₂' w' r' : ℝ → ℝ,
+          AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L' A₁' A₂' K' c' K₁' K₂' L₁' L₂' w' r' →
+          L' 0 = L₀ → A₁' 0 = A₁₀ → A₂' 0 = A₂₀ → K' 0 = K₀ → ∀ t, 0 ≤ t →
+            K' t = K t ∧ c' t = c t ∧ K₁' t = K₁ t ∧ K₂' t = K₂ t ∧ L₁' t = L₁ t ∧
+              L₂' t = L₂ t ∧ w' t = w t ∧ r' t = r t := by
+  have hε := acemogluGuerrieri_64_ne_one h64
+  have hP : 0 < ρ + θ * (a₁ / (1 - E.α₁)) := by linarith
+  obtain ⟨δ, hδ, H⟩ := proposition_20_11_local_existence hv h64 hθ hP htvc
+  refine ⟨δ, hδ, fun K₀ L₀ A₁₀ A₂₀ pK pL pA pA2 h1 h2 => ?_⟩
+  obtain ⟨ϕ₀, x, hx0, dx, px, -, hlim⟩ := H _ _ h1 h2
+  have x1 : x 0 1 = E.chiOf K₀ L₀ A₁₀ := by rw [hx0]; rfl
+  have x2 : x 0 2 = E.kappa hv K₀ L₀ A₁₀ A₂₀ := by rw [hx0]; rfl
+  have dexp : ∀ X₀ g t : ℝ, HasDerivAt (fun s => X₀ * exp (g * s)) (g * (X₀ * exp (g * t))) t :=
+    fun X₀ g t => (((hasDerivAt_id t).const_mul g).exp.const_mul X₀).congr_deriv (by
+      simp only [id]; ring)
+  have e0 : ∀ X₀ g : ℝ, X₀ * exp (g * 0) = X₀ := fun X₀ g => by simp
+  set L : ℝ → ℝ := fun t => L₀ * exp (n * t) with hL
+  set A₁ : ℝ → ℝ := fun t => A₁₀ * exp (a₁ * t) with hA₁
+  set A₂ : ℝ → ℝ := fun t => A₂₀ * exp (a₂ * t) with hA₂
+  have pL' : ∀ t, 0 < L t := fun t => by positivity
+  have pA₁' : ∀ t, 0 < A₁ t := fun t => by positivity
+  have pA₂' : ∀ t, 0 < A₂ t := fun t => by positivity
+  obtain ⟨-, -, -, hrate, -, -, -, tvc⟩ := hlim (L := L) (A₁ := A₁) pL' pA₁' (fun t => dexp L₀ n t)
+    (fun t => dexp A₁₀ a₁ t)
+  have hK0 : x 0 1 * L 0 * A₁ 0 ^ (1 / (1 - E.α₁)) = K₀ := by
+    rw [x1]
+    simp only [hL, hA₁, e0]
+    unfold AcemogluGuerrieri.chiOf
+    have := (rpow_pos_of_pos pA (1 / (1 - E.α₁))).ne'
+    field_simp
+  obtain ⟨K₁, K₂, L₁, L₂, w, r, heq, hdet⟩ := exercise_20_16_3 (a₂ := a₂) (A₂ := A₂) hv hε
+    (fun t _ => pL' t) (fun t _ => pA₁' t) (fun t _ => pA₂' t) (fun t _ => dexp L₀ n t)
+    (fun t _ => dexp A₁₀ a₁ t) (fun t _ => dexp A₂₀ a₂ t) px dx (by
+      rw [hK0, x2]; simp only [hL, hA₁, hA₂, e0]) tvc
+  have hgc : Tendsto (logDeriv (fun t => x t 0 * A₁ t ^ (1 / (1 - E.α₁)))) atTop
+      (𝓝 (a₁ / (1 - E.α₁))) := by
+    refine hrate.congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    have := (heq.c_pos t ht).ne'
+    rw [logDeriv_apply, (heq.euler t ht).deriv, mul_div_assoc, div_self this, mul_one,
+      (exercise_20_16_1 hv hε heq ht).2.2.2.1, hdet t ht]
+  refine ⟨L, A₁, A₂, _, _, K₁, K₂, L₁, L₂, w, r, ⟨e0 _ _, e0 _ _, e0 _ _, hK0⟩, heq,
+    acemogluGuerrieri_household_optimal hv hε hθ heq, proposition_20_11_halfline hv h64 hθ hg heq
+      hgc, (acemogluGuerrieri_cgp_tendsto_restPoint hv h64 hθ hg heq hgc).2.2.2, ?_⟩
+  intro L' A₁' A₂' K' c' K₁' K₂' L₁' L₂' w' r' h' i1 i2 i3 i4 t ht
+  exact acemogluGuerrieri_equilibrium_unique hv hε hθ heq h' (i1.trans (e0 _ _).symm)
+    (i2.trans (e0 _ _).symm) (i3.trans (e0 _ _).symm) (i4.trans hK0.symm) ht
+
+/-- Proposition 20.11, existence, under the book's own condition (20.63) taken with strict
+inequality (at equality the transversality condition fails, `equation_20_69_equality_fails`), with
+`a₁ > 0`, `n ≥ 0` and `θ ≤ 1` or `ρ ≥ n` (needed: `equation_20_63_insufficient`): the hypotheses of
+`proposition_20_11_existence` hold, so near the CGP an equilibrium with all the properties listed
+there exists and is the only one from its initial state. Stated here: existence of the
+equilibrium and its limits. -/
+theorem proposition_20_11_existence_20_63 (hv : E.Valid) {n a₁ a₂ ρ θ : ℝ}
+    (h64 : equation_20_64 E.ε a₁ a₂ E.α₁ E.α₂) (hθ : 0 < θ) (hn : 0 ≤ n) (ha₁ : 0 < a₁)
+    (h63 : (1 - θ) * max (a₁ / (1 - E.α₁)) (a₂ / (1 - E.α₂)) < ρ - n) (hθρ : θ ≤ 1 ∨ n ≤ ρ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ K₀ L₀ A₁₀ A₂₀ : ℝ, 0 < K₀ → 0 < L₀ → 0 < A₁₀ → 0 < A₂₀ →
+      |E.chiOf K₀ L₀ A₁₀ - E.chiStar ρ θ a₁| < δ → |E.kappa hv K₀ L₀ A₁₀ A₂₀ - 1| < δ →
+      ∃ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r : ℝ → ℝ,
+        (L 0 = L₀ ∧ A₁ 0 = A₁₀ ∧ A₂ 0 = A₂₀ ∧ K 0 = K₀) ∧
+        AcemogluGuerrieriEquilibrium E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r ∧
+        AcemogluGuerrieriCGPLimits E n a₁ a₂ ρ θ L A₁ A₂ K c K₁ K₂ L₁ L₂ r := by
+  have h1 : E.α₁ < 1 := by linarith [hv.α₁_lt_α₂, hv.α₂_lt_one]
+  have hG : 0 < a₁ / (1 - E.α₁) := div_pos ha₁ (by linarith)
+  obtain ⟨δ, hδ, H⟩ := proposition_20_11_existence hv h64 hθ (by linarith)
+    (equation_20_63_strict ha₁ h1 h63 hθρ).1
+  refine ⟨δ, hδ, fun K₀ L₀ A₁₀ A₂₀ pK pL pA pA2 d1 d2 => ?_⟩
+  obtain ⟨L, A₁, A₂, K, c, K₁, K₂, L₁, L₂, w, r, h0, heq, -, hlim, -⟩ :=
+    H K₀ L₀ A₁₀ A₂₀ pK pL pA pA2 d1 d2
+  exact ⟨L, A₁, A₂, K, c, K₁, K₂, L₁, L₂, w, r, h0, heq, hlim⟩
+
+/-- The neighbourhood of initial states in `proposition_20_11_existence` is never empty: for every
+`δ > 0` and every `L₀, A₁₀ > 0` there are `K₀, A₂₀ > 0` in it. -/
+theorem acemogluGuerrieri_initial_states_near (hv : E.Valid) (hε : E.ε ≠ 1) {ρ θ a₁ δ L₀ A₁₀ : ℝ}
+    (hP : 0 < ρ + θ * (a₁ / (1 - E.α₁))) (hδ : 0 < δ) (pL : 0 < L₀) (pA : 0 < A₁₀) :
+    ∃ K₀ A₂₀ : ℝ, 0 < K₀ ∧ 0 < A₂₀ ∧ |E.chiOf K₀ L₀ A₁₀ - E.chiStar ρ θ a₁| < δ ∧
+      |E.kappa hv K₀ L₀ A₁₀ A₂₀ - 1| < δ := by
+  have pχ := acemogluGuerrieri_chiStar_pos hv hP
+  have pp := rpow_pos_of_pos pA (1 / (1 - E.α₁))
+  set κ₀ := 1 - min (δ / 2) (1 / 2) with hκ₀
+  have m0 : 0 < min (δ / 2) (1 / 2 : ℝ) := lt_min (by linarith) (by norm_num)
+  have m1 : min (δ / 2) (1 / 2 : ℝ) ≤ 1 / 2 := min_le_right _ _
+  have m2 : min (δ / 2) (1 / 2 : ℝ) ≤ δ / 2 := min_le_left _ _
+  obtain ⟨A₂₀, pA2, hk, -⟩ := acemogluGuerrieri_initial_states (E := E) (A₁ := A₁₀) (L := L₀)
+    (K := E.chiStar ρ θ a₁ * (L₀ * A₁₀ ^ (1 / (1 - E.α₁)))) (κ₀ := κ₀) hv hε (by linarith)
+    (by linarith)
+  refine ⟨E.chiStar ρ θ a₁ * (L₀ * A₁₀ ^ (1 / (1 - E.α₁))), A₂₀, by positivity, pA2, ?_, ?_⟩
+  · unfold AcemogluGuerrieri.chiOf
+    rw [mul_div_assoc, div_self (by positivity), mul_one, sub_self, abs_zero]
+    exact hδ
+  · rw [hk, abs_lt]
+    constructor <;> linarith
+
+/-- A concrete economy with a constant growth path in the full sense of Proposition 20.11:
+`α₁ = 1/3`, `α₂ = 2/3`, `γ = ε = 1/2`, `a₁ = a₂ = 1/10`, `n = 1/100`, `ρ = 1/20`, `θ = 1`, initial
+labour and `A₁(0)` equal to `1`. An equilibrium exists whose rates are `g* = g_C* = g₁* = z₁* =
+4/25`, `g_c* = 3/20`, `r* = 1/5`, `n₁* = 1/100` and `n₂* = −3/200`. -/
+theorem proposition_20_11_instance :
+    ∃ L A₁ A₂ K c K₁ K₂ L₁ L₂ w r : ℝ → ℝ, L 0 = 1 ∧ A₁ 0 = 1 ∧
+      AcemogluGuerrieriEquilibrium ⟨1 / 3, 2 / 3, 1 / 2, 1 / 2⟩ (1 / 100) (1 / 10) (1 / 10)
+        (1 / 20) 1 L A₁ A₂ K c K₁ K₂ L₁ L₂ w r ∧
+      AcemogluGuerrieriCGPLimits ⟨1 / 3, 2 / 3, 1 / 2, 1 / 2⟩ (1 / 100) (1 / 10) (1 / 10)
+        (1 / 20) 1 L A₁ A₂ K c K₁ K₂ L₁ L₂ r ∧
+      acemogluGuerrieri_GrowthRate K (4 / 25) ∧ acemogluGuerrieri_GrowthRate c (3 / 20) ∧
+      Tendsto r atTop (𝓝 (1 / 5)) ∧ acemogluGuerrieri_GrowthRate L₂ (-(3 / 200)) := by
+  have hv := acemogluGuerrieri_example_valid
+  have h64 : equation_20_64 (1 / 2) (1 / 10) (1 / 10) (1 / 3) (2 / 3) :=
+    Or.inl ⟨by norm_num, by norm_num⟩
+  obtain ⟨δ, hδ, H⟩ := proposition_20_11_existence hv (n := 1 / 100) (ρ := 1 / 20) (θ := 1) h64
+    one_pos (by norm_num) (by norm_num)
+  obtain ⟨K₀, A₂₀, pK, pA2, d1, d2⟩ := acemogluGuerrieri_initial_states_near (ρ := 1 / 20)
+    (θ := 1) (a₁ := 1 / 10) hv (by norm_num) (by norm_num) hδ one_pos one_pos
+  obtain ⟨L, A₁, A₂, K, c, K₁, K₂, L₁, L₂, w, r, ⟨i1, i2, -, -⟩, heq, -, hl, -⟩ :=
+    H K₀ 1 1 A₂₀ pK one_pos one_pos pA2 d1 d2
+  refine ⟨L, A₁, A₂, K, c, K₁, K₂, L₁, L₂, w, r, i1, i2, heq, hl, ?_, ?_, ?_, ?_⟩
+  · convert hl.rate_K using 1; norm_num
+  · convert hl.rate_c using 1; norm_num
+  · convert hl.interest using 2; norm_num
+  · convert hl.rate_L₂ using 1; norm_num
+
+end AcemogluGuerrieriCGPEquilibrium
+
+end Acemoglu.StructuralChange
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# The Ramsey system with an exponentially decaying forcing: global saddle path
+
+Tools for Acemoglu, *Introduction to Modern Economic Growth*, Exercises 20.4 (2) and 20.9, MS
+p. 845, when (20.21) fails. The detrended Kongsamut–Rebelo–Xie system is then
+`k̇ = ψ(k) − z − De^{−gt}`, `ż = z(q(k) − R)/ε`, with `ψ(k) = G(k) − mk`, `q = G'`.
+
+* `krx_ode_*`: elementary lemmas on scalar crossings, growth bounds and global solutions of
+  Lipschitz fields. They are restated and adapted from the module `SaddleODETools` of the
+  Chapter 18 project (`Acemoglu.TechnologyDiffusion.gsp_*`), which is not a dependency here.
+* `krx_forced_upper_invariant`, `krx_forced_lower_invariant`: with `D = D⁺ − D⁻`, the regions
+  `{k > k*, z < c* − D⁺e^{−gt}}` and `{k < k*, z > ψ(k) + D⁻e^{−gt}}` are forward invariant.
+* `krx_forced_shooting`: some initial `z` leads to neither region (connectedness of `ℝ`).
+* `krx_forced_converges`: along such a path `k → k*`, `z → c* = ψ(k*)`.
+
+Here `G` has a globally Lipschitz derivative and the exponential `z = e^x` is truncated from above;
+`KRXForcedExistence` removes both.
+-/
+
+namespace Acemoglu.StructuralChange
+
+open Set Filter Topology
+open Acemoglu.DifferentialEquations
+open scoped NNReal
+
+section KRXForcedSaddle
+
+/-- First zero of a continuous function that starts positive. -/
+theorem krx_ode_first_zero {w : ℝ → ℝ} {s t : ℝ} (hst : s ≤ t) (hw : Continuous w)
+    (h0 : 0 < w s) (h1 : w t ≤ 0) :
+    ∃ u, s < u ∧ u ≤ t ∧ w u = 0 ∧ ∀ v, s ≤ v → v < u → 0 < w v := by
+  set S := Icc s t ∩ {v | w v ≤ 0}
+  have hS : IsCompact S := isCompact_Icc.inter_right (isClosed_le hw continuous_const)
+  obtain ⟨u, ⟨⟨hsu, hut⟩, hu⟩, hmin⟩ := hS.exists_isLeast ⟨t, ⟨hst, le_rfl⟩, h1⟩
+  have hsu' : s < u := lt_of_le_of_ne hsu fun h => by
+    subst h; exact absurd h0 (not_lt.2 hu)
+  have hpos : ∀ v, s ≤ v → v < u → 0 < w v := fun v hv hvu => by
+    by_contra hn
+    exact absurd (hmin ⟨⟨hv, hvu.le.trans hut⟩, not_lt.1 hn⟩) (not_le.2 hvu)
+  refine ⟨u, hsu', hut, le_antisymm hu ?_, hpos⟩
+  refine ge_of_tendsto (hw.continuousWithinAt (s := Iio u) (x := u)) ?_
+  filter_upwards [Ioo_mem_nhdsLT hsu'] with v hv using (hpos v hv.1.le hv.2).le
+
+/-- Last zero of a continuous function that ends positive. -/
+theorem krx_ode_last_zero {w : ℝ → ℝ} {s t : ℝ} (hst : s ≤ t) (hw : Continuous w)
+    (h0 : w s ≤ 0) (h1 : 0 < w t) :
+    ∃ u, s ≤ u ∧ u < t ∧ w u = 0 ∧ ∀ v, u < v → v ≤ t → 0 < w v := by
+  obtain ⟨u, h1', h2, h3, h4⟩ := krx_ode_first_zero (w := fun x => w (-x)) (s := -t) (t := -s)
+    (by linarith) (by fun_prop) (by simpa using h1) (by simpa using h0)
+  refine ⟨-u, by linarith, by linarith, h3, fun v hv hvt => ?_⟩
+  simpa using h4 (-v) (by linarith) (by linarith)
+
+theorem krx_ode_deriv_nonneg_right {w : ℝ → ℝ} {w' s t : ℝ} (hst : s < t) (hd : HasDerivAt w w' s)
+    (h0 : w s = 0) (h : ∀ v, s < v → v ≤ t → 0 < w v) : 0 ≤ w' := by
+  have h2 := (hasDerivAt_iff_tendsto_slope.1 hd).mono_left (nhdsGT_le_nhdsNE s)
+  refine ge_of_tendsto h2 ?_
+  filter_upwards [Ioo_mem_nhdsGT hst] with v hv
+  rw [slope_def_field, h0, sub_zero]
+  exact div_nonneg (h v hv.1 hv.2.le).le (by linarith [hv.1])
+
+theorem krx_ode_deriv_nonpos_left {w : ℝ → ℝ} {w' s t : ℝ} (hst : s < t) (hd : HasDerivAt w w' t)
+    (h0 : w t = 0) (h : ∀ v, s ≤ v → v < t → 0 < w v) : w' ≤ 0 := by
+  have h2 := (hasDerivAt_iff_tendsto_slope.1 hd).mono_left (nhdsLT_le_nhdsNE t)
+  refine le_of_tendsto h2 ?_
+  filter_upwards [Ioo_mem_nhdsLT hst] with v hv
+  rw [slope_def_field, h0, sub_zero]
+  exact div_nonpos_of_nonneg_of_nonpos (h v hv.1.le hv.2).le (by linarith [hv.2])
+
+/-- Barrier: a function that starts positive and has a positive derivative at each of its zeros
+stays positive. -/
+theorem krx_ode_barrier {w w' : ℝ → ℝ} {s t : ℝ} (hd : ∀ u, HasDerivAt w (w' u) u) (h0 : 0 < w s)
+    (h : ∀ u, s ≤ u → u ≤ t → w u = 0 → 0 < w' u) (hst : s ≤ t) : 0 < w t := by
+  by_contra hn
+  obtain ⟨u, h1, h2, h3, h4⟩ := krx_ode_first_zero hst
+    (continuous_iff_continuousAt.2 fun u => (hd u).continuousAt) h0 (not_lt.1 hn)
+  exact absurd (h u h1.le h2 h3) (not_lt.2 (krx_ode_deriv_nonpos_left h1 (hd u) h3 h4))
+
+/-- Growth from a derivative bound on an interval. -/
+theorem krx_ode_growth_on {w w' : ℝ → ℝ} {s t C : ℝ}
+    (hd : ∀ u, s ≤ u → u ≤ t → HasDerivAt w (w' u) u) (hst : s ≤ t)
+    (h : ∀ u, s ≤ u → u ≤ t → C ≤ w' u) : w s + C * (t - s) ≤ w t := by
+  have := (convex_Icc s t).mul_sub_le_image_sub_of_le_deriv (f := w) (C := C)
+    (fun u hu => (hd u hu.1 hu.2).continuousAt.continuousWithinAt)
+    (fun u hu => by
+      rw [interior_Icc] at hu
+      exact (hd u hu.1.le hu.2.le).differentiableAt.differentiableWithinAt)
+    (fun u hu => by
+      rw [interior_Icc] at hu
+      rw [(hd u hu.1.le hu.2.le).deriv]; exact h u hu.1.le hu.2.le)
+    s ⟨le_rfl, hst⟩ t ⟨hst, le_rfl⟩ hst
+  linarith
+
+theorem krx_ode_growth {w w' : ℝ → ℝ} {s t C : ℝ} (hd : ∀ u, HasDerivAt w (w' u) u) (hst : s ≤ t)
+    (h : ∀ u, s ≤ u → u ≤ t → C ≤ w' u) : w s + C * (t - s) ≤ w t :=
+  krx_ode_growth_on (fun u _ _ => hd u) hst h
+
+theorem krx_ode_growth_le {w w' : ℝ → ℝ} {s t C : ℝ} (hd : ∀ u, HasDerivAt w (w' u) u) (hst : s ≤ t)
+    (h : ∀ u, s ≤ u → u ≤ t → w' u ≤ C) : w t ≤ w s + C * (t - s) := by
+  have := krx_ode_growth (w := fun u => -w u) (C := -C) (fun u => (hd u).neg) hst
+    fun u h1 h2 => neg_le_neg (h u h1 h2)
+  linarith
+
+/-- A field on `ℝ × ℝ` that is continuous in time and globally Lipschitz in the state (uniformly
+in time) has a solution on all of `ℝ` through every initial state. -/
+theorem krx_ode_exists_global (g : ℝ × ℝ → ℝ → ℝ × ℝ) {K : ℝ≥0} (hc : ∀ x, Continuous (g x))
+    (hl : ∀ t, LipschitzWith K fun x => g x t) (x₀ : ℝ × ℝ) :
+    ∃ X : ℝ → ℝ × ℝ, X 0 = x₀ ∧ ∀ t, HasDerivAt X (g (X t) t) t := by
+  have hret : ∀ R : ℝ, 0 ≤ R → ∃ ρ : ℝ × ℝ → ℝ × ℝ, LipschitzWith 1 ρ ∧
+      (∀ x, ρ x ∈ Metric.closedBall x₀ R) ∧ ∀ x ∈ Metric.closedBall x₀ R, ρ x = x := by
+    intro R hR
+    obtain ⟨p, hp1, hp2, hp3⟩ := existUniq_retract_real x₀.1 R hR
+    obtain ⟨q, hq1, hq2, hq3⟩ := existUniq_retract_real x₀.2 R hR
+    refine ⟨fun x => (p x.1, q x.2), ?_, fun x => ?_, fun x hx => ?_⟩
+    · have := (hp1.comp LipschitzWith.prod_fst).prodMk (hq1.comp LipschitzWith.prod_snd)
+      simpa using this
+    · rw [← closedBall_prod_same]; exact ⟨hp2 _, hq2 _⟩
+    · rw [← closedBall_prod_same] at hx
+      simp only [hp3 _ hx.1, hq3 _ hx.2]
+  have hN : ∀ N : ℕ, (0 : ℝ) ∈ Icc (-(N : ℝ)) N := fun N => by constructor <;> simp
+  have hex : ∀ N : ℕ, ∃ x : ℝ → ℝ × ℝ, IsIVPSolutionOn g univ x₀ 0 (Icc (-(N : ℝ)) N) x :=
+    fun N => existUniq_exists_global g x₀ (hN N) (fun x => (hc x).continuousOn)
+      (fun t _ => hl t) hret
+  choose x hx using hex
+  have heq : ∀ M N : ℕ, M ≤ N → EqOn (x M) (x N) (Icc (-(M : ℝ)) M) := fun M N h => by
+    have h' : (M : ℝ) ≤ N := Nat.cast_le.2 h
+    refine existUniq_eqOn (X := univ) (hN M) (fun t _ => (hl t).lipschitzOnWith) (hx M)
+      ⟨(hx N).1, fun t ht => ⟨(((hx N).2 t ⟨?_, ?_⟩).1).mono (Icc_subset_Icc ?_ h'), trivial⟩⟩
+    · linarith [ht.1]
+    · linarith [ht.2]
+    · linarith
+  have hval : ∀ (N : ℕ) (t : ℝ), |t| ≤ N → x ⌈|t|⌉₊ t = x N t := fun N t ht =>
+    heq _ N (Nat.ceil_le.2 ht) (abs_le.1 (Nat.le_ceil _))
+  refine ⟨fun t => x ⌈|t|⌉₊ t, by simpa using (hx 0).1, fun t => ?_⟩
+  obtain ⟨N, hNt⟩ := exists_nat_gt |t|
+  have hev : (fun s => x ⌈|s|⌉₊ s) =ᶠ[𝓝 t] x N := by
+    filter_upwards [(continuous_abs.tendsto t).eventually (gt_mem_nhds hNt)] with s hs
+      using hval N s hs.le
+  have hd := ((hx N).2 t (abs_le.1 hNt.le)).1.hasDerivAt
+    (Icc_mem_nhds (abs_lt.1 hNt).1 (abs_lt.1 hNt).2)
+  have hvt := hval N t hNt.le
+  beta_reduce
+  rw [hvt]
+  exact hd.congr_of_eventuallyEq hev
+
+/-- Lipschitz dependence on the initial state. -/
+theorem krx_ode_dep {g : ℝ × ℝ → ℝ → ℝ × ℝ} {K : ℝ≥0} (hl : ∀ t, LipschitzWith K fun x => g x t)
+    {X Y : ℝ → ℝ × ℝ} (hX : ∀ t, HasDerivAt X (g (X t) t) t)
+    (hY : ∀ t, HasDerivAt Y (g (Y t) t) t) {t : ℝ} (ht : 0 ≤ t) :
+    dist (X t) (Y t) ≤ dist (X 0) (Y 0) * Real.exp (K * t) := by
+  have := dist_le_of_trajectories_ODE (v := fun t x => g x t) hl
+    (fun s _ => (hX s).continuousAt.continuousWithinAt) (fun s _ => (hX s).hasDerivWithinAt)
+    (fun s _ => (hY s).continuousAt.continuousWithinAt) (fun s _ => (hY s).hasDerivWithinAt)
+    (a := 0) (b := t) le_rfl t ⟨ht, le_rfl⟩
+  simpa using this
+
+/-- Continuity in the initial state at a fixed date. -/
+theorem krx_ode_dep_continuous {g : ℝ × ℝ → ℝ → ℝ × ℝ} {K : ℝ≥0}
+    (hl : ∀ t, LipschitzWith K fun x => g x t) {S : ℝ → ℝ → ℝ × ℝ} {x₀ : ℝ → ℝ × ℝ}
+    (hx₀ : Continuous x₀) (hS0 : ∀ q, S q 0 = x₀ q)
+    (hS : ∀ q t, HasDerivAt (S q) (g (S q t) t) t) {t : ℝ} (ht : 0 ≤ t) :
+    Continuous fun q => S q t := by
+  rw [continuous_iff_continuousAt]
+  intro q
+  refine tendsto_iff_dist_tendsto_zero.2 ?_
+  have h1 : Tendsto (fun p => dist (x₀ p) (x₀ q) * Real.exp (K * t)) (𝓝 q) (𝓝 0) := by
+    have := (tendsto_iff_dist_tendsto_zero.1 (hx₀.tendsto q)).mul_const (Real.exp (K * t))
+    simpa using this
+  refine squeeze_zero (fun _ => dist_nonneg) (fun p => ?_) h1
+  rw [← hS0 p, ← hS0 q]
+  exact krx_ode_dep hl (hS p) (hS q) ht
+
+/-- Barbalat's lemma for a Lipschitz derivative: if `f` converges and `f'` is Lipschitz on
+`[T, ∞)`, then `f' → 0`. -/
+theorem krx_ode_barbalat {f f' : ℝ → ℝ} {T l C : ℝ} (hf : ∀ t, T ≤ t → HasDerivAt f (f' t) t)
+    (hl : Tendsto f atTop (𝓝 l)) (hC : 0 ≤ C)
+    (hL : ∀ s t, T ≤ s → s ≤ t → |f' t - f' s| ≤ C * (t - s)) : Tendsto f' atTop (𝓝 0) := by
+  rw [Metric.tendsto_atTop]
+  intro e he
+  set d := e / (2 * (C + 1)) with hd
+  have hd0 : 0 < d := by positivity
+  have hCd : C * d ≤ e / 2 := by
+    rw [hd, mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith
+  obtain ⟨N, hN⟩ := Metric.tendsto_atTop.1 hl (e / 2 * d / 2) (by positivity)
+  refine ⟨max N T, fun t ht => ?_⟩
+  have h1 := (le_max_left _ _).trans ht
+  have h2 := (le_max_right _ _).trans ht
+  have a1 := hN t h1
+  have a2 := hN (t + d) (by linarith)
+  rw [Real.dist_eq, abs_lt] at a1 a2
+  have hb : ∀ u, t ≤ u → u ≤ t + d → |f' u - f' t| ≤ e / 2 := fun u hu hu' =>
+    (hL t u h2 hu).trans ((mul_le_mul_of_nonneg_left (by linarith) hC).trans hCd)
+  rw [Real.dist_eq, sub_zero, abs_lt]
+  constructor
+  · by_contra hn
+    have := krx_ode_growth_on (w := fun u => -f u) (C := e / 2) (t := t + d) (s := t)
+      (fun u hu _ => (hf u (h2.trans hu)).neg) (by linarith) fun u hu hu' => by
+        have := (abs_le.1 (hb u hu hu')).2
+        linarith
+    nlinarith [a1.1, a1.2, a2.1, a2.2]
+  · by_contra hn
+    have := krx_ode_growth_on (C := e / 2) (t := t + d) (s := t)
+      (fun u hu _ => hf u (h2.trans hu)) (by linarith) fun u hu hu' => by
+        have := (abs_le.1 (hb u hu hu')).1
+        linarith
+    nlinarith [a1.1, a1.2, a2.1, a2.2]
+
+/-- The data of the forced system: `q = G'` antitone and positive, crossing `R` at `k*` only,
+`0 ≤ m < R`, and a truncation level `X̄` with `e^{X̄} > c* + D⁻`. -/
+structure krx_ForcedData (G q : ℝ → ℝ) (ks m R g ε Dp Dn Xb : ℝ) : Prop where
+  dG : ∀ k, HasDerivAt G (q k) k
+  anti : Antitone q
+  q_pos : ∀ k, 0 < q k
+  lo : ∀ k, k < ks → R < q k
+  hi : ∀ k, ks < k → q k < R
+  mid : q ks = R
+  m_nonneg : 0 ≤ m
+  m_lt : m < R
+  g_pos : 0 < g
+  ε_pos : 0 < ε
+  Dp_nonneg : 0 ≤ Dp
+  Dn_nonneg : 0 ≤ Dn
+  trunc : G ks - m * ks + Dn < Real.exp Xb
+
+/-- A solution `(k, x)`, `z = e^x`, of the (truncated) forced system with `D = D⁺ − D⁻`. -/
+structure krx_ForcedPath (G q : ℝ → ℝ) (m R g ε Dp Dn Xb : ℝ) (k x : ℝ → ℝ) : Prop where
+  dk : ∀ t, HasDerivAt k
+    (G (k t) - m * k t - Real.exp (min (x t) Xb) - (Dp - Dn) * Real.exp (-g * t)) t
+  dx : ∀ t, HasDerivAt x ((q (k t) - R) / ε) t
+
+/-- The region from which `k` rises above `k*` and `z` falls to zero. -/
+def krx_forced_upper (G : ℝ → ℝ) (ks m g Dp : ℝ) (k x : ℝ → ℝ) (t : ℝ) : Prop :=
+  ks < k t ∧ Real.exp (x t) < G ks - m * ks - Dp * Real.exp (-g * t)
+
+/-- The region from which `k` falls and `z` rises. -/
+def krx_forced_lower (G : ℝ → ℝ) (ks m g Dn : ℝ) (k x : ℝ → ℝ) (t : ℝ) : Prop :=
+  k t < ks ∧ G (k t) - m * k t + Dn * Real.exp (-g * t) < Real.exp (x t)
+
+section Forced
+
+variable {G q : ℝ → ℝ} {ks m R g ε Dp Dn Xb : ℝ} {k x : ℝ → ℝ}
+
+/-- `ψ(k) = G(k) − mk` rises at rate at least `R − m` below `k*`. -/
+theorem krx_forced_psi_mono (h : krx_ForcedData G q ks m R g ε Dp Dn Xb) {a b : ℝ} (hab : a ≤ b)
+    (hb : b ≤ ks) : G a - m * a + (R - m) * (b - a) ≤ G b - m * b := by
+  have := krx_ode_growth_on (w := fun k => G k - m * k) (w' := fun k => q k - m) (C := R - m)
+    (s := a) (t := b)
+    (fun u _ _ => ((h.dG u).sub ((hasDerivAt_id u).const_mul m)).congr_deriv (by simp)) hab
+    fun u _ hu => by
+      have : R ≤ q u := by
+        rcases (hu.trans hb).lt_or_eq with h1 | h1
+        · exact (h.lo u h1).le
+        · rw [h1, h.mid]
+      linarith
+  exact this
+
+theorem krx_forced_y (hg : 0 < g) {s t : ℝ} (hst : s ≤ t) :
+    Real.exp (-g * t) ≤ Real.exp (-g * s) := Real.exp_le_exp.2 (by nlinarith)
+
+theorem krx_forced_y_one (hg : 0 < g) {t : ℝ} (ht : 0 ≤ t) : Real.exp (-g * t) ≤ 1 :=
+  Real.exp_le_one_iff.2 (by nlinarith)
+
+theorem krx_forced_dy (g t : ℝ) :
+    HasDerivAt (fun s => Real.exp (-g * s)) (-g * Real.exp (-g * t)) t := by
+  have := ((hasDerivAt_id t).const_mul (-g)).exp
+  refine this.congr_deriv ?_
+  simp only [id]; ring
+
+/-- `z` falls (weakly) while `k ≥ k*`. -/
+theorem krx_forced_x_anti (h : krx_ForcedData G q ks m R g ε Dp Dn Xb)
+    (p : krx_ForcedPath G q m R g ε Dp Dn Xb k x) {s t : ℝ} (hst : s ≤ t)
+    (hk : ∀ u, s ≤ u → u ≤ t → ks ≤ k u) : x t ≤ x s := by
+  have := krx_ode_growth_le (C := 0) p.dx hst fun u h1 h2 =>
+    div_nonpos_of_nonpos_of_nonneg (by linarith [h.anti (hk u h1 h2), h.mid]) h.ε_pos.le
+  linarith
+
+/-- `z` rises (weakly) while `k ≤ k*`. -/
+theorem krx_forced_x_mono (h : krx_ForcedData G q ks m R g ε Dp Dn Xb)
+    (p : krx_ForcedPath G q m R g ε Dp Dn Xb k x) {s t : ℝ} (hst : s ≤ t)
+    (hk : ∀ u, s ≤ u → u ≤ t → k u ≤ ks) : x s ≤ x t := by
+  have := krx_ode_growth (C := 0) p.dx hst fun u h1 h2 =>
+    div_nonneg (by linarith [h.anti (hk u h1 h2), h.mid]) h.ε_pos.le
+  linarith
+
+theorem krx_forced_k_cont (p : krx_ForcedPath G q m R g ε Dp Dn Xb k x) : Continuous k :=
+  continuous_iff_continuousAt.2 fun t => (p.dk t).continuousAt
+
+theorem krx_forced_x_cont (p : krx_ForcedPath G q m R g ε Dp Dn Xb k x) : Continuous x :=
+  continuous_iff_continuousAt.2 fun t => (p.dx t).continuousAt
+
+/-- The upper region is forward invariant. -/
+theorem krx_forced_upper_invariant (h : krx_ForcedData G q ks m R g ε Dp Dn Xb)
+    (p : krx_ForcedPath G q m R g ε Dp Dn Xb k x) {s t : ℝ} (hst : s ≤ t)
+    (hs : krx_forced_upper G ks m g Dp k x s) : krx_forced_upper G ks m g Dp k x t := by
+  have ck := krx_forced_k_cont p
+  have cx := krx_forced_x_cont p
+  obtain ⟨h1, h2⟩ := hs
+  by_contra hn
+  have hW : Continuous fun u => min (k u - ks)
+      (G ks - m * ks - Dp * Real.exp (-g * u) - Real.exp (x u)) := by fun_prop
+  obtain ⟨u, hsu, -, hu0, hup⟩ := krx_ode_first_zero hst hW (lt_min (by linarith) (by linarith))
+    (by
+      by_contra hp
+      have := lt_min_iff.1 (not_le.1 hp)
+      exact hn ⟨by linarith [this.1], by linarith [this.2]⟩)
+  have hk : ∀ v, s ≤ v → v ≤ u → ks ≤ k v := fun v hv hvu => by
+    rcases hvu.lt_or_eq with hv' | hv'
+    · linarith [(lt_min_iff.1 (hup v hv hv')).1]
+    · have := min_le_left (k v - ks) (G ks - m * ks - Dp * Real.exp (-g * v) - Real.exp (x v))
+      rw [hv'] at this ⊢
+      linarith [hu0]
+  have hx := Real.exp_le_exp.2 (krx_forced_x_anti h p hsu.le hk)
+  have hy := mul_le_mul_of_nonneg_left (krx_forced_y h.g_pos hsu.le) h.Dp_nonneg
+  have hw2 : 0 < G ks - m * ks - Dp * Real.exp (-g * u) - Real.exp (x u) := by linarith
+  have hku : k u - ks = 0 := by
+    rcases min_choice (k u - ks) (G ks - m * ks - Dp * Real.exp (-g * u) - Real.exp (x u))
+      with h' | h'
+    · rw [← h']; exact hu0
+    · rw [h'] at hu0; linarith
+  have := krx_ode_deriv_nonpos_left hsu ((p.dk u).sub_const ks) hku
+    fun v hv hvu => (lt_min_iff.1 (hup v hv hvu)).1
+  rw [show k u = ks by linarith] at this
+  have h3 := Real.exp_le_exp.2 (min_le_left (x u) Xb)
+  have h4 := mul_nonneg h.Dn_nonneg (Real.exp_pos (-g * u)).le
+  linarith
+
+/-- Below the truncation level nothing changes. -/
+theorem krx_forced_trunc (h : krx_ForcedData G q ks m R g ε Dp Dn Xb) {a t X : ℝ} (ht : 0 ≤ t)
+    (ha : a ≤ ks) (hX : G a - m * a + Dn * Real.exp (-g * t) < Real.exp X) :
+    G a - m * a + Dn * Real.exp (-g * t) < Real.exp (min X Xb) := by
+  have h1 := krx_forced_psi_mono h ha le_rfl
+  have h2 := mul_le_mul_of_nonneg_left (krx_forced_y_one h.g_pos ht) h.Dn_nonneg
+  have h3 := h.trunc
+  have h4 : 0 ≤ (R - m) * (ks - a) := mul_nonneg (by linarith [h.m_lt]) (by linarith)
+  rcases min_choice X Xb with h' | h'
+  · rwa [h']
+  · rw [h']; linarith
+
+/-- The lower region is forward invariant. -/
+theorem krx_forced_lower_invariant (h : krx_ForcedData G q ks m R g ε Dp Dn Xb)
+    (p : krx_ForcedPath G q m R g ε Dp Dn Xb k x) {s t : ℝ} (h0 : 0 ≤ s) (hst : s ≤ t)
+    (hs : krx_forced_lower G ks m g Dn k x s) : krx_forced_lower G ks m g Dn k x t := by
+  have ck := krx_forced_k_cont p
+  have cx := krx_forced_x_cont p
+  have cG : Continuous G := continuous_iff_continuousAt.2 fun t => (h.dG t).continuousAt
+  obtain ⟨h1, h2⟩ := hs
+  by_contra hn
+  have hW : Continuous fun u => min (ks - k u)
+      (Real.exp (x u) - (G (k u) - m * k u + Dn * Real.exp (-g * u))) := by fun_prop
+  obtain ⟨u, hsu, -, hu0, hup⟩ := krx_ode_first_zero hst hW (lt_min (by linarith) (by linarith))
+    (by
+      by_contra hp
+      have := lt_min_iff.1 (not_le.1 hp)
+      exact hn ⟨by linarith [this.1], by linarith [this.2]⟩)
+  have hfall : k u ≤ k s := by
+    have := krx_ode_growth_on (w := fun v => -k v) (C := 0) (s := s) (t := u)
+      (fun v _ _ => (p.dk v).neg) hsu.le fun v hv hvu => by
+        have h5 : k v ≤ ks ∧ G (k v) - m * k v + Dn * Real.exp (-g * v) ≤
+            Real.exp (min (x v) Xb) := by
+          have h3 := mul_le_mul_of_nonneg_left
+            (krx_forced_y_one h.g_pos (h0.trans hv)) h.Dn_nonneg
+          rcases hvu.lt_or_eq with hv' | hv'
+          · obtain ⟨a1, a2⟩ := lt_min_iff.1 (hup v hv hv')
+            exact ⟨by linarith, (krx_forced_trunc h (h0.trans hv) (by linarith)
+              (by linarith)).le⟩
+          · have a1 := min_le_left (ks - k v)
+              (Real.exp (x v) - (G (k v) - m * k v + Dn * Real.exp (-g * v)))
+            have a2 := min_le_right (ks - k v)
+              (Real.exp (x v) - (G (k v) - m * k v + Dn * Real.exp (-g * v)))
+            rw [hv'] at a1 a2 h3 ⊢
+            rw [hu0] at a1 a2
+            refine ⟨by linarith, ?_⟩
+            rcases min_choice (x u) Xb with h' | h'
+            · rw [h']; linarith
+            · rw [h']
+              have h6 := krx_forced_psi_mono h (show k u ≤ ks by linarith) le_rfl
+              have h7 : 0 ≤ (R - m) * (ks - k u) :=
+                mul_nonneg (by linarith [h.m_lt]) (by linarith)
+              linarith [h.trunc]
+        have h4 := mul_nonneg h.Dp_nonneg (Real.exp_pos (-g * v)).le
+        linarith [h5.2]
+    linarith
+  have hw2 : Real.exp (x u) - (G (k u) - m * k u + Dn * Real.exp (-g * u)) = 0 := by
+    rcases min_choice (ks - k u) (Real.exp (x u) - (G (k u) - m * k u + Dn * Real.exp (-g * u)))
+      with h' | h'
+    · rw [h'] at hu0; linarith
+    · rw [← h']; exact hu0
+  have hEx : Real.exp (min (x u) Xb) = Real.exp (x u) := by
+    have h3 := mul_le_mul_of_nonneg_left (krx_forced_y_one h.g_pos (h0.trans hsu.le))
+      h.Dn_nonneg
+    have h6 := krx_forced_psi_mono h (show k u ≤ ks by linarith) le_rfl
+    have h7 : 0 ≤ (R - m) * (ks - k u) := mul_nonneg (by linarith [h.m_lt]) (by linarith)
+    have : Real.exp (x u) < Real.exp Xb := by linarith [h.trunc]
+    rw [min_eq_left (Real.exp_lt_exp.1 this).le]
+  have hd := (p.dx u).exp.sub ((((h.dG (k u)).comp u (p.dk u)).sub ((p.dk u).const_mul m)).add
+    ((krx_forced_dy g u).const_mul Dn))
+  have := krx_ode_deriv_nonpos_left hsu hd hw2 fun v hv hvu => (lt_min_iff.1 (hup v hv hvu)).2
+  rw [hEx] at this
+  have e1 : G (k u) - m * k u - Real.exp (x u) - (Dp - Dn) * Real.exp (-g * u) =
+      -(Dp * Real.exp (-g * u)) := by linarith
+  rw [e1] at this
+  have hq := h.lo (k u) (by linarith)
+  have a1 : 0 < Real.exp (x u) * ((q (k u) - R) / ε) :=
+    mul_pos (Real.exp_pos _) (div_pos (by linarith) h.ε_pos)
+  have a2 : 0 ≤ (q (k u) - m) * (Dp * Real.exp (-g * u)) :=
+    mul_nonneg (by linarith [h.m_lt]) (mul_nonneg h.Dp_nonneg (Real.exp_pos _).le)
+  have a3 : 0 ≤ Dn * (g * Real.exp (-g * u)) :=
+    mul_nonneg h.Dn_nonneg (mul_nonneg h.g_pos.le (Real.exp_pos _).le)
+  nlinarith
+
+/-- A path that never enters either region at a date `t ≥ 0`. -/
+def krx_forced_survivor (G : ℝ → ℝ) (ks m g Dp Dn : ℝ) (k x : ℝ → ℝ) : Prop :=
+  ∀ t, 0 ≤ t → ¬ krx_forced_upper G ks m g Dp k x t ∧ ¬ krx_forced_lower G ks m g Dn k x t
+
+/-- A positive derivative at a zero makes the function positive just after. -/
+theorem krx_ode_pos_after {w : ℝ → ℝ} {w' t : ℝ} (hd : HasDerivAt w w' t) (h0 : w t = 0)
+    (h : 0 < w') : ∀ᶠ v in 𝓝[>] t, 0 < w v := by
+  have h2 := (hasDerivAt_iff_tendsto_slope.1 hd).mono_left (nhdsGT_le_nhdsNE t)
+  filter_upwards [h2.eventually (lt_mem_nhds h), self_mem_nhdsWithin] with v hv hv'
+  rw [slope_def_field, h0, sub_zero] at hv
+  exact (div_pos_iff_of_pos_right (sub_pos.2 hv')).1 hv
+
+/-- On a surviving path `z ≥ c* − D⁺e^{−gt}` whenever `k ≥ k*`. -/
+theorem krx_forced_survivor_ge (h : krx_ForcedData G q ks m R g ε Dp Dn Xb)
+    (p : krx_ForcedPath G q m R g ε Dp Dn Xb k x) (hs : krx_forced_survivor G ks m g Dp Dn k x)
+    {t : ℝ} (ht : 0 ≤ t) (hk : ks ≤ k t) :
+    G ks - m * ks - Dp * Real.exp (-g * t) ≤ Real.exp (x t) := by
+  by_contra hn
+  have hn := not_le.1 hn
+  rcases hk.lt_or_eq with hk | hk
+  · exact (hs t ht).1 ⟨hk, hn⟩
+  have cx := krx_forced_x_cont p
+  have h3 := Real.exp_le_exp.2 (min_le_left (x t) Xb)
+  have h4 := mul_nonneg h.Dn_nonneg (Real.exp_pos (-g * t)).le
+  have h1 := krx_ode_pos_after ((p.dk t).sub_const ks) (by linarith) (by rw [← hk]; linarith)
+  have hc : ContinuousAt (fun v => G ks - m * ks - Dp * Real.exp (-g * v) - Real.exp (x v)) t := by
+    fun_prop
+  have h2 := (hc.eventually (lt_mem_nhds (show (0 : ℝ) < _ by
+    beta_reduce; linarith))).filter_mono (nhdsWithin_le_nhds (s := Ioi t))
+  obtain ⟨v, ⟨h5, h6⟩, h7⟩ := ((h1.and h2).and self_mem_nhdsWithin).exists
+  exact (hs v (ht.trans (le_of_lt h7))).1 ⟨by linarith, by linarith⟩
+
+/-- On a surviving path `z ≤ ψ(k) + D⁻e^{−gt}` whenever `k ≤ k*`. -/
+theorem krx_forced_survivor_le (h : krx_ForcedData G q ks m R g ε Dp Dn Xb)
+    (p : krx_ForcedPath G q m R g ε Dp Dn Xb k x) (hs : krx_forced_survivor G ks m g Dp Dn k x)
+    {t : ℝ} (ht : 0 ≤ t) (hk : k t ≤ ks) :
+    Real.exp (x t) ≤ G (k t) - m * k t + Dn * Real.exp (-g * t) := by
+  by_contra hn
+  have hn := not_le.1 hn
+  rcases hk.lt_or_eq with hk | hk
+  · exact (hs t ht).2 ⟨hk, hn⟩
+  have ck := krx_forced_k_cont p
+  have cx := krx_forced_x_cont p
+  have cG : Continuous G := continuous_iff_continuousAt.2 fun t => (h.dG t).continuousAt
+  have h3 := krx_forced_trunc h ht hk.le hn
+  have h4 := mul_nonneg h.Dp_nonneg (Real.exp_pos (-g * t)).le
+  have h1 := krx_ode_pos_after ((p.dk t).const_sub ks) (by linarith) (by linarith)
+  have hc : ContinuousAt (fun v => Real.exp (x v) -
+      (G (k v) - m * k v + Dn * Real.exp (-g * v))) t := by fun_prop
+  have h2 := (hc.eventually (lt_mem_nhds (show (0 : ℝ) < _ by
+    beta_reduce; linarith))).filter_mono (nhdsWithin_le_nhds (s := Ioi t))
+  obtain ⟨v, ⟨h5, h6⟩, h7⟩ := ((h1.and h2).and self_mem_nhdsWithin).exists
+  exact (hs v (ht.trans (le_of_lt h7))).2 ⟨by linarith, by linarith⟩
+
+/-- Lower bound for capital: `k(t) ≥ a₁ − ((D⁺ + δ)/g)(1 − e^{−gt})` as long as
+`z ≤ ψ(k) + D⁻e^{−gt}` holds on that curve. -/
+theorem krx_forced_k_lower (h : krx_ForcedData G q ks m R g ε Dp Dn Xb)
+    (p : krx_ForcedPath G q m R g ε Dp Dn Xb k x) {a₁ δ T : ℝ} (hδ : 0 < δ) (ha : a₁ < k 0)
+    (hz : ∀ u, 0 ≤ u → u ≤ T → k u = a₁ - (Dp + δ) / g * (1 - Real.exp (-g * u)) →
+      Real.exp (x u) ≤ G (k u) - m * k u + Dn * Real.exp (-g * u)) {t : ℝ} (ht : 0 ≤ t)
+    (htT : t ≤ T) : a₁ - (Dp + δ) / g * (1 - Real.exp (-g * t)) < k t := by
+  have hd : ∀ u, HasDerivAt (fun s => k s - (a₁ - (Dp + δ) / g * (1 - Real.exp (-g * s))))
+      (G (k u) - m * k u - Real.exp (min (x u) Xb) - (Dp - Dn) * Real.exp (-g * u) +
+        (Dp + δ) * Real.exp (-g * u)) u := fun u => by
+    refine ((p.dk u).sub ((((krx_forced_dy g u).const_sub 1).const_mul
+      ((Dp + δ) / g)).const_sub a₁)).congr_deriv ?_
+    have := h.g_pos.ne'
+    field_simp
+    ring
+  have := krx_ode_barrier hd (s := 0) (t := t) (by simp; linarith) (fun u hu hut h0 => by
+    have h1 := hz u hu (hut.trans htT) (by linarith)
+    have h2 := Real.exp_le_exp.2 (min_le_left (x u) Xb)
+    have h3 := mul_pos hδ (Real.exp_pos (-g * u))
+    linarith) ht
+  linarith
+
+/-- Solutions of the truncated system exist for all time, from every initial state, and depend
+continuously on `x(0)`. -/
+theorem krx_forced_flow (h : krx_ForcedData G q ks m R g ε Dp Dn Xb) {Q : ℝ} {Cq : ℝ≥0}
+    (hQ : ∀ k, q k ≤ Q) (hq : LipschitzWith Cq q) (k₀ : ℝ) :
+    ∃ κ ξ : ℝ → ℝ → ℝ, (∀ x₀, κ x₀ 0 = k₀ ∧ ξ x₀ 0 = x₀ ∧
+      krx_ForcedPath G q m R g ε Dp Dn Xb (κ x₀) (ξ x₀)) ∧
+      ∀ t, 0 ≤ t → Continuous (fun x₀ => κ x₀ t) ∧ Continuous fun x₀ => ξ x₀ t := by
+  have hQ0 : 0 ≤ Q := (h.q_pos 0).le.trans (hQ 0)
+  have lG : LipschitzWith Q.toNNReal G := lipschitzWith_of_nnnorm_deriv_le
+    (fun k => (h.dG k).differentiableAt) fun k => by
+      rw [(h.dG k).deriv, ← NNReal.coe_le_coe, coe_nnnorm, Real.norm_of_nonneg (h.q_pos k).le,
+        Real.coe_toNNReal _ hQ0]
+      exact hQ k
+  have lE : LipschitzWith (Real.exp Xb).toNNReal fun x => Real.exp (min x Xb) := by
+    have h1 : LipschitzOnWith (Real.exp Xb).toNNReal Real.exp (Iic Xb) :=
+      (convex_Iic Xb).lipschitzOnWith_of_nnnorm_deriv_le (fun x _ => Real.differentiableAt_exp)
+        fun x hx => by
+          rw [Real.deriv_exp, ← NNReal.coe_le_coe, coe_nnnorm,
+            Real.norm_of_nonneg (Real.exp_pos x).le, Real.coe_toNNReal _ (Real.exp_pos _).le]
+          exact Real.exp_le_exp.2 hx
+    have h2 : LipschitzWith 1 fun x : ℝ => min x Xb := LipschitzWith.id.min_const Xb
+    have := h1.comp (h2.lipschitzOnWith (s := univ)) fun x _ => min_le_right x Xb
+    rw [lipschitzOnWith_univ, mul_one] at this
+    exact this
+  set F : ℝ × ℝ → ℝ → ℝ × ℝ := fun y t =>
+    (G y.1 - m * y.1 - Real.exp (min y.2 Xb) - (Dp - Dn) * Real.exp (-g * t), (q y.1 - R) / ε)
+    with hF
+  obtain ⟨C, hC⟩ : ∃ C : ℝ≥0, ∀ t, LipschitzWith C fun y => F y t := by
+    have h2 : LipschitzWith (‖(1 / ε : ℝ)‖₊ * (Cq * 1 + 0)) fun y : ℝ × ℝ => (q y.1 - R) / ε := by
+      have := (lipschitzWith_smul (1 / ε : ℝ)).comp ((hq.comp LipschitzWith.prod_fst).sub
+        (LipschitzWith.const (α := ℝ × ℝ) R))
+      convert this using 2 with y
+      simp only [Function.comp, smul_eq_mul]
+      ring
+    exact ⟨_, fun t => LipschitzWith.prodMk
+      ((((lG.comp LipschitzWith.prod_fst).sub ((lipschitzWith_smul m).comp
+        LipschitzWith.prod_fst)).sub (lE.comp LipschitzWith.prod_snd)).sub
+          (LipschitzWith.const ((Dp - Dn) * Real.exp (-g * t)))) h2⟩
+  have hFc : ∀ y, Continuous (F y) := fun y => by simp only [hF]; fun_prop
+  choose S hS0 hS using fun x₀ : ℝ => krx_ode_exists_global F hFc hC (k₀, x₀)
+  have hcont : ∀ t, 0 ≤ t → Continuous fun x₀ => S x₀ t := fun t ht =>
+    krx_ode_dep_continuous (x₀ := fun x₀ => (k₀, x₀)) hC (by fun_prop) hS0 hS ht
+  refine ⟨fun x₀ t => (S x₀ t).1, fun x₀ t => (S x₀ t).2, fun x₀ => ⟨by simp [hS0], by simp [hS0],
+    fun t => (hS x₀ t).fst, fun t => (hS x₀ t).snd⟩, fun t ht =>
+      ⟨continuous_fst.comp (hcont t ht), continuous_snd.comp (hcont t ht)⟩⟩
+
+/-- **Shooting.** If `a₁ < k₀`, `a₁ ≤ k*`, `a ≤ a₁ − (D⁺ + δ)/g` and `ψ(a) > 0`, and the truncation
+level is high enough, there is a surviving path from `k(0) = k₀`. -/
+theorem krx_forced_shooting (h : krx_ForcedData G q ks m R g ε Dp Dn Xb) {Q M : ℝ} {Cq : ℝ≥0}
+    (hQ : ∀ k, q k ≤ Q) (hq : LipschitzWith Cq q) (hM : ∀ k, ks ≤ k → G k - m * k ≤ M)
+    {k₀ a a₁ δ : ℝ} (hδ : 0 < δ) (ha₁ : a₁ < k₀) (ha₁s : a₁ ≤ ks) (ha : a ≤ a₁ - (Dp + δ) / g)
+    (hψ : 0 < G a - m * a) (hX : M + Dp + Dn + |k₀| + |ks| + 1 ≤ Real.exp (Xb - R / ε)) :
+    ∃ k x : ℝ → ℝ, k 0 = k₀ ∧ x 0 < Xb ∧ krx_ForcedPath G q m R g ε Dp Dn Xb k x ∧
+      krx_forced_survivor G ks m g Dp Dn k x := by
+  have hg := h.g_pos
+  have hε := h.ε_pos
+  have hR : 0 < R := lt_of_le_of_lt h.m_nonneg h.m_lt
+  have hDp := h.Dp_nonneg
+  have hDn := h.Dn_nonneg
+  have hQ0 : 0 ≤ Q := (h.q_pos 0).le.trans (hQ 0)
+  obtain ⟨κ, ξ, hp, hc⟩ := krx_forced_flow h hQ hq k₀
+  have cG : Continuous G := continuous_iff_continuousAt.2 fun t => (h.dG t).continuousAt
+  set U : Set ℝ := {x₀ | ∃ t, 0 ≤ t ∧ krx_forced_upper G ks m g Dp (κ x₀) (ξ x₀) t} with hU
+  set V : Set ℝ := {x₀ | ∃ t, 0 ≤ t ∧ krx_forced_lower G ks m g Dn (κ x₀) (ξ x₀) t} with hV
+  have oU : IsOpen U := by
+    have : U = ⋃ t, ⋃ _ : 0 ≤ t, {x₀ | krx_forced_upper G ks m g Dp (κ x₀) (ξ x₀) t} := by
+      ext; simp [hU]
+    rw [this]
+    refine isOpen_iUnion fun t => isOpen_iUnion fun ht => ?_
+    obtain ⟨c1, c2⟩ := hc t ht
+    exact (isOpen_lt continuous_const c1).inter (isOpen_lt c2.rexp continuous_const)
+  have oV : IsOpen V := by
+    have : V = ⋃ t, ⋃ _ : 0 ≤ t, {x₀ | krx_forced_lower G ks m g Dn (κ x₀) (ξ x₀) t} := by
+      ext; simp [hV]
+    rw [this]
+    refine isOpen_iUnion fun t => isOpen_iUnion fun ht => ?_
+    obtain ⟨c1, c2⟩ := hc t ht
+    exact (isOpen_lt c1 continuous_const).inter (isOpen_lt
+      (((cG.comp c1).sub (continuous_const.mul c1)).add continuous_const) c2.rexp)
+  -- large initial `z`
+  have hVl : ∀ x₀, Xb ≤ x₀ → x₀ ∈ V := by
+    intro x₀ hx₀
+    obtain ⟨e1, e2, p⟩ := hp x₀
+    have hx : ∀ t, 0 ≤ t → t ≤ 1 → Xb - R / ε ≤ ξ x₀ t := fun t h0 h1 => by
+      have := krx_ode_growth (C := -(R / ε)) p.dx h0 fun u _ _ => by
+        rw [← neg_div]
+        exact div_le_div_of_nonneg_right (by linarith [h.q_pos (κ x₀ u)]) hε.le
+      have h2 : 0 < R / ε := by positivity
+      nlinarith
+    have hks : G ks - m * ks ≤ M := hM ks le_rfl
+    have hex : ∃ t, 0 ≤ t ∧ t ≤ 1 ∧ κ x₀ t < ks := by
+      by_contra hn
+      push Not at hn
+      have := krx_ode_growth_le (C := -(|k₀| + |ks| + 1)) p.dk zero_le_one fun u h0 h1 => by
+        have a1 := hM _ (hn u h0 h1)
+        have a2 : Real.exp (Xb - R / ε) ≤ Real.exp (min (ξ x₀ u) Xb) :=
+          Real.exp_le_exp.2 (le_min (hx u h0 h1) (by
+            have : 0 < R / ε := by positivity
+            linarith))
+        have a3 := mul_le_mul_of_nonneg_left (krx_forced_y_one hg h0) hDn
+        have a4 := mul_nonneg hDp (Real.exp_pos (-g * u)).le
+        linarith
+      have h1 := hn 1 zero_le_one le_rfl
+      rw [e1] at this
+      linarith [le_abs_self k₀, neg_abs_le ks]
+    obtain ⟨t, h0, h1, ht⟩ := hex
+    refine ⟨t, h0, ht, ?_⟩
+    have a1 := krx_forced_psi_mono h ht.le le_rfl
+    have a2 : 0 ≤ (R - m) * (ks - κ x₀ t) := mul_nonneg (by linarith [h.m_lt]) (by linarith)
+    have a3 := mul_le_mul_of_nonneg_left (krx_forced_y_one hg h0) hDn
+    have a4 := Real.exp_le_exp.2 (hx t h0 h1)
+    linarith [abs_nonneg k₀, abs_nonneg ks]
+  -- small initial `z`
+  have hUs : ∃ x₀, x₀ ∈ U := by
+    set η := G a - m * a with hη
+    have hdiv : 0 ≤ (Dp + δ) / g := by positivity
+    have hsa : a ≤ ks := by linarith
+    have hcη : η ≤ G ks - m * ks := by
+      have a1 := krx_forced_psi_mono h hsa le_rfl
+      have a2 : 0 ≤ (R - m) * (ks - a) := mul_nonneg (by linarith [h.m_lt]) (by linarith)
+      linarith
+    have hy0 : Tendsto (fun t => Dp * Real.exp (-g * t)) atTop (𝓝 0) := by
+      have := (Real.tendsto_exp_atBot.comp ((tendsto_const_mul_atBot_of_neg
+        (by linarith : -g < 0)).2 tendsto_id)).const_mul Dp
+      simpa using this
+    obtain ⟨T₀, hT₀⟩ := eventually_atTop.1 (hy0.eventually (gt_mem_nhds (by linarith : 0 < η / 4)))
+    set T₁ := max T₀ 0 with hT₁
+    have hT₁0 : 0 ≤ T₁ := le_max_right _ _
+    set T := T₁ + 2 * (ks - a + 1) / η with hT
+    have hTT : T₁ ≤ T := by
+      have : 0 ≤ 2 * (ks - a + 1) / η := div_nonneg (by linarith) hψ.le
+      linarith
+    refine ⟨Real.log (η / 4) - Q / ε * T, ?_⟩
+    set x₀ := Real.log (η / 4) - Q / ε * T with hx₀
+    obtain ⟨e1, e2, p⟩ := hp x₀
+    have hz : ∀ t, 0 ≤ t → t ≤ T → Real.exp (ξ x₀ t) ≤ η / 4 := fun t h0 h1 => by
+      have := krx_ode_growth_le (C := Q / ε) p.dx h0 fun u _ _ =>
+        div_le_div_of_nonneg_right (by linarith [hQ (κ x₀ u)]) hε.le
+      rw [e2] at this
+      have h2 : Q / ε * (t - 0) ≤ Q / ε * T := mul_le_mul_of_nonneg_left (by linarith)
+        (by positivity)
+      rw [← Real.exp_log (show 0 < η / 4 by linarith)]
+      exact Real.exp_le_exp.2 (by linarith)
+    have hcurve : ∀ t, 0 ≤ t → a ≤ a₁ - (Dp + δ) / g * (1 - Real.exp (-g * t)) := fun t _ => by
+      have := mul_nonneg hdiv (Real.exp_pos (-g * t)).le
+      linarith
+    have hψa : ∀ y, a ≤ y → y ≤ ks → η ≤ G y - m * y := fun y h1 h2 => by
+      have a1 := krx_forced_psi_mono h h1 h2
+      have a2 : 0 ≤ (R - m) * (y - a) := mul_nonneg (by linarith [h.m_lt]) (by linarith)
+      linarith
+    have hka : ∀ t, 0 ≤ t → t ≤ T → a ≤ κ x₀ t := fun t h0 h1 =>
+      (hcurve t h0).trans (krx_forced_k_lower h p hδ (by rw [e1]; exact ha₁) (fun u hu huT hku => by
+        have b1 := hcurve u hu
+        have b2 := mul_nonneg hdiv (sub_nonneg.2 (krx_forced_y_one hg hu))
+        have b3 := hψa (κ x₀ u) (by linarith) (by linarith)
+        have b4 := mul_nonneg hDn (Real.exp_pos (-g * u)).le
+        linarith [hz u hu huT]) h0 h1).le
+    have hex : ∃ t, T₁ ≤ t ∧ t ≤ T ∧ ks < κ x₀ t := by
+      by_contra hn
+      push Not at hn
+      have := krx_ode_growth (C := η / 2) p.dk hTT fun u h0 h1 => by
+        have a1 := hψa _ (hka u (hT₁0.trans h0) h1) (hn u h0 h1)
+        have a2 := Real.exp_le_exp.2 (min_le_left (ξ x₀ u) Xb)
+        have a3 := hz u (hT₁0.trans h0) h1
+        have a4 := hT₀ u ((le_max_left _ _).trans h0)
+        have a5 := mul_nonneg hDn (Real.exp_pos (-g * u)).le
+        linarith
+      have h1 := hn T hTT le_rfl
+      have h2 := hka T₁ hT₁0 hTT
+      have h3 : η / 2 * (T - T₁) = ks - a + 1 := by
+        rw [hT]; have := hψ.ne'; field_simp; ring
+      linarith
+    obtain ⟨t, h0, h1, ht⟩ := hex
+    refine ⟨t, hT₁0.trans h0, ht, ?_⟩
+    linarith [hz t (hT₁0.trans h0) h1, hT₀ t ((le_max_left _ _).trans h0)]
+  -- connectedness
+  have hdisj : Disjoint U V := by
+    rw [Set.disjoint_left]
+    rintro x₀ ⟨t, ht, hu⟩ ⟨s, hs, hl⟩
+    obtain ⟨-, -, p⟩ := hp x₀
+    have a1 := krx_forced_upper_invariant h p (le_max_left t s) hu
+    have a2 := krx_forced_lower_invariant h p hs (le_max_right t s) hl
+    exact lt_asymm a1.1 a2.1
+  have hne : ∃ x₀, x₀ ∉ U ∪ V := by
+    by_contra hn
+    push Not at hn
+    obtain ⟨u, hu⟩ := hUs
+    have := (isPreconnected_univ (α := ℝ)).subset_left_of_subset_union oU oV hdisj
+      (fun x _ => hn x) ⟨u, mem_univ u, hu⟩
+    exact Set.disjoint_left.1 hdisj (this (mem_univ Xb)) (hVl Xb le_rfl)
+  obtain ⟨x₀, hx₀⟩ := hne
+  obtain ⟨e1, e2, p⟩ := hp x₀
+  refine ⟨κ x₀, ξ x₀, e1, ?_, p, fun t ht => ⟨fun hu => hx₀ (Or.inl ⟨t, ht, hu⟩),
+    fun hl => hx₀ (Or.inr ⟨t, ht, hl⟩)⟩⟩
+  rw [e2]
+  by_contra hn
+  exact hx₀ (Or.inr (hVl x₀ (not_lt.1 hn)))
+
+/-- With `D ≥ 0` a surviving path that is at or below `k*` stays there. -/
+theorem krx_forced_stay_below (h : krx_ForcedData G q ks m R g ε Dp Dn Xb)
+    (p : krx_ForcedPath G q m R g ε Dp Dn Xb k x) (hs : krx_forced_survivor G ks m g Dp Dn k x)
+    (hD : Dn = 0) {s t : ℝ} (h0 : 0 ≤ s) (hst : s ≤ t) (hk : k s ≤ ks) : k t ≤ ks := by
+  by_contra hn
+  have ck := krx_forced_k_cont p
+  obtain ⟨u, hsu, hut, hu0, hup⟩ := krx_ode_last_zero (w := fun v => k v - ks) hst
+    (by fun_prop) (by linarith) (by linarith)
+  have hku : k u = ks := by linarith
+  have h1 := krx_ode_deriv_nonneg_right hut ((p.dk u).sub_const ks) hu0 hup
+  have h2 := krx_forced_survivor_ge h p hs (h0.trans (hsu.trans hut.le)) (not_le.1 hn).le
+  have h3 : x t < x u := by
+    have hanti : StrictAntiOn x (Icc u t) := by
+      refine strictAntiOn_of_deriv_neg (convex_Icc u t) (krx_forced_x_cont p).continuousOn
+        fun v hv => ?_
+      rw [interior_Icc] at hv
+      rw [(p.dx v).deriv]
+      have := h.hi (k v) (by linarith [hup v hv.1 hv.2.le])
+      exact div_neg_of_neg_of_pos (by linarith) h.ε_pos
+    exact hanti ⟨le_rfl, hut.le⟩ ⟨hut.le, le_rfl⟩ hut
+  have h4 := mul_le_mul_of_nonneg_left (krx_forced_y h.g_pos hut.le) h.Dp_nonneg
+  have h5 := Real.exp_lt_exp.2 h3
+  rw [hku, hD] at h1
+  rcases min_choice (x u) Xb with h' | h'
+  · rw [h'] at h1; linarith
+  · rw [h'] at h1
+    have := h.trunc
+    have h6 := mul_nonneg h.Dp_nonneg (Real.exp_pos (-g * u)).le
+    linarith
+
+/-- With `D ≤ 0` a surviving path that is at or above `k*` stays there. -/
+theorem krx_forced_stay_above (h : krx_ForcedData G q ks m R g ε Dp Dn Xb)
+    (p : krx_ForcedPath G q m R g ε Dp Dn Xb k x) (hs : krx_forced_survivor G ks m g Dp Dn k x)
+    (hD : Dp = 0) {s t : ℝ} (h0 : 0 ≤ s) (hst : s ≤ t) (hk : ks ≤ k s) : ks ≤ k t := by
+  by_contra hn
+  have ck := krx_forced_k_cont p
+  obtain ⟨u, hsu, hut, hu0, hup⟩ := krx_ode_last_zero (w := fun v => ks - k v) hst
+    (by fun_prop) (by linarith) (by linarith)
+  have hku : k u = ks := by linarith
+  have h1 := krx_ode_deriv_nonneg_right hut ((p.dk u).const_sub ks) hu0 hup
+  have h2 := krx_forced_survivor_le h p hs (h0.trans (hsu.trans hut.le)) (not_le.1 hn).le
+  have h3 : x u < x t := by
+    have hmono : StrictMonoOn x (Icc u t) := by
+      refine strictMonoOn_of_deriv_pos (convex_Icc u t) (krx_forced_x_cont p).continuousOn
+        fun v hv => ?_
+      rw [interior_Icc] at hv
+      rw [(p.dx v).deriv]
+      have := h.lo (k v) (by linarith [hup v hv.1 hv.2.le])
+      exact div_pos (by linarith) h.ε_pos
+    exact hmono ⟨le_rfl, hut.le⟩ ⟨hut.le, le_rfl⟩ hut
+  have h4 := mul_le_mul_of_nonneg_left (krx_forced_y h.g_pos hut.le) h.Dn_nonneg
+  have h5 := Real.exp_lt_exp.2 h3
+  have h6 := krx_forced_psi_mono h (not_le.1 hn).le le_rfl
+  have h7 : 0 ≤ (R - m) * (ks - k t) :=
+    mul_nonneg (by linarith [h.m_lt]) (by linarith [not_le.1 hn])
+  have h8 := Real.exp_le_exp.2 (min_le_left (x u) Xb)
+  rw [hku, hD] at h1
+  linarith
+
+/-- A surviving path with `x(0) ≤ X̄` never reaches the truncation level. -/
+theorem krx_forced_x_le (h : krx_ForcedData G q ks m R g ε Dp Dn Xb)
+    (p : krx_ForcedPath G q m R g ε Dp Dn Xb k x) (hs : krx_forced_survivor G ks m g Dp Dn k x)
+    (hx0 : x 0 ≤ Xb) {t : ℝ} (ht : 0 ≤ t) : x t ≤ Xb := by
+  by_contra hn
+  have cx := krx_forced_x_cont p
+  obtain ⟨u, hsu, hut, hu0, hup⟩ := krx_ode_last_zero (w := fun v => x v - Xb) ht
+    (by fun_prop) (by linarith) (by linarith)
+  have hk : ∀ v, u < v → v ≤ t → ks ≤ k v := fun v hv hvt => by
+    by_contra hkv
+    have hkv := (not_le.1 hkv).le
+    have a1 := krx_forced_survivor_le h p hs (hsu.trans hv.le) hkv
+    have a2 := krx_forced_psi_mono h hkv le_rfl
+    have a3 : 0 ≤ (R - m) * (ks - k v) := mul_nonneg (by linarith [h.m_lt]) (by linarith)
+    have a4 := mul_le_mul_of_nonneg_left (krx_forced_y_one h.g_pos (hsu.trans hv.le)) h.Dn_nonneg
+    have a5 := Real.exp_lt_exp.2 (show Xb < x v by linarith [hup v hv hvt])
+    linarith [h.trunc]
+  have hku : ks ≤ k u := by
+    refine ge_of_tendsto ((krx_forced_k_cont p).continuousWithinAt (s := Ioi u) (x := u)) ?_
+    filter_upwards [Ioo_mem_nhdsGT hut] with v hv using hk v hv.1 hv.2.le
+  have := krx_forced_x_anti h p hut.le fun v hv hvt => by
+    rcases hv.lt_or_eq with h' | h'
+    · exact hk v h' hvt
+    · rw [← h']; exact hku
+  linarith
+
+/-- **Convergence.** A surviving path with `x(0) ≤ X̄`, `k(0) < b`, `ψ(b) + D⁻ < c*`, bounded below,
+and a forcing of one sign, converges: `k → k*` and `z → c* = ψ(k*)`; and `k < b` throughout. -/
+theorem krx_forced_converges (h : krx_ForcedData G q ks m R g ε Dp Dn Xb)
+    (p : krx_ForcedPath G q m R g ε Dp Dn Xb k x) (hs : krx_forced_survivor G ks m g Dp Dn k x)
+    {Cq : ℝ≥0} (hq : LipschitzWith Cq q) (hD : Dp = 0 ∨ Dn = 0) (hc : 0 < G ks - m * ks)
+    (hx0 : x 0 ≤ Xb) {a b : ℝ} (hka : ∀ t, 0 ≤ t → a ≤ k t) (hkb : k 0 < b) (hb : ks < b)
+    (hψb : G b - m * b + Dn < G ks - m * ks) :
+    (∀ t, 0 ≤ t → k t < b) ∧ Tendsto k atTop (𝓝 ks) ∧
+      Tendsto (fun t => Real.exp (x t)) atTop (𝓝 (G ks - m * ks)) := by
+  have cG : Continuous G := continuous_iff_continuousAt.2 fun t => (h.dG t).continuousAt
+  have ck := krx_forced_k_cont p
+  have cx := krx_forced_x_cont p
+  have hxX := fun t (ht : 0 ≤ t) => krx_forced_x_le h p hs hx0 ht
+  have hbb : ∀ t, 0 ≤ t → k t < b := fun t ht => by
+    have := krx_ode_barrier (w := fun s => b - k s) (fun u => (p.dk u).const_sub b)
+      (by linarith) (fun u hu _ h0 => by
+        have e : k u = b := by linarith
+        have a1 := krx_forced_survivor_ge h p hs hu (by linarith)
+        have a2 := mul_le_mul_of_nonneg_left (krx_forced_y_one h.g_pos hu) h.Dn_nonneg
+        rw [min_eq_left (hxX u hu), e]
+        linarith) ht
+    linarith
+  -- `x` converges since `k − k*` eventually has one sign
+  have hy0 : Tendsto (fun t => Dp * Real.exp (-g * t)) atTop (𝓝 0) := by
+    have := (Real.tendsto_exp_atBot.comp ((tendsto_const_mul_atBot_of_neg
+      (by linarith [h.g_pos] : -g < 0)).2 tendsto_id)).const_mul Dp
+    simpa using this
+  have hconv : (∃ s, 0 ≤ s ∧ ∀ t, s ≤ t → k t ≤ ks) ∨ (∃ s, 0 ≤ s ∧ ∀ t, s ≤ t → ks ≤ k t) := by
+    rcases hD with hD | hD
+    · by_cases hex : ∃ s, 0 ≤ s ∧ ks ≤ k s
+      · obtain ⟨s, h0, h1⟩ := hex
+        exact Or.inr ⟨s, h0, fun t ht => krx_forced_stay_above h p hs hD h0 ht h1⟩
+      · push Not at hex
+        exact Or.inl ⟨0, le_rfl, fun t ht => (hex t ht).le⟩
+    · by_cases hex : ∃ s, 0 ≤ s ∧ k s ≤ ks
+      · obtain ⟨s, h0, h1⟩ := hex
+        exact Or.inl ⟨s, h0, fun t ht => krx_forced_stay_below h p hs hD h0 ht h1⟩
+      · push Not at hex
+        exact Or.inr ⟨0, le_rfl, fun t ht => (hex t ht).le⟩
+  obtain ⟨l, hl⟩ : ∃ l, Tendsto x atTop (𝓝 l) := by
+    rcases hconv with ⟨s, h0, h1⟩ | ⟨s, h0, h1⟩
+    · have hmono : Monotone fun t => x (max s t) := fun t t' htt => krx_forced_x_mono h p
+        (max_le_max le_rfl htt) fun u hu _ => h1 u ((le_max_left _ _).trans hu)
+      have hbdd : BddAbove (range fun t => x (max s t)) :=
+        ⟨Xb, by rintro _ ⟨t, rfl⟩; exact hxX _ (h0.trans (le_max_left _ _))⟩
+      refine ⟨_, (tendsto_atTop_ciSup hmono hbdd).congr' ?_⟩
+      filter_upwards [eventually_ge_atTop s] with t ht using by rw [max_eq_right ht]
+    · obtain ⟨s₁, hs₁⟩ := eventually_atTop.1 (hy0.eventually
+        (gt_mem_nhds (by linarith : 0 < (G ks - m * ks) / 2)))
+      set r := max s s₁ with hr
+      have hrs : s ≤ r := le_max_left _ _
+      have hmono : Antitone fun t => x (max r t) := fun t t' htt => krx_forced_x_anti h p
+        (max_le_max le_rfl htt) fun u hu _ => h1 u (hrs.trans ((le_max_left _ _).trans hu))
+      have hbdd : BddBelow (range fun t => x (max r t)) :=
+        ⟨Real.log ((G ks - m * ks) / 2), by
+          rintro _ ⟨t, rfl⟩
+          have a0 : r ≤ max r t := le_max_left _ _
+          have a1 := krx_forced_survivor_ge h p hs (h0.trans (hrs.trans a0)) (h1 _ (hrs.trans a0))
+          have a2 := hs₁ (max r t) ((le_max_right _ _).trans a0)
+          rw [Real.log_le_iff_le_exp (by linarith)]
+          linarith⟩
+      refine ⟨_, (tendsto_atTop_ciInf hmono hbdd).congr' ?_⟩
+      filter_upwards [eventually_ge_atTop r] with t ht using by rw [max_eq_right ht]
+  -- Barbalat: `q(k) → R`
+  have hψc : ContinuousOn (fun y => G y - m * y) (Icc a b) := by fun_prop
+  obtain ⟨B, hB⟩ := isCompact_Icc.exists_bound_of_continuousOn hψc
+  have hmem : ∀ t, 0 ≤ t → k t ∈ Icc a b := fun t ht => ⟨hka t ht, (hbb t ht).le⟩
+  have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB _ (hmem 0 le_rfl))
+  set C := B + Real.exp Xb + Dp + Dn with hCdef
+  have hC0 : 0 ≤ C := by have := h.Dp_nonneg; have := h.Dn_nonneg; positivity
+  have hkL : ∀ s t, 0 ≤ s → s ≤ t → |k t - k s| ≤ C * (t - s) := fun s t h0 hst => by
+    have hb1 : ∀ u, 0 ≤ u → |G (k u) - m * k u - Real.exp (min (x u) Xb) -
+        (Dp - Dn) * Real.exp (-g * u)| ≤ C := fun u hu => by
+      have a1 := abs_le.1 (Real.norm_eq_abs _ ▸ hB _ (hmem u hu))
+      have a2 := Real.exp_le_exp.2 (min_le_right (x u) Xb)
+      have a3 := Real.exp_pos (min (x u) Xb)
+      have a4 := krx_forced_y_one h.g_pos hu
+      have a5 := (Real.exp_pos (-g * u)).le
+      have a6 := mul_le_mul_of_nonneg_left a4 h.Dp_nonneg
+      have a7 := mul_le_mul_of_nonneg_left a4 h.Dn_nonneg
+      have a8 := mul_nonneg h.Dp_nonneg a5
+      have a9 := mul_nonneg h.Dn_nonneg a5
+      rw [abs_le]
+      constructor <;> linarith [a1.1, a1.2]
+    have a1 := krx_ode_growth p.dk hst fun u hu _ => (abs_le.1 (hb1 u (h0.trans hu))).1
+    have a2 := krx_ode_growth_le p.dk hst fun u hu _ => (abs_le.1 (hb1 u (h0.trans hu))).2
+    rw [abs_le]
+    constructor <;> linarith
+  have hx' := krx_ode_barbalat (T := 0) (C := Cq * C / ε) (fun t _ => p.dx t) hl
+    (by have := h.ε_pos; positivity) fun s t h0 hst => by
+      have a1 := hq.dist_le_mul (k t) (k s)
+      rw [Real.dist_eq, Real.dist_eq] at a1
+      have a2 := mul_le_mul_of_nonneg_left (hkL s t h0 hst) Cq.2
+      rw [← sub_div, abs_div, abs_of_pos h.ε_pos, div_mul_eq_mul_div]
+      refine div_le_div_of_nonneg_right ?_ h.ε_pos.le
+      rw [show q (k t) - R - (q (k s) - R) = q (k t) - q (k s) by ring, mul_assoc]
+      exact a1.trans a2
+  have hqR : Tendsto (fun t => q (k t)) atTop (𝓝 R) := by
+    have := (hx'.mul_const ε).add_const R
+    rw [zero_mul, zero_add] at this
+    refine this.congr fun t => ?_
+    have := h.ε_pos.ne'
+    field_simp
+    ring
+  have hk : Tendsto k atTop (𝓝 ks) := by
+    rw [tendsto_order]
+    refine ⟨fun y hy => ?_, fun y hy => ?_⟩
+    · filter_upwards [hqR.eventually (gt_mem_nhds (h.lo y hy))] with t ht
+      by_contra hn
+      exact absurd (h.anti (not_lt.1 hn)) (not_le.2 ht)
+    · filter_upwards [hqR.eventually (lt_mem_nhds (h.hi y hy))] with t ht
+      by_contra hn
+      exact absurd (h.anti (not_lt.1 hn)) (not_le.2 ht)
+  refine ⟨hbb, hk, ?_⟩
+  have hz : Tendsto (fun t => Real.exp (x t)) atTop (𝓝 (Real.exp l)) := hl.rexp
+  have hyD : Tendsto (fun t => (Dp - Dn) * Real.exp (-g * t)) atTop (𝓝 0) := by
+    have := (Real.tendsto_exp_atBot.comp ((tendsto_const_mul_atBot_of_neg
+      (by linarith [h.g_pos] : -g < 0)).2 tendsto_id)).const_mul (Dp - Dn)
+    simpa using this
+  have hk' : Tendsto (fun t => G (k t) - m * k t - Real.exp (min (x t) Xb) -
+      (Dp - Dn) * Real.exp (-g * t)) atTop (𝓝 (G ks - m * ks - Real.exp l - 0)) := by
+    refine ((((cG.tendsto ks).comp hk).sub (hk.const_mul m)).sub (hz.congr' ?_)).sub hyD
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    rw [min_eq_left (hxX t ht)]
+  have := acemogluGuerrieri_deriv_limit_zero (T := 0) (fun t _ => p.dk t) hk' hk
+  rw [show G ks - m * ks = Real.exp l by linarith]
+  exact hz
+
+end Forced
+
+end KRXForcedSaddle
+
+end Acemoglu.StructuralChange
+
+/-
+SPDX-License-Identifier: Unlicense
+Developed with Claude (Anthropic).
+-/
+
+/-!
+# Kongsamut–Rebelo–Xie: existence of equilibrium when (20.21) fails (Exercises 20.4 (2), 20.9)
+
+Acemoglu, *Introduction to Modern Economic Growth*, §20.1, MS pp. 818–820, and Exercises 20.4 (2)
+and 20.9, MS p. 845. With `g > 0` and `Δ = p^Aγ^A − p^Sγ^S ≠ 0` the detrended system has the
+forcing `Δ/X(t)`. `exercise_20_9` describes every equilibrium; here equilibria are constructed.
+
+* `krx_forced_existence`: the global saddle path of the forced Ramsey system, by shooting.
+* `krx_forced_path`: the detrended path of the economy, for any `K(0) > 0` with
+  `max(Δ, 0)/X(0) < g min(k(0), k*)` (no restriction when `Δ ≤ 0`); it is an equilibrium whenever
+  services demand and manufacturing employment stay positive.
+* `krx_subsistence_equilibrium` (`γ^S = 0`, `k(0) ≤ k*`) and `krx_endowment_equilibrium` (`Δ ≤ 0`,
+  `k(0) = k*`): existence and uniqueness of equilibrium under conditions on primitives only.
+* `krx_subsistence_no_equilibrium`: with `γ^A ≥ B^A X(0) f(k(0))` there is no equilibrium.
+* `krx_forcedTechnology_cobbDouglas`: Cobb–Douglas technology meets the technology hypotheses.
+* `exercise_20_9_instance`: two concrete economies, `Δ > 0` and `Δ < 0`.
+
+Not covered: `Δ > 0` with `Δ/X(0) ≥ g min(k(0), k*)` when subsistence is still affordable, and
+positivity of sectoral quantities from primitives in the remaining cases.
+-/
+
+namespace Acemoglu.StructuralChange
+
+open Set Filter Topology
+open scoped NNReal
+
+section KRXForcedExistence
+
+/-- **Global saddle path of the Ramsey system with a decaying forcing.** Let `F` be differentiable
+on `(0, ∞)` with `F' = p > 0` strictly decreasing and Lipschitz on compact subintervals,
+`p(k)k ≤ F(k)`, `F(b) − mb → −∞` along some `b → ∞`, `p(k*) = R`, `0 ≤ m < R`, `g, ε > 0`. If
+`max(D, 0) < g min(k₀, k*)` then the system `k̇ = F(k) − mk − z − De^{−gt}`, `ż = z(p(k) − R)/ε`
+has a solution on `[0, ∞)` with `k(0) = k₀`, `k, z > 0`, converging to `(k*, F(k*) − mk*)`. -/
+theorem krx_forced_existence {F p : ℝ → ℝ} {ks m R g ε D k₀ : ℝ}
+    (hF : ∀ k, 0 < k → HasDerivAt F (p k) k) (hp : StrictAntiOn p (Ioi 0))
+    (hpp : ∀ k, 0 < k → 0 < p k)
+    (hpL : ∀ a b, 0 < a → ∃ C : ℝ≥0, LipschitzOnWith C p (Icc a b))
+    (hFp : ∀ k, 0 < k → p k * k ≤ F k) (hinf : ∀ M, ∃ b, M < b ∧ F b - m * b < -M)
+    (hks : 0 < ks) (hR : p ks = R) (hm : 0 ≤ m) (hmR : m < R) (hg : 0 < g) (hε : 0 < ε)
+    (hk₀ : 0 < k₀) (hD : max D 0 < g * min k₀ ks) :
+    ∃ k z : ℝ → ℝ, k 0 = k₀ ∧ (∀ t, 0 ≤ t → 0 < k t ∧ 0 < z t) ∧
+      (∀ t, 0 ≤ t → HasDerivAt k (F (k t) - m * k t - z t - D * Real.exp (-g * t)) t) ∧
+      (∀ t, 0 ≤ t → HasDerivAt z (z t * ((p (k t) - R) / ε)) t) ∧
+      Tendsto k atTop (𝓝 ks) ∧ Tendsto z atTop (𝓝 (F ks - m * ks)) ∧
+      (∀ t, 0 ≤ t → min k₀ ks - max D 0 / g ≤ k t) ∧
+      (∀ t, 0 ≤ t → k t ≤ ks → z t ≤ F (k t) - m * k t + max (-D) 0 * Real.exp (-g * t)) ∧
+      (∀ t, 0 ≤ t → ks ≤ k t → F ks - m * ks - max D 0 * Real.exp (-g * t) ≤ z t) ∧
+      (0 ≤ D → ∀ s t, 0 ≤ s → s ≤ t → k s ≤ ks → k t ≤ ks) ∧
+      (D ≤ 0 → ∀ s t, 0 ≤ s → s ≤ t → ks ≤ k s → ks ≤ k t) := by
+  set Dp := max D 0 with hDp
+  set Dn := max (-D) 0 with hDn
+  have hDD : Dp - Dn = D := by
+    rcases le_total 0 D with h | h
+    · rw [hDp, hDn, max_eq_left h, max_eq_right (by linarith)]; ring
+    · rw [hDp, hDn, max_eq_right h, max_eq_left (by linarith)]; ring
+  have hDp0 : 0 ≤ Dp := le_max_right _ _
+  have hDn0 : 0 ≤ Dn := le_max_right _ _
+  set μ := min k₀ ks with hμ
+  have hμ1 : μ ≤ k₀ := min_le_left _ _
+  have hμ2 : μ ≤ ks := min_le_right _ _
+  have hDg : Dp / g < μ := by rw [div_lt_iff₀ hg]; linarith
+  set a := (μ - Dp / g) / 2 with ha
+  have ha0 : 0 < a := by linarith
+  have hDg0 : 0 ≤ Dp / g := by positivity
+  have haks : a < ks := by linarith
+  have hψa : 0 < F a - m * a := by
+    have h1 := hFp a ha0
+    have h2 : R < p a := hR ▸ hp ha0 hks haks
+    nlinarith
+  have hcs : 0 < F ks - m * ks := by
+    have h1 := hFp ks hks
+    rw [hR] at h1
+    nlinarith
+  -- the upper bound for capital
+  obtain ⟨b, hb1, hb2⟩ := hinf (k₀ + ks + Dn)
+  have hbk : k₀ < b := by linarith
+  have hbs : ks < b := by linarith
+  have hb0 : 0 < b := by linarith
+  have hab : a < b := haks.trans hbs
+  have hpb : p b ≤ m := by
+    by_contra hn
+    have := krx_ode_growth_on (w := fun k => F k - m * k) (w' := fun k => p k - m) (C := 0)
+      (s := ks) (t := b) (fun u hu _ => ((hF u (hks.trans_le hu)).sub
+        ((hasDerivAt_id u).const_mul m)).congr_deriv (by simp)) hbs.le fun u hu hub => by
+          have := hp.antitoneOn (hks.trans_le hu : (0 : ℝ) < u) hb0 hub
+          linarith [not_le.1 hn]
+    linarith
+  -- the extension of `F` from `[a, b]` with a Lipschitz derivative
+  set cl : ℝ → ℝ := fun y => max a (min b y) with hcl
+  have cla : ∀ y, a ≤ cl y := fun y => le_max_left _ _
+  have clb : ∀ y, cl y ≤ b := fun y => max_le hab.le (min_le_left _ _)
+  have clid : ∀ y, a ≤ y → y ≤ b → cl y = y := fun y h1 h2 => by
+    simp only [hcl]; rw [min_eq_right h2, max_eq_right h1]
+  have clmono : Monotone cl := fun x y h => max_le_max le_rfl (min_le_min le_rfl h)
+  set q : ℝ → ℝ := fun y => p (cl y) with hq
+  obtain ⟨Cq, hCq⟩ := hpL a b ha0
+  have hqL : LipschitzWith Cq q := by
+    have h2 : LipschitzWith 1 cl := (LipschitzWith.id.const_min b).const_max a
+    have := hCq.comp (h2.lipschitzOnWith (s := univ)) fun x _ => ⟨cla x, clb x⟩
+    rw [lipschitzOnWith_univ, mul_one] at this
+    exact this
+  have hqid : ∀ y, a ≤ y → y ≤ b → q y = p y := fun y h1 h2 => by simp only [hq, clid y h1 h2]
+  set G : ℝ → ℝ := fun y => F a + ∫ u in a..y, q u with hG
+  have dG : ∀ y, HasDerivAt G (q y) y := fun y =>
+    (hqL.continuous.integral_hasStrictDerivAt a y).hasDerivAt.const_add _
+  have hGF : ∀ y, a ≤ y → y ≤ b → G y = F y := fun y h1 h2 => by
+    have := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := a) (b := y) (f := F) (f' := q)
+      (fun u hu => by
+        rw [uIcc_of_le h1] at hu
+        rw [hqid u hu.1 (hu.2.trans h2)]
+        exact hF u (ha0.trans_le hu.1)) (hqL.continuous.intervalIntegrable _ _)
+    simp only [hG]
+    rw [this]; ring
+  have hanti : Antitone q := fun x y h =>
+    hp.antitoneOn (ha0.trans_le (cla x)) (ha0.trans_le (cla y)) (clmono h)
+  have hGM : ∀ y, ks ≤ y → G y - m * y ≤ F b := fun y hy => by
+    have h1 : G y ≤ F b + p b * (y - b) := by
+      rw [← hGF b hab.le le_rfl]
+      rcases le_total y b with h | h
+      · have := krx_ode_growth (C := p b) dG h fun u _ hu => by
+          have := hanti hu
+          rwa [hqid b hab.le le_rfl] at this
+        linarith
+      · have := krx_ode_growth_le (C := p b) dG h fun u hu _ => by
+          have := hanti hu
+          rwa [hqid b hab.le le_rfl] at this
+        linarith
+    have h2 : 0 ≤ (m - p b) * y := mul_nonneg (by linarith) (by linarith)
+    have h3 := mul_pos (hpp b hb0) hb0
+    linarith
+  have hFb : 0 < F b := (mul_pos (hpp b hb0) hb0).trans_le (hFp b hb0)
+  set H := F b + Dp + Dn + |k₀| + |ks| + 1 with hH
+  have hH0 : 0 < H := by positivity
+  set Xb := Real.log H + R / ε with hXb
+  have hXH : Real.exp (Xb - R / ε) = H := by
+    rw [hXb, add_sub_cancel_right, Real.exp_log hH0]
+  have hGks : G ks = F ks := hGF ks haks.le hbs.le
+  have hR0 : 0 < R := lt_of_le_of_lt hm hmR
+  have hdata : krx_ForcedData G q ks m R g ε Dp Dn Xb := by
+    refine ⟨dG, hanti, fun y => hpp _ (ha0.trans_le (cla y)), fun y hy => ?_, fun y hy => ?_, ?_,
+      hm, hmR, hg, hε, hDp0, hDn0, ?_⟩
+    · rw [← hR]
+      exact hp (ha0.trans_le (cla y)) hks (max_lt haks ((min_le_right _ _).trans_lt hy))
+    · rw [← hR]
+      exact hp hks (ha0.trans_le (cla y)) ((lt_min hbs hy).trans_le (le_max_right _ _))
+    · rw [hqid ks haks.le hbs.le, hR]
+    · have h1 := hGM ks le_rfl
+      have h2 : Real.exp (Xb - R / ε) ≤ Real.exp Xb :=
+        Real.exp_le_exp.2 (by have : 0 < R / ε := by positivity
+                              linarith)
+      rw [hXH] at h2
+      linarith [abs_nonneg k₀, abs_nonneg ks]
+  have hQ : ∀ y, q y ≤ p a := fun y =>
+    hp.antitoneOn ha0 (ha0.trans_le (cla y)) (cla y)
+  obtain ⟨k, x, e0, hx0, path, hs⟩ := krx_forced_shooting hdata (a₁ := μ - a / 2) (a := a)
+    (δ := g * (a / 2)) (k₀ := k₀) hQ hqL hGM (by positivity) (by linarith) (by linarith)
+    (by rw [add_div, mul_div_cancel_left₀ _ hg.ne']; linarith)
+    (by rw [hGF a le_rfl hab.le]; exact hψa) hXH.ge
+  -- lower bound for capital
+  have hlow : ∀ t, 0 ≤ t → μ - Dp / g ≤ k t := by
+    intro t ht
+    by_contra hn
+    have hn := not_le.1 hn
+    set e := μ - Dp / g - k t with he
+    have := krx_forced_k_lower hdata path (a₁ := μ - e / 4) (δ := g * (e / 4)) (T := t)
+      (mul_pos hg (by linarith)) (by rw [e0]; linarith) (fun u hu _ hku => by
+        refine krx_forced_survivor_le hdata path hs hu ?_
+        have h1 : 0 ≤ (Dp + g * (e / 4)) / g * (1 - Real.exp (-g * u)) :=
+          mul_nonneg (div_nonneg (add_nonneg hDp0 (mul_nonneg hg.le (by linarith))) hg.le)
+            (sub_nonneg.2 (krx_forced_y_one hg hu))
+        linarith) ht le_rfl
+    rw [add_div, mul_div_cancel_left₀ _ hg.ne'] at this
+    have h1 := mul_nonneg (show 0 ≤ Dp / g + e / 4 by linarith) (Real.exp_pos (-g * t)).le
+    linarith
+  have hka : ∀ t, 0 ≤ t → a ≤ k t := fun t ht => by linarith [hlow t ht]
+  have hDc : Dp = 0 ∨ Dn = 0 := by
+    rcases le_total 0 D with h | h
+    · exact Or.inr (max_eq_right (by linarith))
+    · exact Or.inl (max_eq_right h)
+  obtain ⟨hkb, hlk, hlz⟩ := krx_forced_converges hdata path hs hqL hDc (by rw [hGks]; exact hcs)
+    hx0.le hka (by rw [e0]; exact hbk) hbs (by
+      rw [hGF b hab.le le_rfl, hGks]; linarith)
+  have hGk : ∀ t, 0 ≤ t → G (k t) = F (k t) := fun t ht => hGF _ (hka t ht) (hkb t ht).le
+  refine ⟨k, fun t => Real.exp (x t), e0, fun t ht => ⟨ha0.trans_le (hka t ht), Real.exp_pos _⟩,
+    fun t ht => ?_, fun t ht => ?_, hlk, hGks ▸ hlz, hlow, fun t ht hk => ?_, fun t ht hk => ?_,
+    fun h s t h0 hst hk => ?_, fun h s t h0 hst hk => ?_⟩
+  · have := path.dk t
+    rwa [hGk t ht, min_eq_left (krx_forced_x_le hdata path hs hx0.le ht), hDD] at this
+  · have := (path.dx t).exp
+    rwa [hqid _ (hka t ht) (hkb t ht).le] at this
+  · have := krx_forced_survivor_le hdata path hs ht hk
+    rwa [hGk t ht] at this
+  · have := krx_forced_survivor_ge hdata path hs ht hk
+    rwa [hGks] at this
+  · exact krx_forced_stay_below hdata path hs (max_eq_right (by linarith)) h0 hst hk
+  · exact krx_forced_stay_above hdata path hs (max_eq_right h) h0 hst hk
+
+/-- Without enough productive capacity for subsistence there is no equilibrium: if
+`γ^A ≥ B^A X(0) f(k(0))`, `k(0) = K(0)/(X(0)L(0))` (all labour in agriculture produces no more than
+subsistence), no equilibrium exists. So some restriction on `γ^A` is needed in
+`krx_subsistence_equilibrium`. -/
+theorem krx_subsistence_no_equilibrium {E : krx_Economy} (hE : krx_Admissible E)
+    (hconc : StrictConcaveOn ℝ (Ici 0) E.f) (hdiff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k)
+    (hfpos : ∀ k, 0 < k → 0 < deriv E.f k) (hf0 : 0 ≤ E.f 0)
+    (hγ : E.BA * E.X0 * E.f (E.K0 / (E.X0 * E.L0)) ≤ E.γA) : ¬ ∃ P, krx_Equilibrium E P := by
+  rintro ⟨P, h⟩
+  have hF := krx_equilibrium_facts hE hconc hdiff hfpos hf0 h 0 le_rfl
+  have h1 := h.agriculture 0 le_rfl
+  rw [hF.1, h.init, show krx_X E 0 = E.X0 by simp [krx_X],
+    show krx_L E 0 = E.L0 by simp [krx_L]] at h1
+  have h2 := h.labour 0 le_rfl
+  rw [show krx_L E 0 = E.L0 by simp [krx_L]] at h2
+  have h3 : E.γA < P.cA 0 := by
+    rw [hF.2.2.2.2.2.2.2.1]
+    exact (stoneGeary_demand_pos (γS := E.γS) hE.ηA_pos hE.ηM_pos hE.ηS_pos (krx_pA_pos hE)
+      (krx_pS_pos hE) hF.2.2.2.2.2.2.1).1
+  have h4 := h.LM_pos 0 le_rfl
+  have h5 := h.LS_pos 0 le_rfl
+  have h6 := h.LA_pos 0 le_rfl
+  have hL := hE.L0_pos
+  have hX := hE.X0_pos
+  have hBA := hE.BA_pos
+  have h7 : 0 < P.cA 0 * E.L0 := mul_pos (lt_of_le_of_lt hE.γA_nonneg h3) hL
+  rw [h1] at h7
+  have h8 : 0 < E.f (E.K0 / (E.X0 * E.L0)) := pos_of_mul_pos_right h7 (by positivity)
+  have h9 : E.BA * (E.X0 * P.LA 0) * E.f (E.K0 / (E.X0 * E.L0)) <
+      E.BA * E.X0 * E.f (E.K0 / (E.X0 * E.L0)) * E.L0 := by
+    have : 0 < E.BA * E.X0 * E.f (E.K0 / (E.X0 * E.L0)) := by positivity
+    nlinarith
+  nlinarith
+
+/-- Technology hypotheses for the existence results: `f` strictly concave on `[0, ∞)`, `f' > 0` on
+`(0, ∞)` and Lipschitz on compact subintervals, `f(0) ≥ 0`, and `B^M f(b) − (n + g)b` unbounded
+below; `g > 0`, `n + g ≥ 0`, `n + g < ρ + εg`; and the steady state `B^M f'(k*) = ρ + εg`. -/
+structure krx_ForcedTechnology (E : krx_Economy) (kstar : ℝ) : Prop where
+  conc : StrictConcaveOn ℝ (Ici 0) E.f
+  diff : ∀ k, 0 < k → DifferentiableAt ℝ E.f k
+  fpos : ∀ k, 0 < k → 0 < deriv E.f k
+  f0 : 0 ≤ E.f 0
+  lip : ∀ a b, 0 < a → ∃ C : ℝ≥0, LipschitzOnWith C (deriv E.f) (Icc a b)
+  unbdd : ∀ M, ∃ b, M < b ∧ E.BM * E.f b - (E.n + E.g) * b < -M
+  g_pos : 0 < E.g
+  ng : 0 ≤ E.n + E.g
+  disc : E.n + E.g < E.ρ + krx_ε E * E.g
+  kstar_pos : 0 < kstar
+  steady : E.BM * deriv E.f kstar = E.ρ + krx_ε E * E.g
+
+/-- **The detrended path when (20.21) fails** (`g > 0`). If `max(Δ, 0)/X(0) < g min(k(0), k*)` the
+detrended system `k̇ = B^M f(k) − (n + g)k − z − Δ/X(t)`, `ż = z(B^M f'(k) − ρ − εg)/ε` has a
+positive solution on `[0, ∞)` from `k(0) = K(0)/(X(0)L(0))` converging to `(k*, z*)`, with the
+bounds listed; and if services demand and manufacturing employment are positive along it, the
+path it induces is a competitive equilibrium satisfying the household's maximum principle. For
+`Δ ≤ 0` the condition on `Δ` holds for every `K(0) > 0`. -/
+theorem krx_forced_path {E : krx_Economy} (hE : krx_Admissible E) {kstar : ℝ}
+    (T : krx_ForcedTechnology E kstar) (hK : 0 < E.K0)
+    (hD : max (krx_Δ E / E.X0) 0 < E.g * min (E.K0 / (E.X0 * E.L0)) kstar) :
+    ∃ k z : ℝ → ℝ, k 0 = E.K0 / (E.X0 * E.L0) ∧ (∀ t, 0 ≤ t → 0 < k t ∧ 0 < z t) ∧
+      (∀ t, 0 ≤ t → HasDerivAt z
+        (z t * ((E.BM * deriv E.f (k t) - (E.ρ + krx_ε E * E.g)) / krx_ε E)) t) ∧
+      Tendsto k atTop (𝓝 kstar) ∧ Tendsto z atTop (𝓝 (krx_zstar E kstar)) ∧
+      (∀ t, 0 ≤ t → min (E.K0 / (E.X0 * E.L0)) kstar - max (krx_Δ E / E.X0) 0 / E.g ≤ k t) ∧
+      (∀ t, 0 ≤ t → k t ≤ kstar → z t ≤ E.BM * E.f (k t) - (E.n + E.g) * k t +
+        max (-(krx_Δ E / E.X0)) 0 * Real.exp (-E.g * t)) ∧
+      (∀ t, 0 ≤ t → kstar ≤ k t →
+        krx_zstar E kstar - max (krx_Δ E / E.X0) 0 * Real.exp (-E.g * t) ≤ z t) ∧
+      (0 ≤ krx_Δ E → k 0 ≤ kstar → ∀ t, 0 ≤ t → k t ≤ kstar) ∧
+      (krx_Δ E ≤ 0 → kstar ≤ k 0 → ∀ t, 0 ≤ t → kstar ≤ k t) ∧
+      ((∀ t, 0 ≤ t →
+          E.γS < E.ηS * (z t * krx_X E t) / ((E.ηA + E.ηM + E.ηS) * krx_pS E) ∧
+          (E.ηA + E.ηS) / (E.ηA + E.ηM + E.ηS) * z t + krx_Δ E / krx_X E t <
+            E.BM * E.f (k t)) →
+        krx_Equilibrium E (krx_detrendedPath E k z) ∧
+          krx_MaxPrinciple E (krx_detrendedPath E k z)) := by
+  have hBM := hE.BM_pos
+  have hX0 := hE.X0_pos
+  have hL0 := hE.L0_pos
+  have hε : 0 < krx_ε E := hE.ε_pos
+  have hdanti : StrictAntiOn (deriv E.f) (Ioi 0) :=
+    (T.conc.subset Ioi_subset_Ici_self (convex_Ioi 0)).strictAntiOn_deriv fun k hk => T.diff k hk
+  have hW := (krx_wage_strictMono T.conc T.diff).2
+  have hfpos : ∀ k, 0 < k → 0 < E.f k := fun k hk => by
+    have h1 := hW k hk
+    have h2 := mul_pos hk (T.fpos k hk)
+    linarith [T.f0]
+  have hyX : ∀ t, krx_Δ E / krx_X E t = krx_Δ E / E.X0 * Real.exp (-E.g * t) := fun t => by
+    rw [krx_X, neg_mul, Real.exp_neg]
+    field_simp
+  obtain ⟨k, z, h0, hpos, dk, dz, lk, lz, b1, b2, b3, b4, b5⟩ :=
+    krx_forced_existence (F := fun k => E.BM * E.f k) (p := fun k => E.BM * deriv E.f k)
+      (ks := kstar) (m := E.n + E.g) (R := E.ρ + krx_ε E * E.g) (g := E.g) (ε := krx_ε E)
+      (D := krx_Δ E / E.X0) (k₀ := E.K0 / (E.X0 * E.L0))
+      (fun k hk => (T.diff k hk).hasDerivAt.const_mul E.BM)
+      (fun x hx y hy hxy => mul_lt_mul_of_pos_left (hdanti hx hy hxy) hBM)
+      (fun k hk => mul_pos hBM (T.fpos k hk))
+      (fun a b ha => by
+        obtain ⟨C, hC⟩ := T.lip a b ha
+        exact ⟨_, (lipschitzWith_smul E.BM).comp_lipschitzOnWith hC⟩)
+      (fun k hk => by nlinarith [hW k hk, T.f0]) T.unbdd T.kstar_pos T.steady T.ng T.disc
+      T.g_pos hε (by positivity) hD
+  refine ⟨k, z, h0, hpos, dz, lk, lz, b1, b2, b3,
+    fun hΔ hk t ht => b4 (div_nonneg hΔ hX0.le) 0 t le_rfl ht hk,
+    fun hΔ hk t ht => b5 (div_nonpos_of_nonpos_of_nonneg hΔ hX0.le) 0 t le_rfl ht hk,
+    fun hcond => ?_⟩
+  set d := E.ρ - E.n - (1 - krx_ε E) * E.g with hd
+  have hd0 : 0 < d := by have := T.disc; rw [hd]; linarith
+  have hzs : 0 < krx_zstar E kstar := by
+    have h1 := hW kstar T.kstar_pos
+    have h2 := T.steady
+    have h3 : E.BM * (kstar * deriv E.f kstar) ≤ E.BM * E.f kstar :=
+      mul_le_mul_of_nonneg_left (by linarith [T.f0]) hBM.le
+    have h4 : (E.n + E.g) * kstar < (E.ρ + krx_ε E * E.g) * kstar :=
+      mul_lt_mul_of_pos_right T.disc T.kstar_pos
+    change 0 < E.BM * E.f kstar - (E.n + E.g) * kstar
+    rw [← h2] at h4
+    linarith
+  have := krx_equilibrium_of_detrended hE
+    (μ := fun t => Real.exp (-d * t) * z t ^ (-krx_ε E)) (k := k) (c := z)
+    (fun x hx => by
+      obtain ⟨C, hC⟩ := T.lip (x / 2) (2 * x) (half_pos hx)
+      exact (hC.continuousOn.continuousAt (Icc_mem_nhds (half_lt_self hx)
+        (by linarith [mem_Ioi.1 hx]))).continuousWithinAt)
+    (fun t ht => (hpos t ht).1) (fun t ht => hfpos _ (hpos t ht).1)
+    (fun t ht => by rw [hyX t]; exact dk t ht) (fun t ht => (hpos t ht).2)
+    (fun t ht => (dz t ht).continuousAt.continuousWithinAt) (fun t _ => rfl)
+    (fun t ht => by
+      have h1 := (dz t ht).rpow_const (p := -krx_ε E) (Or.inl (hpos t ht).2.ne')
+      refine ((krx_forced_dy d t).mul h1).congr_deriv ?_
+      rw [Real.rpow_sub_one (hpos t ht).2.ne']
+      have := (hpos t ht).2.ne'
+      field_simp
+      rw [hd]
+      ring)
+    (by
+      have h1 : Tendsto (fun t => Real.exp (-d * t)) atTop (𝓝 0) :=
+        Real.tendsto_exp_atBot.comp ((tendsto_const_mul_atBot_of_neg (by linarith)).2 tendsto_id)
+      have h2 := (h1.mul (lz.rpow_const (p := -krx_ε E) (Or.inl hzs.ne'))).mul lk
+      simpa using h2)
+    (by rw [h0]; field_simp) (fun t ht => (hcond t ht).1) (fun t ht => (hcond t ht).2)
+  exact ⟨this.1, this.2.1⟩
+
+/-- **Existence with subsistence food consumption** (Exercise 20.4 (2), MS p. 845, `g > 0`,
+`γ^S = 0`, `γ^A ≥ 0`, so `Δ = p^Aγ^A` and (20.21) fails when `γ^A > 0`). Let `k(0) ≤ k*` and
+`D = Δ/X(0)` satisfy `D < g k(0)` and `D < (η^M/Ση) B^M f(k(0) − D/g)`. Then an equilibrium exists;
+it satisfies the maximum principle and is the only equilibrium. -/
+theorem krx_subsistence_equilibrium {E : krx_Economy} (hE : krx_Admissible E) {kstar : ℝ}
+    (T : krx_ForcedTechnology E kstar) (hK : 0 < E.K0) (hγS : E.γS = 0)
+    (hk : E.K0 / (E.X0 * E.L0) ≤ kstar)
+    (hD1 : krx_Δ E / E.X0 < E.g * (E.K0 / (E.X0 * E.L0)))
+    (hD2 : krx_Δ E / E.X0 < E.ηM / (E.ηA + E.ηM + E.ηS) *
+      (E.BM * E.f (E.K0 / (E.X0 * E.L0) - krx_Δ E / E.X0 / E.g))) :
+    ∃ P, krx_Equilibrium E P ∧ krx_MaxPrinciple E P ∧ ∀ Q, krx_Equilibrium E Q →
+      krx_SamePath Q P := by
+  have hX0 := hE.X0_pos
+  have hL0 := hE.L0_pos
+  have hBM := hE.BM_pos
+  have hA := hE.ηA_pos
+  have hM := hE.ηM_pos
+  have hS := hE.ηS_pos
+  have hpS := krx_pS_pos hE
+  have hg := T.g_pos
+  have hΔ : 0 ≤ krx_Δ E := by
+    rw [krx_Δ, hγS, mul_zero, sub_zero]
+    exact mul_nonneg (krx_pA_pos hE).le hE.γA_nonneg
+  have hDn : 0 ≤ krx_Δ E / E.X0 := div_nonneg hΔ hX0.le
+  have hk0 : 0 < E.K0 / (E.X0 * E.L0) := by positivity
+  obtain ⟨k, z, h0, hpos, -, -, -, b1, b2, -, b4, -, heq⟩ := krx_forced_path hE T hK (by
+    rw [max_eq_left hDn, min_eq_left hk]; exact hD1)
+  rw [min_eq_left hk, max_eq_left hDn] at b1
+  have hbelow := b4 hΔ (by rw [h0]; exact hk)
+  have hfmono : StrictMonoOn E.f (Ioi 0) := by
+    refine strictMonoOn_of_deriv_pos (convex_Ioi 0) (fun x hx =>
+      (T.diff x hx).continuousAt.continuousWithinAt) fun x hx => ?_
+    rw [interior_Ioi] at hx
+    exact T.fpos x hx
+  have hlow : 0 < E.K0 / (E.X0 * E.L0) - krx_Δ E / E.X0 / E.g := by
+    have : krx_Δ E / E.X0 / E.g < E.K0 / (E.X0 * E.L0) := by rw [div_lt_iff₀ hg]; linarith
+    linarith
+  have hEq := heq fun t ht => by
+    have pz := (hpos t ht).2
+    have pX := krx_X_pos hE t
+    refine ⟨by rw [hγS]; positivity, ?_⟩
+    have c1 := b2 t ht (hbelow t ht)
+    rw [max_eq_right (by linarith), zero_mul, add_zero] at c1
+    have c2 : krx_Δ E / krx_X E t ≤ krx_Δ E / E.X0 := by
+      refine div_le_div_of_nonneg_left hΔ hX0 ?_
+      rw [krx_X]
+      exact le_mul_of_one_le_right hX0.le (Real.one_le_exp (mul_nonneg hg.le ht))
+    have c3 := mul_le_mul_of_nonneg_left (hfmono.monotoneOn hlow (hpos t ht).1 (b1 t ht)) hBM.le
+    have c4 : 0 ≤ (E.n + E.g) * k t := mul_nonneg T.ng (hpos t ht).1.le
+    set s := (E.ηA + E.ηS) / (E.ηA + E.ηM + E.ηS) with hs
+    have hs0 : 0 ≤ s := by positivity
+    have hs1 : E.ηM / (E.ηA + E.ηM + E.ηS) = 1 - s := by rw [hs]; field_simp; ring
+    have hs2 : 0 ≤ 1 - s := by rw [← hs1]; positivity
+    rw [hs1] at hD2
+    have c5 := mul_le_mul_of_nonneg_left (show z t ≤ E.BM * E.f (k t) by linarith) hs0
+    have c6 := mul_le_mul_of_nonneg_left c3 hs2
+    linarith
+  exact ⟨_, hEq.1, hEq.2, fun Q hQ => krx_equilibrium_unique hE T.conc T.diff T.fpos T.f0
+    (Or.inl hg.le) T.kstar_pos T.steady hQ hEq.1⟩
+
+/-- **Existence with a services endowment** (Exercise 20.4 (2), MS p. 845, `g > 0`, `Δ ≤ 0`): from
+`k(0) = k*`, if `γ^S < η^S z* X(0)/(Ση p^S)` and `((η^A + η^S)/Ση)(z* + |Δ|/X(0)) < B^M f(k*)`, an
+equilibrium exists; it satisfies the maximum principle and is the only equilibrium. -/
+theorem krx_endowment_equilibrium {E : krx_Economy} (hE : krx_Admissible E) {kstar : ℝ}
+    (T : krx_ForcedTechnology E kstar) (hΔ : krx_Δ E ≤ 0)
+    (hk : E.K0 / (E.X0 * E.L0) = kstar)
+    (hS1 : E.γS < E.ηS * (krx_zstar E kstar * E.X0) / ((E.ηA + E.ηM + E.ηS) * krx_pS E))
+    (hM1 : (E.ηA + E.ηS) / (E.ηA + E.ηM + E.ηS) * (krx_zstar E kstar - krx_Δ E / E.X0) <
+      E.BM * E.f kstar) :
+    ∃ P, krx_Equilibrium E P ∧ krx_MaxPrinciple E P ∧ ∀ Q, krx_Equilibrium E Q →
+      krx_SamePath Q P := by
+  have hX0 := hE.X0_pos
+  have hL0 := hE.L0_pos
+  have hBM := hE.BM_pos
+  have hA := hE.ηA_pos
+  have hM := hE.ηM_pos
+  have hS := hE.ηS_pos
+  have hpS := krx_pS_pos hE
+  have hg := T.g_pos
+  have hks := T.kstar_pos
+  have hDn : krx_Δ E / E.X0 ≤ 0 := div_nonpos_of_nonpos_of_nonneg hΔ hX0.le
+  have hK : 0 < E.K0 := by
+    have := hk ▸ hks
+    rwa [div_pos_iff_of_pos_right (by positivity)] at this
+  obtain ⟨k, z, h0, hpos, dz, -, -, -, b2, b3, -, b5, heq⟩ := krx_forced_path hE T hK (by
+    rw [max_eq_right hDn, hk, min_self]; positivity)
+  rw [hk] at h0
+  have habove := b5 hΔ h0.ge
+  have hdanti : StrictAntiOn (deriv E.f) (Ioi 0) :=
+    (T.conc.subset Ioi_subset_Ici_self (convex_Ioi 0)).strictAntiOn_deriv fun k hk => T.diff k hk
+  have hfmono : StrictMonoOn E.f (Ioi 0) := by
+    refine strictMonoOn_of_deriv_pos (convex_Ioi 0) (fun x hx =>
+      (T.diff x hx).continuousAt.continuousWithinAt) fun x hx => ?_
+    rw [interior_Ioi] at hx
+    exact T.fpos x hx
+  have hz0 := b2 0 le_rfl h0.le
+  rw [h0, max_eq_left (by linarith), mul_zero, Real.exp_zero, mul_one] at hz0
+  have hEq := heq fun t ht => by
+    have pz := (hpos t ht).2
+    have pX := krx_X_pos hE t
+    have c1 := b3 t ht (habove t ht)
+    rw [max_eq_right hDn, zero_mul, sub_zero] at c1
+    have c2 : E.X0 ≤ krx_X E t := by
+      rw [krx_X]
+      exact le_mul_of_one_le_right hX0.le (Real.one_le_exp (mul_nonneg hg.le ht))
+    have c3 : z t ≤ z 0 := by
+      have := krx_ode_growth_on (w := fun u => -z u) (C := 0) (fun u hu _ => (dz u hu).neg) ht
+        fun u hu _ => by
+          have e1 := mul_le_mul_of_nonneg_left
+            (hdanti.antitoneOn hks (hpos u hu).1 (habove u hu)) hBM.le
+          have e2 : (E.BM * deriv E.f (k u) - (E.ρ + krx_ε E * E.g)) / krx_ε E ≤ 0 :=
+            div_nonpos_of_nonpos_of_nonneg (by linarith [T.steady]) (le_of_lt hE.ε_pos)
+          linarith [mul_nonneg_of_nonpos_of_nonpos e2 (neg_nonpos.2 (hpos u hu).2.le)]
+      linarith
+    refine ⟨hS1.trans_le ?_, ?_⟩
+    · have : krx_zstar E kstar * E.X0 ≤ z t * krx_X E t := mul_le_mul c1 c2 hX0.le pz.le
+      exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left this hS.le) (by positivity)
+    · have c4 : krx_Δ E / krx_X E t ≤ 0 := div_nonpos_of_nonpos_of_nonneg hΔ pX.le
+      have c5 := mul_le_mul_of_nonneg_left (hfmono.monotoneOn hks (hpos t ht).1 (habove t ht))
+        hBM.le
+      have c6 : (E.ηA + E.ηS) / (E.ηA + E.ηM + E.ηS) * z t ≤
+          (E.ηA + E.ηS) / (E.ηA + E.ηM + E.ηS) * (krx_zstar E kstar - krx_Δ E / E.X0) := by
+        refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+        change z t ≤ E.BM * E.f kstar - (E.n + E.g) * kstar - _
+        linarith
+      linarith
+  exact ⟨_, hEq.1, hEq.2, fun Q hQ => krx_equilibrium_unique hE T.conc T.diff T.fpos T.f0
+    (Or.inl hg.le) T.kstar_pos T.steady hQ hEq.1⟩
+
+/-- Cobb–Douglas `f(k) = k^α` meets `krx_ForcedTechnology` when `g > 0`, `0 < n + g < ρ + εg`, with
+`k* = (αB^M/(ρ + εg))^{1/(1−α)}`. -/
+theorem krx_forcedTechnology_cobbDouglas {E : krx_Economy} (hE : krx_Admissible E) {α : ℝ}
+    (hα0 : 0 < α) (hα1 : α < 1) (hf : E.f = fun k => k ^ α) (hg : 0 < E.g) (hng : 0 < E.n + E.g)
+    (hd : E.n + E.g < E.ρ + krx_ε E * E.g) :
+    krx_ForcedTechnology E ((α * E.BM / (E.ρ + krx_ε E * E.g)) ^ (1 / (1 - α))) := by
+  have hBM := hE.BM_pos
+  have hder : ∀ k, 0 < k → HasDerivAt E.f (α * k ^ (α - 1)) k := fun k hk => by
+    rw [hf]; exact Real.hasDerivAt_rpow_const (Or.inl hk.ne')
+  set R := E.ρ + krx_ε E * E.g with hR
+  have hR0 : 0 < R := hng.trans hd
+  have hq : 0 < α * E.BM / R := by positivity
+  have hk : 0 < (α * E.BM / R) ^ (1 / (1 - α)) := Real.rpow_pos_of_pos hq _
+  refine ⟨by rw [hf]; exact Real.strictConcaveOn_rpow hα0 hα1,
+    fun k hk => (hder k hk).differentiableAt, fun k hk => by
+      rw [(hder k hk).deriv]; exact mul_pos hα0 (Real.rpow_pos_of_pos hk _),
+    by rw [hf]; simp [Real.zero_rpow hα0.ne'], fun a b ha => ?_, fun M => ?_, hg, hng.le, hd,
+    hk, ?_⟩
+  · have h1 : ContDiffOn ℝ 1 (fun k : ℝ => α * k ^ (α - 1)) (Icc a b) := by
+      refine contDiffOn_const.mul fun x hx => ?_
+      exact (Real.contDiffAt_rpow_const_of_ne (ha.trans_le hx.1).ne').contDiffWithinAt
+    obtain ⟨C, hC⟩ := h1.exists_lipschitzOnWith one_ne_zero (convex_Icc a b) isCompact_Icc
+    refine ⟨C, fun x hx y hy => ?_⟩
+    rw [(hder x (ha.trans_le hx.1)).deriv, (hder y (ha.trans_le hy.1)).deriv]
+    exact hC hx hy
+  · have h1 : Tendsto (fun b : ℝ => b * ((E.n + E.g) - E.BM * b ^ (-(1 - α)))) atTop atTop := by
+      have h2 := ((tendsto_rpow_neg_atTop (show 0 < 1 - α by linarith)).const_mul
+        E.BM).const_sub (E.n + E.g)
+      rw [mul_zero, sub_zero] at h2
+      exact tendsto_id.atTop_mul_pos hng h2
+    obtain ⟨b, ⟨h2, h3⟩, h4⟩ := ((h1.eventually_gt_atTop M).and
+      (eventually_gt_atTop M)).and (eventually_gt_atTop 0) |>.exists
+    refine ⟨b, h3, ?_⟩
+    have h5 : b * b ^ (-(1 - α)) = b ^ α := by
+      rw [show -(1 - α) = α - 1 by ring, Real.rpow_sub_one h4.ne']
+      field_simp
+    rw [hf]
+    have : b * ((E.n + E.g) - E.BM * b ^ (-(1 - α))) = (E.n + E.g) * b - E.BM * b ^ α := by
+      rw [← h5]; ring
+    beta_reduce
+    linarith
+  · rw [(hder _ hk).deriv, ← Real.rpow_mul hq.le]
+    have h1 : 1 / (1 - α) * (α - 1) = -1 := by
+      have : 1 - α ≠ 0 := by linarith
+      field_simp
+      ring
+    rw [h1, Real.rpow_neg_one, ← hR]
+    field_simp
+
+/-- Example economy 6: economy 4 with `K(0) = 1` and subsistence consumption `γ^A = 1/16`
+(`Δ = 1/16 > 0`, so (20.21) fails; `k* = 1`). -/
+noncomputable def krx_example6 : krx_Economy :=
+  { krx_example4 with K0 := 1, γA := 1 / 16 }
+
+/-- Example economy 7: economy 4 with `K(0) = 1` and a services endowment `γ^S = 1/16`
+(`Δ = −1/16 < 0`, so (20.21) fails; `k* = 1`). -/
+noncomputable def krx_example7 : krx_Economy :=
+  { krx_example4 with K0 := 1, γS := 1 / 16 }
+
+/-- Non-vacuity of Exercise 20.9 (and Exercise 20.4 (2)) when (20.21) fails, for both signs of `Δ`:
+economies 6 and 7 have an equilibrium, unique, in which `K/(XL) → 1`, `r → 1/2` and
+`c^M/X → 7/24`, although by Proposition 20.4 neither has a constant growth path. -/
+theorem exercise_20_9_instance :
+    (0 < krx_Δ krx_example6 ∧ krx_Δ krx_example7 < 0) ∧
+      ∀ E, (E = krx_example6 ∨ E = krx_example7) → ∃ P, krx_Equilibrium E P ∧
+        (∀ Q, krx_Equilibrium E Q → krx_SamePath Q P) ∧
+        Tendsto (fun t => P.K t / (krx_X E t * krx_L E t)) atTop (𝓝 1) ∧
+        Tendsto P.r atTop (𝓝 (1 / 2)) ∧
+        Tendsto (fun t => P.cM t / krx_X E t) atTop (𝓝 (7 / 24)) := by
+  have hE6 : krx_Admissible krx_example6 := by
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+      norm_num [krx_example6, krx_example4, stoneGeary_elasticity]
+  have hE7 : krx_Admissible krx_example7 := by
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+      norm_num [krx_example7, krx_example4, stoneGeary_elasticity]
+  have hε6 : krx_ε krx_example6 = 2 := by
+    norm_num [krx_ε, krx_example6, krx_example4, stoneGeary_elasticity]
+  have hε7 : krx_ε krx_example7 = 2 := by
+    norm_num [krx_ε, krx_example7, krx_example4, stoneGeary_elasticity]
+  have T6 : krx_ForcedTechnology krx_example6 1 := by
+    have := krx_forcedTechnology_cobbDouglas hE6 (α := 1 / 2) (by norm_num) (by norm_num) rfl
+      (by norm_num [krx_example6, krx_example4]) (by norm_num [krx_example6, krx_example4])
+      (by rw [hε6]; norm_num [krx_example6, krx_example4])
+    rw [hε6] at this
+    convert this using 1
+    norm_num [krx_example6, krx_example4]
+  have T7 : krx_ForcedTechnology krx_example7 1 := by
+    have := krx_forcedTechnology_cobbDouglas hE7 (α := 1 / 2) (by norm_num) (by norm_num) rfl
+      (by norm_num [krx_example7, krx_example4]) (by norm_num [krx_example7, krx_example4])
+      (by rw [hε7]; norm_num [krx_example7, krx_example4])
+    rw [hε7] at this
+    convert this using 1
+    norm_num [krx_example7, krx_example4]
+  have D6 : krx_Δ krx_example6 = 1 / 16 := by
+    norm_num [krx_Δ, krx_pA, krx_pS, krx_example6, krx_example4]
+  have D7 : krx_Δ krx_example7 = -(1 / 16) := by
+    norm_num [krx_Δ, krx_pA, krx_pS, krx_example7, krx_example4]
+  refine ⟨⟨by rw [D6]; norm_num, by rw [D7]; norm_num⟩, ?_⟩
+  rintro E (rfl | rfl)
+  · obtain ⟨P, hP, -, hu⟩ := krx_subsistence_equilibrium hE6 T6
+      (by norm_num [krx_example6]) rfl (by norm_num [krx_example6, krx_example4])
+      (by rw [D6]; norm_num [krx_example6, krx_example4]) (by
+        rw [D6]
+        have h1 : (1 / 4 : ℝ) ≤ (1 / 2 : ℝ) ^ (1 / 2 : ℝ) := by
+          rw [← Real.sqrt_eq_rpow]
+          exact Real.le_sqrt_of_sq_le (by norm_num)
+        have e : krx_example6.K0 / (krx_example6.X0 * krx_example6.L0) -
+            1 / 16 / krx_example6.X0 / krx_example6.g = 1 / 2 := by
+          norm_num [krx_example6, krx_example4]
+        rw [e]
+        simp only [krx_example6, krx_example4]
+        linarith)
+    obtain ⟨l1, -, l2, l3⟩ := krx_equilibrium_tendsto hE6 T6.conc T6.diff T6.fpos T6.f0
+      (Or.inl T6.g_pos) one_pos T6.steady hP
+    refine ⟨P, hP, hu, l1, ?_, ?_⟩
+    · convert l2 using 2; rw [hε6]; norm_num [krx_example6, krx_example4]
+    · convert l3 using 2; norm_num [krx_zstar, krx_example6, krx_example4]
+  · obtain ⟨P, hP, -, hu⟩ := krx_endowment_equilibrium hE7 T7 (by rw [D7]; norm_num)
+      (by norm_num [krx_example7, krx_example4])
+      (by norm_num [krx_zstar, krx_pS, krx_example7, krx_example4])
+      (by rw [D7]; norm_num [krx_zstar, krx_example7, krx_example4])
+    obtain ⟨l1, -, l2, l3⟩ := krx_equilibrium_tendsto hE7 T7.conc T7.diff T7.fpos T7.f0
+      (Or.inl T7.g_pos) one_pos T7.steady hP
+    refine ⟨P, hP, hu, l1, ?_, ?_⟩
+    · convert l2 using 2; rw [hε7]; norm_num [krx_example7, krx_example4]
+    · convert l3 using 2; norm_num [krx_zstar, krx_example7, krx_example4]
+
+end KRXForcedExistence
 
 end Acemoglu.StructuralChange
 
@@ -16369,3 +20366,184 @@ set_option linter.style.longLine false
 #print axioms Acemoglu.StructuralChange.krx_maxPrinciple_general_false
 #print axioms Acemoglu.StructuralChange.krx_asymptotic_sectors
 #print axioms Acemoglu.StructuralChange.exercise_20_9
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieri.sectorOutput
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieri.finalOutput
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieri.chiOf
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriStaticAllocation
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriStaticAllocation.mk
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriStaticAllocation.K₁_pos
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriStaticAllocation.K₂_pos
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriStaticAllocation.L₁_pos
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriStaticAllocation.L₂_pos
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriStaticAllocation.clearL
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriStaticAllocation.clearK
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriStaticAllocation.wage₁
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriStaticAllocation.wage₂
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriStaticAllocation.rent₁
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriStaticAllocation.rent₂
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriEquilibrium
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriEquilibrium.mk
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriEquilibrium.L_pos
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriEquilibrium.A₁_pos
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriEquilibrium.A₂_pos
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriEquilibrium.K_pos
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriEquilibrium.c_pos
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriEquilibrium.labour
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriEquilibrium.tech₁
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriEquilibrium.tech₂
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriEquilibrium.static
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriEquilibrium.resource
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriEquilibrium.euler
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriEquilibrium.tvc
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_sectorOutput_pos
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_staticEqm_odds
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_lam_odds
+#print axioms Acemoglu.StructuralChange.equation_20_81
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_averageProduct
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_static_allocation
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_static_allocation_unique
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_kappa_hasDerivAt
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_techPower_hasDerivAt
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieri.detrended
+#print axioms Acemoglu.StructuralChange.exercise_20_16_1
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_kappa_of_ode
+#print axioms Acemoglu.StructuralChange.exercise_20_16_3
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_sector_profit
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_bernoulli_neg
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_bernoulli_pos
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_power_mean
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_final_profit
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_firms_optimal
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_output_le_cost
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_rates_continuousAt
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_equilibrium_r_continuousOn
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_costate
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_costate_tvc
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_exp_path
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_utility
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_utility_props
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_household_optimal
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_equilibrium_unique
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_atBot_of_deriv_le
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_deriv_limit_zero
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_ratio_limit
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_softplus
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_log_logistic
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_log_one_sub_logistic
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_ψ_eq
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_softplus_diff_nonneg
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_log_interestRate
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_kappa_state
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_coercive
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_log_path
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_kappa_tendsto_one
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_capital_share
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_capital_growth
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_logChi_hasDerivAt
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_logChi_eq
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_interest_limit_pos
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_cgp_tendsto_restPoint
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_GrowthRate
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_growthRate_of
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_lam_hasDerivAt
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriCGPLimits
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriCGPLimits.mk
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriCGPLimits.share_K
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriCGPLimits.share_L
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriCGPLimits.rate_Y
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriCGPLimits.rate_C
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriCGPLimits.rate_Y₁
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriCGPLimits.rate_K
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriCGPLimits.rate_K₁
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriCGPLimits.rate_c
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriCGPLimits.rate_K₂
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriCGPLimits.rate_Y₂
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriCGPLimits.rate_L₁
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriCGPLimits.rate_L₂
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriCGPLimits.capital_share
+#print axioms Acemoglu.StructuralChange.AcemogluGuerrieriCGPLimits.interest
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_sectorOutput_growth
+#print axioms Acemoglu.StructuralChange.proposition_20_11_halfline
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_initial_states
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_never_at_restPoint
+#print axioms Acemoglu.StructuralChange.proposition_20_11_existence
+#print axioms Acemoglu.StructuralChange.proposition_20_11_existence_20_63
+#print axioms Acemoglu.StructuralChange.acemogluGuerrieri_initial_states_near
+#print axioms Acemoglu.StructuralChange.proposition_20_11_instance
+#print axioms Acemoglu.StructuralChange.krx_ode_first_zero
+#print axioms Acemoglu.StructuralChange.krx_ode_last_zero
+#print axioms Acemoglu.StructuralChange.krx_ode_deriv_nonneg_right
+#print axioms Acemoglu.StructuralChange.krx_ode_deriv_nonpos_left
+#print axioms Acemoglu.StructuralChange.krx_ode_barrier
+#print axioms Acemoglu.StructuralChange.krx_ode_growth_on
+#print axioms Acemoglu.StructuralChange.krx_ode_growth
+#print axioms Acemoglu.StructuralChange.krx_ode_growth_le
+#print axioms Acemoglu.StructuralChange.krx_ode_exists_global
+#print axioms Acemoglu.StructuralChange.krx_ode_dep
+#print axioms Acemoglu.StructuralChange.krx_ode_dep_continuous
+#print axioms Acemoglu.StructuralChange.krx_ode_barbalat
+#print axioms Acemoglu.StructuralChange.krx_ForcedData
+#print axioms Acemoglu.StructuralChange.krx_ForcedData.mk
+#print axioms Acemoglu.StructuralChange.krx_ForcedData.dG
+#print axioms Acemoglu.StructuralChange.krx_ForcedData.anti
+#print axioms Acemoglu.StructuralChange.krx_ForcedData.q_pos
+#print axioms Acemoglu.StructuralChange.krx_ForcedData.lo
+#print axioms Acemoglu.StructuralChange.krx_ForcedData.hi
+#print axioms Acemoglu.StructuralChange.krx_ForcedData.mid
+#print axioms Acemoglu.StructuralChange.krx_ForcedData.m_nonneg
+#print axioms Acemoglu.StructuralChange.krx_ForcedData.m_lt
+#print axioms Acemoglu.StructuralChange.krx_ForcedData.g_pos
+#print axioms Acemoglu.StructuralChange.krx_ForcedData.ε_pos
+#print axioms Acemoglu.StructuralChange.krx_ForcedData.Dp_nonneg
+#print axioms Acemoglu.StructuralChange.krx_ForcedData.Dn_nonneg
+#print axioms Acemoglu.StructuralChange.krx_ForcedData.trunc
+#print axioms Acemoglu.StructuralChange.krx_ForcedPath
+#print axioms Acemoglu.StructuralChange.krx_ForcedPath.mk
+#print axioms Acemoglu.StructuralChange.krx_ForcedPath.dk
+#print axioms Acemoglu.StructuralChange.krx_ForcedPath.dx
+#print axioms Acemoglu.StructuralChange.krx_forced_upper
+#print axioms Acemoglu.StructuralChange.krx_forced_lower
+#print axioms Acemoglu.StructuralChange.krx_forced_psi_mono
+#print axioms Acemoglu.StructuralChange.krx_forced_y
+#print axioms Acemoglu.StructuralChange.krx_forced_y_one
+#print axioms Acemoglu.StructuralChange.krx_forced_dy
+#print axioms Acemoglu.StructuralChange.krx_forced_x_anti
+#print axioms Acemoglu.StructuralChange.krx_forced_x_mono
+#print axioms Acemoglu.StructuralChange.krx_forced_k_cont
+#print axioms Acemoglu.StructuralChange.krx_forced_x_cont
+#print axioms Acemoglu.StructuralChange.krx_forced_upper_invariant
+#print axioms Acemoglu.StructuralChange.krx_forced_trunc
+#print axioms Acemoglu.StructuralChange.krx_forced_lower_invariant
+#print axioms Acemoglu.StructuralChange.krx_forced_survivor
+#print axioms Acemoglu.StructuralChange.krx_ode_pos_after
+#print axioms Acemoglu.StructuralChange.krx_forced_survivor_ge
+#print axioms Acemoglu.StructuralChange.krx_forced_survivor_le
+#print axioms Acemoglu.StructuralChange.krx_forced_k_lower
+#print axioms Acemoglu.StructuralChange.krx_forced_flow
+#print axioms Acemoglu.StructuralChange.krx_forced_shooting
+#print axioms Acemoglu.StructuralChange.krx_forced_stay_below
+#print axioms Acemoglu.StructuralChange.krx_forced_stay_above
+#print axioms Acemoglu.StructuralChange.krx_forced_x_le
+#print axioms Acemoglu.StructuralChange.krx_forced_converges
+#print axioms Acemoglu.StructuralChange.krx_forced_existence
+#print axioms Acemoglu.StructuralChange.krx_subsistence_no_equilibrium
+#print axioms Acemoglu.StructuralChange.krx_ForcedTechnology
+#print axioms Acemoglu.StructuralChange.krx_ForcedTechnology.mk
+#print axioms Acemoglu.StructuralChange.krx_ForcedTechnology.conc
+#print axioms Acemoglu.StructuralChange.krx_ForcedTechnology.diff
+#print axioms Acemoglu.StructuralChange.krx_ForcedTechnology.fpos
+#print axioms Acemoglu.StructuralChange.krx_ForcedTechnology.f0
+#print axioms Acemoglu.StructuralChange.krx_ForcedTechnology.lip
+#print axioms Acemoglu.StructuralChange.krx_ForcedTechnology.unbdd
+#print axioms Acemoglu.StructuralChange.krx_ForcedTechnology.g_pos
+#print axioms Acemoglu.StructuralChange.krx_ForcedTechnology.ng
+#print axioms Acemoglu.StructuralChange.krx_ForcedTechnology.disc
+#print axioms Acemoglu.StructuralChange.krx_ForcedTechnology.kstar_pos
+#print axioms Acemoglu.StructuralChange.krx_ForcedTechnology.steady
+#print axioms Acemoglu.StructuralChange.krx_forced_path
+#print axioms Acemoglu.StructuralChange.krx_subsistence_equilibrium
+#print axioms Acemoglu.StructuralChange.krx_endowment_equilibrium
+#print axioms Acemoglu.StructuralChange.krx_forcedTechnology_cobbDouglas
+#print axioms Acemoglu.StructuralChange.krx_example6
+#print axioms Acemoglu.StructuralChange.krx_example7
+#print axioms Acemoglu.StructuralChange.exercise_20_9_instance

@@ -28,7 +28,13 @@
     "AcemogluStructuralChange/KRXNoSteadyState.lean",
     "AcemogluStructuralChange/KRXBorderlineTechnology.lean",
     "AcemogluStructuralChange/KRXBorderline.lean",
-    "AcemogluStructuralChange/KRXAsymptotics.lean"
+    "AcemogluStructuralChange/KRXAsymptotics.lean",
+    "AcemogluStructuralChange/AcemogluGuerrieriEquilibrium.lean",
+    "AcemogluStructuralChange/AcemogluGuerrieriOptimality.lean",
+    "AcemogluStructuralChange/AcemogluGuerrieriCGPAsymptotics.lean",
+    "AcemogluStructuralChange/AcemogluGuerrieriCGPEquilibrium.lean",
+    "AcemogluStructuralChange/KRXForcedSaddle.lean",
+    "AcemogluStructuralChange/KRXForcedExistence.lean"
   ],
   "theorem_counts": {
     "AcemogluStructuralChange/KRXStatic.lean": 23,
@@ -58,7 +64,13 @@
     "AcemogluStructuralChange/KRXNoSteadyState.lean": 12,
     "AcemogluStructuralChange/KRXBorderlineTechnology.lean": 19,
     "AcemogluStructuralChange/KRXBorderline.lean": 7,
-    "AcemogluStructuralChange/KRXAsymptotics.lean": 2
+    "AcemogluStructuralChange/KRXAsymptotics.lean": 2,
+    "AcemogluStructuralChange/AcemogluGuerrieriEquilibrium.lean": 12,
+    "AcemogluStructuralChange/AcemogluGuerrieriOptimality.lean": 15,
+    "AcemogluStructuralChange/AcemogluGuerrieriCGPAsymptotics.lean": 22,
+    "AcemogluStructuralChange/AcemogluGuerrieriCGPEquilibrium.lean": 6,
+    "AcemogluStructuralChange/KRXForcedSaddle.lean": 33,
+    "AcemogluStructuralChange/KRXForcedExistence.lean": 7
   },
   "scope": "Acemoglu Chapter 20 (MS pp. 813-848): structural change and economic growth.",
   "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 20"
