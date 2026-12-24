@@ -47,6 +47,10 @@ University Press 2009 book), Appendix Chapter B, "Review of Ordinary Differentia
    does not give a solution on all of D for a proper subset X. Counterexample `g ≡ 1`, `X = [-1, 1]`,
    `D = [-2, 2]`, `x₀ = 0` (and the same with X the unit ball in ℝ¹ for B.11). Corrected (X = ℝ / ℝⁿ):
    `theorem_B_9`, `theorem_B_11`; counterexamples `theorem_B_9_printed_false`, `theorem_B_11_printed_false`.
+   For `X` open, a solution on all of `D` in `X` exists (and is then unique) if and only if some
+   compact `K ⊆ X` contains `x₀` and every solution in `X` on a subinterval of `D`:
+   `theorem_B_9_open`, `theorem_B_11_open`. For `X = [l, u]`, `D = [0, b]`,
+   `g(l, t) ≥ 0 ≥ g(u, t)` suffices: `theorem_B_9_invariant_interval`.
 9. **Theorem B.12 (Peano, MS p. 1174).** Printed for arbitrary `X`; false unless `X` is open (or x₀
    interior): `g ≡ −1` on `[0, ∞)` again. Counterexample `theorem_B_12_printed_false`. Corrected (X
    open): `theorem_B_12`; systems `theorem_B_12_system` (Phase 2).
@@ -60,6 +64,10 @@ University Press 2009 book), Appendix Chapter B, "Review of Ordinary Differentia
    subinterval ending at an exit time, and such a solution need not extend to all of `D` (blow-up).
    Lipschitz `g` satisfies it (`kamkeUniqueness_of_definition_B_1`); a non-Lipschitz instance is
    `theorem_B_13_kamke_sqrt`.
+   On an open state set `X`, with `g` continuous on `X × D` only: `theorem_B_13_kamke_open`,
+   `theorem_B_13_kamke_open_system`. Uniqueness is among solutions in `X` on subintervals
+   (`KamkeUniquenessOn`); `g̃` need be close to `g` only on a compact tube about the unperturbed
+   solution, and the perturbed solution on all of `[a, b]` is proved to exist.
 11. **(B.18) for difference equations / Theorem B.15 (MS p. 1176)**.
    `Φ(t, s) = X(t)X(s)⁻¹` and `Φ(t, t) = I` need every `A(t)` invertible: with `n = 1`, `A ≡ 0`,
    `B ≡ 1`, `X(0) = I` the fundamental matrix `X(1) = 0` is singular and the formula with
@@ -113,7 +121,10 @@ exist at every `t`), Lean assumes `a` continuous.
   `theorem_B_12_system`; general finite-dimensional `peano_existence`), by `C¹` approximation,
   Picard–Lindelöf on a common window and Arzelà–Ascoli (`ODECompactness`).
 - Theorem B.13 is proved under Kamke's uniqueness hypothesis (`theorem_B_13_kamke`,
-  `theorem_B_13_kamke_system`; general `kamke_continuous_dependence`).
+  `theorem_B_13_kamke_system`; general `kamke_continuous_dependence`), also with `g` continuous only
+  on `X × D`, `X` open (`theorem_B_13_kamke_open`, `theorem_B_13_kamke_open_system`).
+- Theorems B.9 and B.11 on a proper subset `X`: `theorem_B_9_open`, `theorem_B_11_open`,
+  `theorem_B_9_invariant_interval`.
 
 ## Deferred (programme decision 6) and not formalised
 
@@ -122,9 +133,7 @@ exist at every `t`), Lean assumes `a` continuous.
   the general proof is deferred. Differentiable dependence of the flow on initial conditions, an
   ingredient of it, is proved (Phase 2) in `FlowDifferentiability` (`flow_hasStrictFDerivAt`,
   `flow_contDiffAt_one`).
-- Theorem B.13 under Kamke's hypothesis is proved with state set the whole space; the variant with
-  `g` continuous only on an open `X × D` (solutions kept in `X`) is not formalised.
 - Theorem B.5's "m-dimensional subspace" is proved in coordinates (`theorem_B_5_tendsto_zero_iff`),
   not as a dimension statement.
-- Theorems B.9 and B.11 are proved for `X = ℝ` and `X = ℝⁿ`; the variant where solutions provably stay
-  in a proper subset `X` is not formalised.
+- Theorem B.9 on an interval `X = [l, u]` that solutions cannot leave
+  (`theorem_B_9_invariant_interval`) is scalar; there is no such version for a box in `ℝⁿ`.
