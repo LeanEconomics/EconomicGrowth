@@ -1,0 +1,29 @@
+{
+  "library": "AcemogluExpandingVariety",
+  "modules": [
+    "AcemogluExpandingVariety/LabEquipment.lean",
+    "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean",
+    "AcemogluExpandingVariety/LabEquipmentBGP.lean",
+    "AcemogluExpandingVariety/LabEquipmentExercises.lean",
+    "AcemogluExpandingVariety/VarietyPlanner.lean",
+    "AcemogluExpandingVariety/VarietyPolicy.lean",
+    "AcemogluExpandingVariety/KnowledgeSpillovers.lean",
+    "AcemogluExpandingVariety/SemiEndogenousGrowth.lean",
+    "AcemogluExpandingVariety/ProductVarieties.lean",
+    "AcemogluExpandingVariety/VarietyModelExercises.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluExpandingVariety/LabEquipment.lean": 26,
+    "AcemogluExpandingVariety/LabEquipmentEquilibrium.lean": 11,
+    "AcemogluExpandingVariety/LabEquipmentBGP.lean": 13,
+    "AcemogluExpandingVariety/LabEquipmentExercises.lean": 8,
+    "AcemogluExpandingVariety/VarietyPlanner.lean": 13,
+    "AcemogluExpandingVariety/VarietyPolicy.lean": 18,
+    "AcemogluExpandingVariety/KnowledgeSpillovers.lean": 27,
+    "AcemogluExpandingVariety/SemiEndogenousGrowth.lean": 18,
+    "AcemogluExpandingVariety/ProductVarieties.lean": 26,
+    "AcemogluExpandingVariety/VarietyModelExercises.lean": 10
+  },
+  "scope": "Acemoglu Chapter 13 (MS pp. 473-503): expanding variety models.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 13"
+}

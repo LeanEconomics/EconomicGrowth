@@ -1,0 +1,33 @@
+{
+  "library": "AcemogluDynamicProgramming",
+  "modules": [
+    "AcemogluDynamicProgramming/SequenceProblem.lean",
+    "AcemogluDynamicProgramming/ContractionMapping.lean",
+    "AcemogluDynamicProgramming/BoundedDP.lean",
+    "AcemogluDynamicProgramming/GrowthAssumptions.lean",
+    "AcemogluDynamicProgramming/EulerEquations.lean",
+    "AcemogluDynamicProgramming/LogGrowth.lean",
+    "AcemogluDynamicProgramming/ConsumptionSaving.lean",
+    "AcemogluDynamicProgramming/OptimalGrowth.lean",
+    "AcemogluDynamicProgramming/GrowthNoDifferentiability.lean",
+    "AcemogluDynamicProgramming/Turnpike.lean",
+    "AcemogluDynamicProgramming/CompetitiveEquilibrium.lean",
+    "AcemogluDynamicProgramming/GrowthExercises.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluDynamicProgramming/SequenceProblem.lean": 16,
+    "AcemogluDynamicProgramming/ContractionMapping.lean": 23,
+    "AcemogluDynamicProgramming/BoundedDP.lean": 21,
+    "AcemogluDynamicProgramming/GrowthAssumptions.lean": 9,
+    "AcemogluDynamicProgramming/EulerEquations.lean": 12,
+    "AcemogluDynamicProgramming/LogGrowth.lean": 11,
+    "AcemogluDynamicProgramming/ConsumptionSaving.lean": 20,
+    "AcemogluDynamicProgramming/OptimalGrowth.lean": 33,
+    "AcemogluDynamicProgramming/GrowthNoDifferentiability.lean": 4,
+    "AcemogluDynamicProgramming/Turnpike.lean": 7,
+    "AcemogluDynamicProgramming/CompetitiveEquilibrium.lean": 9,
+    "AcemogluDynamicProgramming/GrowthExercises.lean": 6
+  },
+  "scope": "Acemoglu Chapter 6 (MS pp. 215-258): dynamic programming and optimal growth.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 6"
+}

@@ -1,0 +1,35 @@
+{
+  "library": "AcemogluPoliticalInstitutions",
+  "modules": [
+    "AcemogluPoliticalInstitutions/PoliticalRegimes.lean",
+    "AcemogluPoliticalInstitutions/SclerosisModel.lean",
+    "AcemogluPoliticalInstitutions/EntryBarrierWages.lean",
+    "AcemogluPoliticalInstitutions/OligarchicEquilibrium.lean",
+    "AcemogluPoliticalInstitutions/OligarchyVsDemocracy.lean",
+    "AcemogluPoliticalInstitutions/RegimeChange.lean",
+    "AcemogluPoliticalInstitutions/PowerFramework.lean",
+    "AcemogluPoliticalInstitutions/PersistenceModel.lean",
+    "AcemogluPoliticalInstitutions/PersistenceEquilibrium.lean",
+    "AcemogluPoliticalInstitutions/PersistenceComparativeStatics.lean",
+    "AcemogluPoliticalInstitutions/CapturedDemocracy.lean",
+    "AcemogluPoliticalInstitutions/Democratisation.lean",
+    "AcemogluPoliticalInstitutions/PersistenceCounterexample.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluPoliticalInstitutions/PoliticalRegimes.lean": 19,
+    "AcemogluPoliticalInstitutions/SclerosisModel.lean": 44,
+    "AcemogluPoliticalInstitutions/EntryBarrierWages.lean": 14,
+    "AcemogluPoliticalInstitutions/OligarchicEquilibrium.lean": 40,
+    "AcemogluPoliticalInstitutions/OligarchyVsDemocracy.lean": 32,
+    "AcemogluPoliticalInstitutions/RegimeChange.lean": 10,
+    "AcemogluPoliticalInstitutions/PowerFramework.lean": 4,
+    "AcemogluPoliticalInstitutions/PersistenceModel.lean": 24,
+    "AcemogluPoliticalInstitutions/PersistenceEquilibrium.lean": 31,
+    "AcemogluPoliticalInstitutions/PersistenceComparativeStatics.lean": 14,
+    "AcemogluPoliticalInstitutions/CapturedDemocracy.lean": 6,
+    "AcemogluPoliticalInstitutions/Democratisation.lean": 12,
+    "AcemogluPoliticalInstitutions/PersistenceCounterexample.lean": 15
+  },
+  "scope": "Acemoglu Chapter 23 (MS pp. 1023-1094): political institutions and economic growth.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 23"
+}

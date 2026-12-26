@@ -1,0 +1,4482 @@
+{
+  "checked_at_utc": "2026-12-20T20:17:51.560484+00:00",
+  "theorems": 328,
+  "module_theorems": {
+    "AcemogluStochasticGrowth/BrockMirman.lean": 46,
+    "AcemogluStochasticGrowth/BrockMirmanLog.lean": 26,
+    "AcemogluStochasticGrowth/BrockMirmanDynamics.lean": 17,
+    "AcemogluStochasticGrowth/StochasticEquilibrium.lean": 27,
+    "AcemogluStochasticGrowth/RealBusinessCycles.lean": 16,
+    "AcemogluStochasticGrowth/RBCValue.lean": 20,
+    "AcemogluStochasticGrowth/Bewley.lean": 22,
+    "AcemogluStochasticGrowth/StochasticOLG.lean": 18,
+    "AcemogluStochasticGrowth/AZStatic.lean": 51,
+    "AcemogluStochasticGrowth/AZDynamics.lean": 34,
+    "AcemogluStochasticGrowth/AZConvergence.lean": 28,
+    "AcemogluStochasticGrowth/AZNoConvergence.lean": 6,
+    "AcemogluStochasticGrowth/AZEfficiency.lean": 11,
+    "AcemogluStochasticGrowth/AZExercises.lean": 6
+  },
+  "audited_declarations": 443,
+  "declarations": [
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_SX",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_SX_convex",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_mem",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_ext",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_pt",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_pt_apply",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_pt_self",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_pt_continuous",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_coord_continuous",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_lt_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_le_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_res",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_G",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_U",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_Hyp",
+      "kind": "structure",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_Hyp.mk",
+      "kind": "constructor",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_Hyp.delta_nonneg",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_Hyp.delta_le_one",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_Hyp.kbar_nonneg",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_Hyp.u_cont",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_Hyp.u_strictMono",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_Hyp.u_concave",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_Hyp.f_cont",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_Hyp.f_strictMono",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_Hyp.f_strictConcave",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_Hyp.f_nonneg",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_Hyp.f_strictMono_z",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_Hyp.kbar_max",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_res_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_res_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_res_strictConcave",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_res_mono_z",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_res_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_res_continuous",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_assumption_16_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_cmb_apply",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_assumption_16_3",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_assumption_16_4",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_assumption_16_6",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_argmax_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_foc",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_foc_strict",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_rhs_eq",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_policy_spec",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_rhs_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_policy_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_2_mono_k",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_policy_lt",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_2_strict_k",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_IsIID",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_IsIID_E",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_2_iid",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_2_iid_strict",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_cmb_pt",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_slice_strictConcave",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_W_strictConcave",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_cons_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_4_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_envelope",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_1_deriv",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_bellman_foc",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_5",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_6",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_Hyp_instance",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirman.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_logSaving",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_logSaving_lt",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_logSaving_mem",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_logSaving_cons",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_logRHS",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_logBellman",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_E_affine",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_logBellman_of",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_linear_system",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_logBellman_pos",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_logBellman_value",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_detChain",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_detChain_isTransition",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_detChain_E",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_detChain_monotone",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_logPolicy",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_euler178",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_euler_term",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_8",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.example_17_1_unbounded",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_guess",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_9",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_5_1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.example_17_1_B1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_E_const_add_mul",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_logSystem",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.example_17_1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_5_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_next3",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_next3_mono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_z3",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_5_2_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_alphaZ",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_alphaZ_mem",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_cexV",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_cex_identity",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_2_crossing_example",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanLog.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_6",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_7_1_log",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_path",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_path_pos",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_7_1_forget",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_kSS",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_log_kSS",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_kSS_pos",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_7_1_grow",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_7_1_decline",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_7_1_invariant",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_7_1_contract",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_stayChain",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_stayChain_isTransition",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_lastState_const",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_7_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_eulerDelta",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_8",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.brockMirman_solow",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_3_loglinear",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_3_optimal",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_3_mono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/BrockMirmanDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochEqm_nodeSum_pow",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochEqm_p0",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochEqm_R0",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochEqm_w0",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_12",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_13",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_15",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_16",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_17",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochEqm_netSpend",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_10",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochEqm_util",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochEqm_IsCE",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_18",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochEqm_telescope",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochEqm_exhaust_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochEqm_exhaust_iff_tvc",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_3_decentralise",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_3_household",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_3_household_tsum",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_3_firm",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_3_firm_crs",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochEqm_firm_value_printed",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_3_optimal",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_3_of_optimal",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_3",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_13",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_3_instance",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochEqm_printed_budget_fails",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_10_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochEqm_pbar",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochEqm_Rseq",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_21",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_16",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_20",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochEqm_seq_euler",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochEqm_seqBudget",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_14",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_12",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_12_firm",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_9_1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_9_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticEquilibrium.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_logRHS",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_logBellman",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_log_identity",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_logBellman_of",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_labour",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_logSystem",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.example_17_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.example_17_2_euler",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.example_17_2_B",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.example_17_2_labour",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_labour_exists",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_labour_unique",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_19",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_23_labour",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_23_euler",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_18_resources",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_18_utility",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_18_kpr",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_18_log",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RealBusinessCycles.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_C",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Lset",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_phi",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Ured",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp",
+      "kind": "structure",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp.mk",
+      "kind": "constructor",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp.delta_nonneg",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp.delta_le_one",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp.Kbar_nonneg",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp.Lbar_nonneg",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp.u_cont",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp.u_strictMono",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp.u_strictConcave",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp.F_cont",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp.F_concave",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp.F_strictConcave_K",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp.F_strictMono_K",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp.F_strictMono_L",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp.F_nonneg",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp.F_strictMono_z",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp.Kbar_max",
+      "kind": "projection",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_F_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_u_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_C_concave_L",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Ured_spec",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Lset_lsc",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Ured_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Ured_concave",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Ured_strictMono_K",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Ured_strictMono_z",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_labour_unique'",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_U",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_G",
+      "kind": "abbrev",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_bm_Hyp",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_G_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_assumption_16_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_assumption_16_3",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_assumption_16_4",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_assumption_16_6",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_4",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_4_deriv",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_17",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.rbc_Hyp_instance",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/RBCValue.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.bewley_b",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.bewley_natural_limit_sustainable",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.bewley_natural_limit_necessary",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.bewley_borrowing_limit_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.bewley_no_natural_limit",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.bewley_borrowing_limit_R_lt_one",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.bewley_V",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.bewley_pi",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.bewley_coh_ge",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_5",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_20",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_6",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_21",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_6_strict_fails",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_6_strict_fails_z",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.bewley_IsStationaryEqm",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.bewley_law_nondegenerate",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_26",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_27",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_7",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_6_printed_fails_in_eqm",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.bewley_exModel",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.bewley_ex_xmin",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.bewley_ex_next",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.bewley_ex_integral",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.bewley_sqrt_add_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.bewley_exSolution",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_7_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/Bewley.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_R",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_w",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_30",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_U",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_U_eq",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_31",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_saving_unique",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_euler",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_euler_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_pi",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_capital_per_worker",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_32",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_A",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_pi_eq",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_rpow_split",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_gt_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_lt_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_33",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_pi_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_corr_between",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_above_diagonal",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_below_diagonal",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.stochOLG_invariant_interval",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/StochasticOLG.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_log_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_log_lt",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_M",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_Istar",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_Xstar",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_portfolioValue",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_portfolioMax",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_denom_pos",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_portfolio_goodCapital",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_portfolio_budget",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_Xstar_pos",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_Istar_pos",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_portfolioMax_eq",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_weights_identity",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_48",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_48_unique",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_49",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_48_full",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_23",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_23_balanced",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_45",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_45_unique",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_portfolioMax_scale",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_household_optimum",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_IsFreeEntryOpenSet",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_24",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_freeEntry_openSet_eq",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_M_mono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_M_of_ge",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_M_of_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_M_one",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_M_strict",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_M_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_exists_above",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_IsStaticEqm",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_h",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_M_sub_Istar",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_isStaticEqm_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_h_strict",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_h_one",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_nStarFormula",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_nStar",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_nStarFormula_root",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_nStarFormula_at_D",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_nStar_ge",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_nStar_eq_one_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_8",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_25",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_multiple_eqm_at_D",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_unique_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_26_i",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_26_ii",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_threshold_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_50",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_nStar_mono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_nStar_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_portfolioMax_one_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_eqm_oldUtility_eq",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_eqm_oldUtility_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_8_saving",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_8_saving_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZStatic.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_Gamma",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_Gamma_pos",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_nK",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_good",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_bad",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_next",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_nK_mem",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_51",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_bad_lt_good",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_good_pos",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_bad_pos",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_nK_mono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_nK_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_sigmaE",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_52_closed",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_52_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_9",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_9_K",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_KQSSG",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_KQSSG_pos",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_KQSSG_rpow",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_split",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_53_good",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_savings_KQSSG",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_54",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_54_sufficient",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_Kbar",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_Kbar_pos",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_savings_Kbar",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_nK_Kbar",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_Kbar_lt_KQSSG",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_good_gt",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_good_lt",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_good_mono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_good_iterate",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_good_iterate_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_sigmaBad",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_55",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_V",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_11_variance",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_11_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_11_mono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_11_i",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_Ktilde",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_11_ii",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZDynamics.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_path",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_next_pos",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_path_pos",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_absorbed_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_next_absorbed",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_good_absorbed",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_path_absorbed",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_path_tendsto_of_absorbed",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_doubling",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_badFactor_anti",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_bad_gt_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.equation_17_53_bad",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_regionIV_unreachable",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_path_frequently_ge",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_exists_L",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_good_iterate_pos",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_block_absorbs",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_frequently_residue",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_past",
+      "kind": "abbrev",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_past_mono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_past_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_W_measurable_past",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_measurable_nK",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_measurable_next",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_path_measurable",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_10",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_27_1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_clamp",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_uniform_instance",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_params_instance",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_10_uniform_instance",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_frequently_mem",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZNoConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_nK_continuousAt",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZNoConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_good_continuousAt",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZNoConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_bad_continuousAt",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZNoConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azDynamics_path_not_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZNoConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_27_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZNoConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azPlanner_integral_three",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZEfficiency.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azPlanner_objective",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZEfficiency.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azPlanner_Feasible",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZEfficiency.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azPlanner_le_portfolioMax",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZEfficiency.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azModel_nStar_interior",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZEfficiency.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azPlanner_eqm_feasible",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZEfficiency.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azPlanner_le_eqm_of_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZEfficiency.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_12_inefficient",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZEfficiency.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_12_more_sectors",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZEfficiency.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_12_waterfilling",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZEfficiency.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azPlanner_waterfill_shape",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZEfficiency.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_12_full",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZEfficiency.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_29",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZEfficiency.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_22_i",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZExercises.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_22_leontief_limit",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZExercises.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_30_1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZExercises.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azEx_expectedUtility",
+      "kind": "def",
+      "module": "AcemogluStochasticGrowth/AZExercises.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.azEx_expectedUtility_swap",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZExercises.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.exercise_17_30_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZExercises.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticGrowth.proposition_17_13_complex_security",
+      "kind": "theorem",
+      "module": "AcemogluStochasticGrowth/AZExercises.lean"
+    }
+  ],
+  "full_build": "passed",
+  "fresh_source_compilation": "passed",
+  "fresh_source_lint_options": [
+    "-Dlinter.mathlibStandardSet=true",
+    "-Dlinter.style.header=false"
+  ],
+  "axioms": {
+    "Acemoglu.StochasticGrowth.brockMirman_SX": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_SX_convex": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_ext": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_pt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_pt_apply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_pt_self": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_pt_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_coord_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_lt_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_le_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_res": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_G": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_U": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_Hyp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_Hyp.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_Hyp.delta_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_Hyp.delta_le_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_Hyp.kbar_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_Hyp.u_cont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_Hyp.u_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_Hyp.u_concave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_Hyp.f_cont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_Hyp.f_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_Hyp.f_strictConcave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_Hyp.f_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_Hyp.f_strictMono_z": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_Hyp.kbar_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_res_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_res_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_res_strictConcave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_res_mono_z": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_res_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_res_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_assumption_16_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_cmb_apply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_assumption_16_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_assumption_16_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_assumption_16_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_argmax_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_foc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_foc_strict": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_rhs_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_policy_spec": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_rhs_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_policy_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_2_mono_k": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_policy_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_2_strict_k": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_IsIID": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_IsIID_E": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_2_iid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_2_iid_strict": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_cmb_pt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_slice_strictConcave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_W_strictConcave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_cons_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_4_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_envelope": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_1_deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_bellman_foc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_Hyp_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_logSaving": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_logSaving_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_logSaving_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_logSaving_cons": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_logRHS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_logBellman": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_E_affine": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_logBellman_of": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_linear_system": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_logBellman_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_logBellman_value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_detChain": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_detChain_isTransition": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_detChain_E": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_detChain_monotone": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_logPolicy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_euler178": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_euler_term": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.example_17_1_unbounded": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_guess": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_5_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.example_17_1_B1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_E_const_add_mul": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_logSystem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.example_17_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_5_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_next3": [
+      "propext"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_next3_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_z3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_5_2_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_alphaZ": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_alphaZ_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_cexV": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_cex_identity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_2_crossing_example": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_7_1_log": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_path_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_7_1_forget": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_kSS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_log_kSS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_kSS_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_7_1_grow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_7_1_decline": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_7_1_invariant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_7_1_contract": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_stayChain": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_stayChain_isTransition": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_lastState_const": [],
+    "Acemoglu.StochasticGrowth.exercise_17_7_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_eulerDelta": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.brockMirman_solow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_3_loglinear": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_3_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_3_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochEqm_nodeSum_pow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochEqm_p0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochEqm_R0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochEqm_w0": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochEqm_netSpend": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochEqm_util": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochEqm_IsCE": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochEqm_telescope": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochEqm_exhaust_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochEqm_exhaust_iff_tvc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_3_decentralise": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_3_household": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_3_household_tsum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_3_firm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_3_firm_crs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochEqm_firm_value_printed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_3_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_3_of_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_3_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochEqm_printed_budget_fails": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_10_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochEqm_pbar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochEqm_Rseq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_21": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochEqm_seq_euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochEqm_seqBudget": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_12_firm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_9_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_9_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_logRHS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_logBellman": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_log_identity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_logBellman_of": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_labour": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_logSystem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.example_17_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.example_17_2_euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.example_17_2_B": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.example_17_2_labour": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_labour_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_labour_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_19": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_23_labour": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_23_euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_18_resources": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_18_utility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_18_kpr": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_18_log": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_C": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Lset": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_phi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Ured": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp.delta_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp.delta_le_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp.Kbar_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp.Lbar_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp.u_cont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp.u_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp.u_strictConcave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp.F_cont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp.F_concave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp.F_strictConcave_K": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp.F_strictMono_K": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp.F_strictMono_L": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp.F_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp.F_strictMono_z": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp.Kbar_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_F_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_u_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_C_concave_L": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Ured_spec": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Lset_lsc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Ured_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Ured_concave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Ured_strictMono_K": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Ured_strictMono_z": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_labour_unique'": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_U": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_G": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_bm_Hyp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_G_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_assumption_16_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_assumption_16_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_assumption_16_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_assumption_16_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_4_deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.rbc_Hyp_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.bewley_b": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.bewley_natural_limit_sustainable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.bewley_natural_limit_necessary": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.bewley_borrowing_limit_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.bewley_no_natural_limit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.bewley_borrowing_limit_R_lt_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.bewley_V": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.bewley_pi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.bewley_coh_ge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_21": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_6_strict_fails": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_6_strict_fails_z": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.bewley_IsStationaryEqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.bewley_law_nondegenerate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_26": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_27": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_6_printed_fails_in_eqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.bewley_exModel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.bewley_ex_xmin": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.bewley_ex_next": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.bewley_ex_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.bewley_sqrt_add_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.bewley_exSolution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_7_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_R": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_w": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_30": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_U": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_U_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_31": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_saving_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_euler_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_pi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_capital_per_worker": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_32": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_A": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_pi_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_rpow_split": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_gt_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_lt_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_33": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_pi_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_corr_between": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_above_diagonal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_below_diagonal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.stochOLG_invariant_interval": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_log_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_log_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_M": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_Istar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_Xstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_portfolioValue": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_portfolioMax": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_denom_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_portfolio_goodCapital": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_portfolio_budget": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_Xstar_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_Istar_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_portfolioMax_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_weights_identity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_48": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_48_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_49": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_48_full": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_23": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_23_balanced": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_45": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_45_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_portfolioMax_scale": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_household_optimum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_IsFreeEntryOpenSet": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_24": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_freeEntry_openSet_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_M_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_M_of_ge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_M_of_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_M_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_M_strict": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_M_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_exists_above": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_IsStaticEqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_h": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_M_sub_Istar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_isStaticEqm_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_h_strict": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_h_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_nStarFormula": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_nStar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_nStarFormula_root": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_nStarFormula_at_D": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_nStar_ge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_nStar_eq_one_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_25": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_multiple_eqm_at_D": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_unique_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_26_i": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_26_ii": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_threshold_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_50": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_nStar_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_nStar_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_portfolioMax_one_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_eqm_oldUtility_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_eqm_oldUtility_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_8_saving": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_8_saving_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_Gamma": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_Gamma_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_nK": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_good": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_bad": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_next": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_nK_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_51": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_bad_lt_good": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_good_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_bad_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_nK_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_nK_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_sigmaE": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_52_closed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_52_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_9_K": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_KQSSG": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_KQSSG_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_KQSSG_rpow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_split": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_53_good": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_savings_KQSSG": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_54": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_54_sufficient": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_Kbar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_Kbar_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_savings_Kbar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_nK_Kbar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_Kbar_lt_KQSSG": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_good_gt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_good_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_good_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_good_iterate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_good_iterate_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_sigmaBad": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_55": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_V": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_11_variance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_11_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_11_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_11_i": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_Ktilde": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_11_ii": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_next_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_path_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_absorbed_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_next_absorbed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_good_absorbed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_path_absorbed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_path_tendsto_of_absorbed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_doubling": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_badFactor_anti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_bad_gt_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.equation_17_53_bad": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_regionIV_unreachable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_path_frequently_ge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_exists_L": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_good_iterate_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_block_absorbs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_frequently_residue": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_past": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_past_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_past_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_W_measurable_past": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_measurable_nK": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_measurable_next": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_path_measurable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_27_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_clamp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_uniform_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_params_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_10_uniform_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_frequently_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_nK_continuousAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_good_continuousAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_bad_continuousAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azDynamics_path_not_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_27_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azPlanner_integral_three": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azPlanner_objective": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azPlanner_Feasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azPlanner_le_portfolioMax": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azModel_nStar_interior": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azPlanner_eqm_feasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azPlanner_le_eqm_of_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_12_inefficient": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_12_more_sectors": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_12_waterfilling": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azPlanner_waterfill_shape": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_12_full": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_29": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_22_i": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_22_leontief_limit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_30_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azEx_expectedUtility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.azEx_expectedUtility_swap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.exercise_17_30_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticGrowth.proposition_17_13_complex_security": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "source_sha256": {
+    "AcemogluStochasticGrowth/BrockMirman.lean": "fbc3dd0404269db5a76a0c3561f0459c5d34ae14335f3812d3afa74602dc361e",
+    "AcemogluStochasticGrowth/BrockMirmanLog.lean": "901575892031b03723f4fb7deba09844e7826071cd3286466a9ade8264009cb3",
+    "AcemogluStochasticGrowth/BrockMirmanDynamics.lean": "6f8aa498130126198a7307b0be470eaa9102427d8d957dc568ef98ee98301a63",
+    "AcemogluStochasticGrowth/StochasticEquilibrium.lean": "e6dc2c29cef0fed64bc43031cc216d7f42f75f4172a577a0d6fae0e8713c57ba",
+    "AcemogluStochasticGrowth/RealBusinessCycles.lean": "fc4a0fec0b495ca8e7b518de29f71b6d083818410004109280932cbe6b660300",
+    "AcemogluStochasticGrowth/RBCValue.lean": "76148811b6a2201708563f1989d9b07509270dbaa8836b38bc9ad12944c60172",
+    "AcemogluStochasticGrowth/Bewley.lean": "135dfd8095f6c8323746efc954e34605b674d8e609b975584333d8202abb5b19",
+    "AcemogluStochasticGrowth/StochasticOLG.lean": "7c159c8c912fc8c0d659e3ad709d7095c54dffd0c0a5361a1eeb486873f804b4",
+    "AcemogluStochasticGrowth/AZStatic.lean": "5dceaf54ee598bbd01514b5a67cb0414f346604a320a7f4c1c77b00b6365b254",
+    "AcemogluStochasticGrowth/AZDynamics.lean": "e90b6f815a046c4510a8d7e42aa85d5cfb921e12241c3166996a89bded80cae6",
+    "AcemogluStochasticGrowth/AZConvergence.lean": "6add068efd038c1b7efac82485e2db9b4a80672d2410c4b2349720ab5e7657da",
+    "AcemogluStochasticGrowth/AZNoConvergence.lean": "ac69a0ed310ef8ae26a6052b0626f3968ac654f74da608d72f7b72cfd3e0a0c0",
+    "AcemogluStochasticGrowth/AZEfficiency.lean": "e475baf8756d6f52bab1349f2445f3a3ada75026299cfba57574fed4859d261b",
+    "AcemogluStochasticGrowth/AZExercises.lean": "9ffa3ea5ebdac670d38c6e80a5e35aa9ec364c242aaaef243e0ea0442d68957f",
+    "AcemogluStochasticGrowth.lean": "37c7b62d454609932c8b4d3d3ca5431607af18f7a9a4d3385d61af7641d27ba2",
+    "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
+    "lakefile.toml": "163dcc5a4af060558204222fa4d025c508944c48c386c205397ca71a62fcab99",
+    "lake-manifest.json": "19f1d71a8959042b3f48a828052035837c1218b95e3292e4d1fb278f386ec949",
+    "proof-manifest.json": "bac477f2e1e11d0a1c6d75f74c4f292afeabc479de0703a5c5b4a484a452c8f0",
+    "scripts/verify.py": "1ea0a1ad8a6eeadc58e13b9b60f4c0b12cfb69b14c8856dc8098ced3bd32ad33",
+    "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
+  },
+  "fresh_audit_sha256": "a7ba5db180ed7bcd2a85be5df9ba116d9af80dc0bd0bf3c00223b8869196709c",
+  "lean_toolchain": "leanprover/lean4:v4.34.0",
+  "scope": "Acemoglu Chapter 17 (MS pp. 645-695): stochastic growth models.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 17"
+}

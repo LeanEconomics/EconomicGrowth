@@ -1,0 +1,3249 @@
+{
+  "checked_at_utc": "2026-12-20T19:01:53.351953+00:00",
+  "theorems": 239,
+  "module_theorems": {
+    "AcemogluStochasticDynamicProgramming/FiniteChain.lean": 25,
+    "AcemogluStochasticDynamicProgramming/SequenceProblem.lean": 36,
+    "AcemogluStochasticDynamicProgramming/BoundedReturns.lean": 17,
+    "AcemogluStochasticDynamicProgramming/ValueFunction.lean": 11,
+    "AcemogluStochasticDynamicProgramming/StochasticEuler.lean": 23,
+    "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean": 10,
+    "AcemogluStochasticDynamicProgramming/PermanentIncome.lean": 29,
+    "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean": 39,
+    "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean": 14,
+    "AcemogluStochasticDynamicProgramming/McCallSearch.lean": 9,
+    "AcemogluStochasticDynamicProgramming/LucasTree.lean": 12,
+    "AcemogluStochasticDynamicProgramming/StochasticInvestment.lean": 5,
+    "AcemogluStochasticDynamicProgramming/OptimalStopping.lean": 9
+  },
+  "audited_declarations": 323,
+  "declarations": [
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_metric",
+      "kind": "abbrev",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_IsTransition",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_E",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_kernel",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_kernel_singleton",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_isMarkovKernel",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_kernel_real_singleton",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_integral_kernel",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_abs_E_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_E_mono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_E_sub",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_E_const",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_histProb",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_histProb_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_EH",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_EH_zero",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_EH_succ",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_EH_const",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_histProb_sum",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_EH_mono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_abs_EH_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_EH_add",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_EH_const_mul",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_integral_hist",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_hist_real_singleton",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_ae_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_markovOpR",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_6_iii",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_isMonotoneTF_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_tail",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.finiteChain_abel",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_1_fosd",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/FiniteChain.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_prev",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_Phi",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_ret",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_uN",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_Ubar",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_Vstar",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_rhs",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_ProblemB2",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_policy",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_1",
+      "kind": "structure",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_1.mk",
+      "kind": "constructor",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_1.nonempty",
+      "kind": "projection",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_1.limit",
+      "kind": "projection",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.example_16_1_U",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.example_16_1_G",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.example_16_1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_3",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_Ubar_eq",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_prev_zero",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_prev_snoc",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_XG",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_ret_mem",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_1_of_bounded",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_xState",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_state",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_ret_eq",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_isFeasible_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_uN_eq",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_rhs_eq",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_solvesFE_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_policy_eq",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_planValue_eq",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_vStar_eq",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.lemma_16_1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_8",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_9",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_10_16_11",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_gap",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_EV",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_step",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_telescope",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_uN_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_LimitCondition",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_limitCondition_of_bounded",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_Ubar_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_genX",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_genPlan",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_prev_genPlan",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_genPlan_mem",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_gap_genPlan",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_Ubar_genPlan",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_1_ii",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_2_ae",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_2_ae_measure",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_2_ii_ae",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_unique_bounded",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SequenceProblem.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_2",
+      "kind": "structure",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_2.mk",
+      "kind": "constructor",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_2.compact",
+      "kind": "projection",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_2.nonempty",
+      "kind": "projection",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_2.compact_valued",
+      "kind": "projection",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_2.lhc",
+      "kind": "projection",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_2.uhc",
+      "kind": "projection",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_2.cont",
+      "kind": "projection",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_isLHC_prod",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_isUHC_prod",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_bound",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_1_of_assumption_16_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_fixedPoint",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_3",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_VstarR",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_VstarR_eq",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_isLHC_singleton",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_isUHC_singleton",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_isLHC_isUHC_const",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_half",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_unboundedW",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_3_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_3_printed_false_unbounded",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_E_id",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_2_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_2_printed_false_history",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/BoundedReturns.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_4",
+      "kind": "structure",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_4.mk",
+      "kind": "constructor",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_4.strictMono",
+      "kind": "projection",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_4.mono",
+      "kind": "projection",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_6",
+      "kind": "structure",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_6.mk",
+      "kind": "constructor",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_6.mono",
+      "kind": "projection",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_6.strictMono",
+      "kind": "projection",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_6.chain",
+      "kind": "projection",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_5",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_4",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_7",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_6",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_3",
+      "kind": "structure",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_3.mk",
+      "kind": "constructor",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_3.concave",
+      "kind": "projection",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_3.convex",
+      "kind": "projection",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_4",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_3",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_6",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_5",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_6_C1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_5",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_exSX",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_exU",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochBellman_assumptions_instance",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.assumption_16_5_instance",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/ValueFunction.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_16",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_18",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_bound",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_8",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_U",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_Ux",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_Uy",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_xstar",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_xhat",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_xstar_pow",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_cons",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_sqrt_cons",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_xstar_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_xstar_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_xstar_succ_lt",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_sqrt_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_Ux_pos",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_concave",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_U_bound",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_summable",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_xhat_mem",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_xhat_succ_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_xstar_mem",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_euler",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_tvc",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochEuler_better",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_8_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticEuler.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_9",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.generalMarkov_halving",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_9_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_10",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.generalMarkov_jump_not_continuous",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.generalMarkov_jumpKernel",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.generalMarkov_jumpModel",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.generalMarkov_jumpV",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_10_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.generalMarkov_boundedDP_nonempty",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_12",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_11",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.theorem_16_13",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_17",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_b1",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_b1_eq_tsum",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_endogenous_borrowing_limit",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_borrowing_limit_sustainable",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_min_income_prob_pos",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_23",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_24",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_25",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_martingale",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_drift",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_martingale_process",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_7",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_forecast_error_orthogonal",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_8_1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_8_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_9",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_10_1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_10_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_10_4",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_10_4_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_ConsumptionDiverges",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_consumptionDiverges_instance",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_10_3",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_10_4_eq",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_htm_w",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_htm_nu",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_htm_nu_prob",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_htm_model",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_htm_plan",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_htm_markov",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_htm_w_bounds",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_htm_xState",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_htm_sqrt_tangent",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.pih_handToMouth_optimal",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_10_3_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/PermanentIncome.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_integrable_id",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_EV",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_integrable",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_T",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_T_apply",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_EV_mono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_EV_add_const",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_T_mono",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_T_discount",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_28_contraction",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_28_unique",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_R",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_V",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_hstar",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_V_apply",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_EV_V",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_29",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_28",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_26",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_fixedPoint_theorem_6_8",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_28_flat_linear",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_V_strictMonoOn",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_cutoff_rule",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_reject_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_30_split",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_30",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_30_R",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_31",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_posPart_integral",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_31_setIntegral",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_31_unique",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_gamma",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_gamma_antitone",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_gamma_deriv",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_gamma_deriv_neg",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_uniform_isProb",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_uniform_cdf",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.equation_16_31_gamma_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_R_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_R_mul",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_posPart_antitone",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_R_mono_beta",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_R_strictMono_beta",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_R_dirac_zero",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_recallEV",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_recall_integrable",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_recallEV_continuous",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_recallT",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_recallT_apply",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_recallEV_add_const",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_11_contraction",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_recallEV_V",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_V_eq_max",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.ideaSearch_posPart_le",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_11_3",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_11_1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_11_1_tie",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_11_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_11_4",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_11_4_zero",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_12_1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/McCallSearch.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.mcCall_quit_scalar",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/McCallSearch.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_12_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/McCallSearch.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_12_3",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/McCallSearch.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_12_4",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/McCallSearch.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.mcCall_profit",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/McCallSearch.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_12_5",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/McCallSearch.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_12_5_ae",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/McCallSearch.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.mcCall_integrable_dirac",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/McCallSearch.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_12_5_diamond",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/McCallSearch.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_13_1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/LucasTree.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_13_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/LucasTree.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.lucasTree_envelope",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/LucasTree.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.lucasTree_foc",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/LucasTree.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_13_4",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/LucasTree.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_13_5",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/LucasTree.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.lucasTree_markov_dist",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/LucasTree.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.lucasTree_priceMap",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/LucasTree.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.lucasTree_contracting",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/LucasTree.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.lucasTree_price_iff",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/LucasTree.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_13_6",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/LucasTree.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.lucasTree_price_iid",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/LucasTree.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_13_4_instance",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/LucasTree.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochInvest_rhs",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticInvestment.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochInvest_envelope",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticInvestment.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochInvest_foc",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticInvestment.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_14_4",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticInvestment.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_14_4_compare",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticInvestment.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stochInvest_example",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/StochasticInvestment.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stopping_T",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/OptimalStopping.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stopping_contracting",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/OptimalStopping.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_15_1_bellman",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/OptimalStopping.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_15_1",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/OptimalStopping.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stopping_exQ",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/OptimalStopping.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_15_1_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/OptimalStopping.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_15_1_monotone_needed",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/OptimalStopping.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stopping_Cmap",
+      "kind": "def",
+      "module": "AcemogluStochasticDynamicProgramming/OptimalStopping.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stopping_integral_max_lipschitz",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/OptimalStopping.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.stopping_Cmap_contracting",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/OptimalStopping.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_15_2",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/OptimalStopping.lean"
+    },
+    {
+      "name": "Acemoglu.StochasticDynamicProgramming.exercise_16_15_2_not_constant",
+      "kind": "theorem",
+      "module": "AcemogluStochasticDynamicProgramming/OptimalStopping.lean"
+    }
+  ],
+  "full_build": "passed",
+  "fresh_source_compilation": "passed",
+  "fresh_source_lint_options": [
+    "-Dlinter.mathlibStandardSet=true",
+    "-Dlinter.style.header=false"
+  ],
+  "axioms": {
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_metric": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_IsTransition": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_E": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_kernel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_kernel_singleton": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_isMarkovKernel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_kernel_real_singleton": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_integral_kernel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_abs_E_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_E_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_E_sub": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_E_const": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_histProb": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_histProb_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_EH": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_EH_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_EH_succ": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_EH_const": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_histProb_sum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_EH_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_abs_EH_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_EH_add": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_EH_const_mul": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_integral_hist": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_hist_real_singleton": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_ae_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_markovOpR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_6_iii": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_isMonotoneTF_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_tail": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.finiteChain_abel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_1_fosd": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_prev": [],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_Phi": [],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_ret": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_uN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_Ubar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_Vstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_rhs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_ProblemB2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_policy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_1.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_1.nonempty": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_1.limit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.example_16_1_U": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.example_16_1_G": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.example_16_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_Ubar_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_prev_zero": [],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_prev_snoc": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_XG": [],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_ret_mem": [],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_1_of_bounded": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_xState": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_state": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_ret_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_isFeasible_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_uN_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_rhs_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_solvesFE_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_policy_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_planValue_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_vStar_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.lemma_16_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_10_16_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_gap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_EV": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_telescope": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_uN_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_LimitCondition": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_limitCondition_of_bounded": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_Ubar_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_genX": [],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_genPlan": [],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_prev_genPlan": [],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_genPlan_mem": [],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_gap_genPlan": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_Ubar_genPlan": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_1_ii": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_2_ae": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_2_ae_measure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_2_ii_ae": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_unique_bounded": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_2.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_2.compact": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_2.nonempty": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_2.compact_valued": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_2.lhc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_2.uhc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_2.cont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_isLHC_prod": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_isUHC_prod": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_1_of_assumption_16_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_fixedPoint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_VstarR": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_VstarR_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_isLHC_singleton": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_isUHC_singleton": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_isLHC_isUHC_const": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_half": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_unboundedW": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_3_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_3_printed_false_unbounded": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_E_id": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_2_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_2_printed_false_history": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_4.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_4.strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_4.mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_6.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_6.mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_6.strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_6.chain": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_3.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_3.concave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_3.convex": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_6_C1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_exSX": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_exU": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochBellman_assumptions_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.assumption_16_5_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_U": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_Ux": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_Uy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_xstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_xhat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_xstar_pow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_cons": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_sqrt_cons": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_xstar_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_xstar_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_xstar_succ_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_sqrt_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_Ux_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_concave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_U_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_summable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_xhat_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_xhat_succ_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_xstar_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_tvc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochEuler_better": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_8_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.generalMarkov_halving": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_9_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.generalMarkov_jump_not_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.generalMarkov_jumpKernel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.generalMarkov_jumpModel": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.generalMarkov_jumpV": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_10_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.generalMarkov_boundedDP_nonempty": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.theorem_16_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_b1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_b1_eq_tsum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_endogenous_borrowing_limit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_borrowing_limit_sustainable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_min_income_prob_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_23": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_24": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_25": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_martingale": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_drift": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_martingale_process": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_forecast_error_orthogonal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_8_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_8_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_10_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_10_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_10_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_10_4_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_ConsumptionDiverges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_consumptionDiverges_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_10_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_10_4_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_htm_w": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_htm_nu": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_htm_nu_prob": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_htm_model": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_htm_plan": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_htm_markov": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_htm_w_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_htm_xState": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_htm_sqrt_tangent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.pih_handToMouth_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_10_3_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_integrable_id": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_EV": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_integrable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_T": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_T_apply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_EV_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_EV_add_const": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_T_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_T_discount": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_28_contraction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_28_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_R": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_V": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_hstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_V_apply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_EV_V": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_29": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_28": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_26": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_fixedPoint_theorem_6_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_28_flat_linear": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_V_strictMonoOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_cutoff_rule": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_reject_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_30_split": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_30": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_30_R": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_31": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_posPart_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_31_setIntegral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_31_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_gamma": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_gamma_antitone": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_gamma_deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_gamma_deriv_neg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_uniform_isProb": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_uniform_cdf": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.equation_16_31_gamma_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_R_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_R_mul": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_posPart_antitone": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_R_mono_beta": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_R_strictMono_beta": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_R_dirac_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_recallEV": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_recall_integrable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_recallEV_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_recallT": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_recallT_apply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_recallEV_add_const": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_11_contraction": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_recallEV_V": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_V_eq_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.ideaSearch_posPart_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_11_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_11_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_11_1_tie": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_11_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_11_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_11_4_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_12_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.mcCall_quit_scalar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_12_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_12_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_12_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.mcCall_profit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_12_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_12_5_ae": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.mcCall_integrable_dirac": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_12_5_diamond": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_13_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_13_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.lucasTree_envelope": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.lucasTree_foc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_13_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_13_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.lucasTree_markov_dist": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.lucasTree_priceMap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.lucasTree_contracting": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.lucasTree_price_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_13_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.lucasTree_price_iid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_13_4_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochInvest_rhs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochInvest_envelope": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochInvest_foc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_14_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_14_4_compare": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stochInvest_example": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stopping_T": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stopping_contracting": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_15_1_bellman": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_15_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stopping_exQ": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_15_1_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_15_1_monotone_needed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stopping_Cmap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stopping_integral_max_lipschitz": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.stopping_Cmap_contracting": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_15_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.StochasticDynamicProgramming.exercise_16_15_2_not_constant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "source_sha256": {
+    "AcemogluStochasticDynamicProgramming/FiniteChain.lean": "af13723095fdd16e701eafda4dd6fbcb79eb5683d3ccffa1a34b003a00122485",
+    "AcemogluStochasticDynamicProgramming/SequenceProblem.lean": "af73d9f777eaa1e659a08ee2a2f7510b61883278d9b3e4c3ffbedb96d94ef88a",
+    "AcemogluStochasticDynamicProgramming/BoundedReturns.lean": "3db1c40a931e34d6c1d99cbdc42e688b0a0f4c61f633a5c1cbe8d55565df42c4",
+    "AcemogluStochasticDynamicProgramming/ValueFunction.lean": "5f87a1c0799fc3b5207206a180d8835e1ee7a9087927e911aa2f41464cc1f6a2",
+    "AcemogluStochasticDynamicProgramming/StochasticEuler.lean": "a9565482a2e2033f2d1bd146ed40880f92f2a56b2b44e0fab9e2a9d5b85e1abd",
+    "AcemogluStochasticDynamicProgramming/GeneralMarkov.lean": "1c6766e611f2263f9db4c5cc1ae86f4d171668db4bdaa6870169dabbcb93bf12",
+    "AcemogluStochasticDynamicProgramming/PermanentIncome.lean": "b9186e7ed07ccc2da35465710376f6ddaeef0c9d98403d381bf8d807580a5c25",
+    "AcemogluStochasticDynamicProgramming/SearchForIdeas.lean": "95de6411387ee08bf3729bbc3a707626df82ffc6155272bbe0457050f1e8e945",
+    "AcemogluStochasticDynamicProgramming/SearchIdeasRecall.lean": "534480da372a1891a846e632b2c507352c3ff3b66ffd90aea5229bc49ecd4f89",
+    "AcemogluStochasticDynamicProgramming/McCallSearch.lean": "55e5522a062e7c8f32efcf0b10337b8c47679504727e9639cbb0ab30d0c7361b",
+    "AcemogluStochasticDynamicProgramming/LucasTree.lean": "d762ae41a6f40ed62b96124fc6048fe8cf9df03428ded67dc01cd243b7f65657",
+    "AcemogluStochasticDynamicProgramming/StochasticInvestment.lean": "d23e1ae8b090f805a6063b29ad39a3b204ae1c5bef2c71d16036078317c254c7",
+    "AcemogluStochasticDynamicProgramming/OptimalStopping.lean": "39b5f4aed08c13966e4eba46530de93ee90e2708c50c832e23225e22d418a6fb",
+    "AcemogluStochasticDynamicProgramming.lean": "3f693b2e8166612edcfed7a8c2f55b395c37823dea9afc547ef32b008607ceec",
+    "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
+    "lakefile.toml": "a602c7b2e1d4d41494b145b872a6eba88f83dc184a3cc81fcc0c785324417b9c",
+    "lake-manifest.json": "386745c9db069770cbe3648c936519239472efaa0ea500afb7677d57f2237666",
+    "proof-manifest.json": "83e46dd1afd4df7925d7aaaaa408f57e76c58a49bd27449e3ef5afbec34e6867",
+    "scripts/verify.py": "1ea0a1ad8a6eeadc58e13b9b60f4c0b12cfb69b14c8856dc8098ced3bd32ad33",
+    "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
+  },
+  "fresh_audit_sha256": "b74ed6a5dfd3e024b46dd738519a54763faf64a77aacf13c5dfb77dc1b8126f1",
+  "lean_toolchain": "leanprover/lean4:v4.34.0",
+  "scope": "Acemoglu Chapter 16 (MS pp. 613-644): stochastic dynamic programming.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 16"
+}

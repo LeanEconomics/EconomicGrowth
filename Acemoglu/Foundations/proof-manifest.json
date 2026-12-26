@@ -1,0 +1,31 @@
+{
+  "library": "AcemogluFoundations",
+  "modules": [
+    "AcemogluFoundations/TimeConsistency.lean",
+    "AcemogluFoundations/RepresentativeHousehold.lean",
+    "AcemogluFoundations/CESGorman.lean",
+    "AcemogluFoundations/InfiniteHorizon.lean",
+    "AcemogluFoundations/RepresentativeFirm.lean",
+    "AcemogluFoundations/ContinuousCompounding.lean",
+    "AcemogluFoundations/FirstWelfare.lean",
+    "AcemogluFoundations/SecondWelfare.lean",
+    "AcemogluFoundations/SecondWelfareExercises.lean",
+    "AcemogluFoundations/SequentialTrading.lean",
+    "AcemogluFoundations/OptimalGrowthProblems.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluFoundations/TimeConsistency.lean": 11,
+    "AcemogluFoundations/RepresentativeHousehold.lean": 17,
+    "AcemogluFoundations/CESGorman.lean": 10,
+    "AcemogluFoundations/InfiniteHorizon.lean": 11,
+    "AcemogluFoundations/RepresentativeFirm.lean": 7,
+    "AcemogluFoundations/ContinuousCompounding.lean": 8,
+    "AcemogluFoundations/FirstWelfare.lean": 23,
+    "AcemogluFoundations/SecondWelfare.lean": 15,
+    "AcemogluFoundations/SecondWelfareExercises.lean": 20,
+    "AcemogluFoundations/SequentialTrading.lean": 9,
+    "AcemogluFoundations/OptimalGrowthProblems.lean": 5
+  },
+  "scope": "Acemoglu Chapter 5 (MS pp. 179-214): foundations of neoclassical growth.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 5"
+}

@@ -1,0 +1,29 @@
+{
+  "library": "AcemogluEndogenousGrowth",
+  "modules": [
+    "AcemogluEndogenousGrowth/AKUniqueness.lean",
+    "AcemogluEndogenousGrowth/AKModel.lean",
+    "AcemogluEndogenousGrowth/AKExercises.lean",
+    "AcemogluEndogenousGrowth/AKHumanCapital.lean",
+    "AcemogluEndogenousGrowth/AKHumanCapitalWelfare.lean",
+    "AcemogluEndogenousGrowth/InvestmentSpecific.lean",
+    "AcemogluEndogenousGrowth/InvestmentSpecificExercises.lean",
+    "AcemogluEndogenousGrowth/RomerExternality.lean",
+    "AcemogluEndogenousGrowth/RomerExercises.lean",
+    "AcemogluEndogenousGrowth/UzawaLucas.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluEndogenousGrowth/AKUniqueness.lean": 10,
+    "AcemogluEndogenousGrowth/AKModel.lean": 23,
+    "AcemogluEndogenousGrowth/AKExercises.lean": 14,
+    "AcemogluEndogenousGrowth/AKHumanCapital.lean": 15,
+    "AcemogluEndogenousGrowth/AKHumanCapitalWelfare.lean": 9,
+    "AcemogluEndogenousGrowth/InvestmentSpecific.lean": 26,
+    "AcemogluEndogenousGrowth/InvestmentSpecificExercises.lean": 9,
+    "AcemogluEndogenousGrowth/RomerExternality.lean": 18,
+    "AcemogluEndogenousGrowth/RomerExercises.lean": 9,
+    "AcemogluEndogenousGrowth/UzawaLucas.lean": 7
+  },
+  "scope": "Acemoglu Chapter 11 (MS pp. 417-441): first-generation models of endogenous growth.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 11"
+}

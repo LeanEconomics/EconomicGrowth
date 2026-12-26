@@ -1,0 +1,29 @@
+{
+  "library": "AcemogluRealAnalysis",
+  "modules": [
+    "AcemogluRealAnalysis/MetricSpaces.lean",
+    "AcemogluRealAnalysis/Compactness.lean",
+    "AcemogluRealAnalysis/ProductTopology.lean",
+    "AcemogluRealAnalysis/Correspondences.lean",
+    "AcemogluRealAnalysis/ConvexityFixedPoints.lean",
+    "AcemogluRealAnalysis/OneVariableCalculus.lean",
+    "AcemogluRealAnalysis/SeveralVariables.lean",
+    "AcemogluRealAnalysis/NormedSeparation.lean",
+    "AcemogluRealAnalysis/SaddlePoint.lean",
+    "AcemogluRealAnalysis/KuhnTucker.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluRealAnalysis/MetricSpaces.lean": 55,
+    "AcemogluRealAnalysis/Compactness.lean": 27,
+    "AcemogluRealAnalysis/ProductTopology.lean": 21,
+    "AcemogluRealAnalysis/Correspondences.lean": 18,
+    "AcemogluRealAnalysis/ConvexityFixedPoints.lean": 22,
+    "AcemogluRealAnalysis/OneVariableCalculus.lean": 22,
+    "AcemogluRealAnalysis/SeveralVariables.lean": 14,
+    "AcemogluRealAnalysis/NormedSeparation.lean": 39,
+    "AcemogluRealAnalysis/SaddlePoint.lean": 20,
+    "AcemogluRealAnalysis/KuhnTucker.lean": 12
+  },
+  "scope": "Acemoglu Appendix A (MS pp. 1116-1159): odds and ends in real analysis and applications to optimization.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Appendix Chapter A"
+}

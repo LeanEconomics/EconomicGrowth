@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-10-21T10:13:30.185743+00:00",
+  "checked_at_utc": "2026-12-13T23:46:29.212993+00:00",
   "theorems": 581,
   "module_theorems": {
     "RamseyCassKoopmans/Model.lean": 5,
@@ -62,11 +62,11 @@
     "RamseyCassKoopmans/CassValue.lean": 13,
     "RamseyCassKoopmans/CassEnvelope.lean": 4,
     "RamseyCassKoopmans/CassDecentralization.lean": 4,
-    "DiscreteTime/Model.lean": 20,
-    "DiscreteTime/Bellman.lean": 16,
-    "DiscreteTime/Euler.lean": 12,
-    "DiscreteTime/Dynamics.lean": 22,
-    "DiscreteTime/Envelope.lean": 4
+    "RCKDiscreteTime/Model.lean": 20,
+    "RCKDiscreteTime/Bellman.lean": 16,
+    "RCKDiscreteTime/Euler.lean": 12,
+    "RCKDiscreteTime/Dynamics.lean": 22,
+    "RCKDiscreteTime/Envelope.lean": 4
   },
   "audited_declarations": 830,
   "declarations": [
@@ -3683,542 +3683,542 @@
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives",
       "kind": "structure",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.mk",
       "kind": "constructor",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.\u03b2_pos",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.\u03b2_lt_one",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.\u03b4_pos",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.\u03b4_le_one",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.f_cont",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.f_zero",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.f_conc",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.f_diff",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.f_prime_pos",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.f_prime_cont",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.f_inada0",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.f_inadaTop",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.u_cont",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.u_conc",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.u_diff",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.u_prime_pos",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.u_prime_cont",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.u_inada0",
       "kind": "projection",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.resources",
       "kind": "def",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Feasible",
       "kind": "def",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.consumption",
       "kind": "def",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.welfare",
       "kind": "def",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.f_strictMono",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.u_strictMono",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.resources_strictMono",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.resources_cont",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.resources_zero",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.resources_nonneg",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.exists_capacity",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.bound",
       "kind": "def",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.bound_spec",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Feasible.nonneg",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Feasible.le_bound",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Feasible.consumption_mem",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.exists_utility_bound",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Feasible.summable",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.feasible_consume_all",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.feasibleSet",
       "kind": "def",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.isCompact_feasibleSet",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.continuousOn_welfare",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.exists_optimal",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.optimalPath",
       "kind": "def",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.optimalPath_spec",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.value",
       "kind": "def",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.value_eq",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.welfare_le_value",
       "kind": "theorem",
-      "module": "DiscreteTime/Model.lean"
+      "module": "RCKDiscreteTime/Model.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.tail",
       "kind": "def",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.prepend",
       "kind": "def",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Feasible.tail",
       "kind": "theorem",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Feasible.prepend",
       "kind": "theorem",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.consumption_tail",
       "kind": "theorem",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.welfare_eq_head_add",
       "kind": "theorem",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.consumption_prepend_zero",
       "kind": "theorem",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.tail_prepend",
       "kind": "theorem",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.welfare_prepend",
       "kind": "theorem",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.tail_optimal",
       "kind": "theorem",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.bellman",
       "kind": "theorem",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.resources_mix",
       "kind": "theorem",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Feasible.mix",
       "kind": "theorem",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.utility_mix",
       "kind": "theorem",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.welfare_mix",
       "kind": "theorem",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.optimal_unique",
       "kind": "theorem",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.value_strictMono",
       "kind": "theorem",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.value_strictConcave",
       "kind": "theorem",
-      "module": "DiscreteTime/Bellman.lean"
+      "module": "RCKDiscreteTime/Bellman.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.IsOptimal",
       "kind": "def",
-      "module": "DiscreteTime/Euler.lean"
+      "module": "RCKDiscreteTime/Euler.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.isOptimal_optimalPath",
       "kind": "theorem",
-      "module": "DiscreteTime/Euler.lean"
+      "module": "RCKDiscreteTime/Euler.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.IsOptimal.welfare_eq",
       "kind": "theorem",
-      "module": "DiscreteTime/Euler.lean"
+      "module": "RCKDiscreteTime/Euler.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.IsOptimal.tail",
       "kind": "theorem",
-      "module": "DiscreteTime/Euler.lean"
+      "module": "RCKDiscreteTime/Euler.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.IsOptimal.shift",
       "kind": "theorem",
-      "module": "DiscreteTime/Euler.lean"
+      "module": "RCKDiscreteTime/Euler.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.IsOptimal.bellman_eq",
       "kind": "theorem",
-      "module": "DiscreteTime/Euler.lean"
+      "module": "RCKDiscreteTime/Euler.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.value_zero",
       "kind": "theorem",
-      "module": "DiscreteTime/Euler.lean"
+      "module": "RCKDiscreteTime/Euler.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.u_prime_anti",
       "kind": "theorem",
-      "module": "DiscreteTime/Euler.lean"
+      "module": "RCKDiscreteTime/Euler.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.interior_choice",
       "kind": "theorem",
-      "module": "DiscreteTime/Euler.lean"
+      "module": "RCKDiscreteTime/Euler.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.resources_pos",
       "kind": "theorem",
-      "module": "DiscreteTime/Euler.lean"
+      "module": "RCKDiscreteTime/Euler.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.IsOptimal.interior",
       "kind": "theorem",
-      "module": "DiscreteTime/Euler.lean"
+      "module": "RCKDiscreteTime/Euler.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.hasDerivAt_resources",
       "kind": "theorem",
-      "module": "DiscreteTime/Euler.lean"
+      "module": "RCKDiscreteTime/Euler.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.IsOptimal.euler",
       "kind": "theorem",
-      "module": "DiscreteTime/Euler.lean"
+      "module": "RCKDiscreteTime/Euler.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.shift_increment_lt",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.policy",
       "kind": "def",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.policy_eq",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.IsOptimal.succ_eq_policy",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.bellman_policy",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.policy_interior",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.policy_strictMono",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.target_pos",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.Primitives.existsUnique_steady",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.steady",
       "kind": "def",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.steady_spec",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.steady_euler",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.steady_consumption_pos",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.hasDerivAt_resources_pos",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.IsOptimal.monotone_or_antitone",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.IsOptimal.tendsto",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.IsOptimal.consumption_tendsto",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.IsOptimal.dynamics_below",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.IsOptimal.dynamics_above",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.IsOptimal.capital_lt",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.consumptionPolicy",
       "kind": "def",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.IsOptimal.consumption_eq",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.consumptionPolicy_strictMono",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.IsOptimal.consumption_lt",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.IsOptimal.absolute_convergence",
       "kind": "theorem",
-      "module": "DiscreteTime/Dynamics.lean"
+      "module": "RCKDiscreteTime/Dynamics.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.concave_le_tangent_of_lower_support",
       "kind": "theorem",
-      "module": "DiscreteTime/Envelope.lean"
+      "module": "RCKDiscreteTime/Envelope.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.value_hasDerivAt",
       "kind": "theorem",
-      "module": "DiscreteTime/Envelope.lean"
+      "module": "RCKDiscreteTime/Envelope.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.steady_strictMono_patience",
       "kind": "theorem",
-      "module": "DiscreteTime/Envelope.lean"
+      "module": "RCKDiscreteTime/Envelope.lean"
     },
     {
       "name": "RamseyCassKoopmans.DiscreteTime.steady_strictAnti_depreciation",
       "kind": "theorem",
-      "module": "DiscreteTime/Envelope.lean"
+      "module": "RCKDiscreteTime/Envelope.lean"
     }
   ],
   "full_build": "passed",
@@ -8440,17 +8440,17 @@
     "RamseyCassKoopmans/CassValue.lean": "08f926098c560f43df68b0ecaabf1c631daa9bddbd41e88fcce5a634a9d6a40f",
     "RamseyCassKoopmans/CassEnvelope.lean": "3a778d436e9fce871b3eeb32659fc5b494933f224bd30ef0b0e7f3337528e121",
     "RamseyCassKoopmans/CassDecentralization.lean": "7ea81b6451dff14acd8d8d2d8c3851612cd2f04c9f853f1ddec51531e9502b0c",
-    "DiscreteTime/Model.lean": "a2008f9386aba2a31e307415a5940fc692d99c82166e0aa592a56afa0c69c09f",
-    "DiscreteTime/Bellman.lean": "8695250665b0198e3c77b560af254e86854f34feb85c19fa9005d17ff4cd0d4c",
-    "DiscreteTime/Euler.lean": "1720dd6a0e976a809236deab495dfa13b1a0f24e5ad9daa991eece2a598980f9",
-    "DiscreteTime/Dynamics.lean": "dbc4fbd2e1ab98def72a0e15d00e74637fdec64f74a2e7959dfddb382676a5f9",
-    "DiscreteTime/Envelope.lean": "e907282cc0a73488b14b2160a1299532640be11dc15e2f43d90211942b86e588",
+    "RCKDiscreteTime/Model.lean": "a2008f9386aba2a31e307415a5940fc692d99c82166e0aa592a56afa0c69c09f",
+    "RCKDiscreteTime/Bellman.lean": "485e77a064250ae7b1dc10797eac4499083b2d1a2e83f6ea49f9ba9f66dc8710",
+    "RCKDiscreteTime/Euler.lean": "449a4fb0f310de1423f910b3a8edcbd8dc3aef89c64d1e4bda19a00798db9cc6",
+    "RCKDiscreteTime/Dynamics.lean": "a756a9e88f3b0e7374b51ea18cec1954cab1614b50b8c7584cef04e40186b3d6",
+    "RCKDiscreteTime/Envelope.lean": "3505a5cffa589e5bb3999938e0bc55b9ee82e46d0807d29ee157d45a7174239b",
     "RamseyCassKoopmans.lean": "0f71ad4883000c284eb3046b5539ec236ee8fe1e573ceaaac9434817ff7d5632",
-    "DiscreteTime.lean": "b6c5b37b391d1574548ec3a8ffc50e254e5b5b86aab15bab246446d0b9691f59",
+    "RCKDiscreteTime.lean": "1cfad41abf2550f7b4fa5dde4b3fe6994d17b45dc481138b7e6e0155cbbdbf17",
     "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
-    "lakefile.toml": "1922306e0986a0fb944267b14702e7ce24557d02887b8462a72a0c4afdbef897",
+    "lakefile.toml": "ac0217a0963c0efd531cd702a218faed005f548b6a4d8ff8359bd33fd5e41a1a",
     "lake-manifest.json": "1bb3337875efd2ba5d979d520cae76e4a23d176b42f4ee6f8e45df4f7da0170d",
-    "proof-manifest.json": "52cb7c5d4fe192549eda0d5831b84e53302b08fd23c77f64315ed5cc15a4c0b1",
+    "proof-manifest.json": "3e59adc6bc59dd7e657da761114de93567a481dad8b9c2d235ce44630a928b10",
     "scripts/verify.py": "e38d03691422dc6c21f5b3da826e672bba650a2751a3ba724315c87465176f18",
     "scripts/verify_evidence.py": "75518db86e6a5a21996cc87d7fe2492da49ab9aa47170ea1b074094247446f1e",
     "scripts/check_theorydebugger.py": "0784c67bf6f1a2266900df9f3da4fabb85aaeb49f6b8f7fa2cb6681f1c55f626",
@@ -8458,7 +8458,7 @@
   },
   "fresh_audit_sha256": "786c69df8a8c5d9df86e95b2a7e7121fb71e139b3ba55bf95b1992ea23c8863e",
   "lean_toolchain": "leanprover/lean4:v4.34.0",
-  "scope": "General positive-discount Cass constructed existence, capital and consumption monotonicity, convergence, eventual positive investment, finite candidate welfare, all-competitor asymptotic welfare dominance, and finite-welfare optimality/uniqueness from primitive Inada and C2 assumptions. Explicit square-root specialization. Certified obstruction to the regular convergent Euler characterization under Koopmans appendix scalar assumptions. Original undiscounted Ramsey and zero/negative-discount extensions are outside scope. A discrete-time library (DiscreteTime/) proves existence, uniqueness, the Bellman and Euler equations, the policy function, monotone convergence, and the envelope theorem for the discrete Ramsey-Cass model.",
+  "scope": "General positive-discount Cass constructed existence, capital and consumption monotonicity, convergence, eventual positive investment, finite candidate welfare, all-competitor asymptotic welfare dominance, and finite-welfare optimality/uniqueness from primitive Inada and C2 assumptions. Explicit square-root specialization. Certified obstruction to the regular convergent Euler characterization under Koopmans appendix scalar assumptions. Original undiscounted Ramsey and zero/negative-discount extensions are outside scope. A discrete-time library (RCKDiscreteTime/) proves existence, uniqueness, the Bellman and Euler equations, the policy function, monotone convergence, and the envelope theorem for the discrete Ramsey-Cass model.",
   "source_provenance": null,
   "theorydebugger": {
     "cases": 24,

@@ -1,0 +1,2306 @@
+{
+  "checked_at_utc": "2026-12-14T02:03:08.582831+00:00",
+  "theorems": 167,
+  "module_theorems": {
+    "AcemogluNeoclassicalGrowth/Household.lean": 38,
+    "AcemogluNeoclassicalGrowth/Welfare.lean": 17,
+    "AcemogluNeoclassicalGrowth/HouseholdExercises.lean": 16,
+    "AcemogluNeoclassicalGrowth/SaddlePath.lean": 36,
+    "AcemogluNeoclassicalGrowth/SteadyState.lean": 12,
+    "AcemogluNeoclassicalGrowth/Detrending.lean": 27,
+    "AcemogluNeoclassicalGrowth/Taxes.lean": 7,
+    "AcemogluNeoclassicalGrowth/Exercises.lean": 14
+  },
+  "audited_declarations": 226,
+  "declarations": [
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_discount",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_objective",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdFeasible",
+      "kind": "structure",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdFeasible.mk",
+      "kind": "constructor",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdFeasible.init",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdFeasible.cpos",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdFeasible.ccont",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdFeasible.budget",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdFeasible.npg",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdOptimal",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdOptimal.le_of_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_hasDerivAt_integral",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_discount_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_discount_pos",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_discount_zero",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_discount_continuous",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_linear_ode",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_17",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_18",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_7",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_exp_integral_split",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_2",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_9",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_budget_discounted",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_10_iff_lbc",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_hamiltonian",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_hamiltonian_hasDerivAt_c",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_hamiltonian_hasDerivAt_a",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_hamiltonian_concave",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_12",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_13",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_elasticity",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_14",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_16",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_20",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_costate_formula",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_tvc_iff_strict_npg",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_consumption_path",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_consumption_path_crra",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_npg_of_strict",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_sufficiency",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_integral_exp",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_integral_exp_neg_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_19",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_19_constant_rate",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_19_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.assumption_4'",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.assumption_3_printed",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_flatU",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_flatU'",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_flatU''",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_flatU_derivs",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_flatU'_pos",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.assumption_3_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Household.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_5_8_6",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_aggregate_objective",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdAggregateFeasible",
+      "kind": "structure",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdAggregateFeasible.mk",
+      "kind": "constructor",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdAggregateFeasible.init",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdAggregateFeasible.cpos",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdAggregateFeasible.ccont",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdAggregateFeasible.budget",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdAggregateFeasible.npg",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdAggregateOptimal",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_aggregate_objective_eq",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_aggregate_discount",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_aggregate_feasible_iff",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_aggregate_eta",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_aggregate_optimal_iff",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.definition_8_1",
+      "kind": "structure",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.definition_8_1.mk",
+      "kind": "constructor",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.definition_8_1.kpos",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.definition_8_1.rental",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.definition_8_1.wage",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.definition_8_1.household",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.definition_8_2",
+      "kind": "structure",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.definition_8_2.mk",
+      "kind": "constructor",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.definition_8_2.kpos",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.definition_8_2.rental",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.definition_8_2.wage",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.definition_8_2.household",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.definition_8_1_iff_definition_8_2",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.PlannerFeasible",
+      "kind": "structure",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.PlannerFeasible.mk",
+      "kind": "constructor",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.PlannerFeasible.init",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.PlannerFeasible.knonneg",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.PlannerFeasible.cpos",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.PlannerFeasible.ccont",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.PlannerFeasible.resource",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.PlannerOptimal",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.section_8_3_planner_hamiltonian",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.section_8_3_planner_concave",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.section_8_3_planner_euler",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.section_8_3_planner_tvc",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.proposition_8_1_decentralization",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.welfare_objective_mono",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.proposition_8_1_pareto",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.proposition_8_1",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.proposition_8_1_instance",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.definition_8_1_instance",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Welfare.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_1_1",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_1_1_unique",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_1_2",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdFlowFeasible",
+      "kind": "structure",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdFlowFeasible.mk",
+      "kind": "constructor",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdFlowFeasible.init",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdFlowFeasible.cpos",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdFlowFeasible.ccont",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.HouseholdFlowFeasible.budget",
+      "kind": "projection",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_ponzi",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_ponzi_props",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_3",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_3_violates_npg",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_3_no_optimum",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_ricardian_feasible",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_19",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_19_tax_pv",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.household_discount_two_one",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_19_printed_pv_differs",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_20_capital",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_20_steady_state",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_20_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_20",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/HouseholdExercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_g",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_h",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_tilt",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_g_contDiff",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_g_continuous",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_g_eq_one",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_g_eq_zero",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_g_nonneg",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_g_antitone",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_h_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_h_deriv",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_h_eq",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_h_concave",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_tilt_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_tilt_deriv_eventually",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_tilt_primitives",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_capital_between",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_f_pos",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_f_mono",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_tilt_steady",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_tilt_eq",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_tilt_deriv_eq",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_tilt_interior",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_exists",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_CatchingUp",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_U_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_eq_of_catchingUp",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_catchingUp_of_solution",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_tvc_of_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_unique",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_elasticity",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.proposition_8_4",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_crra_uprime_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.proposition_8_4_hypotheses_cobbDouglas_crra",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_linearization_det",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_linearization_eigenvalues",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_linearization_D_neg",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_stable_root_eq_speed",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.saddle_exp_tendsto_zero",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_11",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_11_speed",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SaddlePath.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.steady_solution_const",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.steady_constant_solution",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.proposition_8_2",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.steady_k",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/SteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.steady_c",
+      "kind": "def",
+      "module": "AcemogluNeoclassicalGrowth/SteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.steady_k_eq_cassSteady",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.proposition_8_3",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_5",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_23",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_23_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_4",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.steady_output_capital_strictAnti",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_7",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_8",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/SteadyState.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.proposition_8_5",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.example_8_1_crra",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.example_8_1_log_limit",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.example_8_1_constant_rra",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.detrend_integrand",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.detrend_capital",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.detrend_euler",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.assumption_4_iff",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.assumption_4_strengthens",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.detrend_objective_diverges",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.assumption_4_without_4'",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.detrend_crra_ratio",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.proposition_8_6",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.proposition_8_7",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_9",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.example_8_2_x",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.example_8_2_z",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.section_8_7_patience",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_6",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_13",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_14",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_14_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_14_needs_growth",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.detrend_crra_tangent",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_28",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_28_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_32",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Detrending.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_37",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Taxes.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_37_strictAnti",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Taxes.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.section_8_9_capital",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Taxes.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.equation_8_41",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Taxes.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.section_8_9_numbers",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Taxes.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_23",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Taxes.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_18",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Taxes.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_10_steady",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Exercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_10_cobbDouglas",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Exercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_10_growth",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Exercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_15_derivs",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Exercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_15",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Exercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_16",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Exercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_17",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Exercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_21",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Exercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_24_telescope",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Exercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_24",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Exercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_25_scale",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Exercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_25_primitives",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Exercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_25",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Exercises.lean"
+    },
+    {
+      "name": "Acemoglu.NeoclassicalGrowth.exercise_8_25_instance",
+      "kind": "theorem",
+      "module": "AcemogluNeoclassicalGrowth/Exercises.lean"
+    }
+  ],
+  "full_build": "passed",
+  "fresh_source_compilation": "passed",
+  "fresh_source_lint_options": [
+    "-Dlinter.mathlibStandardSet=true",
+    "-Dlinter.style.header=false"
+  ],
+  "axioms": {
+    "Acemoglu.NeoclassicalGrowth.household_discount": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_objective": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdFeasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdFeasible.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdFeasible.init": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdFeasible.cpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdFeasible.ccont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdFeasible.budget": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdFeasible.npg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdOptimal.le_of_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_hasDerivAt_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_discount_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_discount_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_discount_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_discount_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_linear_ode": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_exp_integral_split": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_budget_discounted": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_10_iff_lbc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_hamiltonian": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_hamiltonian_hasDerivAt_c": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_hamiltonian_hasDerivAt_a": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_hamiltonian_concave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_elasticity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_costate_formula": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_tvc_iff_strict_npg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_consumption_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_consumption_path_crra": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_npg_of_strict": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_sufficiency": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_integral_exp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_integral_exp_neg_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_19": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_19_constant_rate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_19_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.assumption_4'": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.assumption_3_printed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_flatU": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_flatU'": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_flatU''": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_flatU_derivs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_flatU'_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.assumption_3_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_5_8_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_aggregate_objective": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdAggregateFeasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdAggregateFeasible.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdAggregateFeasible.init": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdAggregateFeasible.cpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdAggregateFeasible.ccont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdAggregateFeasible.budget": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdAggregateFeasible.npg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdAggregateOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_aggregate_objective_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_aggregate_discount": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_aggregate_feasible_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_aggregate_eta": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_aggregate_optimal_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.definition_8_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.definition_8_1.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.definition_8_1.kpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.definition_8_1.rental": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.definition_8_1.wage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.definition_8_1.household": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.definition_8_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.definition_8_2.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.definition_8_2.kpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.definition_8_2.rental": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.definition_8_2.wage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.definition_8_2.household": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.definition_8_1_iff_definition_8_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.PlannerFeasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.PlannerFeasible.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.PlannerFeasible.init": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.PlannerFeasible.knonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.PlannerFeasible.cpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.PlannerFeasible.ccont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.PlannerFeasible.resource": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.PlannerOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.section_8_3_planner_hamiltonian": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.section_8_3_planner_concave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.section_8_3_planner_euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.section_8_3_planner_tvc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.proposition_8_1_decentralization": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.welfare_objective_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.proposition_8_1_pareto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.proposition_8_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.proposition_8_1_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.definition_8_1_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_1_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_1_1_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_1_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdFlowFeasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdFlowFeasible.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdFlowFeasible.init": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdFlowFeasible.cpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdFlowFeasible.ccont": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.HouseholdFlowFeasible.budget": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_ponzi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_ponzi_props": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_3_violates_npg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_3_no_optimum": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_ricardian_feasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_19": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_19_tax_pv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.household_discount_two_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_19_printed_pv_differs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_20_capital": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_20_steady_state": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_20_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_g": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_h": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_tilt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_g_contDiff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_g_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_g_eq_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_g_eq_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_g_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_g_antitone": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_h_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_h_deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_h_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_h_concave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_tilt_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_tilt_deriv_eventually": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_tilt_primitives": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_capital_between": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_f_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_f_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_tilt_steady": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_tilt_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_tilt_deriv_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_tilt_interior": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_exists": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_CatchingUp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_U_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_eq_of_catchingUp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_catchingUp_of_solution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_tvc_of_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_elasticity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.proposition_8_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_crra_uprime_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.proposition_8_4_hypotheses_cobbDouglas_crra": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_linearization_det": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_linearization_eigenvalues": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_linearization_D_neg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_stable_root_eq_speed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.saddle_exp_tendsto_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_11_speed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.steady_solution_const": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.steady_constant_solution": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.proposition_8_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.steady_k": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.steady_c": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.steady_k_eq_cassSteady": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.proposition_8_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_23": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_23_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.steady_output_capital_strictAnti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.proposition_8_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.example_8_1_crra": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.example_8_1_log_limit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.example_8_1_constant_rra": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.detrend_integrand": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.detrend_capital": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.detrend_euler": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.assumption_4_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.assumption_4_strengthens": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.detrend_objective_diverges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.assumption_4_without_4'": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.detrend_crra_ratio": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.proposition_8_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.proposition_8_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.example_8_2_x": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.example_8_2_z": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.section_8_7_patience": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_14_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_14_needs_growth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.detrend_crra_tangent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_28": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_28_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_32": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_37": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_37_strictAnti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.section_8_9_capital": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.equation_8_41": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.section_8_9_numbers": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_23": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_10_steady": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_10_cobbDouglas": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_10_growth": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_15_derivs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_21": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_24_telescope": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_24": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_25_scale": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_25_primitives": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_25": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.NeoclassicalGrowth.exercise_8_25_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "source_sha256": {
+    "AcemogluNeoclassicalGrowth/Household.lean": "960bea00fb945a22ee3c1c5e4daaa0f9b35f823f3c2459a71e8093a05069c334",
+    "AcemogluNeoclassicalGrowth/Welfare.lean": "027eb33ac58c618919b31af12422772161115005da8288c0571d34508de15e4b",
+    "AcemogluNeoclassicalGrowth/HouseholdExercises.lean": "d52b63dc50a878e01eb3d9e46004a4425a8f3b69222e705a55ad870d66cbd1be",
+    "AcemogluNeoclassicalGrowth/SaddlePath.lean": "596575212b0c1e85090b3ef49da37b75d2660b3aea9f870dd90ec29e6fd047b7",
+    "AcemogluNeoclassicalGrowth/SteadyState.lean": "5ad9ef3200c36b835566cbe21a5ead9e5b8ba82358381253c893887c6f00e12f",
+    "AcemogluNeoclassicalGrowth/Detrending.lean": "054099103189df8ce23a4d3e2b42d98af795ae23390f3cf036c1cde2f3b1b8c0",
+    "AcemogluNeoclassicalGrowth/Taxes.lean": "47c464ab40aa8f17c2adbf2ae3cd2935aeb18ef7f93deb84851bca2c404115e5",
+    "AcemogluNeoclassicalGrowth/Exercises.lean": "343f3425b0d4ba9754da4d0237b3f54b8f93cc3ae2c7fd784297eea13266dc32",
+    "AcemogluNeoclassicalGrowth.lean": "591368279a52660d4b9cce35735ed8275bb643ac5fc6cc7eca8fceb60462448b",
+    "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
+    "lakefile.toml": "abba5ba9a2bb0e743b8e4a11663733ecc430762f09ced280c678ec162af15121",
+    "lake-manifest.json": "d0cb502d20400c3ff0e1c415de839c3e27794604b3f5ef5c1606e8f74e642653",
+    "proof-manifest.json": "188ea65eba2ee4923ff581155688f8626618dda844631c0a75b9453442805955",
+    "scripts/verify.py": "cc467145ae968930b4f88b7a6a8679375e496c2ce2738eda9efdb40ce2095cb9",
+    "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
+  },
+  "fresh_audit_sha256": "5da134713faae711cf5d63776bee35fad3085bb1796e582ededd0c227d1823bf",
+  "lean_toolchain": "leanprover/lean4:v4.34.0",
+  "scope": "Acemoglu Chapter 8 (MS pp. 309-344): the neoclassical growth model.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 8"
+}

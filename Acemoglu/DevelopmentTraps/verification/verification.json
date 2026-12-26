@@ -1,0 +1,4230 @@
+{
+  "checked_at_utc": "2026-12-23T18:58:26.926223+00:00",
+  "theorems": 330,
+  "module_theorems": {
+    "AcemogluDevelopmentTraps/FinancialDevelopment.lean": 34,
+    "AcemogluDevelopmentTraps/Malthus.lean": 36,
+    "AcemogluDevelopmentTraps/DemographicTransition.lean": 25,
+    "AcemogluDevelopmentTraps/SurplusLabour.lean": 23,
+    "AcemogluDevelopmentTraps/CommunityEnforcement.lean": 13,
+    "AcemogluDevelopmentTraps/InappropriateTechnology.lean": 21,
+    "AcemogluDevelopmentTraps/BigPush.lean": 26,
+    "AcemogluDevelopmentTraps/DistanceToFrontier.lean": 33,
+    "AcemogluDevelopmentTraps/NoBorrowing.lean": 20,
+    "AcemogluDevelopmentTraps/GalorZeira.lean": 27,
+    "AcemogluDevelopmentTraps/Benabou.lean": 24,
+    "AcemogluDevelopmentTraps/BanerjeeNewman.lean": 8,
+    "AcemogluDevelopmentTraps/HumanCapitalMatching.lean": 5,
+    "AcemogluDevelopmentTraps/UnifiedTrap.lean": 25,
+    "AcemogluDevelopmentTraps/CooperativeConvergence.lean": 10
+  },
+  "audited_declarations": 417,
+  "declarations": [
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_wage",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_valueN",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_valueF",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_threshold",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_ratio_bounds",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_threshold_pos",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_threshold_gt",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_threshold_sub",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_threshold_join",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_value_diff",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_3",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_1_threshold_indep_R",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_wage_pos",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_wage_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_participation",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_4",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_1_participation_mono",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_1_participation_anti_xi",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_return",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_return_sub_ge",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_return_le",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_return_integrable",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_next",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_5",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_1_next_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_1_cutoff_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_1_full_participation",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_solow_next",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_next_autarky",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_next_le",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_2_1",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_2_1_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_rpow_half",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_2_2",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_2_3",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_2_3_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_portfolioValue",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_optimalShare",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_optimalShare_bounds",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_1_optimal_share",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_1_certainty_equivalent",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.finDev_threshold_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_1",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/FinancialDevelopment.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_bracket",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_bracket_gap",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_bracket_max",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_1_fertility",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_1_consumption",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_1_consumption_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_rpow_neg_fixed_iff",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_rpow_root_iff",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_next",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_steady",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_10",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_10_book_form",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_next_eq_solow",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_exponent_bounds",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_saving_pos",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_params",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_1_next_strictMonoOn",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_1_next_strictConcaveOn",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_steady_pos",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_steady_eq_solow",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_next_steady",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_11",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_steady_unique",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_path",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_path_eq_solow",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_path_succ",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_1_global_stability",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_1_path_closed_form",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_wage",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_wage_strictAnti",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_1_wages",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_1_consumption_steady",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_1_consumption_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_3_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_3_law",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_3_log_ar1",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_stochPath",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_stochPath_succ",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.malthus_stochPath_pos",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_3_band_invariant",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_3_log_bound",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_3_wage_cycle",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Malthus.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_17",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_18",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_2_quality_quantity",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.demogTransition_VU",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.demogTransition_VS",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_2_VU",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_2_VS",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_2_VU_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_2_VS_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_2_VU_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_2_never_all_skilled",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_2_VU_ge",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_20",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_20_sharp",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.demogTransition_rpow_half",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_20_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_21",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_21_book_form",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.demogTransition_rpow_ne",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_21_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_2_2_first_lines_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_22",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_22_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.demogTransition_wage_at_U",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_23_book_indifference",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_23_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_23",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DemographicTransition.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.surplusLabourWage",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.surplusLabour_wage_pos",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.surplusLabour_wage_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.surplusLabour_wage_continuousOn",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_28",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_29",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_27",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.surplusLabourMigration",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_26_printed_empty",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_26_rate",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_1_rural_decay",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_1_nu_decay",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_1_nu_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.surplusLabour_eventually_gt",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.surplusLabour_eventually_lt",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_1_tendsto_khat",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_1_tendsto_khat_instance",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_1_case_one",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_1_plateau_rate_pos",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_1_case_two",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_4",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_4_migration_starts",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_1_case_two_instance",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_1_case_one_instance",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_1_case_one_instance_applies",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/SurplusLabour.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.communityEnfEqm",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/CommunityEnforcement.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_2_eqm_mono",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CommunityEnforcement.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_2_eqm_mono_X",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CommunityEnforcement.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_2_eqm_anti_xi",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CommunityEnforcement.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_2_eqm_existsUnique",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CommunityEnforcement.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_2_sqrt_assumptions",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CommunityEnforcement.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_2_sqrt_eqm",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CommunityEnforcement.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_2_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CommunityEnforcement.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_2_growth_anti_xi",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CommunityEnforcement.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_2_no_trap",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CommunityEnforcement.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_2_trap_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CommunityEnforcement.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.communityEnf_path_comparison",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CommunityEnforcement.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_2_slower_with_xi",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CommunityEnforcement.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_2_path_instance",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CommunityEnforcement.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.dualEconomyFeasible",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.dualEconomyOptimal",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.dualEconomyKKT",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.dualEconomyChord",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.dualEconomyAtom",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.dualEconomyTwoPoint",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.dualEconomyAtom_integrable",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.dualEconomyAtom_integral",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.dualEconomyAtom_compl",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.dualEconomyAtom_isFinite",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.dualEconomy_pair",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_31_weak_duality",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_31_sufficient",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_31_support",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_31_support_of_optimal",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_3_twoPoint_feasible",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_3_twoPoint_value",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_6_3",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_6_3_convex",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_3_twoPoint_optimal_iff",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_3_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_3_density_lt",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_3_3_density_not_attained",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_6_1",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_6_2",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_6_4",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_6_5",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/InappropriateTechnology.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_44",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_46",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.bigPush_markup_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.bigPush_markup_strictMonoOn",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.bigPush_markup_strictAntiOn",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_5_monopoly_price",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_47_limit_price",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_47_limit_price_unique",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_48",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_5_wage_one",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_5_wage_one_of_demand",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_5_income_accounting_second_root",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_49",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_49_gt",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_49_theta_zero",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_5_profit_N",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_5_profit_I",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_5_delta_pi_N",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_5_delta_pi_I",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_51",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_5_theta_zero",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_51_instance_linear",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_51_instance",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.bigPush_utility",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.bigPush_welfare",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.bigPush_utility_tangent",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_8",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_8_instance",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BigPush.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.frontierDelta",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_34",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_4_limit_price",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_4_delta_strictMonoOn",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_38",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.frontierLine",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.frontierIter",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.frontierLine_sub_fixed",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_38_closed",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_38_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_38_diverges",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_38_limit_one",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_38_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.frontierAhat",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_41",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_41_gt",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_41_mem",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_41_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.frontierAtrap",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_4_atrap_fixed",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_4_atrap_lt_one",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_4_ahat_lt_atrap",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.frontierThresholdStep",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.frontierThresholdIter",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.frontierThresholdStep_of_lt",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.frontierThresholdStep_of_le",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.frontierThresholdIter_succ",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.frontier_line0_bounds",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.frontier_line1_lt_atrap",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.frontier_threshold_lt_one",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_4_threshold_tendsto_one",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_4_threshold_trap",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_4_growth_maximizing",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_4_underinvestment",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_4_sclerotic",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_4_nonconvergence_trap",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_4_instance",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_7_1",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_7_1_always_integrate",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_7_2",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/DistanceToFrontier.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.noBorrowing_log_saving_optimal",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_53",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.noBorrowing_next",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.noBorrowing_hstar",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.noBorrowing_concave_branch",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.noBorrowing_params",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.noBorrowing_hstar_pos",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.noBorrowing_hstar_fixed",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.noBorrowing_one_lt_hstar",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.noBorrowing_concave_fixed_unique",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_1_low_basin",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.noBorrowing_high_invariant",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_1_high_basin",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_1_steady_states",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.noBorrowing_longRun",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_1_longRun_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_1_inequality_ambiguous",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_9",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_9_nonconvexity",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.noBorrowing_uniformShare",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.noBorrowing_uniformShare_eq",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.noBorrowing_longRunMean",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_10_poor",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_10_rich",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_10_small_dispersion",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/NoBorrowing.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_2_indirect_utility",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_incomeS",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_incomeU",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_f",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_2_threshold",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_2_threshold_utility",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.equation_21_55_unconstrained",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_2_f_lt_h",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_bu",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_bs",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_bn",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_next",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_next_eq_max_min",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_next_continuous",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_next_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_xU",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_xS",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_xstar",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_xS_gt_h_iff",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.GalorZeiraParams",
+      "kind": "structure",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.GalorZeiraParams.mk",
+      "kind": "constructor",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.GalorZeiraParams.delta_pos",
+      "kind": "projection",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.GalorZeiraParams.r_gt",
+      "kind": "projection",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.GalorZeiraParams.wage_pos",
+      "kind": "projection",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.GalorZeiraParams.assumption_21_55",
+      "kind": "projection",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.GalorZeiraParams.lending_contracts",
+      "kind": "projection",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.GalorZeiraParams.borrowing_expands",
+      "kind": "projection",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.GalorZeiraParams.low_below_f",
+      "kind": "projection",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.GalorZeiraParams.high_above_h",
+      "kind": "projection",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.GalorZeiraParams.r_lt_i",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_2_steady_states",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_next_sign",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_2_low_basin",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_2_high_basin",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_params_instance",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_2_large_i_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_2_xstar_strictMono",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_10_3_poor",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_10_3_rich",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_noisyNext",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.galorZeira_noisyNext_close",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_11_1",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_11_2_reach",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_11_2_absorbing",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_11_3",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_12_1",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_12_2",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_12_3",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/GalorZeira.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_rho",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_sqNN",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_logH",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_H",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_3_log_output",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_3_mean_preserving_spread",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_rho_tendsto_atTop",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_rho_tendsto_atBot",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_3_sigma_top",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_3_sigma_zero_left",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_3_sigma_bot_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_twoPoint",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_3_two_point_sigma_bot",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_3_two_point_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_gaussian_closure",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_shockLaw",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_15_segregation",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_15_integration",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_segMean",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_segVar",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_intMean",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_intVar",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_16_segregation",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_16_integration",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_3_one_step",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_affine_forced_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_segVarInf",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_intVarInf",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_varInf_lt",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_3_variance_limits",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_segMeanInf",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_intMeanInf",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_3_mean_limits",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_logYseg",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.benabou_logYint",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_6_3_logY_limits",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_17",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_17_integration_wins",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_17_segregation_wins",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_14_not_quasiconcave",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/Benabou.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_13_1",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BanerjeeNewman.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_13_1_reservation",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BanerjeeNewman.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.banerjeeNewman_vbar",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/BanerjeeNewman.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_13_2",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BanerjeeNewman.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_13_4",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BanerjeeNewman.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.banerjeeNewman_demand",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/BanerjeeNewman.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.banerjeeNewman_supply",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/BanerjeeNewman.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_13_7",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BanerjeeNewman.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_13_8",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BanerjeeNewman.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.banerjeeNewman_ww",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/BanerjeeNewman.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.banerjeeNewman_wse",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/BanerjeeNewman.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.banerjeeNewman_we",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/BanerjeeNewman.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_13_10",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BanerjeeNewman.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_13_10_trap",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/BanerjeeNewman.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.acemogluMatching_power_argmax",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/HumanCapitalMatching.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_18_2_profit",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/HumanCapitalMatching.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_18_2_optimal_k",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/HumanCapitalMatching.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_18_2_output_mono",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/HumanCapitalMatching.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_18_2_spread",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/HumanCapitalMatching.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_7_average_product",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_sqrt_sub_one_concave",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_7_average_product_printed_false",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_clm_apply",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_implicit_slope",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_19_1",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_7_xdot_locus_slope",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_lyapunov_decay",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_amgm",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_V",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_dV",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_V_bounds",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_sos_lower",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_cauchy",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_dV_split",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_dV_bound",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_local_stability",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_19_2",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_locus_deriv",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_19_3_unique",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_forced_decay",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.section_21_7_global_stability_fx_zero",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_CooperativeConvergenceFor",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_CooperativeConvergence",
+      "kind": "def",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_cooperativeConvergence_fx_zero",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_19_3_global",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_example_F_deriv",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_example_G_deriv",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_19_4",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/UnifiedTrap.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_negPartSq_hasDerivAt",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CooperativeConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_cooperative_quadrant_invariant",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CooperativeConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_cooperative_eventual_sign",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CooperativeConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_monotoneOn_bdd_tendsto",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CooperativeConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_deriv_limit_nonpos",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CooperativeConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_deriv_limit_zero",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CooperativeConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_clm_prod_apply",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CooperativeConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_clm_coord_bound",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CooperativeConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.unifiedTrap_CooperativeConvergence_holds",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CooperativeConvergence.lean"
+    },
+    {
+      "name": "Acemoglu.DevelopmentTraps.exercise_21_19_3_global_unconditional",
+      "kind": "theorem",
+      "module": "AcemogluDevelopmentTraps/CooperativeConvergence.lean"
+    }
+  ],
+  "full_build": "passed",
+  "fresh_source_compilation": "passed",
+  "fresh_source_lint_options": [
+    "-Dlinter.mathlibStandardSet=true",
+    "-Dlinter.style.header=false"
+  ],
+  "axioms": {
+    "Acemoglu.DevelopmentTraps.finDev_wage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_valueN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_valueF": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_threshold": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_ratio_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_threshold_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_threshold_gt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_threshold_sub": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_threshold_join": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_value_diff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_1_threshold_indep_R": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_wage_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_wage_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_participation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_1_participation_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_1_participation_anti_xi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_return": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_return_sub_ge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_return_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_return_integrable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_next": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_1_next_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_1_cutoff_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_1_full_participation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_solow_next": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_next_autarky": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_next_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_2_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_2_1_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_rpow_half": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_2_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_2_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_2_3_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_portfolioValue": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_optimalShare": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_optimalShare_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_1_optimal_share": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_1_certainty_equivalent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.finDev_threshold_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_bracket": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_bracket_gap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_bracket_max": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_1_fertility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_1_consumption": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_1_consumption_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_rpow_neg_fixed_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_rpow_root_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_next": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_steady": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_10_book_form": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_next_eq_solow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_exponent_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_saving_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_params": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_1_next_strictMonoOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_1_next_strictConcaveOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_steady_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_steady_eq_solow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_next_steady": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_steady_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_path": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_path_eq_solow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_path_succ": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_1_global_stability": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_1_path_closed_form": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_wage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_wage_strictAnti": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_1_wages": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_1_consumption_steady": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_1_consumption_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_3_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_3_law": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_3_log_ar1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_stochPath": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_stochPath_succ": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.malthus_stochPath_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_3_band_invariant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_3_log_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_3_wage_cycle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_2_quality_quantity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.demogTransition_VU": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.demogTransition_VS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_2_VU": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_2_VS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_2_VU_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_2_VS_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_2_VU_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_2_never_all_skilled": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_2_VU_ge": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_20_sharp": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.demogTransition_rpow_half": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_20_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_21": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_21_book_form": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.demogTransition_rpow_ne": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_21_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_2_2_first_lines_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_22": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_22_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.demogTransition_wage_at_U": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_23_book_indifference": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_23_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_23": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.surplusLabourWage": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.surplusLabour_wage_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.surplusLabour_wage_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.surplusLabour_wage_continuousOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_28": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_29": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_27": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.surplusLabourMigration": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_26_printed_empty": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_26_rate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_1_rural_decay": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_1_nu_decay": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_1_nu_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.surplusLabour_eventually_gt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.surplusLabour_eventually_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_1_tendsto_khat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_1_tendsto_khat_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_1_case_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_1_plateau_rate_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_1_case_two": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_4_migration_starts": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_1_case_two_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_1_case_one_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_1_case_one_instance_applies": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.communityEnfEqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_2_eqm_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_2_eqm_mono_X": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_2_eqm_anti_xi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_2_eqm_existsUnique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_2_sqrt_assumptions": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_2_sqrt_eqm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_2_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_2_growth_anti_xi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_2_no_trap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_2_trap_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.communityEnf_path_comparison": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_2_slower_with_xi": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_2_path_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.dualEconomyFeasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.dualEconomyOptimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.dualEconomyKKT": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.dualEconomyChord": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.dualEconomyAtom": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.dualEconomyTwoPoint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.dualEconomyAtom_integrable": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.dualEconomyAtom_integral": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.dualEconomyAtom_compl": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.dualEconomyAtom_isFinite": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.dualEconomy_pair": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_31_weak_duality": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_31_sufficient": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_31_support": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_31_support_of_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_3_twoPoint_feasible": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_3_twoPoint_value": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_6_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_6_3_convex": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_3_twoPoint_optimal_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_3_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_3_density_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_3_3_density_not_attained": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_6_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_6_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_6_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_6_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_44": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_46": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.bigPush_markup_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.bigPush_markup_strictMonoOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.bigPush_markup_strictAntiOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_5_monopoly_price": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_47_limit_price": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_47_limit_price_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_48": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_5_wage_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_5_wage_one_of_demand": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_5_income_accounting_second_root": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_49": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_49_gt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_49_theta_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_5_profit_N": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_5_profit_I": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_5_delta_pi_N": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_5_delta_pi_I": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_51": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_5_theta_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_51_instance_linear": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_51_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.bigPush_utility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.bigPush_welfare": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.bigPush_utility_tangent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_8_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.frontierDelta": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_34": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_4_limit_price": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_4_delta_strictMonoOn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_38": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.frontierLine": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.frontierIter": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.frontierLine_sub_fixed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_38_closed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_38_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_38_diverges": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_38_limit_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_38_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.frontierAhat": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_41": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_41_gt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_41_mem": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_41_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.frontierAtrap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_4_atrap_fixed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_4_atrap_lt_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_4_ahat_lt_atrap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.frontierThresholdStep": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.frontierThresholdIter": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.frontierThresholdStep_of_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.frontierThresholdStep_of_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.frontierThresholdIter_succ": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.frontier_line0_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.frontier_line1_lt_atrap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.frontier_threshold_lt_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_4_threshold_tendsto_one": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_4_threshold_trap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_4_growth_maximizing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_4_underinvestment": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_4_sclerotic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_4_nonconvergence_trap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_4_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_7_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_7_1_always_integrate": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_7_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.noBorrowing_log_saving_optimal": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_53": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.noBorrowing_next": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.noBorrowing_hstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.noBorrowing_concave_branch": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.noBorrowing_params": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.noBorrowing_hstar_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.noBorrowing_hstar_fixed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.noBorrowing_one_lt_hstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.noBorrowing_concave_fixed_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_1_low_basin": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.noBorrowing_high_invariant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_1_high_basin": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_1_steady_states": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.noBorrowing_longRun": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_1_longRun_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_1_inequality_ambiguous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_9_nonconvexity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.noBorrowing_uniformShare": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.noBorrowing_uniformShare_eq": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.noBorrowing_longRunMean": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_10_poor": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_10_rich": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_10_small_dispersion": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_2_indirect_utility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_incomeS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_incomeU": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_f": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_2_threshold": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_2_threshold_utility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.equation_21_55_unconstrained": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_2_f_lt_h": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_bu": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_bs": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_bn": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_next": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_next_eq_max_min": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_next_continuous": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_next_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_xU": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_xS": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_xstar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_xS_gt_h_iff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.GalorZeiraParams": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.GalorZeiraParams.mk": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.GalorZeiraParams.delta_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.GalorZeiraParams.r_gt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.GalorZeiraParams.wage_pos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.GalorZeiraParams.assumption_21_55": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.GalorZeiraParams.lending_contracts": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.GalorZeiraParams.borrowing_expands": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.GalorZeiraParams.low_below_f": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.GalorZeiraParams.high_above_h": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.GalorZeiraParams.r_lt_i": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_2_steady_states": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_next_sign": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_2_low_basin": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_2_high_basin": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_params_instance": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_2_large_i_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_2_xstar_strictMono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_10_3_poor": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_10_3_rich": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_noisyNext": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.galorZeira_noisyNext_close": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_11_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_11_2_reach": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_11_2_absorbing": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_11_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_12_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_12_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_12_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_rho": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_sqNN": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_logH": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_H": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_3_log_output": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_3_mean_preserving_spread": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_rho_tendsto_atTop": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_rho_tendsto_atBot": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_3_sigma_top": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_3_sigma_zero_left": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_3_sigma_bot_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_twoPoint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_3_two_point_sigma_bot": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_3_two_point_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_gaussian_closure": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_shockLaw": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_15_segregation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_15_integration": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_segMean": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_segVar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_intMean": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_intVar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_16_segregation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_16_integration": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_3_one_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_affine_forced_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_segVarInf": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_intVarInf": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_varInf_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_3_variance_limits": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_segMeanInf": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_intMeanInf": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_3_mean_limits": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_logYseg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.benabou_logYint": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_6_3_logY_limits": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_17_integration_wins": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_17_segregation_wins": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_14_not_quasiconcave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_13_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_13_1_reservation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.banerjeeNewman_vbar": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_13_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_13_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.banerjeeNewman_demand": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.banerjeeNewman_supply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_13_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_13_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.banerjeeNewman_ww": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.banerjeeNewman_wse": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.banerjeeNewman_we": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_13_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_13_10_trap": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.acemogluMatching_power_argmax": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_18_2_profit": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_18_2_optimal_k": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_18_2_output_mono": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_18_2_spread": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_7_average_product": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_sqrt_sub_one_concave": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_7_average_product_printed_false": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_clm_apply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_implicit_slope": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_19_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_7_xdot_locus_slope": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_lyapunov_decay": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_amgm": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_V": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_dV": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_V_bounds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_sos_lower": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_cauchy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_dV_split": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_dV_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_local_stability": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_19_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_locus_deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_19_3_unique": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_forced_decay": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.section_21_7_global_stability_fx_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_CooperativeConvergenceFor": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_CooperativeConvergence": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_cooperativeConvergence_fx_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_19_3_global": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_example_F_deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_example_G_deriv": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_19_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_negPartSq_hasDerivAt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_cooperative_quadrant_invariant": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_cooperative_eventual_sign": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_monotoneOn_bdd_tendsto": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_deriv_limit_nonpos": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_deriv_limit_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_clm_prod_apply": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_clm_coord_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.unifiedTrap_CooperativeConvergence_holds": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Acemoglu.DevelopmentTraps.exercise_21_19_3_global_unconditional": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "source_sha256": {
+    "AcemogluDevelopmentTraps/FinancialDevelopment.lean": "9416a0cbd24d63154159c458a72a003916dcd194c21f34a1788b94232d39786a",
+    "AcemogluDevelopmentTraps/Malthus.lean": "82d6e6b2c054a3617ac1b5b8aeff6da3a2c5b1f1247c0f3da96e34d98310b5a9",
+    "AcemogluDevelopmentTraps/DemographicTransition.lean": "ceecf5ae356d2b4088891e33432ab7852059ffe34f461145c2a7cce7d829cbf4",
+    "AcemogluDevelopmentTraps/SurplusLabour.lean": "73a84d89dfc61ede3f934feba42bc2af8a2b9ec391961349eed7fa3ce07da5de",
+    "AcemogluDevelopmentTraps/CommunityEnforcement.lean": "01802d0ef9ea8eccf365861c15b03a5c5a019f661fcc963f0ebed13432fd3144",
+    "AcemogluDevelopmentTraps/InappropriateTechnology.lean": "e8dad6913486a9653a0655c16ca5760a1261663e268f1baaf88f06b7734a4854",
+    "AcemogluDevelopmentTraps/BigPush.lean": "5fdb0694172972271e38ab500f80683351de400725a89a2af05ee3fae19759c1",
+    "AcemogluDevelopmentTraps/DistanceToFrontier.lean": "756a6b3d18691bdbd69f2c1e2e24a798e26b98ebb59814c35a00ea05e119fecc",
+    "AcemogluDevelopmentTraps/NoBorrowing.lean": "d0caf04ca63752d6cb474fa1b3bd85af99ef99b9ad212920345c68b56a9f870c",
+    "AcemogluDevelopmentTraps/GalorZeira.lean": "fe378c240d41e41e80e12f5acd2952007eb431768847f116c1cfae26e0587212",
+    "AcemogluDevelopmentTraps/Benabou.lean": "1ea7c952dac263515fbe076791073e64ba1710c500cb7b515f1e18db221af2e1",
+    "AcemogluDevelopmentTraps/BanerjeeNewman.lean": "f5fe324b9fdfc1d0efabfe4d17444c9c792ef6c10456643cf4c00c8c86061a8e",
+    "AcemogluDevelopmentTraps/HumanCapitalMatching.lean": "ebbb9ec216bdffe7b51f25b8378095087f08388fcf4a0d2bfe03a10bed8dce16",
+    "AcemogluDevelopmentTraps/UnifiedTrap.lean": "d7dbf27a30108d9b5354a776d76c74f5915d60f919e2aba3fa9841d3ce9062cd",
+    "AcemogluDevelopmentTraps/CooperativeConvergence.lean": "8eba5fc2abf64c3fa9264c5075eb748c36ca9474c945b5d173ded17c3479d30b",
+    "AcemogluDevelopmentTraps.lean": "d0b7a8a93b398550610dc8e8f7c705eb9eda65fa9f9bb24065daa4429a4c0b1f",
+    "lean-toolchain": "8733782dc070a99b312039cda424f601b80f3be6f6f512627da5ba25adc27632",
+    "lakefile.toml": "2d802370784c08bda6251841753b597382b25dadb402acb8db59b99d9b39d577",
+    "lake-manifest.json": "1b93c85075578d94a1145e4de208e490f9c6e01f31e841fb561628a153eb8345",
+    "proof-manifest.json": "2d3176b4633c99e45bef735b823be52fe68f1d2ebf3f95a2317a4f675d3f50a2",
+    "scripts/verify.py": "1ea0a1ad8a6eeadc58e13b9b60f4c0b12cfb69b14c8856dc8098ced3bd32ad33",
+    "UNLICENSE": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c"
+  },
+  "fresh_audit_sha256": "48be17f2efca32750f6dee2bb16afc7ed490ff0c325bfc33ea06be7b9392dfcd",
+  "lean_toolchain": "leanprover/lean4:v4.34.0",
+  "scope": "Acemoglu Chapter 21 (MS pp. 849-923): structural transformations and market failures in development.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 21"
+}

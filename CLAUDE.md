@@ -10,6 +10,11 @@ with its own `lean-toolchain`, `lake-manifest.json`, `proof-manifest.json` and
 | `Uzawa/` | `UzawaModern` | `v4.34.0-rc2` |
 | `RamseyCassKoopmans/` | `RamseyCassKoopmans` | `v4.34.0` |
 
+The Acemoglu textbook projects live in `Acemoglu/<Project>` (library
+`Acemoglu<Project>`, toolchain `v4.34.0`); see `PROPOSAL-Acemoglu.md`. They depend
+on the projects above by Lake `path` requires and on other LeanEconomics
+repositories by pinned `git` requires.
+
 Always `cd` into the project before running `lake`.
 
 ## Cloud sessions

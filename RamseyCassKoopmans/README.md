@@ -106,7 +106,7 @@ value function's monotonicity, strict concavity and envelope theorem `V'(k₀) =
 and competitive decentralization with both welfare theorems.
 
 **Discrete time** ([statements and proofs](docs/discrete-time.md)): the
-`DiscreteTime/` library proves, for the standard discrete Ramsey–Cass model with
+`RCKDiscreteTime/` library proves, for the standard discrete Ramsey–Cass model with
 utility continuous at zero, existence and uniqueness of the optimum, the Bellman
 and Euler equations, a strictly increasing policy, monotone convergence to
 `β(f'(k*) + 1 − δ) = 1`, non-crossing paths and absolute convergence, strict

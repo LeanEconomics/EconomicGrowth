@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [SolowSwan, Uzawa, RamseyCassKoopmans]
+        project: [SolowSwan, Uzawa, RamseyCassKoopmans, Acemoglu/RealAnalysis, Acemoglu/DifferentialEquations, Acemoglu/Solow, Acemoglu/SolowData, Acemoglu/Foundations, Acemoglu/DynamicProgramming, Acemoglu/OptimalControl, Acemoglu/NeoclassicalGrowth, Acemoglu/OverlappingGenerations, Acemoglu/HumanCapital, Acemoglu/EndogenousGrowth, Acemoglu/TechnologicalChange, Acemoglu/ExpandingVariety, Acemoglu/Schumpeterian, Acemoglu/DirectedTechnicalChange, Acemoglu/StochasticDynamicProgramming, Acemoglu/StochasticGrowth, Acemoglu/TechnologyDiffusion, Acemoglu/TradeAndGrowth, Acemoglu/StructuralChange, Acemoglu/DevelopmentTraps, Acemoglu/DynamicGames, Acemoglu/PoliticalEconomy, Acemoglu/PoliticalInstitutions]
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -42,6 +42,10 @@ jobs:
           imports = {line.removeprefix('import ') for name in config['modules']
                      for line in Path(name).read_text().splitlines()
                      if line.startswith('import Mathlib.')}
+          # Projects with dependencies beyond Mathlib (the Acemoglu projects) import Mathlib
+          # files through those dependencies too, so they fetch the whole Mathlib cache.
+          if Path('lakefile.toml').read_text().count('[[require]]') > 1:
+              imports = set()
           for attempt in range(1, 6):
               if subprocess.run(['lake', 'exe', 'cache', 'get', *sorted(imports)]).returncode == 0:
                   break

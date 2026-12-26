@@ -1,6 +1,6 @@
 name = "RamseyCassKoopmans"
 version = "0.1.0"
-defaultTargets = ["RamseyCassKoopmans", "DiscreteTime"]
+defaultTargets = ["RamseyCassKoopmans", "RCKDiscreteTime"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -20,4 +20,4 @@ rev = "v4.34.0"
 name = "RamseyCassKoopmans"
 
 [[lean_lib]]
-name = "DiscreteTime"
+name = "RCKDiscreteTime"

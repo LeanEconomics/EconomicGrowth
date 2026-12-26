@@ -1,0 +1,140 @@
+name = "AcemogluStochasticGrowth"
+version = "0.1.0"
+keywords = ["math", "economics", "growth"]
+defaultTargets = ["AcemogluStochasticGrowth"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+autoImplicit = false
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+# Mathlib's header rule requires Apache text; this repository uses the Unlicense.
+linter.style.header = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.34.0"
+
+[[require]]
+name = "RamseyCassKoopmans"
+path = "../../RamseyCassKoopmans"
+
+[[require]]
+name = "AKMMDynamicOptimization"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "AKMM/DynamicOptimization"
+
+[[require]]
+name = "MathematicalPreliminaries"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "RecursiveMethods/MathematicalPreliminaries"
+
+[[require]]
+name = "AcemogluDynamicProgramming"
+path = "../DynamicProgramming"
+
+[[require]]
+name = "StochasticDP"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "RecursiveMethods/StochasticDP"
+
+[[require]]
+name = "StochasticApplications"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "RecursiveMethods/StochasticApplications"
+
+[[require]]
+name = "MonotonePolicies"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "Extensions/MonotonePolicies"
+
+[[require]]
+name = "EulerTransversality"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "Extensions/EulerTransversality"
+
+[[require]]
+name = "InfiniteHorizonDP"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "EconomicDynamics/InfiniteHorizonDP"
+
+[[require]]
+name = "JobSearch"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "FiniteStates/JobSearch"
+
+[[require]]
+name = "OptimalStopping"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "FiniteStates/OptimalStopping"
+
+[[require]]
+name = "LSIncompleteMarkets"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "LjungqvistSargent/IncompleteMarkets"
+
+[[require]]
+name = "LSSearchUnemployment"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "LjungqvistSargent/SearchUnemployment"
+
+[[require]]
+name = "AcemogluStochasticDynamicProgramming"
+path = "../StochasticDynamicProgramming"
+
+[[require]]
+name = "AKMMUncertainty"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "AKMM/Uncertainty"
+
+[[require]]
+name = "AKMMRealBusinessCycles"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "AKMM/RealBusinessCycles"
+
+[[require]]
+name = "EquilibriumApplications"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "RecursiveMethods/EquilibriumApplications"
+
+[[require]]
+name = "NeoclassicalGrowth"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "EconomicDynamics/NeoclassicalGrowth"
+
+[[require]]
+name = "OverlappingGenerations"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "EconomicDynamics/OverlappingGenerations"
+
+[[require]]
+name = "LSCompleteMarkets"
+git = "https://github.com/LeanEconomics/DynamicProgramming.git"
+rev = "2dc6bbba74dbd8c8b83ec7cad995684fa285d47a"
+subDir = "LjungqvistSargent/CompleteMarkets"
+[[require]]
+name = "LeanEconomics"
+git = "https://github.com/LeanEconomics/LeanEconomics"
+rev = "d349b23e5a3aa7c1c5b578d9f9e02c420aa05523"
+
+
+[[lean_lib]]
+name = "AcemogluStochasticGrowth"

@@ -1,0 +1,43 @@
+{
+  "library": "AcemogluSchumpeterian",
+  "modules": [
+    "AcemogluSchumpeterian/QualityLadderStatic.lean",
+    "AcemogluSchumpeterian/QualityLadderValue.lean",
+    "AcemogluSchumpeterian/QualityLadderEquilibrium.lean",
+    "AcemogluSchumpeterian/QualityLadderPlanner.lean",
+    "AcemogluSchumpeterian/QualityLadderPolicy.lean",
+    "AcemogluSchumpeterian/QualityLadderExercises.lean",
+    "AcemogluSchumpeterian/AghionHowitt.lean",
+    "AcemogluSchumpeterian/AghionHowittCycles.lean",
+    "AcemogluSchumpeterian/AghionHowittDiscrete.lean",
+    "AcemogluSchumpeterian/IncumbentsEntrants.lean",
+    "AcemogluSchumpeterian/IncumbentsEntrantsAggregate.lean",
+    "AcemogluSchumpeterian/IncumbentsEntrantsPolicy.lean",
+    "AcemogluSchumpeterian/FirmSize.lean",
+    "AcemogluSchumpeterian/StepByStep.lean",
+    "AcemogluSchumpeterian/StepByStepExistence.lean",
+    "AcemogluSchumpeterian/StepByStepNoExpiry.lean",
+    "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean"
+  ],
+  "theorem_counts": {
+    "AcemogluSchumpeterian/QualityLadderStatic.lean": 18,
+    "AcemogluSchumpeterian/QualityLadderValue.lean": 20,
+    "AcemogluSchumpeterian/QualityLadderEquilibrium.lean": 18,
+    "AcemogluSchumpeterian/QualityLadderPlanner.lean": 14,
+    "AcemogluSchumpeterian/QualityLadderPolicy.lean": 6,
+    "AcemogluSchumpeterian/QualityLadderExercises.lean": 23,
+    "AcemogluSchumpeterian/AghionHowitt.lean": 21,
+    "AcemogluSchumpeterian/AghionHowittCycles.lean": 11,
+    "AcemogluSchumpeterian/AghionHowittDiscrete.lean": 3,
+    "AcemogluSchumpeterian/IncumbentsEntrants.lean": 25,
+    "AcemogluSchumpeterian/IncumbentsEntrantsAggregate.lean": 9,
+    "AcemogluSchumpeterian/IncumbentsEntrantsPolicy.lean": 19,
+    "AcemogluSchumpeterian/FirmSize.lean": 26,
+    "AcemogluSchumpeterian/StepByStep.lean": 52,
+    "AcemogluSchumpeterian/StepByStepExistence.lean": 45,
+    "AcemogluSchumpeterian/StepByStepNoExpiry.lean": 21,
+    "AcemogluSchumpeterian/StepByStepNoExpiryExistence.lean": 13
+  },
+  "scope": "Acemoglu Chapter 14 (MS pp. 505-562): models of Schumpeterian growth.",
+  "source": "Daron Acemoglu, Introduction to Modern Economic Growth (2008 manuscript of the Princeton University Press 2009 book), Chapter 14"
+}
