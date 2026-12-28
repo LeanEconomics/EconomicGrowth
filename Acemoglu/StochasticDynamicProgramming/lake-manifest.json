@@ -173,7 +173,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../DynamicProgramming/.lake/packages/AKMMDynamicOptimization/AKMM/DynamicOptimization/../../RecursiveMethods/DeterministicDynamics",
+   ".lake/packages/AKMMDynamicOptimization/AKMM/DynamicOptimization/../../RecursiveMethods/DeterministicDynamics",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -181,7 +181,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../DynamicProgramming/.lake/packages/AKMMDynamicOptimization/AKMM/DynamicOptimization/../../RecursiveMethods/DeterministicDP",
+   ".lake/packages/AKMMDynamicOptimization/AKMM/DynamicOptimization/../../RecursiveMethods/DeterministicDP",
    "configFile": "lakefile.toml"},
   {"url": "https://github.com/leanprover-community/plausible",
    "type": "git",

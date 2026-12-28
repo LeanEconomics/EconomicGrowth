@@ -197,7 +197,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../PoliticalEconomy/.lake/packages/MWGSocialChoice/MicroeconomicTheory/21_SocialChoice/../01_PreferenceChoice",
+   ".lake/packages/MWGSocialChoice/MicroeconomicTheory/21_SocialChoice/../01_PreferenceChoice",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -205,7 +205,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../PoliticalEconomy/../DynamicGames/.lake/packages/MWGDynamicGames/MicroeconomicTheory/09_DynamicGames/../08_SimultaneousMoveGames",
+   ".lake/packages/MWGDynamicGames/MicroeconomicTheory/09_DynamicGames/../08_SimultaneousMoveGames",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -213,7 +213,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../PoliticalEconomy/../DynamicGames/.lake/packages/TIODynamicPriceCompetition/IndustrialOrganization/06_DynamicPriceCompetition/../05_ShortRunPriceCompetition",
+   ".lake/packages/TIODynamicPriceCompetition/IndustrialOrganization/06_DynamicPriceCompetition/../05_ShortRunPriceCompetition",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -221,7 +221,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../PoliticalEconomy/../EndogenousGrowth/.lake/packages/AKMMGrowth/AKMM/Growth/../ContinuousTime/../../FiniteStates/ContinuousTime",
+   ".lake/packages/AKMMGrowth/AKMM/Growth/../ContinuousTime/../../FiniteStates/ContinuousTime",
    "configFile": "lakefile.toml"},
   {"url": "https://github.com/LeanEconomics/DynamicProgramming.git",
    "type": "git",
@@ -319,7 +319,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../PoliticalEconomy/.lake/packages/MWGSocialChoice/MicroeconomicTheory/21_SocialChoice/../01_PreferenceChoice/../../Volume1/01_ChoicePreferenceUtility",
+   ".lake/packages/MWGSocialChoice/MicroeconomicTheory/21_SocialChoice/../01_PreferenceChoice/../../Volume1/01_ChoicePreferenceUtility",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -327,7 +327,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../PoliticalEconomy/../DynamicGames/.lake/packages/MWGDynamicGames/MicroeconomicTheory/09_DynamicGames/../08_SimultaneousMoveGames/../05_Production",
+   ".lake/packages/MWGDynamicGames/MicroeconomicTheory/09_DynamicGames/../08_SimultaneousMoveGames/../05_Production",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -335,7 +335,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../PoliticalEconomy/../DynamicGames/.lake/packages/MWGDynamicGames/MicroeconomicTheory/09_DynamicGames/../08_SimultaneousMoveGames/../03_ClassicalDemand",
+   ".lake/packages/MWGDynamicGames/MicroeconomicTheory/09_DynamicGames/../08_SimultaneousMoveGames/../03_ClassicalDemand",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -343,7 +343,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../PoliticalEconomy/../DynamicGames/.lake/packages/MWGDynamicGames/MicroeconomicTheory/09_DynamicGames/../08_SimultaneousMoveGames/../07_NoncooperativeGames",
+   ".lake/packages/MWGDynamicGames/MicroeconomicTheory/09_DynamicGames/../08_SimultaneousMoveGames/../07_NoncooperativeGames",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -351,7 +351,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../PoliticalEconomy/../DynamicGames/.lake/packages/TIODynamicPriceCompetition/IndustrialOrganization/06_DynamicPriceCompetition/../05_ShortRunPriceCompetition/../01_Monopoly",
+   ".lake/packages/TIODynamicPriceCompetition/IndustrialOrganization/06_DynamicPriceCompetition/../05_ShortRunPriceCompetition/../01_Monopoly",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -359,7 +359,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../PoliticalEconomy/../DynamicGames/.lake/packages/TIODynamicPriceCompetition/IndustrialOrganization/06_DynamicPriceCompetition/../05_ShortRunPriceCompetition/../../MicroeconomicTheory/12_MarketPower",
+   ".lake/packages/TIODynamicPriceCompetition/IndustrialOrganization/06_DynamicPriceCompetition/../05_ShortRunPriceCompetition/../../MicroeconomicTheory/12_MarketPower",
    "configFile": "lakefile.toml"},
   {"url": "https://github.com/leanprover/lean4-cli",
    "type": "git",
@@ -377,7 +377,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../PoliticalEconomy/../DynamicGames/.lake/packages/MWGDynamicGames/MicroeconomicTheory/09_DynamicGames/../08_SimultaneousMoveGames/../05_Production/../02_ConsumerChoice",
+   ".lake/packages/MWGDynamicGames/MicroeconomicTheory/09_DynamicGames/../08_SimultaneousMoveGames/../05_Production/../02_ConsumerChoice",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -385,7 +385,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../PoliticalEconomy/../DynamicGames/.lake/packages/MWGDynamicGames/MicroeconomicTheory/09_DynamicGames/../08_SimultaneousMoveGames/../05_Production/../03_ClassicalDemand/../../Volume1/04_RevealedPreference",
+   ".lake/packages/MWGDynamicGames/MicroeconomicTheory/09_DynamicGames/../08_SimultaneousMoveGames/../05_Production/../03_ClassicalDemand/../../Volume1/04_RevealedPreference",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -393,7 +393,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../PoliticalEconomy/../DynamicGames/.lake/packages/MWGDynamicGames/MicroeconomicTheory/09_DynamicGames/../08_SimultaneousMoveGames/../05_Production/../02_ConsumerChoice/../../Volume1/03_ConsumerDemand",
+   ".lake/packages/MWGDynamicGames/MicroeconomicTheory/09_DynamicGames/../08_SimultaneousMoveGames/../05_Production/../02_ConsumerChoice/../../Volume1/03_ConsumerDemand",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -401,7 +401,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../PoliticalEconomy/../DynamicGames/.lake/packages/MWGDynamicGames/MicroeconomicTheory/09_DynamicGames/../08_SimultaneousMoveGames/../05_Production/../03_ClassicalDemand/../../Volume1/02_PreferenceProperties",
+   ".lake/packages/MWGDynamicGames/MicroeconomicTheory/09_DynamicGames/../08_SimultaneousMoveGames/../05_Production/../03_ClassicalDemand/../../Volume1/02_PreferenceProperties",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -409,7 +409,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../PoliticalEconomy/../DynamicGames/.lake/packages/TIODynamicPriceCompetition/IndustrialOrganization/06_DynamicPriceCompetition/../05_ShortRunPriceCompetition/../01_Monopoly/../../MicroeconomicTheory/12_MarketPower/../10_CompetitiveMarkets",
+   ".lake/packages/TIODynamicPriceCompetition/IndustrialOrganization/06_DynamicPriceCompetition/../05_ShortRunPriceCompetition/../01_Monopoly/../../MicroeconomicTheory/12_MarketPower/../10_CompetitiveMarkets",
    "configFile": "lakefile.toml"}],
  "name": "AcemogluPoliticalInstitutions",
  "lakeDir": ".lake",

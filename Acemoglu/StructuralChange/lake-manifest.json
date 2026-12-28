@@ -157,7 +157,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../ExpandingVariety/.lake/packages/AKMMGrowth/AKMM/Growth/../ContinuousTime/../../FiniteStates/ContinuousTime",
+   ".lake/packages/AKMMGrowth/AKMM/Growth/../ContinuousTime/../../FiniteStates/ContinuousTime",
    "configFile": "lakefile.toml"},
   {"url": "https://github.com/LeanEconomics/DynamicProgramming.git",
    "type": "git",
