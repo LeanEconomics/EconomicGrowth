@@ -164,7 +164,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../ExpandingVariety/.lake/packages/TIOProductDifferentiation/IndustrialOrganization/07_ProductDifferentiation/../02_ProductSelection",
+   ".lake/packages/TIOProductDifferentiation/IndustrialOrganization/07_ProductDifferentiation/../02_ProductSelection",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -172,7 +172,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../ExpandingVariety/.lake/packages/TIOProductDifferentiation/IndustrialOrganization/07_ProductDifferentiation/../05_ShortRunPriceCompetition",
+   ".lake/packages/TIOProductDifferentiation/IndustrialOrganization/07_ProductDifferentiation/../05_ShortRunPriceCompetition",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -180,7 +180,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../DirectedTechnicalChange/.lake/packages/AKMMGrowth/AKMM/Growth/../ContinuousTime/../../FiniteStates/ContinuousTime",
+   ".lake/packages/AKMMGrowth/AKMM/Growth/../ContinuousTime/../../FiniteStates/ContinuousTime",
    "configFile": "lakefile.toml"},
   {"url": "https://github.com/LeanEconomics/DynamicProgramming.git",
    "type": "git",
@@ -302,7 +302,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../ExpandingVariety/.lake/packages/TIOProductDifferentiation/IndustrialOrganization/07_ProductDifferentiation/../02_ProductSelection/../01_Monopoly",
+   ".lake/packages/TIOProductDifferentiation/IndustrialOrganization/07_ProductDifferentiation/../02_ProductSelection/../01_Monopoly",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -310,7 +310,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../ExpandingVariety/.lake/packages/TIOProductDifferentiation/IndustrialOrganization/07_ProductDifferentiation/../02_ProductSelection/../../MicroeconomicTheory/13_AdverseSelection",
+   ".lake/packages/TIOProductDifferentiation/IndustrialOrganization/07_ProductDifferentiation/../02_ProductSelection/../../MicroeconomicTheory/13_AdverseSelection",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -318,7 +318,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../ExpandingVariety/.lake/packages/TIOProductDifferentiation/IndustrialOrganization/07_ProductDifferentiation/../02_ProductSelection/../01_Monopoly/../../MicroeconomicTheory/12_MarketPower",
+   ".lake/packages/TIOProductDifferentiation/IndustrialOrganization/07_ProductDifferentiation/../02_ProductSelection/../01_Monopoly/../../MicroeconomicTheory/12_MarketPower",
    "configFile": "lakefile.toml"},
   {"url": "https://github.com/leanprover/lean4-cli",
    "type": "git",

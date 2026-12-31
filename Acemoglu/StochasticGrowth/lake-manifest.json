@@ -276,7 +276,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../StochasticDynamicProgramming/.lake/packages/LSSearchUnemployment/LjungqvistSargent/SearchUnemployment/../../AKMM/FrictionalLaborMarkets",
+   ".lake/packages/LSSearchUnemployment/LjungqvistSargent/SearchUnemployment/../../AKMM/FrictionalLaborMarkets",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -284,7 +284,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../StochasticDynamicProgramming/.lake/packages/LSSearchUnemployment/LjungqvistSargent/SearchUnemployment/../../GeneralStates/AdditionalApplications",
+   ".lake/packages/LSSearchUnemployment/LjungqvistSargent/SearchUnemployment/../../GeneralStates/AdditionalApplications",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -292,7 +292,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../StochasticDynamicProgramming/.lake/packages/LSIncompleteMarkets/LjungqvistSargent/IncompleteMarkets/../../LjungqvistSargent/SelfInsurance",
+   ".lake/packages/LSIncompleteMarkets/LjungqvistSargent/IncompleteMarkets/../../LjungqvistSargent/SelfInsurance",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -300,7 +300,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../StochasticDynamicProgramming/.lake/packages/LSIncompleteMarkets/LjungqvistSargent/IncompleteMarkets/../../EconomicDynamics/IncompleteMarkets",
+   ".lake/packages/LSIncompleteMarkets/LjungqvistSargent/IncompleteMarkets/../../EconomicDynamics/IncompleteMarkets",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -394,7 +394,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../StochasticDynamicProgramming/.lake/packages/LSSearchUnemployment/LjungqvistSargent/SearchUnemployment/../../AKMM/FrictionalLaborMarkets/../../EconomicDynamics/Applications",
+   ".lake/packages/LSSearchUnemployment/LjungqvistSargent/SearchUnemployment/../../AKMM/FrictionalLaborMarkets/../../EconomicDynamics/Applications",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -402,7 +402,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../StochasticDynamicProgramming/.lake/packages/LSSearchUnemployment/LjungqvistSargent/SearchUnemployment/../../AKMM/FrictionalLaborMarkets/../../EconomicDynamics/SearchAndMatching",
+   ".lake/packages/LSSearchUnemployment/LjungqvistSargent/SearchUnemployment/../../AKMM/FrictionalLaborMarkets/../../EconomicDynamics/SearchAndMatching",
    "configFile": "lakefile.toml"},
   {"type": "path",
    "scope": "",
@@ -410,7 +410,7 @@
    "manifestFile": "lake-manifest.json",
    "inherited": true,
    "dir":
-   "../StochasticDynamicProgramming/.lake/packages/LSIncompleteMarkets/LjungqvistSargent/IncompleteMarkets/../../LjungqvistSargent/SelfInsurance/../../LjungqvistSargent/Overview",
+   ".lake/packages/LSIncompleteMarkets/LjungqvistSargent/IncompleteMarkets/../../LjungqvistSargent/SelfInsurance/../../LjungqvistSargent/Overview",
    "configFile": "lakefile.toml"},
   {"url": "https://github.com/leanprover/lean4-cli",
    "type": "git",
